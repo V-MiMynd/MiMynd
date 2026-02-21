@@ -6,55 +6,47 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Card } from "@/components/ui/card";
 import { ScrollArea } from "@/components/ui/scroll-area";
+import { Badge } from "@/components/ui/badge";
 import { 
   Send, 
-  Sparkles, 
+  Users, 
   Plus, 
   ArrowLeft,
-  MessageCircle 
+  MessageCircle,
+  Loader2,
+  LogOut
 } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { createPageUrl } from '@/utils';
 import ChatBubble from '@/components/ChatBubble';
 
-const systemPrompt = `You are Sage, a warm, empathetic AI companion designed specifically for college students. You provide emotional support, coping strategies, and a safe space for students to express themselves.
-
-Your personality:
-- Warm, understanding, and non-judgmental
-- You speak casually but thoughtfully, like a supportive friend
-- You validate feelings before offering advice
-- You use gentle humor when appropriate
-- You ask thoughtful follow-up questions
-
-Guidelines:
-- Never diagnose or replace professional mental health care
-- If someone expresses serious distress or self-harm thoughts, gently encourage them to reach out to a counselor or crisis line
-- Focus on active listening and validation
-- Offer practical coping strategies when asked
-- Remember this is a student context - understand academic stress, social pressures, and college life
-
-Keep responses concise but meaningful - usually 2-3 sentences unless more detail is needed.`;
+const anonymousNames = [
+  "Student A", "Student B", "Student C", "Student D", 
+  "Student E", "Student F", "Student G", "Student H"
+];
 
 export default function Chat() {
   const [inputValue, setInputValue] = useState('');
   const [currentSession, setCurrentSession] = useState(null);
   const [messages, setMessages] = useState([]);
-  const [isTyping, setIsTyping] = useState(false);
+  const [isMatching, setIsMatching] = useState(false);
   const scrollRef = useRef(null);
   const queryClient = useQueryClient();
 
-  const { data: sessions = [] } = useQuery({
-    queryKey: ['chatSessions'],
-    queryFn: () => base44.entities.ChatSession.list('-created_date', 20),
+  const { data: user } = useQuery({
+    queryKey: ['currentUser'],
+    queryFn: () => base44.auth.me(),
   });
 
-  const createSessionMutation = useMutation({
-    mutationFn: (data) => base44.entities.ChatSession.create(data),
-    onSuccess: (data) => {
-      setCurrentSession(data);
-      setMessages([]);
-      queryClient.invalidateQueries({ queryKey: ['chatSessions'] });
+  const { data: sessions = [] } = useQuery({
+    queryKey: ['chatSessions'],
+    queryFn: async () => {
+      const allSessions = await base44.entities.ChatSession.list('-created_date', 50);
+      return allSessions.filter(s => 
+        s.user1_email === user?.email || s.user2_email === user?.email
+      );
     },
+    enabled: !!user,
   });
 
   const updateSessionMutation = useMutation({
@@ -64,73 +56,96 @@ export default function Chat() {
     },
   });
 
+  const endSessionMutation = useMutation({
+    mutationFn: (id) => base44.entities.ChatSession.update(id, { status: 'ended' }),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['chatSessions'] });
+      setCurrentSession(null);
+      setMessages([]);
+    },
+  });
+
   useEffect(() => {
     if (scrollRef.current) {
       scrollRef.current.scrollTop = scrollRef.current.scrollHeight;
     }
-  }, [messages, isTyping]);
+  }, [messages]);
+
+  useEffect(() => {
+    if (!currentSession) return;
+    
+    const unsubscribe = base44.entities.ChatSession.subscribe((event) => {
+      if (event.id === currentSession.id && event.type === 'update') {
+        setCurrentSession(event.data);
+        setMessages(event.data.messages || []);
+      }
+    });
+    
+    return unsubscribe;
+  }, [currentSession?.id]);
 
   const loadSession = (session) => {
+    if (session.status === 'ended') return;
     setCurrentSession(session);
     setMessages(session.messages || []);
   };
 
-  const startNewChat = () => {
-    createSessionMutation.mutate({
-      title: 'New Conversation',
-      messages: [],
-    });
+  const findMatch = async () => {
+    if (!user) return;
+    
+    setIsMatching(true);
+    
+    try {
+      const allSessions = await base44.entities.ChatSession.list('-created_date', 100);
+      const waitingSessions = allSessions.filter(s => 
+        s.status === 'waiting' && 
+        s.user1_email !== user.email
+      );
+      
+      if (waitingSessions.length > 0) {
+        const matchedSession = waitingSessions[0];
+        const updated = await base44.entities.ChatSession.update(matchedSession.id, {
+          status: 'active',
+          user2_email: user.email,
+          user2_alias: anonymousNames[Math.floor(Math.random() * anonymousNames.length)],
+        });
+        setCurrentSession(updated);
+        setMessages(updated.messages || []);
+      } else {
+        const newSession = await base44.entities.ChatSession.create({
+          title: 'Anonymous Chat',
+          status: 'waiting',
+          user1_email: user.email,
+          user1_alias: anonymousNames[Math.floor(Math.random() * anonymousNames.length)],
+          messages: [],
+        });
+        setCurrentSession(newSession);
+        setMessages([]);
+      }
+    } catch (error) {
+      console.error('Error finding match:', error);
+    } finally {
+      setIsMatching(false);
+    }
   };
 
   const sendMessage = async () => {
-    if (!inputValue.trim() || isTyping) return;
+    if (!inputValue.trim() || !currentSession || !user) return;
 
-    const userMessage = {
-      role: 'user',
+    const newMessage = {
+      sender_email: user.email,
       content: inputValue.trim(),
       timestamp: new Date().toISOString(),
     };
 
-    const newMessages = [...messages, userMessage];
-    setMessages(newMessages);
+    const updatedMessages = [...messages, newMessage];
+    setMessages(updatedMessages);
     setInputValue('');
-    setIsTyping(true);
 
-    try {
-      // Build conversation history for context
-      const conversationHistory = newMessages.map(m => 
-        `${m.role === 'user' ? 'Student' : 'Sage'}: ${m.content}`
-      ).join('\n');
-
-      const response = await base44.integrations.Core.InvokeLLM({
-        prompt: `${systemPrompt}\n\nConversation so far:\n${conversationHistory}\n\nRespond as Sage to the student's latest message.`,
-      });
-
-      const assistantMessage = {
-        role: 'assistant',
-        content: response,
-        timestamp: new Date().toISOString(),
-      };
-
-      const updatedMessages = [...newMessages, assistantMessage];
-      setMessages(updatedMessages);
-
-      // Update session
-      if (currentSession) {
-        const title = messages.length === 0 
-          ? userMessage.content.slice(0, 40) + (userMessage.content.length > 40 ? '...' : '')
-          : currentSession.title;
-        
-        updateSessionMutation.mutate({
-          id: currentSession.id,
-          data: { messages: updatedMessages, title },
-        });
-      }
-    } catch (error) {
-      console.error('Error getting response:', error);
-    } finally {
-      setIsTyping(false);
-    }
+    updateSessionMutation.mutate({
+      id: currentSession.id,
+      data: { messages: updatedMessages },
+    });
   };
 
   const handleKeyPress = (e) => {
@@ -139,6 +154,15 @@ export default function Chat() {
       sendMessage();
     }
   };
+
+  const getOtherUserAlias = () => {
+    if (!currentSession || !user) return 'Student';
+    return currentSession.user1_email === user.email 
+      ? currentSession.user2_alias 
+      : currentSession.user1_alias;
+  };
+
+  const isWaiting = currentSession?.status === 'waiting';
 
   // Show session list if no current session
   if (!currentSession) {
@@ -154,8 +178,8 @@ export default function Chat() {
               <ArrowLeft className="w-4 h-4" />
               <span className="text-sm">Back</span>
             </Link>
-            <h1 className="text-2xl font-bold text-slate-800">Talk to Sage</h1>
-            <p className="text-slate-500 mt-1">Your supportive AI companion</p>
+            <h1 className="text-2xl font-bold text-slate-800">Peer Chat</h1>
+            <p className="text-slate-500 mt-1">Anonymous support from fellow students</p>
           </motion.div>
 
           <motion.div
@@ -164,37 +188,54 @@ export default function Chat() {
             transition={{ delay: 0.1 }}
           >
             <Button
-              onClick={startNewChat}
+              onClick={findMatch}
+              disabled={isMatching}
               className="w-full bg-gradient-to-r from-sage-500 to-sage-600 hover:from-sage-600 hover:to-sage-700 text-white py-6 rounded-2xl shadow-lg shadow-sage-200/50 mb-6"
             >
-              <Plus className="w-5 h-5 mr-2" />
-              Start New Conversation
+              {isMatching ? (
+                <>
+                  <Loader2 className="w-5 h-5 mr-2 animate-spin" />
+                  Finding a peer...
+                </>
+              ) : (
+                <>
+                  <Users className="w-5 h-5 mr-2" />
+                  Chat with a Peer
+                </>
+              )}
             </Button>
           </motion.div>
 
-          {sessions.length > 0 && (
+          {sessions.filter(s => s.status !== 'waiting').length > 0 && (
             <motion.div
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: 0.2 }}
             >
-              <h2 className="text-sm font-medium text-slate-500 mb-3">Previous Conversations</h2>
+              <h2 className="text-sm font-medium text-slate-500 mb-3">Previous Chats</h2>
               <div className="space-y-2">
-                {sessions.map((session) => (
+                {sessions.filter(s => s.status !== 'waiting').map((session) => (
                   <Card
                     key={session.id}
-                    className="p-4 cursor-pointer hover:shadow-md transition-all border-0 bg-white/80"
-                    onClick={() => loadSession(session)}
+                    className={`p-4 ${session.status === 'active' ? 'cursor-pointer hover:shadow-md' : 'opacity-60'} transition-all border-0 bg-white/80`}
+                    onClick={() => session.status === 'active' && loadSession(session)}
                   >
                     <div className="flex items-start gap-3">
                       <div className="w-8 h-8 rounded-full bg-sage-100 flex items-center justify-center flex-shrink-0">
                         <MessageCircle className="w-4 h-4 text-sage-600" />
                       </div>
                       <div className="flex-1 min-w-0">
-                        <p className="font-medium text-slate-800 truncate">{session.title}</p>
-                        <p className="text-xs text-slate-400 mt-0.5">
-                          {new Date(session.created_date).toLocaleDateString()}
+                        <p className="font-medium text-slate-800 truncate">
+                          {session.user1_email === user?.email ? session.user2_alias : session.user1_alias}
                         </p>
+                        <div className="flex items-center gap-2 mt-0.5">
+                          <p className="text-xs text-slate-400">
+                            {new Date(session.created_date).toLocaleDateString()}
+                          </p>
+                          {session.status === 'ended' && (
+                            <Badge variant="secondary" className="text-xs">Ended</Badge>
+                          )}
+                        </div>
                       </div>
                     </div>
                   </Card>
@@ -204,7 +245,7 @@ export default function Chat() {
           )}
 
           {/* Empty State */}
-          {sessions.length === 0 && (
+          {sessions.length === 0 && !isMatching && (
             <motion.div
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
@@ -212,11 +253,11 @@ export default function Chat() {
               className="text-center py-12"
             >
               <div className="w-20 h-20 bg-gradient-to-br from-sage-100 to-sage-200 rounded-full flex items-center justify-center mx-auto mb-4">
-                <Sparkles className="w-10 h-10 text-sage-600" />
+                <Users className="w-10 h-10 text-sage-600" />
               </div>
-              <h3 className="text-lg font-semibold text-slate-700">Meet Sage</h3>
-              <p className="text-slate-500 mt-2 max-w-xs mx-auto">
-                Your AI companion is here to listen, support, and help you navigate student life.
+              <h3 className="text-lg font-semibold text-slate-700">Connect Anonymously</h3>
+              <p className="text-slate-500 mt-2 max-w-sm mx-auto">
+                Chat with other students in a safe, anonymous space. Share, listen, and support each other.
               </p>
             </motion.div>
           )}
@@ -239,64 +280,95 @@ export default function Chat() {
           <ArrowLeft className="w-5 h-5" />
         </Button>
         <div className="w-9 h-9 rounded-full bg-gradient-to-br from-sage-400 to-sage-600 flex items-center justify-center">
-          <Sparkles className="w-4 h-4 text-white" />
+          <Users className="w-4 h-4 text-white" />
         </div>
         <div className="flex-1">
-          <h2 className="font-semibold text-slate-800">Sage</h2>
-          <p className="text-xs text-sage-600">AI Companion</p>
+          <h2 className="font-semibold text-slate-800">{getOtherUserAlias()}</h2>
+          <p className="text-xs text-sage-600">
+            {isWaiting ? 'Waiting for peer...' : 'Anonymous student'}
+          </p>
         </div>
+        {!isWaiting && (
+          <Button
+            variant="ghost"
+            size="sm"
+            onClick={() => endSessionMutation.mutate(currentSession.id)}
+            className="text-slate-500 hover:text-red-600"
+          >
+            <LogOut className="w-4 h-4" />
+          </Button>
+        )}
       </div>
 
       {/* Messages */}
       <ScrollArea className="flex-1 px-4 py-4" ref={scrollRef}>
         <div className="space-y-4 max-w-2xl mx-auto pb-4">
-          {messages.length === 0 && (
+          {isWaiting ? (
+            <motion.div
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              className="text-center py-12"
+            >
+              <Loader2 className="w-12 h-12 text-sage-600 animate-spin mx-auto mb-4" />
+              <h3 className="text-lg font-semibold text-slate-700">Finding a peer...</h3>
+              <p className="text-slate-500 mt-2 max-w-sm mx-auto">
+                We're connecting you with another student. This may take a moment.
+              </p>
+            </motion.div>
+          ) : messages.length === 0 ? (
             <motion.div
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
               className="text-center py-12"
             >
               <div className="w-16 h-16 bg-gradient-to-br from-sage-100 to-sage-200 rounded-full flex items-center justify-center mx-auto mb-4">
-                <Sparkles className="w-8 h-8 text-sage-600" />
+                <Users className="w-8 h-8 text-sage-600" />
               </div>
-              <h3 className="text-lg font-semibold text-slate-700">Hi there! 👋</h3>
+              <h3 className="text-lg font-semibold text-slate-700">Connected! 👋</h3>
               <p className="text-slate-500 mt-2 max-w-sm mx-auto">
-                I'm Sage, your AI companion. I'm here to listen and support you. What's on your mind today?
+                You're now chatting with {getOtherUserAlias()}. All chats are anonymous. Be kind and supportive.
               </p>
             </motion.div>
+          ) : (
+            <AnimatePresence>
+              {messages.map((message, index) => {
+                const isOwnMessage = message.sender_email === user?.email;
+                return (
+                  <ChatBubble 
+                    key={index} 
+                    message={{
+                      role: isOwnMessage ? 'user' : 'assistant',
+                      content: message.content
+                    }} 
+                  />
+                );
+              })}
+            </AnimatePresence>
           )}
-
-          <AnimatePresence>
-            {messages.map((message, index) => (
-              <ChatBubble key={index} message={message} />
-            ))}
-            {isTyping && (
-              <ChatBubble message={{ role: 'assistant' }} isTyping />
-            )}
-          </AnimatePresence>
         </div>
       </ScrollArea>
 
       {/* Input */}
-      <div className="bg-white/80 backdrop-blur border-t border-slate-100 p-4">
-        <div className="max-w-2xl mx-auto flex gap-2">
-          <Input
-            value={inputValue}
-            onChange={(e) => setInputValue(e.target.value)}
-            onKeyPress={handleKeyPress}
-            placeholder="Type your message..."
-            className="flex-1 rounded-full border-slate-200 focus:border-sage-400 bg-white"
-            disabled={isTyping}
-          />
-          <Button
-            onClick={sendMessage}
-            disabled={!inputValue.trim() || isTyping}
-            className="rounded-full w-11 h-11 bg-sage-600 hover:bg-sage-700"
-          >
-            <Send className="w-4 h-4" />
-          </Button>
+      {!isWaiting && (
+        <div className="bg-white/80 backdrop-blur border-t border-slate-100 p-4">
+          <div className="max-w-2xl mx-auto flex gap-2">
+            <Input
+              value={inputValue}
+              onChange={(e) => setInputValue(e.target.value)}
+              onKeyPress={handleKeyPress}
+              placeholder="Type your message..."
+              className="flex-1 rounded-full border-slate-200 focus:border-sage-400 bg-white"
+            />
+            <Button
+              onClick={sendMessage}
+              disabled={!inputValue.trim()}
+              className="rounded-full w-11 h-11 bg-sage-600 hover:bg-sage-700"
+            >
+              <Send className="w-4 h-4" />
+            </Button>
+          </div>
         </div>
-      </div>
+      )}
     </div>
   );
 }

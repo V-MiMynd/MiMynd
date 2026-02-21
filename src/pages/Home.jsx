@@ -49,8 +49,8 @@ export default function Home() {
 
   const quickActions = [
     { 
-      title: 'Talk to Sage', 
-      description: 'Chat with your AI companion',
+      title: 'Peer Chat', 
+      description: 'Talk with other students',
       icon: MessageCircle,
       href: createPageUrl('Chat'),
       color: 'from-sage-500 to-sage-600'
