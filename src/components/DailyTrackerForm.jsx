@@ -1,0 +1,268 @@
+import React, { useState } from 'react';
+import { motion } from 'framer-motion';
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Textarea } from "@/components/ui/textarea";
+import { Label } from "@/components/ui/label";
+import { Badge } from "@/components/ui/badge";
+import { Slider } from "@/components/ui/slider";
+import { X, Plus, Trash2, Save } from 'lucide-react';
+import { base44 } from '@/api/base44Client';
+import { useMutation, useQueryClient } from '@tanstack/react-query';
+
+const socialEnergyLevels = [
+  { value: 'very_low', label: 'Very Low', color: 'bg-red-100 text-red-700' },
+  { value: 'low', label: 'Low', color: 'bg-orange-100 text-orange-700' },
+  { value: 'moderate', label: 'Moderate', color: 'bg-yellow-100 text-yellow-700' },
+  { value: 'high', label: 'High', color: 'bg-green-100 text-green-700' },
+  { value: 'very_high', label: 'Very High', color: 'bg-emerald-100 text-emerald-700' },
+];
+
+const commonSymptoms = [
+  'Headache', 'Fatigue', 'Anxiety', 'Stomach ache', 'Muscle tension',
+  'Insomnia', 'Racing heart', 'Nausea', 'Dizziness'
+];
+
+export default function DailyTrackerForm({ onClose, existingEntry }) {
+  const today = new Date().toISOString().split('T')[0];
+  const queryClient = useQueryClient();
+
+  const [formData, setFormData] = useState({
+    date: existingEntry?.date || today,
+    mood_score: existingEntry?.mood_score || 5,
+    sleep_hours: existingEntry?.sleep_hours || 7,
+    study_hours: existingEntry?.study_hours || 0,
+    deadlines: existingEntry?.deadlines || [],
+    social_energy: existingEntry?.social_energy || 'moderate',
+    physical_symptoms: existingEntry?.physical_symptoms || [],
+    pressure_score: existingEntry?.pressure_score || 5,
+    notes: existingEntry?.notes || '',
+  });
+
+  const [newDeadline, setNewDeadline] = useState('');
+
+  const saveMutation = useMutation({
+    mutationFn: (data) => {
+      if (existingEntry) {
+        return base44.entities.DailyTracker.update(existingEntry.id, data);
+      }
+      return base44.entities.DailyTracker.create(data);
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['dailyTrackers'] });
+      onClose();
+    },
+  });
+
+  const handleSubmit = (e) => {
+    e.preventDefault();
+    saveMutation.mutate(formData);
+  };
+
+  const addDeadline = () => {
+    if (newDeadline.trim()) {
+      setFormData(prev => ({
+        ...prev,
+        deadlines: [...prev.deadlines, newDeadline.trim()]
+      }));
+      setNewDeadline('');
+    }
+  };
+
+  const removeDeadline = (index) => {
+    setFormData(prev => ({
+      ...prev,
+      deadlines: prev.deadlines.filter((_, i) => i !== index)
+    }));
+  };
+
+  const toggleSymptom = (symptom) => {
+    setFormData(prev => ({
+      ...prev,
+      physical_symptoms: prev.physical_symptoms.includes(symptom)
+        ? prev.physical_symptoms.filter(s => s !== symptom)
+        : [...prev.physical_symptoms, symptom]
+    }));
+  };
+
+  return (
+    <Card className="bg-white border-0 shadow-xl max-h-[80vh] overflow-y-auto">
+      <CardHeader className="border-b sticky top-0 bg-white z-10">
+        <div className="flex items-center justify-between">
+          <CardTitle className="text-lg">Daily Tracker</CardTitle>
+          <Button variant="ghost" size="icon" onClick={onClose}>
+            <X className="w-5 h-5" />
+          </Button>
+        </div>
+      </CardHeader>
+      <CardContent className="p-6">
+        <form onSubmit={handleSubmit} className="space-y-6">
+          {/* Mood Score */}
+          <div>
+            <Label className="text-sm font-semibold mb-3 block">
+              Mood Score: {formData.mood_score}/10
+            </Label>
+            <Slider
+              value={[formData.mood_score]}
+              onValueChange={([value]) => setFormData(prev => ({ ...prev, mood_score: value }))}
+              min={1}
+              max={10}
+              step={1}
+              className="mb-2"
+            />
+            <div className="flex justify-between text-xs text-slate-400">
+              <span>😢 Very Low</span>
+              <span>😊 Very High</span>
+            </div>
+          </div>
+
+          {/* Sleep & Study Hours */}
+          <div className="grid grid-cols-2 gap-4">
+            <div>
+              <Label className="text-sm font-semibold">Sleep Hours</Label>
+              <Input
+                type="number"
+                step="0.5"
+                min="0"
+                max="24"
+                value={formData.sleep_hours}
+                onChange={(e) => setFormData(prev => ({ ...prev, sleep_hours: parseFloat(e.target.value) }))}
+                className="mt-1"
+              />
+            </div>
+            <div>
+              <Label className="text-sm font-semibold">Study Hours</Label>
+              <Input
+                type="number"
+                step="0.5"
+                min="0"
+                max="24"
+                value={formData.study_hours}
+                onChange={(e) => setFormData(prev => ({ ...prev, study_hours: parseFloat(e.target.value) }))}
+                className="mt-1"
+              />
+            </div>
+          </div>
+
+          {/* Deadlines */}
+          <div>
+            <Label className="text-sm font-semibold mb-2 block">Deadlines This Week</Label>
+            <div className="flex gap-2 mb-2">
+              <Input
+                value={newDeadline}
+                onChange={(e) => setNewDeadline(e.target.value)}
+                placeholder="Add a deadline..."
+                onKeyPress={(e) => e.key === 'Enter' && (e.preventDefault(), addDeadline())}
+              />
+              <Button type="button" size="icon" onClick={addDeadline}>
+                <Plus className="w-4 h-4" />
+              </Button>
+            </div>
+            <div className="space-y-2">
+              {formData.deadlines.map((deadline, index) => (
+                <div key={index} className="flex items-center justify-between bg-slate-50 rounded-lg p-2">
+                  <span className="text-sm">{deadline}</span>
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    size="icon"
+                    onClick={() => removeDeadline(index)}
+                    className="h-6 w-6"
+                  >
+                    <Trash2 className="w-3 h-3 text-red-500" />
+                  </Button>
+                </div>
+              ))}
+            </div>
+          </div>
+
+          {/* Social Energy */}
+          <div>
+            <Label className="text-sm font-semibold mb-2 block">Social Energy</Label>
+            <div className="flex gap-2 flex-wrap">
+              {socialEnergyLevels.map((level) => (
+                <Button
+                  key={level.value}
+                  type="button"
+                  variant={formData.social_energy === level.value ? "default" : "outline"}
+                  size="sm"
+                  onClick={() => setFormData(prev => ({ ...prev, social_energy: level.value }))}
+                  className={formData.social_energy === level.value ? level.color : ''}
+                >
+                  {level.label}
+                </Button>
+              ))}
+            </div>
+          </div>
+
+          {/* Physical Symptoms */}
+          <div>
+            <Label className="text-sm font-semibold mb-2 block">Physical Symptoms</Label>
+            <div className="flex gap-2 flex-wrap">
+              {commonSymptoms.map((symptom) => (
+                <Badge
+                  key={symptom}
+                  variant={formData.physical_symptoms.includes(symptom) ? "default" : "outline"}
+                  className={`cursor-pointer ${
+                    formData.physical_symptoms.includes(symptom)
+                      ? 'bg-red-100 text-red-700 hover:bg-red-200'
+                      : 'hover:bg-slate-100'
+                  }`}
+                  onClick={() => toggleSymptom(symptom)}
+                >
+                  {symptom}
+                </Badge>
+              ))}
+            </div>
+          </div>
+
+          {/* Pressure Score */}
+          <div>
+            <Label className="text-sm font-semibold mb-3 block">
+              Pressure Level: {formData.pressure_score}/10
+            </Label>
+            <Slider
+              value={[formData.pressure_score]}
+              onValueChange={([value]) => setFormData(prev => ({ ...prev, pressure_score: value }))}
+              min={1}
+              max={10}
+              step={1}
+              className="mb-2"
+            />
+            <div className="flex justify-between text-xs text-slate-400">
+              <span>😌 Relaxed</span>
+              <span>😰 Very Stressed</span>
+            </div>
+          </div>
+
+          {/* Notes (More section) */}
+          <div>
+            <Label className="text-sm font-semibold mb-2 block">Additional Notes</Label>
+            <Textarea
+              value={formData.notes}
+              onChange={(e) => setFormData(prev => ({ ...prev, notes: e.target.value }))}
+              placeholder="Anything else you want to track today..."
+              className="min-h-[100px]"
+            />
+          </div>
+
+          {/* Submit */}
+          <div className="flex gap-2 pt-4">
+            <Button type="button" variant="outline" onClick={onClose} className="flex-1">
+              Cancel
+            </Button>
+            <Button
+              type="submit"
+              disabled={saveMutation.isPending}
+              className="flex-1 bg-amber-600 hover:bg-amber-700"
+            >
+              <Save className="w-4 h-4 mr-2" />
+              {saveMutation.isPending ? 'Saving...' : 'Save Entry'}
+            </Button>
+          </div>
+        </form>
+      </CardContent>
+    </Card>
+  );
+}
