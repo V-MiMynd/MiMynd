@@ -2,19 +2,17 @@ import React from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { createPageUrl } from '@/utils';
 import { motion } from 'framer-motion';
-import { Home, MessageCircle, BookOpen, TrendingUp, Heart } from 'lucide-react';
+import { Phone, MessageCircle, BookOpen, Heart } from 'lucide-react';
 
 const navItems = [
-  { name: 'Home', icon: Home, page: 'Home' },
-  { name: 'Chat', icon: MessageCircle, page: 'Chat' },
-  { name: 'Journal', icon: BookOpen, page: 'Journal' },
-  { name: 'Moods', icon: TrendingUp, page: 'MoodTracker' },
-  { name: 'Resources', icon: Heart, page: 'Resources' },
+  { name: 'Studies', icon: BookOpen, page: 'Studies' },
+  { name: 'Call', icon: Phone, page: 'CallTherapist' },
+  { name: 'Text', icon: MessageCircle, page: 'TextTherapist' },
+  { name: 'Feelings', icon: Heart, page: 'Feelings' },
 ];
 
 export default function Layout({ children, currentPageName }) {
-  // Hide nav on Chat page when in conversation
-  const hideNav = currentPageName === 'Chat';
+  const hideNav = false;
 
   return (
     <div className="min-h-screen">
