@@ -5,12 +5,12 @@ import { createPageUrl } from '@/utils';
 import { Card, CardContent } from "@/components/ui/card";
 import {
   BookOpen,
-  Phone,
   MessageSquare,
   Heart,
   Brain,
   TrendingUp,
-  Sparkles } from
+  Sparkles,
+  Phone } from
 'lucide-react';
 
 const quickActions = [
@@ -39,15 +39,7 @@ const quickActions = [
   gradient: "from-purple-50 to-violet-50"
 },
 {
-  title: "Call a Therapist",
-  description: "Professional phone support",
-  icon: Phone,
-  page: "CallTherapist",
-  color: "from-emerald-400 to-emerald-500",
-  gradient: "from-emerald-50 to-teal-50"
-},
-{
-  title: "Text Support",
+  title: "Text a Therapist",
   description: "Message therapists & volunteers",
   icon: MessageSquare,
   page: "TextTherapist",
