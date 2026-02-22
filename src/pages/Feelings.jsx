@@ -21,6 +21,9 @@ import QuickMoodCheckin from '@/components/QuickMoodCheckin';
 import MoodChart from '@/components/MoodChart';
 import { moods } from '@/components/MoodSelector';
 import DailyTrackerForm from '@/components/DailyTrackerForm';
+import BurnoutAnalysis from '@/components/BurnoutAnalysis';
+import PatternDetection from '@/components/PatternDetection';
+import PersonalizedCoping from '@/components/PersonalizedCoping';
 
 const moodEmojis = {
   'great': '😊',
@@ -162,10 +165,12 @@ export default function Feelings() {
 
         {/* Tabs */}
         <Tabs value={activeTab} onValueChange={setActiveTab} className="mb-6">
-          <TabsList className="grid w-full grid-cols-3 mb-6">
-            <TabsTrigger value="tracker">Tracker</TabsTrigger>
-            <TabsTrigger value="mood">Mood</TabsTrigger>
-            <TabsTrigger value="journal">Journal</TabsTrigger>
+          <TabsList className="grid w-full grid-cols-5 mb-6">
+            <TabsTrigger value="tracker" className="text-xs">Tracker</TabsTrigger>
+            <TabsTrigger value="analytics" className="text-xs">Analytics</TabsTrigger>
+            <TabsTrigger value="personalized" className="text-xs">For You</TabsTrigger>
+            <TabsTrigger value="mood" className="text-xs">Mood</TabsTrigger>
+            <TabsTrigger value="journal" className="text-xs">Journal</TabsTrigger>
           </TabsList>
 
           <TabsContent value="tracker" className="space-y-4">
@@ -240,6 +245,15 @@ export default function Feelings() {
                 <p className="text-slate-500 mt-2">Start tracking your daily wellness</p>
               </div>
             )}
+          </TabsContent>
+
+          <TabsContent value="analytics" className="space-y-6">
+            <BurnoutAnalysis trackers={dailyTrackers} />
+            <PatternDetection trackers={dailyTrackers} />
+          </TabsContent>
+
+          <TabsContent value="personalized" className="space-y-4">
+            <PersonalizedCoping todayTracker={todayTracker} />
           </TabsContent>
 
           <TabsContent value="mood" className="space-y-6">

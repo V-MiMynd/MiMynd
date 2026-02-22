@@ -2,10 +2,11 @@ import React from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { createPageUrl } from '@/utils';
 import { motion } from 'framer-motion';
-import { Phone, MessageCircle, BookOpen, Heart } from 'lucide-react';
+import { Phone, MessageCircle, BookOpen, Heart, Brain } from 'lucide-react';
 
 const navItems = [
   { name: 'Studies', icon: BookOpen, page: 'Studies' },
+  { name: 'Coping', icon: Brain, page: 'CopingMechanisms' },
   { name: 'Call', icon: Phone, page: 'CallTherapist' },
   { name: 'Text', icon: MessageCircle, page: 'TextTherapist' },
   { name: 'Feelings', icon: Heart, page: 'Feelings' },
