@@ -52,6 +52,7 @@ import Feelings from './pages/Feelings';
 import Studies from './pages/Studies';
 import TextTherapist from './pages/TextTherapist';
 import CopingMechanisms from './pages/CopingMechanisms';
+import Home from './pages/Home';
 import __Layout from './Layout.jsx';
 
 
@@ -61,6 +62,7 @@ export const PAGES = {
     "Studies": Studies,
     "TextTherapist": TextTherapist,
     "CopingMechanisms": CopingMechanisms,
+    "Home": Home,
 }
 
 export const pagesConfig = {

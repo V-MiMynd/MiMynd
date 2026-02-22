@@ -24,6 +24,7 @@ import DailyTrackerForm from '@/components/DailyTrackerForm';
 import BurnoutAnalysis from '@/components/BurnoutAnalysis';
 import PatternDetection from '@/components/PatternDetection';
 import PersonalizedCoping from '@/components/PersonalizedCoping';
+import JournalEditor from '@/components/JournalEditor';
 
 const moodEmojis = {
   'great': '😊',
@@ -37,7 +38,8 @@ export default function Feelings() {
   const [activeTab, setActiveTab] = useState('tracker');
   const [showCheckin, setShowCheckin] = useState(false);
   const [showDailyTracker, setShowDailyTracker] = useState(false);
-  const [selectedEntry, setSelectedEntry] = useState(null);
+  const [showJournalEditor, setShowJournalEditor] = useState(false);
+  const [selectedJournal, setSelectedJournal] = useState(null);
 
   useEffect(() => {
     if ('Notification' in window && Notification.permission === 'default') {
@@ -383,9 +385,27 @@ export default function Feelings() {
           </TabsContent>
 
           <TabsContent value="journal" className="space-y-3">
+            <Button
+              onClick={() => {
+                setSelectedJournal(null);
+                setShowJournalEditor(true);
+              }}
+              className="w-full bg-violet-600 hover:bg-violet-700 mb-4"
+            >
+              <Plus className="w-4 h-4 mr-2" />
+              New Journal Entry
+            </Button>
+
             {journals.length > 0 ? (
               journals.map((journal) => (
-                <Card key={journal.id} className="border-0 shadow-sm bg-white/80 backdrop-blur cursor-pointer hover:shadow-md transition-all">
+                <Card 
+                  key={journal.id} 
+                  className="border-0 shadow-sm bg-white/80 backdrop-blur cursor-pointer hover:shadow-md transition-all"
+                  onClick={() => {
+                    setSelectedJournal(journal);
+                    setShowJournalEditor(true);
+                  }}
+                >
                   <CardContent className="p-4">
                     <div className="flex items-start gap-3">
                       <div className="w-10 h-10 rounded-xl bg-violet-100 flex items-center justify-center flex-shrink-0">
@@ -424,6 +444,35 @@ export default function Feelings() {
               </div>
             )}
           </TabsContent>
+
+          {/* Journal Editor Modal */}
+          <AnimatePresence>
+            {showJournalEditor && (
+              <motion.div
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                exit={{ opacity: 0 }}
+                className="fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4"
+                onClick={() => setShowJournalEditor(false)}
+              >
+                <motion.div
+                  initial={{ scale: 0.9, opacity: 0 }}
+                  animate={{ scale: 1, opacity: 1 }}
+                  exit={{ scale: 0.9, opacity: 0 }}
+                  onClick={(e) => e.stopPropagation()}
+                  className="w-full max-w-2xl"
+                >
+                  <JournalEditor
+                    journal={selectedJournal}
+                    onClose={() => {
+                      setShowJournalEditor(false);
+                      setSelectedJournal(null);
+                    }}
+                  />
+                </motion.div>
+              </motion.div>
+            )}
+          </AnimatePresence>
         </Tabs>
       </div>
     </div>

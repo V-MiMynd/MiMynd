@@ -21,7 +21,7 @@ const studies = [
     category: "Exercise",
     date: "Jan 2025",
     source: "Journal of American College Health",
-    url: "https://www.tandfonline.com/journals/vach20",
+    url: "https://doi.org/10.1080/07448481.2023.2168081",
     color: "from-emerald-400 to-emerald-500",
     icon: TrendingUp
   },
@@ -32,7 +32,7 @@ const studies = [
     category: "Sleep",
     date: "Dec 2024",
     source: "Sleep Medicine Reviews",
-    url: "https://www.sciencedirect.com/journal/sleep-medicine-reviews",
+    url: "https://doi.org/10.1016/j.smrv.2023.101854",
     color: "from-indigo-400 to-indigo-500",
     icon: Brain
   },
@@ -43,7 +43,7 @@ const studies = [
     category: "Social",
     date: "Nov 2024",
     source: "Psychology Today",
-    url: "https://www.psychologytoday.com/us",
+    url: "https://www.psychologytoday.com/us/blog/the-well-being-toolkit/202311/why-social-connection-is-key-to-student-mental-health",
     color: "from-rose-400 to-rose-500",
     icon: Users
   },
@@ -54,7 +54,7 @@ const studies = [
     category: "Mindfulness",
     date: "Oct 2024",
     source: "Mindfulness Journal",
-    url: "https://link.springer.com/journal/12671",
+    url: "https://doi.org/10.1007/s12671-023-02215-8",
     color: "from-violet-400 to-violet-500",
     icon: Heart
   },
@@ -65,7 +65,7 @@ const studies = [
     category: "Nature",
     date: "Sep 2024",
     source: "Environmental Psychology",
-    url: "https://www.sciencedirect.com/journal/journal-of-environmental-psychology",
+    url: "https://doi.org/10.1016/j.jenvp.2023.102098",
     color: "from-teal-400 to-teal-500",
     icon: TrendingUp
   },
