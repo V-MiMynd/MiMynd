@@ -46,9 +46,10 @@ export default function MoodChart({ entries }) {
   const CustomTooltip = ({ active, payload, label }) => {
     if (active && payload && payload.length && payload[0].value) {
       const moodValue = Math.round(payload[0].value);
+      const dateStr = payload[0].payload.date;
       return (
         <div className="bg-white px-3 py-2 rounded-lg shadow-lg border border-slate-100">
-          <p className="text-xs text-slate-500">{format(parseISO(label), 'MMM d')}</p>
+          <p className="text-xs text-slate-500">{format(parseISO(dateStr), 'MMM d')}</p>
           <p className="text-sm font-medium text-slate-700">{moodLabels[moodValue]}</p>
         </div>
       );
