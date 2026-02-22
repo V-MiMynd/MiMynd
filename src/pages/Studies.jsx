@@ -21,6 +21,7 @@ const studies = [
     category: "Exercise",
     date: "Jan 2025",
     source: "Journal of American College Health",
+    url: "https://www.tandfonline.com/journals/vach20",
     color: "from-emerald-400 to-emerald-500",
     icon: TrendingUp
   },
@@ -31,6 +32,7 @@ const studies = [
     category: "Sleep",
     date: "Dec 2024",
     source: "Sleep Medicine Reviews",
+    url: "https://www.sciencedirect.com/journal/sleep-medicine-reviews",
     color: "from-indigo-400 to-indigo-500",
     icon: Brain
   },
@@ -41,6 +43,7 @@ const studies = [
     category: "Social",
     date: "Nov 2024",
     source: "Psychology Today",
+    url: "https://www.psychologytoday.com/us",
     color: "from-rose-400 to-rose-500",
     icon: Users
   },
@@ -51,6 +54,7 @@ const studies = [
     category: "Mindfulness",
     date: "Oct 2024",
     source: "Mindfulness Journal",
+    url: "https://link.springer.com/journal/12671",
     color: "from-violet-400 to-violet-500",
     icon: Heart
   },
@@ -61,6 +65,7 @@ const studies = [
     category: "Nature",
     date: "Sep 2024",
     source: "Environmental Psychology",
+    url: "https://www.sciencedirect.com/journal/journal-of-environmental-psychology",
     color: "from-teal-400 to-teal-500",
     icon: TrendingUp
   },
@@ -119,32 +124,40 @@ export default function Studies() {
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: 0.2 + index * 0.05 }}
             >
-              <Card className="border-0 shadow-md hover:shadow-lg transition-all bg-white/80 backdrop-blur">
-                <CardContent className="p-5">
-                  <div className="flex items-start gap-3">
-                    <div className={`w-10 h-10 rounded-xl bg-gradient-to-br ${study.color} flex items-center justify-center flex-shrink-0`}>
-                      <study.icon className="w-5 h-5 text-white" />
-                    </div>
-                    <div className="flex-1 min-w-0">
-                      <h3 className="font-semibold text-slate-800 mb-2">{study.title}</h3>
-                      <p className="text-sm text-slate-600 leading-relaxed mb-3">
-                        {study.summary}
-                      </p>
-                      <div className="flex items-center gap-2 flex-wrap">
-                        <Badge variant="secondary" className="bg-blue-50 text-blue-700 text-xs">
-                          {study.category}
-                        </Badge>
-                        <span className="text-xs text-slate-400 flex items-center gap-1">
-                          <Calendar className="w-3 h-3" />
-                          {study.date}
-                        </span>
-                        <span className="text-xs text-slate-400">•</span>
-                        <span className="text-xs text-slate-400">{study.source}</span>
+              <a 
+                href={study.url} 
+                target="_blank" 
+                rel="noopener noreferrer"
+                className="block"
+              >
+                <Card className="border-0 shadow-md hover:shadow-lg transition-all bg-white/80 backdrop-blur cursor-pointer">
+                  <CardContent className="p-5">
+                    <div className="flex items-start gap-3">
+                      <div className={`w-10 h-10 rounded-xl bg-gradient-to-br ${study.color} flex items-center justify-center flex-shrink-0`}>
+                        <study.icon className="w-5 h-5 text-white" />
+                      </div>
+                      <div className="flex-1 min-w-0">
+                        <h3 className="font-semibold text-slate-800 mb-2 group-hover:text-blue-600 transition-colors">{study.title}</h3>
+                        <p className="text-sm text-slate-600 leading-relaxed mb-3">
+                          {study.summary}
+                        </p>
+                        <div className="flex items-center gap-2 flex-wrap">
+                          <Badge variant="secondary" className="bg-blue-50 text-blue-700 text-xs">
+                            {study.category}
+                          </Badge>
+                          <span className="text-xs text-slate-400 flex items-center gap-1">
+                            <Calendar className="w-3 h-3" />
+                            {study.date}
+                          </span>
+                          <span className="text-xs text-slate-400">•</span>
+                          <span className="text-xs text-slate-400">{study.source}</span>
+                          <ExternalLink className="w-3 h-3 text-blue-500 ml-auto" />
+                        </div>
                       </div>
                     </div>
-                  </div>
-                </CardContent>
-              </Card>
+                  </CardContent>
+                </Card>
+              </a>
             </motion.div>
           ))}
         </div>
