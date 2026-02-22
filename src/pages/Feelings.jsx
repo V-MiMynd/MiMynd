@@ -6,16 +6,16 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
 import { Badge } from "@/components/ui/badge";
-import { 
-  TrendingUp, 
-  BookOpen, 
+import {
+  TrendingUp,
+  BookOpen,
   Plus,
   Calendar,
   Activity,
   ChevronRight,
   ClipboardList,
-  Bell
-} from 'lucide-react';
+  Bell } from
+'lucide-react';
 import { format, subDays, parseISO, isSameDay, startOfWeek, endOfWeek, eachDayOfInterval } from 'date-fns';
 import QuickMoodCheckin from '@/components/QuickMoodCheckin';
 import MoodChart from '@/components/MoodChart';
@@ -31,7 +31,7 @@ const moodEmojis = {
   'good': '🙂',
   'okay': '😐',
   'low': '😔',
-  'struggling': '😢',
+  'struggling': '😢'
 };
 
 export default function Feelings() {
@@ -49,30 +49,30 @@ export default function Feelings() {
 
   const { data: moodEntries = [] } = useQuery({
     queryKey: ['moodEntries'],
-    queryFn: () => base44.entities.MoodEntry.list('-created_date', 100),
+    queryFn: () => base44.entities.MoodEntry.list('-created_date', 100)
   });
 
   const { data: journals = [] } = useQuery({
     queryKey: ['journalEntries'],
-    queryFn: () => base44.entities.JournalEntry.list('-created_date', 50),
+    queryFn: () => base44.entities.JournalEntry.list('-created_date', 50)
   });
 
   const { data: dailyTrackers = [] } = useQuery({
     queryKey: ['dailyTrackers'],
-    queryFn: () => base44.entities.DailyTracker.list('-date', 30),
+    queryFn: () => base44.entities.DailyTracker.list('-date', 30)
   });
 
-  const todayTracker = dailyTrackers.find(t => t.date === new Date().toISOString().split('T')[0]);
+  const todayTracker = dailyTrackers.find((t) => t.date === new Date().toISOString().split('T')[0]);
 
-  const weekEntries = moodEntries.filter(e => 
-    new Date(e.created_date) > subDays(new Date(), 7)
+  const weekEntries = moodEntries.filter((e) =>
+  new Date(e.created_date) > subDays(new Date(), 7)
   );
 
-  const getMoodCount = (moodType) => weekEntries.filter(e => e.mood === moodType).length;
+  const getMoodCount = (moodType) => weekEntries.filter((e) => e.mood === moodType).length;
 
   const mostCommonMood = () => {
     const counts = {};
-    weekEntries.forEach(e => {
+    weekEntries.forEach((e) => {
       counts[e.mood] = (counts[e.mood] || 0) + 1;
     });
     const sorted = Object.entries(counts).sort((a, b) => b[1] - a[1]);
@@ -85,8 +85,8 @@ export default function Feelings() {
   const weekDays = eachDayOfInterval({ start: weekStart, end: weekEnd });
 
   const getMoodForDay = (date) => {
-    const dayEntries = moodEntries.filter(e => 
-      isSameDay(parseISO(e.created_date), date)
+    const dayEntries = moodEntries.filter((e) =>
+    isSameDay(parseISO(e.created_date), date)
     );
     return dayEntries[dayEntries.length - 1]?.mood;
   };
@@ -98,8 +98,8 @@ export default function Feelings() {
         <motion.div
           initial={{ opacity: 0, y: -20 }}
           animate={{ opacity: 1, y: 0 }}
-          className="mb-6"
-        >
+          className="mb-6">
+
           <h1 className="text-2xl font-bold text-slate-800">My Feelings</h1>
           <p className="text-slate-500 mt-1">Track your emotional journey</p>
         </motion.div>
@@ -109,16 +109,16 @@ export default function Feelings() {
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ delay: 0.1 }}
-          className="mb-6"
-        >
-          <Card 
+          className="mb-6">
+
+          <Card
             className={`border-0 cursor-pointer transition-all ${
-              todayTracker 
-                ? 'bg-gradient-to-r from-emerald-50 to-teal-50 hover:shadow-md' 
-                : 'bg-gradient-to-r from-amber-500 to-amber-600 hover:shadow-lg'
-            }`}
-            onClick={() => setShowDailyTracker(true)}
-          >
+            todayTracker ?
+            'bg-gradient-to-r from-emerald-50 to-teal-50 hover:shadow-md' :
+            'bg-gradient-to-r from-amber-500 to-amber-600 hover:shadow-lg'}`
+            }
+            onClick={() => setShowDailyTracker(true)}>
+
             <CardContent className="p-5">
               <div className="flex items-center justify-between">
                 <div className={todayTracker ? 'text-emerald-900' : 'text-white'}>
@@ -141,28 +141,28 @@ export default function Feelings() {
 
         {/* Daily Tracker Modal */}
         <AnimatePresence>
-          {showDailyTracker && (
-            <motion.div
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              exit={{ opacity: 0 }}
-              className="fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4"
-              onClick={() => setShowDailyTracker(false)}
-            >
+          {showDailyTracker &&
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            className="fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4"
+            onClick={() => setShowDailyTracker(false)}>
+
               <motion.div
-                initial={{ scale: 0.9, opacity: 0 }}
-                animate={{ scale: 1, opacity: 1 }}
-                exit={{ scale: 0.9, opacity: 0 }}
-                onClick={(e) => e.stopPropagation()}
-                className="w-full max-w-lg"
-              >
-                <DailyTrackerForm 
-                  onClose={() => setShowDailyTracker(false)} 
-                  existingEntry={todayTracker}
-                />
+              initial={{ scale: 0.9, opacity: 0 }}
+              animate={{ scale: 1, opacity: 1 }}
+              exit={{ scale: 0.9, opacity: 0 }}
+              onClick={(e) => e.stopPropagation()}
+              className="w-full max-w-lg">
+
+                <DailyTrackerForm
+                onClose={() => setShowDailyTracker(false)}
+                existingEntry={todayTracker} />
+
               </motion.div>
             </motion.div>
-          )}
+          }
         </AnimatePresence>
 
         {/* Tabs */}
@@ -176,77 +176,77 @@ export default function Feelings() {
           </TabsList>
 
           <TabsContent value="tracker" className="space-y-4">
-            {dailyTrackers.length > 0 ? (
-              dailyTrackers.slice(0, 7).map((tracker) => (
-                <Card key={tracker.id} className="border-0 shadow-sm bg-white/80 backdrop-blur">
-                  <CardContent className="p-4">
-                    <div className="flex items-start justify-between mb-3">
-                      <div>
-                        <p className="font-semibold text-slate-800">
-                          {format(parseISO(tracker.date), 'EEEE, MMM d')}
-                        </p>
-                        <p className="text-xs text-slate-400">
-                          {tracker.date === new Date().toISOString().split('T')[0] ? 'Today' : format(parseISO(tracker.date), 'yyyy')}
-                        </p>
-                      </div>
-                      <Badge className="bg-amber-100 text-amber-700">
-                        Mood: {tracker.mood_score}/10
-                      </Badge>
-                    </div>
-                    <div className="grid grid-cols-2 gap-2 text-sm">
-                      <div className="flex items-center gap-2 text-slate-600">
-                        <span className="text-xs">😴</span>
-                        <span>{tracker.sleep_hours}h sleep</span>
-                      </div>
-                      <div className="flex items-center gap-2 text-slate-600">
-                        <span className="text-xs">📚</span>
-                        <span>{tracker.study_hours}h study</span>
-                      </div>
-                      <div className="flex items-center gap-2 text-slate-600">
-                        <span className="text-xs">⚡</span>
-                        <span>{tracker.social_energy?.replace('_', ' ')}</span>
-                      </div>
-                      <div className="flex items-center gap-2 text-slate-600">
-                        <span className="text-xs">😰</span>
-                        <span>Pressure: {tracker.pressure_score}/10</span>
-                      </div>
-                    </div>
-                    {tracker.deadlines?.length > 0 && (
-                      <div className="mt-3 pt-3 border-t">
-                        <p className="text-xs font-medium text-slate-500 mb-1">Deadlines:</p>
-                        <div className="flex flex-wrap gap-1">
-                          {tracker.deadlines.slice(0, 2).map((deadline, i) => (
-                            <Badge key={i} variant="secondary" className="text-xs">
-                              {deadline}
-                            </Badge>
-                          ))}
-                          {tracker.deadlines.length > 2 && (
-                            <Badge variant="secondary" className="text-xs">
-                              +{tracker.deadlines.length - 2} more
-                            </Badge>
-                          )}
-                        </div>
-                      </div>
-                    )}
-                    {tracker.physical_symptoms?.length > 0 && (
-                      <div className="mt-2">
-                        <p className="text-xs text-red-600">
-                          Symptoms: {tracker.physical_symptoms.join(', ')}
-                        </p>
-                      </div>
-                    )}
-                  </CardContent>
+            {dailyTrackers.length > 0 ?
+            dailyTrackers.slice(0, 7).map((tracker) =>
+            <Card key={tracker.id} className="border-0 shadow-sm bg-white/80 backdrop-blur">
+                  
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
                 </Card>
-              ))
-            ) : (
-              <div className="text-center py-12">
+            ) :
+
+            <div className="text-center py-12">
                 <div className="w-20 h-20 bg-amber-100 rounded-full flex items-center justify-center mx-auto mb-4">
                   <ClipboardList className="w-10 h-10 text-amber-400" />
                 </div>
                 <h3 className="text-lg font-semibold text-slate-700">No tracker entries yet</h3>
                 <p className="text-slate-500 mt-2">Start tracking your daily wellness</p>
               </div>
-            )}
+            }
           </TabsContent>
 
           <TabsContent value="analytics" className="space-y-6">
@@ -262,8 +262,8 @@ export default function Feelings() {
             {/* Weekly Calendar */}
             <motion.div
               initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-            >
+              animate={{ opacity: 1, y: 0 }}>
+
               <Card className="border-0 shadow-md bg-white/80 backdrop-blur">
                 <CardHeader className="pb-2">
                   <CardTitle className="text-sm font-medium text-slate-600 flex items-center gap-2">
@@ -277,10 +277,10 @@ export default function Feelings() {
                       const mood = getMoodForDay(day);
                       const isToday = isSameDay(day, today);
                       return (
-                        <div 
-                          key={day.toString()} 
-                          className="flex flex-col items-center"
-                        >
+                        <div
+                          key={day.toString()}
+                          className="flex flex-col items-center">
+
                           <span className="text-xs text-slate-400 mb-1">
                             {format(day, 'EEE')}
                           </span>
@@ -289,12 +289,12 @@ export default function Feelings() {
                             ${isToday ? 'ring-2 ring-amber-400 ring-offset-2' : ''}
                             ${mood ? 'bg-slate-50' : 'bg-slate-100'}
                           `}>
-                            {mood ? moodEmojis[mood] : (
-                              <span className="text-xs text-slate-300">{format(day, 'd')}</span>
-                            )}
+                            {mood ? moodEmojis[mood] :
+                            <span className="text-xs text-slate-300">{format(day, 'd')}</span>
+                            }
                           </div>
-                        </div>
-                      );
+                        </div>);
+
                     })}
                   </div>
                 </CardContent>
@@ -302,11 +302,11 @@ export default function Feelings() {
             </motion.div>
 
             {/* Mood Chart */}
-            {moodEntries.length > 0 && (
-              <motion.div
-                initial={{ opacity: 0, y: 20 }}
-                animate={{ opacity: 1, y: 0 }}
-              >
+            {moodEntries.length > 0 &&
+            <motion.div
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}>
+
                 <Card className="border-0 shadow-md bg-white/80 backdrop-blur">
                   <CardHeader className="pb-2">
                     <CardTitle className="text-sm font-medium text-slate-600 flex items-center gap-2">
@@ -319,7 +319,7 @@ export default function Feelings() {
                   </CardContent>
                 </Card>
               </motion.div>
-            )}
+            }
 
             {/* Stats */}
             <div className="grid grid-cols-2 gap-4">
@@ -353,9 +353,9 @@ export default function Feelings() {
                 <div className="space-y-3">
                   {moods.map((mood) => {
                     const count = getMoodCount(mood.value);
-                    const percentage = weekEntries.length > 0 
-                      ? Math.round((count / weekEntries.length) * 100) 
-                      : 0;
+                    const percentage = weekEntries.length > 0 ?
+                    Math.round(count / weekEntries.length * 100) :
+                    0;
                     return (
                       <div key={mood.value} className="flex items-center gap-3">
                         <span className="text-lg">{mood.emoji}</span>
@@ -366,18 +366,18 @@ export default function Feelings() {
                               animate={{ width: `${percentage}%` }}
                               transition={{ duration: 0.5 }}
                               className={`h-full rounded-full ${
-                                mood.value === 'great' ? 'bg-emerald-400' :
-                                mood.value === 'good' ? 'bg-teal-400' :
-                                mood.value === 'okay' ? 'bg-amber-400' :
-                                mood.value === 'low' ? 'bg-slate-400' :
-                                'bg-purple-400'
-                              }`}
-                            />
+                              mood.value === 'great' ? 'bg-emerald-400' :
+                              mood.value === 'good' ? 'bg-teal-400' :
+                              mood.value === 'okay' ? 'bg-amber-400' :
+                              mood.value === 'low' ? 'bg-slate-400' :
+                              'bg-purple-400'}`
+                              } />
+
                           </div>
                         </div>
                         <span className="text-sm text-slate-500 w-8">{count}</span>
-                      </div>
-                    );
+                      </div>);
+
                   })}
                 </div>
               </CardContent>
@@ -390,91 +390,91 @@ export default function Feelings() {
                 setSelectedJournal(null);
                 setShowJournalEditor(true);
               }}
-              className="w-full bg-violet-600 hover:bg-violet-700 mb-4"
-            >
+              className="w-full bg-violet-600 hover:bg-violet-700 mb-4">
+
               <Plus className="w-4 h-4 mr-2" />
               New Journal Entry
             </Button>
 
-            {journals.length > 0 ? (
-              journals.map((journal) => (
-                <Card 
-                  key={journal.id} 
-                  className="border-0 shadow-sm bg-white/80 backdrop-blur cursor-pointer hover:shadow-md transition-all"
-                  onClick={() => {
-                    setSelectedJournal(journal);
-                    setShowJournalEditor(true);
-                  }}
-                >
-                  <CardContent className="p-4">
-                    <div className="flex items-start gap-3">
-                      <div className="w-10 h-10 rounded-xl bg-violet-100 flex items-center justify-center flex-shrink-0">
-                        <BookOpen className="w-5 h-5 text-violet-600" />
-                      </div>
-                      <div className="flex-1 min-w-0">
-                        {journal.title && (
-                          <h3 className="font-semibold text-slate-800 truncate">{journal.title}</h3>
-                        )}
-                        <p className="text-sm text-slate-500 line-clamp-2 mt-0.5">
-                          {journal.content}
-                        </p>
-                        <div className="flex items-center gap-2 mt-2">
-                          <span className="text-xs text-slate-400">
-                            {format(new Date(journal.created_date), 'MMM d, yyyy')}
-                          </span>
-                          {journal.tags?.slice(0, 2).map(tag => (
-                            <Badge key={tag} variant="secondary" className="text-xs bg-violet-50 text-violet-600">
-                              {tag}
-                            </Badge>
-                          ))}
-                        </div>
-                      </div>
-                      <ChevronRight className="w-5 h-5 text-slate-300 flex-shrink-0" />
-                    </div>
-                  </CardContent>
+            {journals.length > 0 ?
+            journals.map((journal) =>
+            <Card
+              key={journal.id}
+              className="border-0 shadow-sm bg-white/80 backdrop-blur cursor-pointer hover:shadow-md transition-all"
+              onClick={() => {
+                setSelectedJournal(journal);
+                setShowJournalEditor(true);
+              }}>
+
+                  
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
                 </Card>
-              ))
-            ) : (
-              <div className="text-center py-12">
+            ) :
+
+            <div className="text-center py-12">
                 <div className="w-20 h-20 bg-violet-100 rounded-full flex items-center justify-center mx-auto mb-4">
                   <BookOpen className="w-10 h-10 text-violet-400" />
                 </div>
                 <h3 className="text-lg font-semibold text-slate-700">No journal entries yet</h3>
                 <p className="text-slate-500 mt-2">Start writing to track your thoughts</p>
               </div>
-            )}
+            }
           </TabsContent>
 
           {/* Journal Editor Modal */}
           <AnimatePresence>
-            {showJournalEditor && (
-              <motion.div
-                initial={{ opacity: 0 }}
-                animate={{ opacity: 1 }}
-                exit={{ opacity: 0 }}
-                className="fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4"
-                onClick={() => setShowJournalEditor(false)}
-              >
+            {showJournalEditor &&
+            <motion.div
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              className="fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4"
+              onClick={() => setShowJournalEditor(false)}>
+
                 <motion.div
-                  initial={{ scale: 0.9, opacity: 0 }}
-                  animate={{ scale: 1, opacity: 1 }}
-                  exit={{ scale: 0.9, opacity: 0 }}
-                  onClick={(e) => e.stopPropagation()}
-                  className="w-full max-w-2xl"
-                >
+                initial={{ scale: 0.9, opacity: 0 }}
+                animate={{ scale: 1, opacity: 1 }}
+                exit={{ scale: 0.9, opacity: 0 }}
+                onClick={(e) => e.stopPropagation()}
+                className="w-full max-w-2xl">
+
                   <JournalEditor
-                    journal={selectedJournal}
-                    onClose={() => {
-                      setShowJournalEditor(false);
-                      setSelectedJournal(null);
-                    }}
-                  />
+                  journal={selectedJournal}
+                  onClose={() => {
+                    setShowJournalEditor(false);
+                    setSelectedJournal(null);
+                  }} />
+
                 </motion.div>
               </motion.div>
-            )}
+            }
           </AnimatePresence>
         </Tabs>
       </div>
-    </div>
-  );
+    </div>);
+
 }
