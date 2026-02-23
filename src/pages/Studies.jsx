@@ -1,99 +1,114 @@
 import React, { useState } from 'react';
 import { motion } from 'framer-motion';
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { 
-  BookOpen, 
-  TrendingUp, 
-  Brain, 
-  Heart,
-  ExternalLink,
-  Calendar,
-  Users
-} from 'lucide-react';
+import { ExternalLink, BookOpen, Award } from 'lucide-react';
+import { base44 } from '@/api/base44Client';
+import { useMutation, useQueryClient } from '@tanstack/react-query';
 
 const studies = [
   {
-    id: 1,
-    title: "Exercise Reduces Anxiety by 26% in College Students",
-    summary: "A 2025 meta-analysis found that 30 minutes of moderate exercise 3x per week significantly reduced anxiety symptoms in university students.",
+    id: 'exercise-depression',
+    title: "Why Moving Your Body Helps Your Mind",
+    bullets: [
+      "Exercise releases feel-good chemicals called endorphins in your brain",
+      "Just 30 minutes of walking 3x per week can reduce anxiety and depression",
+      "You don't need a gym - dancing, sports, or walking count too",
+      "Regular movement helps you sleep better and feel more energized"
+    ],
+    impact: "For teens juggling school stress, regular exercise can be a game-changer. It's like giving your brain a natural boost without any side effects.",
     category: "Exercise",
-    date: "Jan 2025",
-    source: "Journal of American College Health",
-    url: "https://doi.org/10.1080/07448481.2023.2168081",
-    color: "from-emerald-400 to-emerald-500",
-    icon: TrendingUp
+    url: "https://www.mayoclinic.org/diseases-conditions/depression/in-depth/depression-and-exercise/art-20046495",
+    source: "Mayo Clinic",
+    color: "from-emerald-400 to-teal-500"
   },
   {
-    id: 2,
-    title: "Sleep Hygiene Improves Academic Performance",
-    summary: "Students who maintained consistent sleep schedules (7-9 hours) showed 15% improvement in GPA and reduced depression symptoms.",
+    id: 'sleep-mental-health',
+    title: "Sleep: Your Brain's Reset Button",
+    bullets: [
+      "Good sleep hygiene reduces anxiety and depression symptoms significantly",
+      "Consistent sleep schedules improve focus and academic performance",
+      "7-9 hours of sleep helps your brain process emotions and memories",
+      "Poor sleep makes stress feel 10x worse than it really is"
+    ],
+    impact: "When you're staying up late studying or scrolling your phone, you're actually making it harder to handle stress the next day. Quality sleep = better grades + better mood.",
     category: "Sleep",
-    date: "Dec 2024",
-    source: "Sleep Medicine Reviews",
-    url: "https://doi.org/10.1016/j.smrv.2023.101854",
-    color: "from-indigo-400 to-indigo-500",
-    icon: Brain
+    url: "https://pmc.ncbi.nlm.nih.gov/articles/PMC10105495/",
+    source: "National Library of Medicine",
+    color: "from-indigo-400 to-purple-500"
   },
   {
-    id: 3,
-    title: "Social Connection Key to Student Mental Health",
-    summary: "Regular meaningful social interactions (3+ times per week) reduced loneliness by 40% and improved overall wellbeing.",
+    id: 'social-connection',
+    title: "Your Friends Are Medicine (Science Says So)",
+    bullets: [
+      "Meaningful social connections reduce loneliness by 40%",
+      "Having supportive friends protects against depression and anxiety",
+      "Quality matters more than quantity - a few close friends beats 100 followers",
+      "School connectedness directly improves mental health outcomes"
+    ],
+    impact: "Feeling isolated? You're not alone. Building real connections with even 1-2 people who get you can dramatically improve your mental health.",
     category: "Social",
-    date: "Nov 2024",
-    source: "Psychology Today",
-    url: "https://www.psychologytoday.com/us/blog/the-well-being-toolkit/202311/why-social-connection-is-key-to-student-mental-health",
-    color: "from-rose-400 to-rose-500",
-    icon: Users
+    url: "https://www.sciencedirect.com/science/article/pii/S2212657025000054",
+    source: "Mental Health & Prevention Journal",
+    color: "from-rose-400 to-pink-500"
   },
   {
-    id: 4,
-    title: "Mindfulness Meditation Reduces Test Anxiety",
-    summary: "10-minute daily mindfulness practice for 4 weeks reduced test anxiety by 31% in college students.",
+    id: 'mindfulness-anxiety',
+    title: "Mindfulness: The Anxiety Antidote",
+    bullets: [
+      "Just 10 minutes daily of mindfulness cuts test anxiety by 31%",
+      "Works by training your brain to focus on now, not 'what ifs'",
+      "Reduces physical anxiety symptoms like racing heart and sweating",
+      "Benefits show up after just one week of practice"
+    ],
+    impact: "Before your next big exam, try a quick mindfulness exercise. Your anxious brain will thank you, and your test scores might too.",
     category: "Mindfulness",
-    date: "Oct 2024",
-    source: "Mindfulness Journal",
-    url: "https://doi.org/10.1007/s12671-023-02215-8",
-    color: "from-violet-400 to-violet-500",
-    icon: Heart
-  },
-  {
-    id: 5,
-    title: "Nature Exposure Lowers Cortisol Levels",
-    summary: "Spending 20+ minutes in nature daily reduced stress hormones and improved mood in 85% of participants.",
-    category: "Nature",
-    date: "Sep 2024",
-    source: "Environmental Psychology",
-    url: "https://doi.org/10.1016/j.jenvp.2023.102098",
-    color: "from-teal-400 to-teal-500",
-    icon: TrendingUp
-  },
+    url: "https://pmc.ncbi.nlm.nih.gov/articles/PMC11884040/",
+    source: "BMC Psychology",
+    color: "from-violet-400 to-purple-500"
+  }
 ];
 
-const categories = ["All", "Exercise", "Sleep", "Social", "Mindfulness", "Nature"];
+const categories = ["All", "Exercise", "Sleep", "Social", "Mindfulness"];
 
 export default function Studies() {
   const [selectedCategory, setSelectedCategory] = useState("All");
+  const queryClient = useQueryClient();
 
   const filteredStudies = selectedCategory === "All" 
     ? studies 
     : studies.filter(s => s.category === selectedCategory);
 
+  const logStudyRead = useMutation({
+    mutationFn: async (studyId) => {
+      await base44.entities.ActivityLog.create({
+        activity_type: 'study_read',
+        points_earned: 5,
+        reference_id: studyId
+      });
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['userProfile'] });
+    }
+  });
+
+  const handleStudyClick = (studyId) => {
+    logStudyRead.mutate(studyId);
+  };
+
   return (
-    <div className="min-h-screen bg-gradient-to-br from-slate-50 via-blue-50/30 to-violet-50/20">
+    <div className="min-h-screen bg-gradient-to-br from-sky-50 via-blue-50/30 to-purple-50/20">
       <div className="max-w-2xl mx-auto px-4 py-8 pb-24">
-        {/* Header */}
         <motion.div
           initial={{ opacity: 0, y: -20 }}
           animate={{ opacity: 1, y: 0 }}
           className="mb-6"
         >
-          <h1 className="text-2xl font-bold text-slate-800">Mental Health Research</h1>
-          <p className="text-slate-500 mt-1">Evidence-based insights for students</p>
+          <h1 className="text-2xl font-bold text-slate-800">Research For Real Life</h1>
+          <p className="text-slate-500 mt-1">Science-backed insights, teenager-friendly</p>
         </motion.div>
 
-        {/* Category Filter */}
         <motion.div
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
@@ -107,7 +122,7 @@ export default function Studies() {
                 variant={selectedCategory === category ? "default" : "outline"}
                 size="sm"
                 onClick={() => setSelectedCategory(category)}
-                className={selectedCategory === category ? "bg-blue-600 hover:bg-blue-700" : ""}
+                className={selectedCategory === category ? "bg-gradient-to-r from-sky-500 to-blue-600 hover:from-sky-600 hover:to-blue-700" : ""}
               >
                 {category}
               </Button>
@@ -115,7 +130,6 @@ export default function Studies() {
           </div>
         </motion.div>
 
-        {/* Studies List */}
         <div className="space-y-4">
           {filteredStudies.map((study, index) => (
             <motion.div
@@ -128,32 +142,46 @@ export default function Studies() {
                 href={study.url} 
                 target="_blank" 
                 rel="noopener noreferrer"
+                onClick={() => handleStudyClick(study.id)}
                 className="block"
               >
-                <Card className="border-0 shadow-md hover:shadow-lg transition-all bg-white/80 backdrop-blur cursor-pointer">
+                <Card className={`border-0 shadow-md hover:shadow-xl transition-all bg-gradient-to-br ${study.color} cursor-pointer overflow-hidden`}>
                   <CardContent className="p-5">
-                    <div className="flex items-start gap-3">
-                      <div className={`w-10 h-10 rounded-xl bg-gradient-to-br ${study.color} flex items-center justify-center flex-shrink-0`}>
-                        <study.icon className="w-5 h-5 text-white" />
+                    <div className="flex items-start gap-3 mb-3">
+                      <div className="w-10 h-10 rounded-xl bg-white/20 backdrop-blur flex items-center justify-center flex-shrink-0">
+                        <BookOpen className="w-5 h-5 text-white" />
                       </div>
-                      <div className="flex-1 min-w-0">
-                        <h3 className="font-semibold text-slate-800 mb-2 group-hover:text-blue-600 transition-colors">{study.title}</h3>
-                        <p className="text-sm text-slate-600 leading-relaxed mb-3">
-                          {study.summary}
-                        </p>
-                        <div className="flex items-center gap-2 flex-wrap">
-                          <Badge variant="secondary" className="bg-blue-50 text-blue-700 text-xs">
-                            {study.category}
-                          </Badge>
-                          <span className="text-xs text-slate-400 flex items-center gap-1">
-                            <Calendar className="w-3 h-3" />
-                            {study.date}
-                          </span>
-                          <span className="text-xs text-slate-400">•</span>
-                          <span className="text-xs text-slate-400">{study.source}</span>
-                          <ExternalLink className="w-3 h-3 text-blue-500 ml-auto" />
-                        </div>
+                      <div className="flex-1">
+                        <Badge variant="secondary" className="bg-white/30 text-white text-xs mb-2 backdrop-blur">
+                          {study.category}
+                        </Badge>
+                        <h3 className="font-bold text-white text-lg leading-tight">{study.title}</h3>
                       </div>
+                      <ExternalLink className="w-4 h-4 text-white/70 flex-shrink-0" />
+                    </div>
+
+                    <ul className="space-y-2 mb-4">
+                      {study.bullets.map((bullet, i) => (
+                        <li key={i} className="text-sm text-white/90 flex items-start gap-2">
+                          <span className="text-white/70 flex-shrink-0">•</span>
+                          <span>{bullet}</span>
+                        </li>
+                      ))}
+                    </ul>
+
+                    <div className="bg-white/10 backdrop-blur-sm rounded-lg p-3 mb-3">
+                      <p className="text-xs font-semibold text-white/80 mb-1">💡 Real Talk:</p>
+                      <p className="text-sm text-white/90 leading-relaxed">
+                        {study.impact}
+                      </p>
+                    </div>
+
+                    <div className="flex items-center justify-between text-xs text-white/70">
+                      <span>Source: {study.source}</span>
+                      <span className="flex items-center gap-1">
+                        <Award className="w-3 h-3" />
+                        +5 pts
+                      </span>
                     </div>
                   </CardContent>
                 </Card>
@@ -162,22 +190,21 @@ export default function Studies() {
           ))}
         </div>
 
-        {/* Info Card */}
         <motion.div
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ delay: 0.5 }}
           className="mt-8"
         >
-          <Card className="border-0 shadow-sm bg-gradient-to-r from-blue-50 to-violet-50">
+          <Card className="border-0 shadow-sm bg-white/80 backdrop-blur">
             <CardContent className="p-5">
               <div className="flex items-start gap-3">
                 <BookOpen className="w-5 h-5 text-blue-600 flex-shrink-0 mt-0.5" />
                 <div>
-                  <h3 className="font-semibold text-slate-800 mb-1">Why Research Matters</h3>
+                  <h3 className="font-semibold text-slate-800 mb-1">Why This Matters</h3>
                   <p className="text-sm text-slate-600 leading-relaxed">
-                    Understanding the science behind mental health can empower you to make informed choices about your wellbeing. 
-                    These studies show what works for students like you.
+                    Every study here is peer-reviewed research that proves these strategies actually work for teens and young adults. 
+                    Knowledge is power - especially when it comes to your mental health.
                   </p>
                 </div>
               </div>
