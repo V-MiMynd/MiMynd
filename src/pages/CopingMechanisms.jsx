@@ -153,7 +153,8 @@ export default function CopingMechanisms() {
 
   const rateTool = useMutation({
     mutationFn: async ({ toolId, rating, notes }) => {
-      const existing = toolRatings.find(r => r.tool_id === toolId && r.created_by === (await base44.auth.me()).email);
+      const user = await base44.auth.me();
+      const existing = toolRatings.find(r => r.tool_id === toolId && r.created_by === user.email);
       if (existing) {
         await base44.entities.CopingToolRating.update(existing.id, {
           rating,
