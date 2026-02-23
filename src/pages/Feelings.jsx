@@ -49,7 +49,10 @@ export default function Feelings() {
 
   const { data: moodEntries = [] } = useQuery({
     queryKey: ['moodEntries'],
-    queryFn: () => base44.entities.MoodEntry.list('-created_date', 100)
+    queryFn: async () => {
+      const entries = await base44.entities.MoodEntry.list('-created_date', 100);
+      return entries || [];
+    }
   });
 
   const { data: journals = [] } = useQuery({
@@ -68,13 +71,50 @@ export default function Feelings() {
   new Date(e.created_date) > subDays(new Date(), 7)
   );
 
-  const getMoodCount = (moodType) => weekEntries.filter((e) => e.mood === moodType).length;
+  const getMoodCount = (moodType) => {
+    let count = weekEntries.filter((e) => e.mood === moodType).length;
+    
+    // Add tracker-based moods
+    dailyTrackers.forEach(t => {
+      const trackerDate = new Date(t.date);
+      if (trackerDate > subDays(new Date(), 7)) {
+        const moodScore = t.mood_score;
+        let derivedMood;
+        if (moodScore >= 8) derivedMood = 'great';
+        else if (moodScore >= 6) derivedMood = 'good';
+        else if (moodScore >= 4) derivedMood = 'okay';
+        else if (moodScore >= 2) derivedMood = 'low';
+        else derivedMood = 'struggling';
+        
+        if (derivedMood === moodType) count++;
+      }
+    });
+    
+    return count;
+  };
 
   const mostCommonMood = () => {
     const counts = {};
     weekEntries.forEach((e) => {
       counts[e.mood] = (counts[e.mood] || 0) + 1;
     });
+    
+    // Add tracker moods
+    dailyTrackers.forEach(t => {
+      const trackerDate = new Date(t.date);
+      if (trackerDate > subDays(new Date(), 7)) {
+        const moodScore = t.mood_score;
+        let derivedMood;
+        if (moodScore >= 8) derivedMood = 'great';
+        else if (moodScore >= 6) derivedMood = 'good';
+        else if (moodScore >= 4) derivedMood = 'okay';
+        else if (moodScore >= 2) derivedMood = 'low';
+        else derivedMood = 'struggling';
+        
+        counts[derivedMood] = (counts[derivedMood] || 0) + 1;
+      }
+    });
+    
     const sorted = Object.entries(counts).sort((a, b) => b[1] - a[1]);
     return sorted[0]?.[0];
   };
@@ -85,6 +125,22 @@ export default function Feelings() {
   const weekDays = eachDayOfInterval({ start: weekStart, end: weekEnd });
 
   const getMoodForDay = (date) => {
+    // Check dailyTrackers first
+    const trackerEntry = dailyTrackers.find(t => {
+      const trackerDate = new Date(t.date);
+      return isSameDay(trackerDate, date);
+    });
+    
+    if (trackerEntry) {
+      const moodScore = trackerEntry.mood_score;
+      if (moodScore >= 8) return 'great';
+      if (moodScore >= 6) return 'good';
+      if (moodScore >= 4) return 'okay';
+      if (moodScore >= 2) return 'low';
+      return 'struggling';
+    }
+    
+    // Fallback to mood entries
     const dayEntries = moodEntries.filter((e) =>
     isSameDay(parseISO(e.created_date), date)
     );
@@ -419,34 +475,45 @@ export default function Feelings() {
                 setSelectedJournal(journal);
                 setShowJournalEditor(true);
               }}>
-
+                <CardContent className="p-5">
+                  <div className="flex items-start justify-between mb-2">
+                    <div className="flex-1">
+                      <h3 className="font-semibold text-slate-800 mb-1">
+                        {journal.title || 'Untitled Entry'}
+                      </h3>
+                      <p className="text-xs text-slate-500">
+                        {format(new Date(journal.created_date), 'MMM d, yyyy • h:mm a')}
+                      </p>
+                    </div>
+                    {journal.mood && (
+                      <span className="text-2xl">
+                        {moodEmojis[journal.mood]}
+                      </span>
+                    )}
+                  </div>
                   
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-                </Card>
+                  {journal.content && (
+                    <p className="text-sm text-slate-600 line-clamp-2 mb-2">
+                      {journal.content}
+                    </p>
+                  )}
+                  
+                  {journal.tags?.length > 0 && (
+                    <div className="flex gap-1 flex-wrap">
+                      {journal.tags.slice(0, 3).map((tag, i) => (
+                        <Badge key={i} variant="secondary" className="text-xs">
+                          {tag}
+                        </Badge>
+                      ))}
+                      {journal.tags.length > 3 && (
+                        <Badge variant="secondary" className="text-xs">
+                          +{journal.tags.length - 3}
+                        </Badge>
+                      )}
+                    </div>
+                  )}
+                </CardContent>
+              </Card>
             ) :
 
             <div className="text-center py-12">

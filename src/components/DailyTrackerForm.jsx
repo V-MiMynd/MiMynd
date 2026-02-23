@@ -29,7 +29,7 @@ export default function DailyTrackerForm({ onClose, existingEntry }) {
   const queryClient = useQueryClient();
 
   const [formData, setFormData] = useState({
-    date: existingEntry?.date || today,
+    date: existingEntry?.date || '',
     mood_score: existingEntry?.mood_score || 5,
     sleep_hours: existingEntry?.sleep_hours || 7,
     study_hours: existingEntry?.study_hours || 0,
@@ -98,6 +98,18 @@ export default function DailyTrackerForm({ onClose, existingEntry }) {
       </CardHeader>
       <CardContent className="p-6">
         <form onSubmit={handleSubmit} className="space-y-6">
+          {/* Date */}
+          <div>
+            <Label className="text-sm font-semibold">Date (MM/DD/YYYY)</Label>
+            <Input
+              type="date"
+              value={formData.date}
+              onChange={(e) => setFormData(prev => ({ ...prev, date: e.target.value }))}
+              className="mt-1"
+              required
+            />
+          </div>
+
           {/* Mood Score */}
           <div>
             <Label className="text-sm font-semibold mb-3 block">
