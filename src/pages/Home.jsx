@@ -71,16 +71,54 @@ const BreathingBird = () => {
         className="relative"
       >
         <svg width="120" height="120" viewBox="0 0 100 100" className="filter drop-shadow-lg">
-          <path
-            d="M50 20 Q30 35 30 50 Q30 70 50 85 Q70 70 70 50 Q70 35 50 20 Z"
+          {/* Bird body */}
+          <ellipse
+            cx="50" cy="52"
+            rx="18" ry="22"
             fill="url(#birdGradient)"
+            opacity="0.95"
+          />
+          {/* Bird head */}
+          <circle
+            cx="50" cy="32"
+            r="12"
+            fill="url(#birdGradient)"
+            opacity="0.95"
+          />
+          {/* Left wing */}
+          <path
+            d="M32 50 Q20 45 18 52 Q20 58 32 56 Z"
+            fill="url(#wingGradient)"
             opacity="0.9"
+          />
+          {/* Right wing */}
+          <path
+            d="M68 50 Q80 45 82 52 Q80 58 68 56 Z"
+            fill="url(#wingGradient)"
+            opacity="0.9"
+          />
+          {/* Beak */}
+          <path
+            d="M50 27 L45 30 L50 32 Z"
+            fill="#fbbf24"
+            opacity="0.95"
+          />
+          {/* Eye */}
+          <circle
+            cx="48" cy="30"
+            r="2"
+            fill="#334155"
+            opacity="0.8"
           />
           <defs>
             <linearGradient id="birdGradient" x1="0%" y1="0%" x2="100%" y2="100%">
               <stop offset="0%" stopColor="#7dd3fc" />
               <stop offset="50%" stopColor="#93c5fd" />
               <stop offset="100%" stopColor="#a78bfa" />
+            </linearGradient>
+            <linearGradient id="wingGradient" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stopColor="#60a5fa" />
+              <stop offset="100%" stopColor="#818cf8" />
             </linearGradient>
           </defs>
         </svg>
