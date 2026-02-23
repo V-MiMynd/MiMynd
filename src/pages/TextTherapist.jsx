@@ -1,5 +1,7 @@
-import React, { useState } from 'react';
+import React from 'react';
 import { motion } from 'framer-motion';
+import { Link } from 'react-router-dom';
+import { createPageUrl } from '@/utils';
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -145,10 +147,14 @@ export default function TextTherapist() {
                       </div>
                     </div>
 
-                    <Button className={`w-full bg-gradient-to-r ${therapist.color} hover:opacity-90`}>
-                      <MessageSquare className="w-4 h-4 mr-2" />
-                      Start Conversation
-                    </Button>
+                    <Link 
+                      to={createPageUrl(therapist.type === 'professional' ? 'LicensedTherapist' : 'PeerVolunteer')}
+                    >
+                      <Button className={`w-full bg-gradient-to-r ${therapist.color} hover:opacity-90`}>
+                        <MessageSquare className="w-4 h-4 mr-2" />
+                        Start Conversation
+                      </Button>
+                    </Link>
 
                     {therapist.type === 'professional' && (
                       <p className="text-xs text-slate-500 mt-2 text-center">
