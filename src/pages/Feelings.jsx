@@ -402,7 +402,13 @@ export default function Feelings() {
               <Card className="border-0 shadow-sm bg-white/80">
                 <CardContent className="p-4 text-center">
                   <div className="text-3xl font-bold text-slate-800 mb-1">
-                    {weekEntries.length}
+                    {(() => {
+                      const trackerCount = dailyTrackers.filter(t => {
+                        const trackerDate = new Date(t.date);
+                        return trackerDate > subDays(new Date(), 7);
+                      }).length;
+                      return weekEntries.length + trackerCount;
+                    })()}
                   </div>
                   <p className="text-xs text-slate-500">Check-ins This Week</p>
                 </CardContent>
@@ -421,8 +427,15 @@ export default function Feelings() {
                 <div className="space-y-3">
                   {moods.map((mood) => {
                     const count = getMoodCount(mood.value);
-                    const percentage = weekEntries.length > 0 ?
-                    Math.round(count / weekEntries.length * 100) :
+                    const totalCount = (() => {
+                      const trackerCount = dailyTrackers.filter(t => {
+                        const trackerDate = new Date(t.date);
+                        return trackerDate > subDays(new Date(), 7);
+                      }).length;
+                      return weekEntries.length + trackerCount;
+                    })();
+                    const percentage = totalCount > 0 ?
+                    Math.round(count / totalCount * 100) :
                     0;
                     return (
                       <div key={mood.value} className="flex items-center gap-3">
