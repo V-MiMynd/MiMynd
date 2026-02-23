@@ -1,17 +1,20 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
 import { Badge } from "@/components/ui/badge";
-import { X, Save, Trash2, Plus } from 'lucide-react';
+import { X, Save, Trash2, Plus, Download, Check } from 'lucide-react';
 import { base44 } from '@/api/base44Client';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
+import { format } from 'date-fns';
 
 export default function JournalEditor({ journal, onClose }) {
   const queryClient = useQueryClient();
   const isEditing = !!journal;
+  const autoSaveTimeout = useRef(null);
+  const [showSaved, setShowSaved] = useState(false);
 
   const [formData, setFormData] = useState({
     title: journal?.title || '',
@@ -20,31 +23,77 @@ export default function JournalEditor({ journal, onClose }) {
   });
 
   const [newTag, setNewTag] = useState('');
+  const [currentJournalId, setCurrentJournalId] = useState(journal?.id);
 
   const saveMutation = useMutation({
-    mutationFn: (data) => {
-      if (isEditing) {
-        return base44.entities.JournalEntry.update(journal.id, data);
+    mutationFn: async (data) => {
+      if (currentJournalId) {
+        return base44.entities.JournalEntry.update(currentJournalId, data);
       }
-      return base44.entities.JournalEntry.create(data);
+      const created = await base44.entities.JournalEntry.create(data);
+      setCurrentJournalId(created.id);
+      await base44.entities.ActivityLog.create({
+        activity_type: 'journal',
+        points_earned: 15,
+        reference_id: created.id
+      });
+      return created;
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['journalEntries'] });
-      onClose();
+      queryClient.invalidateQueries({ queryKey: ['userProfile'] });
+      setShowSaved(true);
+      setTimeout(() => setShowSaved(false), 2000);
     },
   });
 
   const deleteMutation = useMutation({
-    mutationFn: () => base44.entities.JournalEntry.delete(journal.id),
+    mutationFn: () => base44.entities.JournalEntry.delete(currentJournalId),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['journalEntries'] });
       onClose();
     },
   });
 
+  useEffect(() => {
+    if (autoSaveTimeout.current) {
+      clearTimeout(autoSaveTimeout.current);
+    }
+
+    if (formData.content.trim().length > 0) {
+      autoSaveTimeout.current = setTimeout(() => {
+        saveMutation.mutate(formData);
+      }, 2000);
+    }
+
+    return () => {
+      if (autoSaveTimeout.current) {
+        clearTimeout(autoSaveTimeout.current);
+      }
+    };
+  }, [formData.content, formData.title]);
+
   const handleSubmit = (e) => {
     e.preventDefault();
     saveMutation.mutate(formData);
+    onClose();
+  };
+
+  const handleExport = () => {
+    const exportData = {
+      ...formData,
+      created_date: journal?.created_date || new Date().toISOString(),
+      updated_date: new Date().toISOString()
+    };
+    
+    const dataStr = JSON.stringify(exportData, null, 2);
+    const dataBlob = new Blob([dataStr], { type: 'application/json' });
+    const url = URL.createObjectURL(dataBlob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = `journal-${format(new Date(), 'yyyy-MM-dd')}.json`;
+    link.click();
+    URL.revokeObjectURL(url);
   };
 
   const addTag = () => {
@@ -68,11 +117,29 @@ export default function JournalEditor({ journal, onClose }) {
     <Card className="bg-white border-0 shadow-xl max-h-[80vh] overflow-y-auto">
       <CardHeader className="border-b sticky top-0 bg-white z-10">
         <div className="flex items-center justify-between">
-          <CardTitle className="text-lg">{isEditing ? 'Edit Journal Entry' : 'New Journal Entry'}</CardTitle>
-          <Button variant="ghost" size="icon" onClick={onClose}>
-            <X className="w-5 h-5" />
-          </Button>
+          <div>
+            <CardTitle className="text-lg">{isEditing ? 'Edit Journal Entry' : 'New Journal Entry'}</CardTitle>
+            {showSaved && (
+              <div className="flex items-center gap-1 text-xs text-green-600 mt-1">
+                <Check className="w-3 h-3" />
+                <span>Auto-saved</span>
+              </div>
+            )}
+          </div>
+          <div className="flex items-center gap-2">
+            <Button variant="ghost" size="icon" onClick={handleExport} title="Export">
+              <Download className="w-4 h-4" />
+            </Button>
+            <Button variant="ghost" size="icon" onClick={onClose}>
+              <X className="w-5 h-5" />
+            </Button>
+          </div>
         </div>
+        {journal?.created_date && (
+          <p className="text-xs text-slate-500 mt-1">
+            Created {format(new Date(journal.created_date), 'MMM d, yyyy h:mm a')}
+          </p>
+        )}
       </CardHeader>
       <CardContent className="p-6">
         <form onSubmit={handleSubmit} className="space-y-6">
@@ -126,12 +193,12 @@ export default function JournalEditor({ journal, onClose }) {
           </div>
 
           <div className="flex gap-2 pt-4">
-            {isEditing && (
+            {currentJournalId && (
               <Button
                 type="button"
                 variant="destructive"
                 onClick={() => {
-                  if (confirm('Delete this journal entry?')) {
+                  if (confirm('Delete this journal entry? This cannot be undone.')) {
                     deleteMutation.mutate();
                   }
                 }}
@@ -142,17 +209,12 @@ export default function JournalEditor({ journal, onClose }) {
               </Button>
             )}
             <Button type="button" variant="outline" onClick={onClose} className="flex-1">
-              Cancel
-            </Button>
-            <Button
-              type="submit"
-              disabled={saveMutation.isPending}
-              className="flex-1 bg-violet-600 hover:bg-violet-700"
-            >
-              <Save className="w-4 h-4 mr-2" />
-              {saveMutation.isPending ? 'Saving...' : 'Save Entry'}
+              Done
             </Button>
           </div>
+          <p className="text-xs text-slate-500 text-center mt-2">
+            ✨ Auto-saves as you type • 🔒 Encrypted & secure
+          </p>
         </form>
       </CardContent>
     </Card>

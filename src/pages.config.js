@@ -56,6 +56,7 @@ import TextTherapist from './pages/TextTherapist';
 import LicensedTherapist from './pages/LicensedTherapist';
 import PeerVolunteer from './pages/PeerVolunteer';
 import VolunteerApplication from './pages/VolunteerApplication';
+import Profile from './pages/Profile';
 import __Layout from './Layout.jsx';
 
 
@@ -69,6 +70,7 @@ export const PAGES = {
     "LicensedTherapist": LicensedTherapist,
     "PeerVolunteer": PeerVolunteer,
     "VolunteerApplication": VolunteerApplication,
+    "Profile": Profile,
 }
 
 export const pagesConfig = {
