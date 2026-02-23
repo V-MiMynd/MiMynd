@@ -64,13 +64,23 @@ export default function Feelings() {
 
   const todayTracker = dailyTrackers.find((t) => t.date === new Date().toISOString().split('T')[0]);
 
-  const weekEntries = moodEntries.filter((e) =>
+  // Convert dailyTrackers to mood entries for the mood section
+  const moodEntriesFromTrackers = dailyTrackers.map(tracker => ({
+    created_date: tracker.date,
+    mood: tracker.mood_score >= 9 ? 'great' :
+          tracker.mood_score >= 7 ? 'good' :
+          tracker.mood_score >= 5 ? 'okay' :
+          tracker.mood_score >= 3 ? 'low' : 'struggling'
+  }));
+
+  const weekEntries = moodEntriesFromTrackers.filter((e) =>
   new Date(e.created_date) > subDays(new Date(), 7)
   );
 
   const getMoodCount = (moodType) => weekEntries.filter((e) => e.mood === moodType).length;
 
   const mostCommonMood = () => {
+    if (weekEntries.length === 0) return null;
     const counts = {};
     weekEntries.forEach((e) => {
       counts[e.mood] = (counts[e.mood] || 0) + 1;
@@ -85,10 +95,14 @@ export default function Feelings() {
   const weekDays = eachDayOfInterval({ start: weekStart, end: weekEnd });
 
   const getMoodForDay = (date) => {
-    const dayEntries = moodEntries.filter((e) =>
-    isSameDay(parseISO(e.created_date), date)
-    );
-    return dayEntries[dayEntries.length - 1]?.mood;
+    const tracker = dailyTrackers.find(t => isSameDay(parseISO(t.date), date));
+    if (!tracker) return null;
+    
+    const moodScore = tracker.mood_score;
+    return moodScore >= 9 ? 'great' :
+           moodScore >= 7 ? 'good' :
+           moodScore >= 5 ? 'okay' :
+           moodScore >= 3 ? 'low' : 'struggling';
   };
 
   return (
@@ -314,7 +328,7 @@ export default function Feelings() {
             </motion.div>
 
             {/* Mood Chart */}
-            {moodEntries.length > 0 &&
+            {moodEntriesFromTrackers.length > 0 &&
             <motion.div
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}>
@@ -327,7 +341,7 @@ export default function Feelings() {
                     </CardTitle>
                   </CardHeader>
                   <CardContent>
-                    <MoodChart entries={moodEntries} />
+                    <MoodChart entries={moodEntriesFromTrackers} />
                   </CardContent>
                 </Card>
               </motion.div>
