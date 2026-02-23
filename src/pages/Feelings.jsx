@@ -259,6 +259,18 @@ export default function Feelings() {
           </TabsContent>
 
           <TabsContent value="mood" className="space-y-6">
+            {dailyTrackers.length === 0 && (
+              <div className="text-center py-12">
+                <div className="w-20 h-20 bg-slate-100 rounded-full flex items-center justify-center mx-auto mb-4">
+                  <Activity className="w-10 h-10 text-slate-400" />
+                </div>
+                <h3 className="text-lg font-semibold text-slate-700">Not enough data yet</h3>
+                <p className="text-slate-500 mt-2">Complete your first daily tracker to see mood insights</p>
+              </div>
+            )}
+            
+            {dailyTrackers.length > 0 && (
+              <>
             {/* Weekly Calendar */}
             <motion.div
               initial={{ opacity: 0, y: 20 }}
@@ -382,6 +394,8 @@ export default function Feelings() {
                 </div>
               </CardContent>
             </Card>
+            </>
+            )}
           </TabsContent>
 
           <TabsContent value="journal" className="space-y-3">
