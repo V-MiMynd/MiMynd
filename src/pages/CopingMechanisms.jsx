@@ -339,7 +339,7 @@ const copingTools = [
 }];
 
 
-const categories = ["All", "Quick Relief", "Physical", "Mindset", "Daily Habits"];
+const categories = ["All", "Quick Relief", "Physical", "Mindset", "Daily Habits", "Social"];
 
 export default function CopingMechanisms() {
   const [selectedCategory, setSelectedCategory] = useState("All");
@@ -362,7 +362,11 @@ export default function CopingMechanisms() {
   const rateTool = useMutation({
     mutationFn: async ({ toolId, rating, notes }) => {
       const user = await base44.auth.me();
+      const profiles = await base44.entities.UserProfile.filter({ created_by: user.email });
+      const profile = profiles[0];
+      
       const existing = toolRatings.find((r) => r.tool_id === toolId && r.created_by === user.email);
+      
       if (existing) {
         await base44.entities.CopingToolRating.update(existing.id, {
           rating,
@@ -377,11 +381,18 @@ export default function CopingMechanisms() {
           tried_count: 1
         });
       }
-      await base44.entities.ActivityLog.create({
-        activity_type: 'coping_tool',
-        points_earned: 10,
-        reference_id: toolId
-      });
+      
+      // Award points for rating
+      await Promise.all([
+        base44.entities.ActivityLog.create({
+          activity_type: 'rating_given',
+          points_earned: 5,
+          reference_id: toolId
+        }),
+        base44.entities.UserProfile.update(profile.id, {
+          points: (profile.points || 0) + 5
+        })
+      ]);
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['copingToolRatings'] });
@@ -602,7 +613,7 @@ export default function CopingMechanisms() {
 
 
                         <Award className="w-4 h-4 mr-1" />
-                        Try It (+10 pts)
+                        Try It (+15 pts)
                       </Button>
                       <a
                         href={tool.url}

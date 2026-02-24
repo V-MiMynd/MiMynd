@@ -30,13 +30,26 @@ export default function JournalEditor({ journal, onClose }) {
       if (currentJournalId) {
         return base44.entities.JournalEntry.update(currentJournalId, data);
       }
+      
+      const user = await base44.auth.me();
+      const profiles = await base44.entities.UserProfile.filter({ created_by: user.email });
+      const profile = profiles[0];
+      
       const created = await base44.entities.JournalEntry.create(data);
       setCurrentJournalId(created.id);
-      await base44.entities.ActivityLog.create({
-        activity_type: 'journal',
-        points_earned: 15,
-        reference_id: created.id
-      });
+      
+      // Award points for new journal
+      await Promise.all([
+        base44.entities.ActivityLog.create({
+          activity_type: 'journal',
+          points_earned: 10,
+          reference_id: created.id
+        }),
+        base44.entities.UserProfile.update(profile.id, {
+          points: (profile.points || 0) + 10
+        })
+      ]);
+      
       return created;
     },
     onSuccess: () => {

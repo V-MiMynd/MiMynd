@@ -490,7 +490,7 @@ const studies = [
   }
 ];
 
-const categories = ["All", "Exercise", "Sleep", "Social", "Mindfulness"];
+const categories = ["All", "Exercise", "Sleep", "Social", "Mindfulness", "Academic", "Brain Science", "Nutrition", "Screen Time"];
 
 export default function Studies() {
   const [selectedCategory, setSelectedCategory] = useState("All");
@@ -610,7 +610,7 @@ export default function Studies() {
                       <span>Source: {study.source}</span>
                       <span className="flex items-center gap-1">
                         <Award className="w-3 h-3" />
-                        +5 pts
+                        +10 pts
                       </span>
                     </div>
                   </CardContent>
