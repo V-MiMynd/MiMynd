@@ -52,16 +52,37 @@ export default function DailyTrackerForm({ onClose, existingEntry }) {
         return base44.entities.DailyTracker.update(existingEntry.id, data);
       }
       
-      // Award points for new daily tracker
+      // Calculate streak
+      const allTrackers = await base44.entities.DailyTracker.filter({ created_by: user.email }, '-date');
+      const today = new Date(data.date);
+      let streak = 1;
+      
+      for (let i = 0; i < allTrackers.length; i++) {
+        const trackerDate = new Date(allTrackers[i].date);
+        const daysDiff = Math.floor((today - trackerDate) / (1000 * 60 * 60 * 24));
+        
+        if (daysDiff === streak) {
+          streak++;
+        } else if (daysDiff > streak) {
+          break;
+        }
+      }
+      
+      const streakBonus = streak > 1 ? (streak - 1) * 5 : 0;
+      const totalPoints = 10 + streakBonus;
+      
+      // Award points for new daily tracker + streak bonus
       await Promise.all([
         base44.entities.DailyTracker.create(data),
         base44.entities.ActivityLog.create({
           activity_type: 'daily_tracker',
-          points_earned: 10,
+          points_earned: totalPoints,
           reference_id: data.date
         }),
         base44.entities.UserProfile.update(profile.id, {
-          points: (profile.points || 0) + 10
+          points: (profile.points || 0) + totalPoints,
+          current_streak: streak,
+          longest_streak: Math.max(profile.longest_streak || 0, streak)
         })
       ]);
     },

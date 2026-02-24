@@ -24,19 +24,54 @@ import { createPageUrl } from '@/utils';
 import { Link } from 'react-router-dom';
 
 const BADGES = {
-  'first_flight': { name: 'First Flight', icon: '🕊️', description: 'First login', points: 0 },
-  'feather_finder': { name: 'Feather Finder', icon: '🪶', description: 'Read first study', points: 0 },
-  'steady_wings': { name: 'Steady Wings', icon: '🦅', description: '7-day streak', points: 0 },
-  'sky_scholar': { name: 'Sky Scholar', icon: '📚', description: '25 studies read', points: 0 },
-  'calm_navigator': { name: 'Calm Navigator', icon: '🧘', description: '10 coping tools tried', points: 0 },
-  'nest_builder': { name: 'Nest Builder', icon: '🏡', description: '30 journal entries', points: 0 },
-  'wind_rider': { name: 'Wind Rider', icon: '🌬️', description: '50 coping tools tried', points: 0 },
-  'golden_feather': { name: 'Golden Feather', icon: '✨', description: '1000 points', points: 1000 },
-  'early_bird': { name: 'Early Bird', icon: '🌅', description: '5 AM check-in', points: 0 },
-  'night_owl': { name: 'Night Owl', icon: '🦉', description: '10 late entries', points: 0 },
-  'cloud_breaker': { name: 'Cloud Breaker', icon: '⛅', description: 'Burnout dropped 20%', points: 0 },
-  'year_in_flight': { name: 'Year in Flight', icon: '🎂', description: '1 year user', points: 0 }
+  'first_flight': { name: 'First Flight', icon: '🕊️', description: 'First login', requirement: 'auto' },
+  'feather_finder': { name: 'Feather Finder', icon: '🪶', description: 'Read 1 study', requirement: 'study_read', count: 1 },
+  'steady_wings': { name: 'Steady Wings', icon: '🦅', description: '7-day streak', requirement: 'streak', count: 7 },
+  'dedication_dove': { name: 'Dedication Dove', icon: '🕊️', description: '30-day streak', requirement: 'streak', count: 30 },
+  'sky_scholar': { name: 'Sky Scholar', icon: '📚', description: '25 studies read', requirement: 'study_read', count: 25 },
+  'wisdom_wing': { name: 'Wisdom Wing', icon: '📖', description: '50 studies read', requirement: 'study_read', count: 50 },
+  'calm_navigator': { name: 'Calm Navigator', icon: '🧘', description: '10 coping tools tried', requirement: 'coping_tool', count: 10 },
+  'nest_builder': { name: 'Nest Builder', icon: '🏡', description: '30 journal entries', requirement: 'journal', count: 30 },
+  'wind_rider': { name: 'Wind Rider', icon: '🌬️', description: '50 coping tools tried', requirement: 'coping_tool', count: 50 },
+  'ice_feather': { name: 'Ice Feather', icon: '❄️', description: 'Used temperature reset 5 times', requirement: 'tool_specific', toolId: 'tipp-skills', count: 5 },
+  'value_flyer': { name: 'Value Flyer', icon: '🎯', description: 'Values reset 10 times', requirement: 'tool_specific', toolId: 'worst-best-likely', count: 10 },
+  'brave_beak': { name: 'Brave Beak', icon: '🦜', description: 'Labeled emotions 20 times', requirement: 'tool_specific', toolId: 'name-it-tame-it', count: 20 },
+  'kind_wings': { name: 'Kind Wings', icon: '💝', description: 'Self-compassion 10 times', requirement: 'tool_specific', toolId: 'self-compassion-break', count: 10 },
+  'social_sparrow': { name: 'Social Sparrow', icon: '🐦', description: '10 micro-connections', requirement: 'tool_specific', toolId: 'micro-connections', count: 10 },
+  'golden_feather': { name: 'Golden Feather', icon: '✨', description: '1000 points', requirement: 'points', count: 1000 },
+  'diamond_wings': { name: 'Diamond Wings', icon: '💎', description: '5000 points', requirement: 'points', count: 5000 },
+  'tracker_champion': { name: 'Tracker Champion', icon: '📊', description: '50 daily trackers', requirement: 'daily_tracker', count: 50 },
+  'journal_master': { name: 'Journal Master', icon: '✍️', description: '100 journal entries', requirement: 'journal', count: 100 },
+  'cloud_breaker': { name: 'Cloud Breaker', icon: '⛅', description: 'Improved burnout score', requirement: 'burnout_improvement' },
+  'year_in_flight': { name: 'Year in Flight', icon: '🎂', description: '1 year user', requirement: 'account_age', count: 365 }
 };
+
+const LEVELS = [
+  { level: 1, minPoints: 0, name: 'Fledgling', emoji: '🐣' },
+  { level: 2, minPoints: 100, name: 'Nestling', emoji: '🐥' },
+  { level: 3, minPoints: 300, name: 'Sparrow', emoji: '🐦' },
+  { level: 4, minPoints: 600, name: 'Robin', emoji: '🐦' },
+  { level: 5, minPoints: 1000, name: 'Cardinal', emoji: '🦜' },
+  { level: 6, minPoints: 1500, name: 'Falcon', emoji: '🦅' },
+  { level: 7, minPoints: 2500, name: 'Hawk', emoji: '🦅' },
+  { level: 8, minPoints: 4000, name: 'Eagle', emoji: '🦅' },
+  { level: 9, minPoints: 6000, name: 'Phoenix', emoji: '🔥' },
+  { level: 10, minPoints: 10000, name: 'Legend', emoji: '👑' }
+];
+
+function getLevelInfo(points) {
+  for (let i = LEVELS.length - 1; i >= 0; i--) {
+    if (points >= LEVELS[i].minPoints) {
+      const nextLevel = LEVELS[i + 1];
+      return {
+        ...LEVELS[i],
+        nextLevel: nextLevel,
+        progress: nextLevel ? ((points - LEVELS[i].minPoints) / (nextLevel.minPoints - LEVELS[i].minPoints)) * 100 : 100
+      };
+    }
+  }
+  return { ...LEVELS[0], nextLevel: LEVELS[1], progress: 0 };
+}
 
 export default function Profile() {
   const [isEditing, setIsEditing] = useState(false);
@@ -69,7 +104,19 @@ export default function Profile() {
 
   const { data: dailyTrackers = [] } = useQuery({
     queryKey: ['dailyTrackers'],
-    queryFn: () => base44.entities.DailyTracker.list('-date', 6)
+    queryFn: () => base44.entities.DailyTracker.list('-date', 100)
+  });
+
+  const { data: activityLogs = [] } = useQuery({
+    queryKey: ['activityLogs'],
+    queryFn: () => base44.entities.ActivityLog.filter({ created_by: user?.email }),
+    enabled: !!user
+  });
+
+  const { data: toolRatings = [] } = useQuery({
+    queryKey: ['copingToolRatings'],
+    queryFn: () => base44.entities.CopingToolRating.filter({ created_by: user?.email }),
+    enabled: !!user
   });
 
   const updateProfile = useMutation({
@@ -79,6 +126,61 @@ export default function Profile() {
       setIsEditing(false);
     }
   });
+
+  // Check and award badges automatically
+  React.useEffect(() => {
+    if (!userProfile || !activityLogs || !user) return;
+
+    const earnedBadges = [...(userProfile.badges || [])];
+    let badgesChanged = false;
+
+    // Check each badge requirement
+    Object.entries(BADGES).forEach(([badgeId, badge]) => {
+      if (earnedBadges.includes(badgeId)) return; // Already earned
+
+      let shouldAward = false;
+
+      switch (badge.requirement) {
+        case 'auto':
+          shouldAward = true;
+          break;
+        case 'points':
+          shouldAward = userProfile.points >= badge.count;
+          break;
+        case 'streak':
+          shouldAward = userProfile.current_streak >= badge.count;
+          break;
+        case 'study_read':
+          shouldAward = activityLogs.filter(l => l.activity_type === 'study_read').length >= badge.count;
+          break;
+        case 'journal':
+          shouldAward = activityLogs.filter(l => l.activity_type === 'journal').length >= badge.count;
+          break;
+        case 'coping_tool':
+          shouldAward = activityLogs.filter(l => l.activity_type === 'coping_tool').length >= badge.count;
+          break;
+        case 'daily_tracker':
+          shouldAward = activityLogs.filter(l => l.activity_type === 'daily_tracker').length >= badge.count;
+          break;
+        case 'tool_specific':
+          shouldAward = toolRatings.filter(r => r.tool_id === badge.toolId).length >= badge.count;
+          break;
+        case 'account_age':
+          const daysSinceCreation = Math.floor((Date.now() - new Date(user.created_date).getTime()) / (1000 * 60 * 60 * 24));
+          shouldAward = daysSinceCreation >= badge.count;
+          break;
+      }
+
+      if (shouldAward) {
+        earnedBadges.push(badgeId);
+        badgesChanged = true;
+      }
+    });
+
+    if (badgesChanged) {
+      updateProfile.mutate({ badges: earnedBadges });
+    }
+  }, [userProfile, activityLogs, toolRatings, user]);
 
   const handleSaveUsername = () => {
     if (username.trim()) {
@@ -114,10 +216,7 @@ export default function Profile() {
 
   const burnoutTrend = calculateBurnoutTrend();
 
-  const getProfilePicEmoji = (level) => {
-    const emojis = ['🐣', '🐥', '🐦', '🦜', '🦅', '🦚', '🦩', '🦢'];
-    return emojis[Math.min(level - 1, emojis.length - 1)];
-  };
+  const levelInfo = userProfile ? getLevelInfo(userProfile.points) : null;
 
   if (!user || !userProfile) {
     return (
@@ -148,8 +247,13 @@ export default function Profile() {
           <Card className="border-0 shadow-xl bg-gradient-to-br from-sage-400 to-sage-600 mb-6">
             <CardContent className="p-6">
               <div className="flex items-center gap-4">
-                <div className="w-20 h-20 bg-white/20 backdrop-blur rounded-full flex items-center justify-center text-4xl">
-                  {getProfilePicEmoji(userProfile.profile_pic_level)}
+                <div className="relative">
+                  <div className="w-20 h-20 bg-white/20 backdrop-blur rounded-full flex items-center justify-center text-4xl">
+                    {levelInfo?.emoji}
+                  </div>
+                  <div className="absolute -bottom-1 -right-1 bg-amber-400 text-amber-900 text-xs font-bold rounded-full w-7 h-7 flex items-center justify-center border-2 border-white">
+                    {levelInfo?.level}
+                  </div>
                 </div>
                 <div className="flex-1">
                   {isEditing ? (
@@ -176,7 +280,27 @@ export default function Profile() {
                       </button>
                     </div>
                   )}
-                  <p className="text-sage-100 text-sm mt-1">Member since {new Date(user.created_date || Date.now()).getFullYear()}</p>
+                  <div className="mt-2">
+                    <div className="flex items-center justify-between mb-1">
+                      <p className="text-sage-100 text-xs">{levelInfo?.name}</p>
+                      {levelInfo?.nextLevel && (
+                        <p className="text-sage-100 text-xs">Level {levelInfo.nextLevel.level}</p>
+                      )}
+                    </div>
+                    <div className="w-full bg-sage-700 rounded-full h-2">
+                      <motion.div
+                        initial={{ width: 0 }}
+                        animate={{ width: `${levelInfo?.progress || 0}%` }}
+                        transition={{ duration: 1 }}
+                        className="h-2 rounded-full bg-gradient-to-r from-amber-300 to-amber-500"
+                      />
+                    </div>
+                    {levelInfo?.nextLevel && (
+                      <p className="text-sage-200 text-xs mt-1">
+                        {levelInfo.nextLevel.minPoints - userProfile.points} points to next level
+                      </p>
+                    )}
+                  </div>
                 </div>
               </div>
             </CardContent>
@@ -210,7 +334,7 @@ export default function Profile() {
                 <Sparkles className="w-8 h-8 text-white mx-auto mb-2" />
                 <p className="text-3xl font-bold text-white">{userProfile.points}</p>
                 <p className="text-xs text-white/80">Total Points</p>
-                <p className="text-xs text-white/60 mt-1">Level {userProfile.profile_pic_level}</p>
+                <p className="text-xs text-white/60 mt-1">{levelInfo?.name}</p>
               </CardContent>
             </Card>
           </motion.div>
@@ -245,26 +369,35 @@ export default function Profile() {
           transition={{ delay: 0.35 }}
           className="mb-6"
         >
-          <h2 className="text-lg font-semibold text-slate-800 mb-3 flex items-center gap-2">
-            <Trophy className="w-5 h-5" />
-            Badges Earned ({userProfile.badges?.length || 0})
-          </h2>
+          <div className="flex items-center justify-between mb-3">
+            <h2 className="text-lg font-semibold text-slate-800 flex items-center gap-2">
+              <Trophy className="w-5 h-5" />
+              Badges ({userProfile.badges?.length || 0}/{Object.keys(BADGES).length})
+            </h2>
+          </div>
           <div className="grid grid-cols-3 gap-3">
             {Object.entries(BADGES).map(([key, badge]) => {
               const earned = userProfile.badges?.includes(key);
               return (
-                <Card
+                <motion.div
                   key={key}
-                  className={`border-0 shadow-sm ${earned ? 'bg-white' : 'bg-slate-100 opacity-50'}`}
+                  whileHover={earned ? { scale: 1.05 } : {}}
+                  transition={{ type: "spring", stiffness: 300 }}
                 >
-                  <CardContent className="p-3 text-center">
-                    <div className="text-3xl mb-1">{badge.icon}</div>
-                    <p className={`text-xs font-semibold ${earned ? 'text-slate-800' : 'text-slate-400'}`}>
-                      {badge.name}
-                    </p>
-                    <p className="text-xs text-slate-500 mt-1">{badge.description}</p>
-                  </CardContent>
-                </Card>
+                  <Card
+                    className={`border-0 shadow-sm ${earned ? 'bg-gradient-to-br from-amber-50 to-orange-50' : 'bg-slate-100 opacity-50'}`}
+                  >
+                    <CardContent className="p-3 text-center">
+                      <div className={`text-3xl mb-1 ${earned ? 'animate-pulse' : 'grayscale'}`}>
+                        {badge.icon}
+                      </div>
+                      <p className={`text-xs font-semibold ${earned ? 'text-slate-800' : 'text-slate-400'}`}>
+                        {badge.name}
+                      </p>
+                      <p className="text-xs text-slate-500 mt-1 line-clamp-2">{badge.description}</p>
+                    </CardContent>
+                  </Card>
+                </motion.div>
               );
             })}
           </div>
