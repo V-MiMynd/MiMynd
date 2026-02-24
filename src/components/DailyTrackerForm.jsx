@@ -43,14 +43,31 @@ export default function DailyTrackerForm({ onClose, existingEntry }) {
   const [newDeadline, setNewDeadline] = useState('');
 
   const saveMutation = useMutation({
-    mutationFn: (data) => {
+    mutationFn: async (data) => {
+      const user = await base44.auth.me();
+      const profiles = await base44.entities.UserProfile.filter({ created_by: user.email });
+      const profile = profiles[0];
+      
       if (existingEntry) {
         return base44.entities.DailyTracker.update(existingEntry.id, data);
       }
-      return base44.entities.DailyTracker.create(data);
+      
+      // Award points for new daily tracker
+      await Promise.all([
+        base44.entities.DailyTracker.create(data),
+        base44.entities.ActivityLog.create({
+          activity_type: 'daily_tracker',
+          points_earned: 10,
+          reference_id: data.date
+        }),
+        base44.entities.UserProfile.update(profile.id, {
+          points: (profile.points || 0) + 10
+        })
+      ]);
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['dailyTrackers'] });
+      queryClient.invalidateQueries({ queryKey: ['userProfile'] });
       onClose();
     },
   });

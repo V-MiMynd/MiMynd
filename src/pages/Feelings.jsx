@@ -311,7 +311,51 @@ export default function Feelings() {
           </TabsContent>
 
           <TabsContent value="personalized" className="space-y-4">
-            <PersonalizedCoping todayTracker={todayTracker} />
+            {!todayTracker ? (
+              <div className="text-center py-12">
+                <div className="w-20 h-20 bg-slate-100 rounded-full flex items-center justify-center mx-auto mb-4">
+                  <Activity className="w-10 h-10 text-slate-400" />
+                </div>
+                <h3 className="text-lg font-semibold text-slate-700">Complete your first Daily Tracker</h3>
+                <p className="text-slate-500 mt-2">Get personalized insights after tracking your mood</p>
+              </div>
+            ) : (
+              <>
+                {/* Mood Weather */}
+                <Card className="border-0 shadow-md bg-gradient-to-br from-blue-50 to-indigo-50">
+                  <CardContent className="p-5">
+                    <h3 className="font-semibold text-slate-800 mb-3">🌤️ Today's Weather</h3>
+                    <div className="space-y-2 text-sm">
+                      <div className="flex justify-between">
+                        <span className="text-slate-600">Mood:</span>
+                        <span className="font-medium">
+                          {todayTracker.mood_score >= 8 ? '☀️ Sunny' :
+                           todayTracker.mood_score >= 6 ? '⛅ Partly Cloudy' :
+                           todayTracker.mood_score >= 4 ? '☁️ Cloudy' :
+                           todayTracker.mood_score >= 2 ? '🌧️ Rainy' : '⛈️ Stormy'}
+                        </span>
+                      </div>
+                      <div className="flex justify-between">
+                        <span className="text-slate-600">Energy:</span>
+                        <span className="font-medium">
+                          {todayTracker.mood_score >= 7 ? '💨 Strong Wind' :
+                           todayTracker.mood_score >= 4 ? '🌬️ Light Breeze' : '🍃 Still Air'}
+                        </span>
+                      </div>
+                      <div className="flex justify-between">
+                        <span className="text-slate-600">Stress:</span>
+                        <span className="font-medium">
+                          {todayTracker.pressure_score >= 8 ? '☁️☁️☁️ Heavy Clouds' :
+                           todayTracker.pressure_score >= 5 ? '☁️☁️ Some Clouds' : '🌤️ Clear Skies'}
+                        </span>
+                      </div>
+                    </div>
+                  </CardContent>
+                </Card>
+                
+                <PersonalizedCoping todayTracker={todayTracker} />
+              </>
+            )}
           </TabsContent>
 
           <TabsContent value="mood" className="space-y-6">

@@ -176,7 +176,7 @@ export default function Profile() {
                       </button>
                     </div>
                   )}
-                  <p className="text-sage-100 text-sm mt-1">{user.email}</p>
+                  <p className="text-sage-100 text-sm mt-1">Member since {new Date(user.created_date || Date.now()).getFullYear()}</p>
                 </div>
               </div>
             </CardContent>

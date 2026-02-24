@@ -19,12 +19,220 @@ const copingTools = [
   "Hold your breath for 7 counts",
   "Breathe out through your mouth for 8 counts",
   "Repeat 4 times"],
-
   evidence: "Reduces cortisol by 23% and calms anxiety within minutes",
   url: "https://health.clevelandclinic.org/4-7-8-breathing",
   source: "Cleveland Clinic",
   color: "from-sky-400 to-blue-500",
   burnoutTrigger: "high"
+},
+{
+  id: 'box-breathing',
+  title: "Box Breathing",
+  category: "Quick Relief",
+  description: "Military technique for instant calm",
+  instructions: [
+  "Breathe in for 4 counts",
+  "Hold for 4 counts",
+  "Breathe out for 4 counts",
+  "Hold for 4 counts",
+  "Repeat 4 times"],
+  evidence: "Used by Navy SEALs to stay calm under pressure",
+  url: "https://health.clevelandclinic.org/box-breathing-benefits",
+  source: "Cleveland Clinic",
+  color: "from-blue-400 to-indigo-500",
+  burnoutTrigger: "high"
+},
+{
+  id: 'bhf-breathing',
+  title: "Deep Belly Breathing",
+  category: "Quick Relief",
+  description: "Activate your body's natural relaxation response",
+  instructions: [
+  "Place one hand on your chest, one on your belly",
+  "Breathe in deeply through your nose for 4 counts",
+  "Feel your belly rise (not your chest)",
+  "Breathe out slowly through your mouth for 6 counts"],
+  evidence: "Slows heart rate and lowers blood pressure within minutes",
+  url: "https://www.bhf.org.uk/informationsupport/heart-matters-magazine/wellbeing/breathing-exercises",
+  source: "British Heart Foundation",
+  color: "from-teal-400 to-cyan-500",
+  burnoutTrigger: "moderate"
+},
+{
+  id: 'tactical-breather',
+  title: "Tactical Breather",
+  category: "Quick Relief",
+  description: "Combat stress breathing technique",
+  instructions: [
+  "Breathe in through nose for 4 counts",
+  "Hold for 4 counts",
+  "Breathe out through mouth for 4 counts",
+  "Hold for 4 counts"],
+  evidence: "Regulates nervous system and reduces stress hormones",
+  url: "https://www.health.harvard.edu/mind-and-mood/try-this-take-a-tactical-breather",
+  source: "Harvard Health",
+  color: "from-indigo-400 to-purple-500",
+  burnoutTrigger: "high"
+},
+{
+  id: 'tipp-skills',
+  title: "TIPP Skills (Temperature Reset)",
+  category: "Physical",
+  description: "Use cold to interrupt intense emotions",
+  instructions: [
+  "Hold an ice cube or splash cold water on your face",
+  "Or take a cold shower",
+  "The shock resets your nervous system",
+  "Effective for panic attacks and overwhelming emotions"],
+  evidence: "Activates dive reflex, instantly calms nervous system",
+  url: "https://in.nau.edu/wp-content/uploads/sites/202/TIP-Skills.pdf",
+  source: "Northern Arizona University",
+  color: "from-cyan-400 to-blue-500",
+  burnoutTrigger: "high"
+},
+{
+  id: 'tipp-dbt',
+  title: "DBT TIPP Technique",
+  category: "Physical",
+  description: "Distress tolerance skill for crisis moments",
+  instructions: [
+  "Temperature: Use cold water",
+  "Intense exercise: Do jumping jacks",
+  "Paced breathing: Breathe slowly",
+  "Paired muscle relaxation: Tense and release"],
+  evidence: "Evidence-based DBT technique for emotional regulation",
+  url: "https://dialecticalbehaviortherapy.com/distress-tolerance/tipp/",
+  source: "DBT Tools",
+  color: "from-rose-400 to-pink-500",
+  burnoutTrigger: "high"
+},
+{
+  id: 'cold-water-reset',
+  title: "Cold Water Reset",
+  category: "Physical",
+  description: "Interrupt suicidal thoughts or self-harm urges",
+  instructions: [
+  "Fill a bowl with ice water",
+  "Submerge your face for 30 seconds",
+  "Or hold ice cubes in your hands",
+  "Repeat until urges pass"],
+  evidence: "Physiologically interrupts crisis states",
+  url: "https://nowmattersnow.org/skill/cold-water/",
+  source: "Now Matters Now",
+  color: "from-blue-400 to-indigo-500",
+  burnoutTrigger: "high"
+},
+{
+  id: 'name-it-tame-it',
+  title: "Name It to Tame It",
+  category: "Mindset",
+  description: "Label your emotions to reduce their intensity",
+  instructions: [
+  "Notice what you're feeling",
+  "Name the emotion specifically (not just 'bad')",
+  "Say it out loud or write it down",
+  "Notice the feeling lose some power"],
+  evidence: "Labeling emotions reduces amygdala activation by 50%",
+  url: "https://brownmedpedsresidency.org/self-care-name-it-to-tame-it/",
+  source: "Brown Medicine Pediatrics",
+  color: "from-purple-400 to-violet-500",
+  burnoutTrigger: "moderate"
+},
+{
+  id: 'movement-boost',
+  title: "Movement Medicine",
+  category: "Physical",
+  description: "Move your body to shift your mood",
+  instructions: [
+  "Do 10 jumping jacks or dance to one song",
+  "Go for a 5-minute walk",
+  "Stretch for 2 minutes",
+  "Any movement counts"],
+  evidence: "Even 5 minutes of movement reduces anxiety",
+  url: "https://www.mentalhealth.org.uk/explore-mental-health/movement/boost-your-mental-health-moving-more",
+  source: "Mental Health Foundation",
+  color: "from-green-400 to-emerald-500",
+  burnoutTrigger: "low"
+},
+{
+  id: 'safe-place-imagery',
+  title: "Safe Place Visualization",
+  category: "Mindset",
+  description: "Create a mental refuge",
+  instructions: [
+  "Close your eyes and imagine a safe, peaceful place",
+  "Engage all senses: what do you see, hear, smell?",
+  "Stay there for 5 minutes",
+  "Return to this place whenever you need calm"],
+  evidence: "Guided imagery reduces anxiety and improves sleep",
+  url: "https://www.dorsetpain.org.uk/Docs/Safe%20Place%20Guided%20Imagery.pdf",
+  source: "Dorset Pain Management",
+  color: "from-violet-400 to-purple-500",
+  burnoutTrigger: "moderate"
+},
+{
+  id: 'self-compassion-break',
+  title: "Self-Compassion Break",
+  category: "Mindset",
+  description: "Treat yourself like you'd treat a good friend",
+  instructions: [
+  "Acknowledge: 'This is really hard right now'",
+  "Remind yourself: 'I'm not alone in struggling'",
+  "Place hand on heart and say: 'May I be kind to myself'",
+  "Breathe and let it sink in"],
+  evidence: "Self-compassion reduces depression and increases resilience",
+  url: "https://self-compassion.org/self-compassion-practices/",
+  source: "Center for Mindful Self-Compassion",
+  color: "from-pink-400 to-rose-500",
+  burnoutTrigger: "moderate"
+},
+{
+  id: 'self-compassion-script',
+  title: "Self-Compassion Script",
+  category: "Mindset",
+  description: "Guided self-kindness practice",
+  instructions: [
+  "Think of a difficulty you're facing",
+  "Say: 'May I accept myself as I am'",
+  "Say: 'May I give myself the compassion I need'",
+  "Breathe and notice how you feel"],
+  evidence: "Reduces self-criticism and improves mental health",
+  url: "https://www.fammed.wisc.edu/files/webfm-uploads/documents/research/stream/sc-break-script.pdf",
+  source: "UW Madison Family Medicine",
+  color: "from-amber-400 to-orange-500",
+  burnoutTrigger: "moderate"
+},
+{
+  id: 'micro-connections',
+  title: "Three Micro-Connections Challenge",
+  category: "Social",
+  description: "Small social interactions add up",
+  instructions: [
+  "Make eye contact and smile at 3 people today",
+  "Send a quick 'thinking of you' text",
+  "Chat with a cashier or barista",
+  "Small connections combat loneliness"],
+  evidence: "Brief social interactions boost mood and reduce isolation",
+  url: "https://chadd.org/adhd-news/adhd-news-adults/attention-join-the-three-micro-connections-a-day-challenge/",
+  source: "CHADD",
+  color: "from-teal-400 to-cyan-500",
+  burnoutTrigger: "low"
+},
+{
+  id: 'worst-best-likely',
+  title: "Worst-Best-Most Likely",
+  category: "Mindset",
+  description: "Reality-check your anxious thoughts",
+  instructions: [
+  "Identify what you're worried about",
+  "Ask: What's the worst that could happen?",
+  "Ask: What's the best that could happen?",
+  "Ask: What's MOST LIKELY to happen?"],
+  evidence: "Cognitive restructuring reduces catastrophic thinking",
+  url: "https://midlandareawellbeing.org/lifehacks/life-hack-worst-best-most-likely/",
+  source: "Midland Area Wellbeing",
+  color: "from-yellow-400 to-amber-500",
+  burnoutTrigger: "moderate"
 },
 {
   id: 'progressive-relaxation',
@@ -221,7 +429,25 @@ export default function CopingMechanisms() {
 
   const suggestedTools = getSuggestedTools();
 
-  const handleTryIt = (tool) => {
+  const handleTryIt = async (tool) => {
+    // Award points immediately for trying
+    const user = await base44.auth.me();
+    const profiles = await base44.entities.UserProfile.filter({ created_by: user.email });
+    const profile = profiles[0];
+    
+    await Promise.all([
+      base44.entities.ActivityLog.create({
+        activity_type: 'coping_tool',
+        points_earned: 15,
+        reference_id: tool.id
+      }),
+      base44.entities.UserProfile.update(profile.id, {
+        points: (profile.points || 0) + 15
+      })
+    ]);
+    
+    queryClient.invalidateQueries({ queryKey: ['userProfile'] });
+    
     setSelectedTool(tool);
     setShowRatingModal(true);
   };
