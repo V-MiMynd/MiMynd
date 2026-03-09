@@ -364,9 +364,9 @@ export default function CopingMechanisms() {
       const user = await base44.auth.me();
       const profiles = await base44.entities.UserProfile.filter({ created_by: user.email });
       const profile = profiles[0];
-      
+
       const existing = toolRatings.find((r) => r.tool_id === toolId && r.created_by === user.email);
-      
+
       if (existing) {
         await base44.entities.CopingToolRating.update(existing.id, {
           rating,
@@ -381,18 +381,18 @@ export default function CopingMechanisms() {
           tried_count: 1
         });
       }
-      
+
       // Award points for rating
       await Promise.all([
-        base44.entities.ActivityLog.create({
-          activity_type: 'rating_given',
-          points_earned: 5,
-          reference_id: toolId
-        }),
-        base44.entities.UserProfile.update(profile.id, {
-          points: (profile.points || 0) + 5
-        })
-      ]);
+      base44.entities.ActivityLog.create({
+        activity_type: 'rating_given',
+        points_earned: 5,
+        reference_id: toolId
+      }),
+      base44.entities.UserProfile.update(profile.id, {
+        points: (profile.points || 0) + 5
+      })]
+      );
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['copingToolRatings'] });
@@ -445,20 +445,20 @@ export default function CopingMechanisms() {
     const user = await base44.auth.me();
     const profiles = await base44.entities.UserProfile.filter({ created_by: user.email });
     const profile = profiles[0];
-    
+
     await Promise.all([
-      base44.entities.ActivityLog.create({
-        activity_type: 'coping_tool',
-        points_earned: 15,
-        reference_id: tool.id
-      }),
-      base44.entities.UserProfile.update(profile.id, {
-        points: (profile.points || 0) + 15
-      })
-    ]);
-    
+    base44.entities.ActivityLog.create({
+      activity_type: 'coping_tool',
+      points_earned: 15,
+      reference_id: tool.id
+    }),
+    base44.entities.UserProfile.update(profile.id, {
+      points: (profile.points || 0) + 15
+    })]
+    );
+
     queryClient.invalidateQueries({ queryKey: ['userProfile'] });
-    
+
     setSelectedTool(tool);
     setShowRatingModal(true);
   };
@@ -550,8 +550,8 @@ export default function CopingMechanisms() {
             key={category}
             variant={selectedCategory === category ? "default" : "outline"}
             size="sm"
-            onClick={() => setSelectedCategory(category)}
-            className={selectedCategory === category ? "bg-gradient-to-r from-sage-500 to-sage-600" : ""}>
+            onClick={() => setSelectedCategory(category)} className="bg-stone-50 text-blue-400 px-3 text-xs font-medium rounded-md inline-flex items-center justify-center gap-2 whitespace-nowrap transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:size-4 [&_svg]:shrink-0 shadow hover:bg-primary/90 h-8 from-sage-500 to-sage-600">
+
 
               {category}
             </Button>
@@ -661,8 +661,8 @@ export default function CopingMechanisms() {
                       onClick={() => setRating(star)}
                       className="transition-transform hover:scale-110">
 
-                          <Star
-                        className={`w-8 h-8 ${star <= rating ? 'fill-amber-400 text-amber-400' : 'text-slate-300'}`} />
+                          <Star className="text-amber-400 lucide lucide-star w-8 h-8 fill-amber-400" />
+
 
                         </button>
                     )}
@@ -676,7 +676,7 @@ export default function CopingMechanisms() {
                     rows={3} />
 
 
-                    <div className="flex gap-2">
+                    <div className="bg-sky-50 text-indigo-300 opacity-100 flex gap-2">
                       <Button
                       variant="outline"
                       onClick={() => setShowRatingModal(false)}
@@ -686,8 +686,8 @@ export default function CopingMechanisms() {
                       </Button>
                       <Button
                       onClick={() => rateTool.mutate({ toolId: selectedTool.id, rating, notes })}
-                      disabled={rating === 0 || rateTool.isPending}
-                      className="flex-1 bg-gradient-to-r from-sage-500 to-sage-600">
+                      disabled={rating === 0 || rateTool.isPending} className="bg-gradient-to-r text-indigo-400 px-4 py-2 text-sm font-medium rounded-md inline-flex items-center justify-center gap-2 whitespace-nowrap transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:size-4 [&_svg]:shrink-0 shadow hover:bg-primary/90 h-9 flex-1 from-sage-500 to-sage-600">
+
 
                         Submit
                       </Button>
