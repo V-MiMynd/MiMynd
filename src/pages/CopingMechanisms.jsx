@@ -676,7 +676,7 @@ export default function CopingMechanisms() {
                     rows={3} />
 
 
-                    <div className="bg-sky-50 text-indigo-300 opacity-100 flex gap-2">
+                    <div className="bg-slate-50 text-indigo-300 opacity-100 flex gap-2">
                       <Button
                       variant="outline"
                       onClick={() => setShowRatingModal(false)}
