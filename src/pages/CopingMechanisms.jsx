@@ -661,7 +661,7 @@ export default function CopingMechanisms() {
                       onClick={() => setRating(star)}
                       className="transition-transform hover:scale-110">
 
-                          <Star className="text-amber-400 lucide lucide-star w-8 h-8 fill-amber-400" />
+                          <Star className="text-amber-100 opacity-100 lucide lucide-star w-8 h-8 fill-amber-400" />
 
 
                         </button>
