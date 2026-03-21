@@ -57,6 +57,7 @@ import Profile from './pages/Profile';
 import Studies from './pages/Studies';
 import TextTherapist from './pages/TextTherapist';
 import VolunteerApplication from './pages/VolunteerApplication';
+import MindChat from './pages/MindChat';
 import __Layout from './Layout.jsx';
 
 
@@ -71,6 +72,7 @@ export const PAGES = {
     "Studies": Studies,
     "TextTherapist": TextTherapist,
     "VolunteerApplication": VolunteerApplication,
+    "MindChat": MindChat,
 }
 
 export const pagesConfig = {
