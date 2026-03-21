@@ -78,10 +78,23 @@
 
 
 @layer base {
+  :root {
+    --background: 220 30% 98%;
+    --foreground: 222 30% 15%;
+    --card: 0 0% 100%;
+    --card-foreground: 222 30% 15%;
+    --primary: 232 60% 60%;
+    --primary-foreground: 0 0% 100%;
+    --secondary: 215 40% 93%;
+    --secondary-foreground: 222 30% 25%;
+    --muted: 215 30% 94%;
+    --muted-foreground: 215 20% 55%;
+    --accent: 230 50% 93%;
+    --accent-foreground: 232 60% 40%;
+  }
   * {
     @apply border-border outline-ring/50;
   }
-
   body {
     @apply bg-background text-foreground;
   }
