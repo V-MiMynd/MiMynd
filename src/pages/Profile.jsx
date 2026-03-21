@@ -1,4 +1,5 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
+import confetti from 'canvas-confetti';
 import { motion } from 'framer-motion';
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -25,6 +26,8 @@ import { Link } from 'react-router-dom';
 
 const BADGES = {
   'first_flight': { name: 'First Flight', icon: '🕊️', description: 'First login', requirement: 'auto' },
+  'first_track': { name: 'First Steps', icon: '👣', description: 'First daily tracker', requirement: 'daily_tracker', count: 1 },
+  'week_warrior': { name: 'Week Warrior', icon: '🗓️', description: '7 daily trackers done', requirement: 'daily_tracker', count: 7 },
   'feather_finder': { name: 'Feather Finder', icon: '🪶', description: 'Read 1 study', requirement: 'study_read', count: 1 },
   'steady_wings': { name: 'Steady Wings', icon: '🦅', description: '7-day streak', requirement: 'streak', count: 7 },
   'dedication_dove': { name: 'Dedication Dove', icon: '🕊️', description: '30-day streak', requirement: 'streak', count: 30 },
@@ -43,7 +46,19 @@ const BADGES = {
   'tracker_champion': { name: 'Tracker Champion', icon: '📊', description: '50 daily trackers', requirement: 'daily_tracker', count: 50 },
   'journal_master': { name: 'Journal Master', icon: '✍️', description: '100 journal entries', requirement: 'journal', count: 100 },
   'cloud_breaker': { name: 'Cloud Breaker', icon: '⛅', description: 'Improved burnout score', requirement: 'burnout_improvement' },
-  'year_in_flight': { name: 'Year in Flight', icon: '🎂', description: '1 year user', requirement: 'account_age', count: 365 }
+  'year_in_flight': { name: 'Year in Flight', icon: '🎂', description: '1 year user', requirement: 'account_age', count: 365 },
+  'first_coper': { name: 'First Coper', icon: '🌱', description: 'First coping tool tried', requirement: 'coping_tool', count: 1 },
+  'coping_pro': { name: 'Coping Pro', icon: '🌿', description: '25 coping tools tried', requirement: 'coping_tool', count: 25 },
+  'first_journal': { name: 'Dear Diary', icon: '📓', description: 'First journal entry', requirement: 'journal', count: 1 },
+  'week_journal': { name: 'Weekly Writer', icon: '✏️', description: '7 journal entries', requirement: 'journal', count: 7 },
+  'bookworm': { name: 'Bookworm', icon: '🐛', description: '10 studies read', requirement: 'study_read', count: 10 },
+  'streak_3': { name: 'Hat Trick', icon: '🎩', description: '3-day streak', requirement: 'streak', count: 3 },
+  'mood_master': { name: 'Mood Master', icon: '🎭', description: '50 mood check-ins', requirement: 'daily_tracker', count: 50 },
+  'hundred_club': { name: '100 Club', icon: '💯', description: '100 points earned', requirement: 'points', count: 100 },
+  'social_butterfly': { name: 'Social Butterfly', icon: '🦋', description: '5 micro-connections', requirement: 'tool_specific', toolId: 'micro-connections', count: 5 },
+  'breath_master': { name: 'Breath Master', icon: '💨', description: 'Box breathing 10 times', requirement: 'tool_specific', toolId: 'box-breathing', count: 10 },
+  'nature_lover': { name: 'Nature Lover', icon: '🌿', description: 'Get Outside 5 times', requirement: 'tool_specific', toolId: 'get-outside', count: 5 },
+  'gratitude_guru': { name: 'Gratitude Guru', icon: '🙏', description: 'Gratitude journaling 5 times', requirement: 'tool_specific', toolId: 'gratitude-journaling', count: 5 },
 };
 
 const LEVELS = [
@@ -119,6 +134,8 @@ export default function Profile() {
     enabled: !!user
   });
 
+  const prevLevelRef = useRef(null);
+
   const updateProfile = useMutation({
     mutationFn: (data) => base44.entities.UserProfile.update(userProfile.id, data),
     onSuccess: () => {
@@ -126,6 +143,16 @@ export default function Profile() {
       setIsEditing(false);
     }
   });
+
+  // Confetti on level-up
+  useEffect(() => {
+    if (!userProfile) return;
+    const currentLevel = getLevelInfo(userProfile.points).level;
+    if (prevLevelRef.current !== null && currentLevel > prevLevelRef.current) {
+      confetti({ particleCount: 150, spread: 80, origin: { y: 0.5 }, colors: ['#818cf8', '#34d399', '#fbbf24', '#f472b6', '#60a5fa'] });
+    }
+    prevLevelRef.current = currentLevel;
+  }, [userProfile?.points]);
 
   // Check and award badges automatically
   React.useEffect(() => {
