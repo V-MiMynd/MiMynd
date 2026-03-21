@@ -24,7 +24,7 @@ const commonSymptoms = [
   'Insomnia', 'Racing heart', 'Nausea', 'Dizziness'
 ];
 
-export default function DailyTrackerForm({ onClose, existingEntry }) {
+export default function DailyTrackerForm({ onClose, existingEntry, todayCount = 0 }) {
   const today = new Date().toISOString().split('T')[0];
   const queryClient = useQueryClient();
 
@@ -129,9 +129,20 @@ export default function DailyTrackerForm({ onClose, existingEntry }) {
       <CardHeader className="border-b sticky top-0 bg-white z-10">
         <div className="flex items-center justify-between">
           <CardTitle className="text-lg">Daily Tracker</CardTitle>
-          <Button variant="ghost" size="icon" onClick={onClose}>
-            <X className="w-5 h-5" />
-          </Button>
+          <div className="flex items-center gap-3">
+            {/* Tick marks for today's inputs */}
+            {todayCount > 0 && (
+              <div className="flex items-center gap-1">
+                {Array.from({ length: todayCount }).map((_, i) => (
+                  <div key={i} className="w-1.5 h-5 bg-teal-400 rounded-full" />
+                ))}
+                <span className="text-xs text-teal-600 ml-1">{todayCount}x today</span>
+              </div>
+            )}
+            <Button variant="ghost" size="icon" onClick={onClose}>
+              <X className="w-5 h-5" />
+            </Button>
+          </div>
         </div>
       </CardHeader>
       <CardContent className="p-6">
@@ -305,7 +316,7 @@ export default function DailyTrackerForm({ onClose, existingEntry }) {
             <Button
               type="submit"
               disabled={saveMutation.isPending}
-              className="flex-1 bg-amber-600 hover:bg-amber-700"
+              className={`flex-1 ${todayCount > 0 ? 'bg-teal-500 hover:bg-teal-600' : 'bg-blue-500 hover:bg-blue-600'}`}
             >
               <Save className="w-4 h-4 mr-2" />
               {saveMutation.isPending ? 'Saving...' : 'Save Entry'}
