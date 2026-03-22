@@ -278,7 +278,7 @@ export default function Profile() {
                   <div className="w-20 h-20 bg-white/20 backdrop-blur rounded-full flex items-center justify-center text-4xl">
                     {levelInfo?.emoji}
                   </div>
-                  <div className="absolute -bottom-1 -right-1 bg-amber-400 text-amber-900 text-xs font-bold rounded-full w-7 h-7 flex items-center justify-center border-2 border-white">
+                  <div className="absolute -bottom-1 -right-1 bg-green-400 text-green-900 text-xs font-bold rounded-full w-7 h-7 flex items-center justify-center border-2 border-white">
                     {levelInfo?.level}
                   </div>
                 </div>
