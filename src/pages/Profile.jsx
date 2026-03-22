@@ -341,7 +341,7 @@ export default function Profile() {
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: 0.2 }}
           >
-            <Card className="border-0 shadow-md bg-gradient-to-br from-amber-400 to-orange-500">
+            <Card className="border-0 shadow-md bg-gradient-to-br from-green-400 to-emerald-500">
               <CardContent className="p-4 text-center">
                 <Flame className="w-8 h-8 text-white mx-auto mb-2" />
                 <p className="text-3xl font-bold text-white">{userProfile.current_streak}</p>
