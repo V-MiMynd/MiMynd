@@ -319,7 +319,7 @@ export default function Profile() {
                         initial={{ width: 0 }}
                         animate={{ width: `${levelInfo?.progress || 0}%` }}
                         transition={{ duration: 1 }}
-                        className="h-2 rounded-full bg-gradient-to-r from-amber-300 to-amber-500"
+                        className="h-2 rounded-full bg-gradient-to-r from-green-400 to-emerald-500"
                       />
                     </div>
                     {levelInfo?.nextLevel && (
