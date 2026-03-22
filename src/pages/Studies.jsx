@@ -51,7 +51,7 @@ const studies = [
     category: "Social",
     url: "https://www.sciencedirect.com/science/article/pii/S2212657025000054",
     source: "Mental Health & Prevention Journal",
-    color: "from-rose-400 to-pink-500"
+    color: "from-blue-400 to-indigo-500"
   },
   {
     id: 'mindfulness-anxiety',
@@ -81,7 +81,7 @@ const studies = [
     category: "Social",
     url: "https://www.pewresearch.org/internet/2025/04/22/teens-social-media-and-mental-health/",
     source: "Pew Research Center",
-    color: "from-pink-400 to-rose-500"
+    color: "from-purple-400 to-violet-500"
   },
   {
     id: 'yale-social-media-guide',
@@ -126,7 +126,7 @@ const studies = [
     category: "Social",
     url: "https://www.hopkinsmedicine.org/health/wellness-and-prevention/social-media-and-mental-health-in-children-and-teens",
     source: "Johns Hopkins Medicine",
-    color: "from-amber-400 to-orange-500"
+    color: "from-teal-400 to-green-500"
   },
   {
     id: 'stress-management-students',
@@ -171,7 +171,7 @@ const studies = [
     category: "Brain Science",
     url: "https://www.aacap.org/AACAP/Families_and_Youth/Facts_for_Families/FFF-Guide/The-Teen-Brain-Behavior-Problem-Solving-and-Decision-Making-095.aspx",
     source: "American Academy of Child & Adolescent Psychiatry",
-    color: "from-purple-400 to-pink-500"
+    color: "from-purple-400 to-indigo-500"
   },
   {
     id: 'adolescent-brain-maturation',
@@ -201,7 +201,7 @@ const studies = [
     category: "Brain Science",
     url: "https://www.health.harvard.edu/mind-and-mood/the-adolescent-brain-beyond-raging-hormones",
     source: "Harvard Health",
-    color: "from-rose-400 to-red-500"
+    color: "from-violet-400 to-purple-500"
   },
   {
     id: 'teen-sleep-deprivation',
@@ -261,7 +261,7 @@ const studies = [
     category: "Social",
     url: "https://www.cdc.gov/social-connectedness/risk-factors/index.html",
     source: "CDC - Social Connectedness",
-    color: "from-pink-400 to-rose-500"
+    color: "from-indigo-400 to-blue-500"
   },
   {
     id: 'ama-loneliness-health',
@@ -276,7 +276,7 @@ const studies = [
     category: "Social",
     url: "https://www.ama-assn.org/public-health/behavioral-health/what-doctors-wish-patients-knew-about-loneliness-and-health",
     source: "American Medical Association",
-    color: "from-amber-400 to-yellow-500"
+    color: "from-blue-400 to-indigo-500"
   },
   {
     id: 'social-connection-wellbeing',
@@ -336,7 +336,7 @@ const studies = [
     category: "Nutrition",
     url: "https://pmc.ncbi.nlm.nih.gov/articles/PMC9441951/",
     source: "PMC - Diet & Mental Health",
-    color: "from-lime-400 to-green-500"
+    color: "from-teal-400 to-green-500"
   },
   {
     id: 'nutrition-mental-health-guide',
@@ -351,7 +351,7 @@ const studies = [
     category: "Nutrition",
     url: "https://deconstructingstigma.org/guides/nutrition",
     source: "Deconstructing Stigma",
-    color: "from-yellow-400 to-amber-500"
+    color: "from-green-400 to-emerald-500"
   },
   {
     id: 'va-healthy-eating-mental-health',
@@ -366,7 +366,7 @@ const studies = [
     category: "Nutrition",
     url: "https://news.va.gov/140417/healthy-eating-can-improve-mental-health/",
     source: "U.S. Department of Veterans Affairs",
-    color: "from-orange-400 to-red-500"
+    color: "from-indigo-400 to-purple-500"
   },
   {
     id: 'boost-mental-health-nutrition',
@@ -381,7 +381,7 @@ const studies = [
     category: "Nutrition",
     url: "https://nutrition.org/how-to-boost-mental-health-through-better-nutrition/",
     source: "American Society for Nutrition",
-    color: "from-pink-400 to-rose-500"
+    color: "from-purple-400 to-violet-500"
   },
   {
     id: 'dietary-patterns-mental-health',
@@ -486,7 +486,7 @@ const studies = [
     category: "Screen Time",
     url: "https://pmc.ncbi.nlm.nih.gov/articles/PMC11252550/",
     source: "PMC - Adolescent Screen Use",
-    color: "from-rose-400 to-pink-500"
+    color: "from-blue-400 to-indigo-500"
   }
 ];
 
