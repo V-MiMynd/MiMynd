@@ -144,12 +144,12 @@ export default function Home() {
   const burnoutScore = calculateBurnoutScore();
 
   const quickButtons = [
-    { label: 'Daily Tracker', icon: Edit3, page: 'Feelings', color: 'from-rose-400 to-pink-500' },
+    { label: 'Daily Tracker', icon: Edit3, page: 'Feelings', color: 'from-blue-400 to-indigo-500' },
     { label: 'Journal', icon: BookOpen, page: 'Feelings', color: 'from-purple-400 to-violet-500' },
     { label: 'Coping Tools', icon: Brain, page: 'CopingMechanisms', color: 'from-emerald-400 to-teal-500' },
-    { label: 'Studies', icon: Award, page: 'Studies', color: 'from-blue-400 to-indigo-500' },
+    { label: 'Studies', icon: Award, page: 'Studies', color: 'from-sky-400 to-blue-500' },
     { label: 'Support', icon: MessageSquare, page: 'TextTherapist', color: 'from-violet-400 to-purple-500' },
-    { label: 'Profile', icon: User, page: 'Profile', color: 'from-amber-400 to-orange-500' }
+    { label: 'Profile', icon: User, page: 'Profile', color: 'from-teal-400 to-green-500' }
   ];
 
   return (
@@ -180,7 +180,7 @@ export default function Home() {
             <Card className={`border-0 shadow-md cursor-pointer transition-all ${
               todayTracker 
                 ? 'bg-gradient-to-r from-emerald-50 to-teal-50 hover:shadow-lg'
-                : 'bg-gradient-to-r from-amber-400 to-orange-500 hover:shadow-xl'
+                : 'bg-gradient-to-r from-blue-400 to-indigo-500 hover:shadow-xl'
             }`}>
               <CardContent className="p-5">
                 <div className="flex items-center justify-between">
@@ -217,8 +217,8 @@ export default function Home() {
                     <p className="text-xs text-slate-500">Based on your last 3 entries</p>
                   </div>
                   <div className={`text-2xl font-bold ${
-                    burnoutScore >= 7 ? 'text-red-600' :
-                    burnoutScore >= 4 ? 'text-amber-600' :
+                    burnoutScore >= 7 ? 'text-purple-600' :
+                    burnoutScore >= 4 ? 'text-blue-600' :
                     'text-green-600'
                   }`}>
                     {burnoutScore}/10
@@ -230,8 +230,8 @@ export default function Home() {
                     animate={{ width: `${(burnoutScore / 10) * 100}%` }}
                     transition={{ duration: 1, delay: 0.5 }}
                     className={`h-2 rounded-full ${
-                      burnoutScore >= 7 ? 'bg-red-500' :
-                      burnoutScore >= 4 ? 'bg-amber-500' :
+                      burnoutScore >= 7 ? 'bg-purple-500' :
+                      burnoutScore >= 4 ? 'bg-blue-500' :
                       'bg-green-500'
                     }`}
                   />
@@ -277,7 +277,7 @@ export default function Home() {
           transition={{ delay: 0.8 }}
           className="mb-6"
         >
-          <Card className="border-0 shadow-md bg-gradient-to-r from-purple-50 to-pink-50">
+          <Card className="border-0 shadow-md bg-gradient-to-r from-purple-50 to-blue-50">
             <CardContent className="p-5">
               <p className="text-center text-slate-700 italic leading-relaxed">
                 "{todayQuote}"
@@ -292,13 +292,13 @@ export default function Home() {
           animate={{ opacity: 1, y: 0 }}
           transition={{ delay: 0.9 }}
         >
-          <Card className="border-0 shadow-sm bg-gradient-to-r from-red-50 to-rose-50">
+          <Card className="border-0 shadow-sm bg-gradient-to-r from-blue-50 to-indigo-50">
             <CardContent className="p-4">
               <div className="flex items-start gap-2 mb-3">
-                <AlertCircle className="w-4 h-4 text-red-600 flex-shrink-0 mt-0.5" />
+                <AlertCircle className="w-4 h-4 text-indigo-600 flex-shrink-0 mt-0.5" />
                 <div>
-                  <h3 className="font-semibold text-red-800 text-xs">In Crisis?</h3>
-                  <p className="text-xs text-red-700">Get help immediately:</p>
+                  <h3 className="font-semibold text-indigo-800 text-xs">In Crisis?</h3>
+                  <p className="text-xs text-indigo-700">Get help immediately:</p>
                 </div>
               </div>
               <div className="space-y-2">
@@ -307,14 +307,14 @@ export default function Home() {
                   className="flex items-center justify-between p-2 bg-white rounded-lg hover:shadow-md transition-all"
                 >
                   <span className="text-xs font-medium text-slate-800">988 Suicide & Crisis Lifeline</span>
-                  <Phone className="w-3 h-3 text-red-600" />
+                  <Phone className="w-3 h-3 text-indigo-600" />
                 </a>
                 <a 
                   href="sms:741741?body=HELLO"
                   className="flex items-center justify-between p-2 bg-white rounded-lg hover:shadow-md transition-all"
                 >
                   <span className="text-xs font-medium text-slate-800">Text HELLO to 741741</span>
-                  <MessageSquare className="w-3 h-3 text-red-600" />
+                  <MessageSquare className="w-3 h-3 text-indigo-600" />
                 </a>
               </div>
             </CardContent>
