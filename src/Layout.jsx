@@ -94,7 +94,7 @@ export default function Layout({ children, currentPageName }) {
                       transition={{ type: "spring", bounce: 0.2, duration: 0.6 }}
                     />
                   )}
-                  <item.icon className={`w-5 h-5 relative z-10 ${
+                  <item.icon className={`w-5 h-5 relative z-10 pointer-events-none ${
                     isActive ? 'text-sage-600' : 'text-slate-400'
                   }`} />
                   <span className={`text-xs mt-1 relative z-10 ${
