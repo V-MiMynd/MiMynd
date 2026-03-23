@@ -3,8 +3,10 @@ import { motion, AnimatePresence } from 'framer-motion';
 
 // ---- BOX BREATHING ----
 function BoxBreathing() {
-  const [step, setStep] = useState(0); // 0=inhale,1=hold,2=exhale,3=hold2
-  const [count, setCount] = useState(0);
+  // Steps: 0=inhale (top-left→top-right), 1=hold (top-right→bottom-right),
+  //        2=exhale (bottom-right→bottom-left), 3=hold (bottom-left→top-left)
+  const [step, setStep] = useState(0);
+  const [count, setCount] = useState(4);
   const steps = [
     { label: 'Breathe In', duration: 4, color: '#60a5fa' },
     { label: 'Hold', duration: 4, color: '#a78bfa' },
@@ -27,35 +29,65 @@ function BoxBreathing() {
   }, [step]);
 
   const cur = steps[step];
-  const size = 160;
-  const pad = 20;
-  const perim = (size - pad * 2) * 4;
-  const progress = 1 - (count / cur.duration);
-  const dashOffset = perim * (1 - progress);
+  const size = 180;
+  const pad = 24;
+  const s = size - pad * 2; // side length
+  const progress = 1 - (count / cur.duration); // 0→1 as side completes
+
+  // Each side as a line: [x1,y1,x2,y2]
+  const sides = [
+    [pad,     pad,     pad + s, pad    ], // top: left→right   (inhale)
+    [pad + s, pad,     pad + s, pad + s], // right: top→bottom (hold)
+    [pad + s, pad + s, pad,     pad + s], // bottom: right→left (exhale)
+    [pad,     pad + s, pad,     pad    ], // left: bottom→top  (hold)
+  ];
+
+  // Completed sides (previous steps)
+  const completedSides = Array.from({ length: step }, (_, i) => sides[i]);
+  // Active side animated segment
+  const [x1, y1, x2, y2] = sides[step];
+  const cx = x1 + (x2 - x1) * progress;
+  const cy = y1 + (y2 - y1) * progress;
 
   return (
     <div className="flex flex-col items-center gap-4 py-4">
       <svg width={size} height={size}>
-        <rect x={pad} y={pad} width={size - pad * 2} height={size - pad * 2}
-          rx="12" fill="none" stroke="#e2e8f0" strokeWidth="6" />
-        <rect x={pad} y={pad} width={size - pad * 2} height={size - pad * 2}
-          rx="12" fill="none" stroke={cur.color} strokeWidth="6"
-          strokeDasharray={perim} strokeDashoffset={dashOffset}
-          strokeLinecap="round"
-          style={{ transition: 'stroke-dashoffset 1s linear, stroke 0.5s ease' }}
-        />
+        {/* Background box */}
+        <rect x={pad} y={pad} width={s} height={s}
+          rx="10" fill="none" stroke="#e2e8f0" strokeWidth="5" />
+
+        {/* Corner dots */}
+        {[[pad,pad],[pad+s,pad],[pad+s,pad+s],[pad,pad+s]].map(([cx,cy],i) => (
+          <circle key={i} cx={cx} cy={cy} r="5" fill={i <= step ? cur.color : '#e2e8f0'} />
+        ))}
+
+        {/* Completed sides */}
+        {completedSides.map(([lx1,ly1,lx2,ly2], i) => (
+          <line key={i} x1={lx1} y1={ly1} x2={lx2} y2={ly2}
+            stroke={steps[i].color} strokeWidth="5" strokeLinecap="round" />
+        ))}
+
+        {/* Active side — animated from start to current progress */}
+        <line x1={x1} y1={y1} x2={cx} y2={cy}
+          stroke={cur.color} strokeWidth="5" strokeLinecap="round" />
+
+        {/* Moving dot */}
+        <circle cx={cx} cy={cy} r="8" fill={cur.color} />
+
+        {/* Center text */}
         <text x={size / 2} y={size / 2 - 8} textAnchor="middle"
-          fill={cur.color} fontSize="28" fontWeight="bold">{count}</text>
+          fill={cur.color} fontSize="30" fontWeight="bold">{count}</text>
         <text x={size / 2} y={size / 2 + 14} textAnchor="middle"
           fill="#64748b" fontSize="11">{cur.label}</text>
       </svg>
+
       <div className="flex gap-2">
-        {steps.map((s, i) => (
+        {steps.map((st, i) => (
           <div key={i} className="w-3 h-3 rounded-full transition-all duration-500"
-            style={{ background: i === step ? s.color : '#e2e8f0', transform: i === step ? 'scale(1.3)' : 'scale(1)' }} />
+            style={{ background: i === step ? st.color : '#e2e8f0', transform: i === step ? 'scale(1.3)' : 'scale(1)' }} />
         ))}
       </div>
-      <p className="text-xs text-slate-500">Breathe along with the box — 4 counts each side</p>
+      <p className="text-xs text-slate-500">Follow the dot around the box — 4 counts per side</p>
     </div>
   );
 }
