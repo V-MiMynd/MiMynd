@@ -167,6 +167,11 @@ export default function CopingMechanisms() {
   const suggestedTools = getSuggestedTools();
 
   const handleTryIt = async (tool) => {
+    setActiveTool(tool);
+  };
+
+  const handleFinishTool = async (tool) => {
+    setActiveTool(null);
     const user = await base44.auth.me();
     const profiles = await base44.entities.UserProfile.filter({ created_by: user.email });
     const profile = profiles[0];
