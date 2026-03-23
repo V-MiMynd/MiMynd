@@ -330,6 +330,53 @@ export default function CopingMechanisms() {
           ))}
         </div>
 
+        {/* Active Tool Animation Overlay */}
+        <AnimatePresence>
+          {activeTool && (
+            <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
+              className="fixed inset-0 bg-black/60 z-50 flex items-end justify-center p-0"
+              onClick={() => setActiveTool(null)}>
+              <motion.div initial={{ y: '100%' }} animate={{ y: 0 }} exit={{ y: '100%' }}
+                transition={{ type: 'spring', bounce: 0.15 }}
+                onClick={e => e.stopPropagation()}
+                className="w-full max-w-md bg-white rounded-t-3xl shadow-2xl pb-8"
+                style={{ maxHeight: '90vh', overflowY: 'auto' }}>
+                <div className={`bg-gradient-to-r ${activeTool.color} p-5 rounded-t-3xl`}>
+                  <div className="flex items-start justify-between">
+                    <div>
+                      <h2 className="text-white font-bold text-lg">{activeTool.title}</h2>
+                      <p className="text-white/80 text-sm mt-0.5">{activeTool.description}</p>
+                    </div>
+                    <button onClick={() => setActiveTool(null)} className="text-white/70 hover:text-white ml-2">
+                      <X className="w-5 h-5" />
+                    </button>
+                  </div>
+                </div>
+                <div className="px-4 pt-2">
+                  <CopingAnimation toolId={activeTool.id} />
+                  {!['box-breathing','4-7-8-breathing','bhf-breathing','tactical-breather'].includes(activeTool.id) && (
+                    <div className="bg-slate-50 rounded-lg p-3 mb-3">
+                      <p className="text-xs font-semibold text-slate-700 mb-2">How to do it:</p>
+                      <ol className="space-y-1">
+                        {activeTool.instructions.map((instr, i) => (
+                          <li key={i} className="text-xs text-slate-600 flex gap-2">
+                            <span className="font-semibold text-indigo-400">{i + 1}.</span>
+                            <span>{instr}</span>
+                          </li>
+                        ))}
+                      </ol>
+                    </div>
+                  )}
+                  <button onClick={() => handleFinishTool(activeTool)}
+                    className="w-full py-3 rounded-xl font-bold text-white text-sm bg-gradient-to-r from-blue-400 to-indigo-500 hover:from-blue-500 hover:to-indigo-600 mt-2">
+                    ✓ I Did It! (+15 pts)
+                  </button>
+                </div>
+              </motion.div>
+            </motion.div>
+          )}
+        </AnimatePresence>
+
         {/* Rating Modal */}
         <AnimatePresence>
           {showRatingModal && selectedTool && (
