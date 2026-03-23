@@ -120,7 +120,14 @@ const BreathingBird = () => {
 };
 
 export default function Home() {
-  const [todayQuote] = useState(() => quotes[Math.floor(Math.random() * quotes.length)]);
+  const [quoteIdx, setQuoteIdx] = useState(() => Math.floor(Math.random() * quotes.length));
+
+  useEffect(() => {
+    const t = setInterval(() => setQuoteIdx(i => (i + 1) % quotes.length), 12000);
+    return () => clearInterval(t);
+  }, []);
+
+  const todayQuote = quotes[quoteIdx];
 
   const { data: user } = useQuery({
     queryKey: ['currentUser'],
