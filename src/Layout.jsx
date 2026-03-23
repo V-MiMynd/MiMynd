@@ -9,7 +9,7 @@ const navItems = [
   { name: 'Coping', icon: Brain, page: 'CopingMechanisms' },
   { name: 'Feelings', icon: Heart, page: 'Feelings' },
   { name: 'Studies', icon: BookOpen, page: 'Studies' },
-  { name: 'Support', icon: HeartHandshake, page: 'CallTherapist' },
+  { name: 'Support', icon: HeartHandshake, page: 'TextTherapist' },
   { name: 'Profile', icon: User, page: 'Profile' },
 ];
 
