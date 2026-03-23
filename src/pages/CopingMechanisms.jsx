@@ -67,6 +67,7 @@ export default function CopingMechanisms() {
   const [selectedCategory, setSelectedCategory] = useState("All");
   const [showRatingModal, setShowRatingModal] = useState(false);
   const [selectedTool, setSelectedTool] = useState(null);
+  const [activeTool, setActiveTool] = useState(null);
   const [rating, setRating] = useState(0);
   const [notes, setNotes] = useState('');
   const queryClient = useQueryClient();
