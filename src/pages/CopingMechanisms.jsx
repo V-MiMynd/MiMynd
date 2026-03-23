@@ -367,7 +367,7 @@ export default function CopingMechanisms() {
                       </ol>
                     </div>
                 }
-                  <button onClick={() => handleFinishTool(activeTool)} className="bg-gradient-to-r text-white my-6 pt-3 pr-12 pb-6 pl-12 text-sm font-bold rounded-xl w-full from-blue-400 to-indigo-500 hover:from-blue-500 hover:to-indigo-600">
+                  <button onClick={() => handleFinishTool(activeTool)} className="bg-gradient-to-r text-white my-6 pt-3 pr-12 pb-3 pl-12 text-sm font-bold rounded-xl w-full from-blue-400 to-indigo-500 hover:from-blue-500 hover:to-indigo-600">
                   
                     ✓ I Did It! (+15 pts)
                   </button>
