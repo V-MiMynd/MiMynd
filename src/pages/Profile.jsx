@@ -356,7 +356,7 @@ export default function Profile() {
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: 0.25 }}
           >
-            <Card className="border-0 shadow-md bg-gradient-to-br from-violet-400 to-purple-500">
+            <Card className="border-0 shadow-md bg-gradient-to-br from-blue-400 to-blue-600">
               <CardContent className="p-4 text-center">
                 <Sparkles className="w-8 h-8 text-white mx-auto mb-2" />
                 <p className="text-3xl font-bold text-white">{userProfile.points}</p>
