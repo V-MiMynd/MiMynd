@@ -299,6 +299,34 @@ export default function Home() {
           </div>
         </motion.div>
 
+        {/* Gamified streak + points banner */}
+        {userProfile && (
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ delay: 0.75 }}
+            className="mb-6"
+          >
+            <Card className="border-0 shadow-md bg-gradient-to-r from-emerald-400 to-teal-500">
+              <CardContent className="p-4">
+                <div className="flex items-center justify-between text-white">
+                  <div className="flex items-center gap-3">
+                    <div className="text-3xl">🔥</div>
+                    <div>
+                      <p className="font-bold text-lg leading-tight">{userProfile.current_streak || 0} day streak</p>
+                      <p className="text-xs text-white/80">Best: {userProfile.longest_streak || 0} days</p>
+                    </div>
+                  </div>
+                  <div className="text-right">
+                    <p className="font-bold text-lg leading-tight">⭐ {userProfile.points || 0} pts</p>
+                    <p className="text-xs text-white/80">{userProfile.badges?.length || 0} badges</p>
+                  </div>
+                </div>
+              </CardContent>
+            </Card>
+          </motion.div>
+        )}
+
         {/* Calming Quote */}
         <motion.div
           initial={{ opacity: 0, y: 20 }}
@@ -308,9 +336,24 @@ export default function Home() {
         >
           <Card className="border-0 shadow-md bg-gradient-to-r from-purple-50 to-blue-50">
             <CardContent className="p-5">
-              <p className="text-center text-slate-700 italic leading-relaxed">
-                "{todayQuote}"
-              </p>
+              <AnimatePresence mode="wait">
+                <motion.p
+                  key={quoteIdx}
+                  initial={{ opacity: 0, y: 10 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={{ opacity: 0, y: -10 }}
+                  transition={{ duration: 0.5 }}
+                  className="text-center text-slate-700 italic leading-relaxed"
+                >
+                  "{todayQuote}"
+                </motion.p>
+              </AnimatePresence>
+              <div className="flex justify-center gap-1 mt-3">
+                {[...Array(Math.min(5, quotes.length))].map((_, i) => (
+                  <div key={i} className="w-1.5 h-1.5 rounded-full transition-all"
+                    style={{ background: i === quoteIdx % 5 ? '#a78bfa' : '#e2e8f0' }} />
+                ))}
+              </div>
             </CardContent>
           </Card>
         </motion.div>
