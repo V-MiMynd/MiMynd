@@ -4,9 +4,10 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Textarea } from "@/components/ui/textarea";
-import { ExternalLink, Star, Phone, MessageSquare, Award, AlertCircle, Bookmark, BookmarkCheck } from 'lucide-react';
+import { ExternalLink, Star, Phone, MessageSquare, Award, AlertCircle, Bookmark, BookmarkCheck, X } from 'lucide-react';
 import { base44 } from '@/api/base44Client';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import CopingAnimation from '@/components/CopingAnimation';
 
 const copingTools = [
   { id: '4-7-8-breathing', title: "4-7-8 Breathing", category: "Quick Relief", description: "Calm your nervous system in under 2 minutes", instructions: ["Breathe in through your nose for 4 counts","Hold your breath for 7 counts","Breathe out through your mouth for 8 counts","Repeat 4 times"], evidence: "Reduces cortisol by 23% and calms anxiety within minutes", url: "https://health.clevelandclinic.org/4-7-8-breathing", source: "Cleveland Clinic", color: "from-sky-300 to-blue-400", burnoutTrigger: "high" },
