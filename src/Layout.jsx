@@ -97,7 +97,7 @@ export default function Layout({ children, currentPageName }) {
                   <item.icon className={`w-5 h-5 relative z-10 pointer-events-none ${
                     isActive ? 'text-sage-600' : 'text-slate-400'
                   }`} />
-                  <span className={`text-xs mt-1 relative z-10 ${
+                  <span className={`text-xs mt-1 relative z-10 pointer-events-none ${
                     isActive ? 'text-sage-600 font-medium' : 'text-slate-400'
                   }`}>
                     {item.name}
