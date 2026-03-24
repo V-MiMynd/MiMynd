@@ -1,0 +1,94 @@
+import React from 'react';
+import { motion } from 'framer-motion';
+import { Card, CardContent } from "@/components/ui/card";
+import { CheckCircle2, Circle, Zap } from 'lucide-react';
+import { Link } from 'react-router-dom';
+import { createPageUrl } from '@/utils';
+import { format } from 'date-fns';
+
+const QUESTS = [
+  { id: 'tracker', label: 'Complete Daily Tracker', emoji: '📋', xp: 50, page: 'Feelings', activity: 'daily_tracker' },
+  { id: 'coping', label: 'Try a Coping Tool', emoji: '🧠', xp: 30, page: 'CopingMechanisms', activity: 'coping_tool' },
+  { id: 'journal', label: 'Write a Journal Entry', emoji: '📓', xp: 40, page: 'Feelings', activity: 'journal' },
+  { id: 'study', label: 'Read a Study Article', emoji: '📚', xp: 20, page: 'Studies', activity: 'study_read' },
+];
+
+export default function DailyQuests({ activityLogs = [] }) {
+  const todayStr = format(new Date(), 'yyyy-MM-dd');
+  const todayLogs = activityLogs.filter(l => l.activity_date?.startsWith(todayStr) || l.created_date?.startsWith(todayStr));
+
+  const completed = QUESTS.filter(q =>
+    todayLogs.some(l => l.activity_type === q.activity)
+  );
+  const completedCount = completed.length;
+  const totalXP = completed.reduce((s, q) => s + q.xp, 0);
+  const allDone = completedCount === QUESTS.length;
+
+  return (
+    <Card className="border-0 shadow-lg overflow-hidden">
+      <div className={`p-4 ${allDone ? 'bg-gradient-to-r from-yellow-400 to-orange-400' : 'bg-gradient-to-r from-violet-600 to-indigo-600'}`}>
+        <div className="flex items-center justify-between text-white">
+          <div className="flex items-center gap-2">
+            <Zap className="w-5 h-5" />
+            <span className="font-bold text-sm">Daily Quests</span>
+          </div>
+          <div className="flex items-center gap-2">
+            <span className="text-xs font-medium bg-white/20 px-2 py-0.5 rounded-full">
+              +{totalXP} XP earned
+            </span>
+            <span className="text-xs font-bold">{completedCount}/{QUESTS.length}</span>
+          </div>
+        </div>
+        {/* Progress bar */}
+        <div className="mt-2 bg-white/20 rounded-full h-1.5">
+          <motion.div
+            initial={{ width: 0 }}
+            animate={{ width: `${(completedCount / QUESTS.length) * 100}%` }}
+            transition={{ duration: 0.8, ease: "easeOut" }}
+            className="h-full bg-white rounded-full"
+          />
+        </div>
+      </div>
+      <CardContent className="p-3 bg-white space-y-2">
+        {QUESTS.map((quest, i) => {
+          const done = todayLogs.some(l => l.activity_type === quest.activity);
+          return (
+            <motion.div
+              key={quest.id}
+              initial={{ opacity: 0, x: -10 }}
+              animate={{ opacity: 1, x: 0 }}
+              transition={{ delay: i * 0.07 }}
+            >
+              <Link to={createPageUrl(quest.page)}>
+                <div className={`flex items-center gap-3 p-2.5 rounded-xl transition-all ${done ? 'bg-green-50' : 'bg-slate-50 hover:bg-violet-50'}`}>
+                  <span className="text-xl">{quest.emoji}</span>
+                  <div className="flex-1">
+                    <p className={`text-sm font-medium ${done ? 'line-through text-slate-400' : 'text-slate-700'}`}>
+                      {quest.label}
+                    </p>
+                  </div>
+                  <div className="flex items-center gap-2">
+                    <span className={`text-xs font-bold ${done ? 'text-green-500' : 'text-violet-500'}`}>+{quest.xp} XP</span>
+                    {done
+                      ? <CheckCircle2 className="w-5 h-5 text-green-500" />
+                      : <Circle className="w-5 h-5 text-slate-300" />
+                    }
+                  </div>
+                </div>
+              </Link>
+            </motion.div>
+          );
+        })}
+        {allDone && (
+          <motion.div
+            initial={{ scale: 0.8, opacity: 0 }}
+            animate={{ scale: 1, opacity: 1 }}
+            className="text-center py-2 bg-gradient-to-r from-yellow-50 to-orange-50 rounded-xl"
+          >
+            <p className="text-sm font-bold text-orange-600">🎉 All quests complete! Amazing work!</p>
+          </motion.div>
+        )}
+      </CardContent>
+    </Card>
+  );
+}
