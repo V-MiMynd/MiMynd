@@ -3,48 +3,50 @@ import { motion, AnimatePresence } from 'framer-motion';
 
 // ---- BOX BREATHING ----
 function BoxBreathing() {
-  // Steps: 0=inhale (top-left→top-right), 1=hold (top-right→bottom-right),
-  //        2=exhale (bottom-right→bottom-left), 3=hold (bottom-left→top-left)
-  const [step, setStep] = useState(0);
-  const [count, setCount] = useState(4);
+  const DURATION = 4000; // ms per side
   const steps = [
-    { label: 'Breathe In', duration: 4, color: '#60a5fa' },
-    { label: 'Hold', duration: 4, color: '#a78bfa' },
-    { label: 'Breathe Out', duration: 4, color: '#34d399' },
-    { label: 'Hold', duration: 4, color: '#fb923c' },
+    { label: 'Breathe In', color: '#60a5fa' },
+    { label: 'Hold', color: '#a78bfa' },
+    { label: 'Breathe Out', color: '#34d399' },
+    { label: 'Hold', color: '#c4b5fd' },
   ];
 
+  const [step, setStep] = useState(0);
+  const [progress, setProgress] = useState(0); // 0→1 continuous
+  const [countdown, setCountdown] = useState(4);
+  const startRef = useRef(Date.now());
+  const rafRef = useRef(null);
+
   useEffect(() => {
-    setCount(steps[step].duration);
-    const interval = setInterval(() => {
-      setCount(prev => {
-        if (prev <= 1) {
-          setStep(s => (s + 1) % 4);
-          return steps[(step + 1) % 4].duration;
-        }
-        return prev - 1;
-      });
-    }, 1000);
-    return () => clearInterval(interval);
+    startRef.current = Date.now();
+    const tick = () => {
+      const elapsed = Date.now() - startRef.current;
+      const p = Math.min(elapsed / DURATION, 1);
+      setProgress(p);
+      setCountdown(Math.ceil((1 - p) * 4) || 1);
+      if (p < 1) {
+        rafRef.current = requestAnimationFrame(tick);
+      } else {
+        setStep(s => (s + 1) % 4);
+      }
+    };
+    rafRef.current = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(rafRef.current);
   }, [step]);
 
   const cur = steps[step];
-  const size = 180;
-  const pad = 24;
-  const s = size - pad * 2; // side length
-  const progress = 1 - (count / cur.duration); // 0→1 as side completes
+  const size = 200;
+  const pad = 28;
+  const s = size - pad * 2;
 
-  // Each side as a line: [x1,y1,x2,y2]
   const sides = [
-    [pad,     pad,     pad + s, pad    ], // top: left→right   (inhale)
-    [pad + s, pad,     pad + s, pad + s], // right: top→bottom (hold)
-    [pad + s, pad + s, pad,     pad + s], // bottom: right→left (exhale)
-    [pad,     pad + s, pad,     pad    ], // left: bottom→top  (hold)
+    [pad,     pad,     pad + s, pad    ],
+    [pad + s, pad,     pad + s, pad + s],
+    [pad + s, pad + s, pad,     pad + s],
+    [pad,     pad + s, pad,     pad    ],
   ];
 
-  // Completed sides (previous steps)
   const completedSides = Array.from({ length: step }, (_, i) => sides[i]);
-  // Active side animated segment
   const [x1, y1, x2, y2] = sides[step];
   const cx = x1 + (x2 - x1) * progress;
   const cy = y1 + (y2 - y1) * progress;
@@ -52,35 +54,23 @@ function BoxBreathing() {
   return (
     <div className="flex flex-col items-center gap-4 py-4">
       <svg width={size} height={size}>
-        {/* Background box */}
-        <rect x={pad} y={pad} width={s} height={s}
-          rx="10" fill="none" stroke="#e2e8f0" strokeWidth="5" />
-
-        {/* Corner dots */}
-        {[[pad,pad],[pad+s,pad],[pad+s,pad+s],[pad,pad+s]].map(([cx,cy],i) => (
-          <circle key={i} cx={cx} cy={cy} r="5" fill={i <= step ? cur.color : '#e2e8f0'} />
+        <rect x={pad} y={pad} width={s} height={s} rx="12" fill="none" stroke="#e2e8f0" strokeWidth="5" />
+        {[[pad,pad],[pad+s,pad],[pad+s,pad+s],[pad,pad+s]].map(([dx,dy],i) => (
+          <circle key={i} cx={dx} cy={dy} r="5" fill={i <= step ? cur.color : '#e2e8f0'} />
         ))}
-
-        {/* Completed sides */}
         {completedSides.map(([lx1,ly1,lx2,ly2], i) => (
           <line key={i} x1={lx1} y1={ly1} x2={lx2} y2={ly2}
             stroke={steps[i].color} strokeWidth="5" strokeLinecap="round" />
         ))}
-
-        {/* Active side — animated from start to current progress */}
         <line x1={x1} y1={y1} x2={cx} y2={cy}
           stroke={cur.color} strokeWidth="5" strokeLinecap="round" />
-
-        {/* Moving dot */}
-        <circle cx={cx} cy={cy} r="8" fill={cur.color} />
-
-        {/* Center text */}
-        <text x={size / 2} y={size / 2 - 8} textAnchor="middle"
-          fill={cur.color} fontSize="30" fontWeight="bold">{count}</text>
-        <text x={size / 2} y={size / 2 + 14} textAnchor="middle"
+        <circle cx={cx} cy={cy} r="9" fill={cur.color} opacity="0.3" />
+        <circle cx={cx} cy={cy} r="6" fill={cur.color} />
+        <text x={size/2} y={size/2 - 8} textAnchor="middle"
+          fill={cur.color} fontSize="30" fontWeight="bold">{countdown}</text>
+        <text x={size/2} y={size/2 + 14} textAnchor="middle"
           fill="#64748b" fontSize="11">{cur.label}</text>
       </svg>
-
       <div className="flex gap-2">
         {steps.map((st, i) => (
           <div key={i} className="w-3 h-3 rounded-full transition-all duration-500"
@@ -152,7 +142,7 @@ function SimpleBreath({ inCount = 4, holdCount = 0, outCount = 6, label = '' }) 
     { id: 'inhale', label: 'Breathe In', duration: inCount, color: '#60a5fa' },
     ...(holdCount > 0 ? [{ id: 'hold', label: 'Hold', duration: holdCount, color: '#a78bfa' }] : []),
     { id: 'exhale', label: 'Breathe Out', duration: outCount, color: '#34d399' },
-    ...(holdCount > 0 ? [{ id: 'hold2', label: 'Hold', duration: holdCount, color: '#fb923c' }] : []),
+    ...(holdCount > 0 ? [{ id: 'hold2', label: 'Hold', duration: holdCount, color: '#c4b5fd' }] : []),
   ];
   const [stepIdx, setStepIdx] = useState(0);
   const [count, setCount] = useState(phases[0].duration);
@@ -198,7 +188,7 @@ function Grounding54321() {
     { n: 5, sense: 'See', icon: '👀', color: '#60a5fa', prompt: 'Name 5 things you can see right now' },
     { n: 4, sense: 'Touch', icon: '🤲', color: '#a78bfa', prompt: 'Name 4 things you can physically feel' },
     { n: 3, sense: 'Hear', icon: '👂', color: '#34d399', prompt: 'Name 3 things you can hear' },
-    { n: 2, sense: 'Smell', icon: '👃', color: '#fb923c', prompt: 'Name 2 things you can smell' },
+    { n: 2, sense: 'Smell', icon: '👃', color: '#c4b5fd', prompt: 'Name 2 things you can smell' },
     { n: 1, sense: 'Taste', icon: '👅', color: '#f472b6', prompt: 'Name 1 thing you can taste' },
   ];
   const [active, setActive] = useState(0);
@@ -279,7 +269,7 @@ function ProgressiveMuscle() {
   }, [phase, step]);
 
   const done = step >= groups.length - 1 && phase === 'release' && count <= 1;
-  const color = phase === 'tense' ? '#fb923c' : '#34d399';
+  const color = phase === 'tense' ? '#c4b5fd' : '#34d399';
 
   return (
     <div className="flex flex-col items-center gap-3 py-4">
@@ -357,7 +347,7 @@ function MovementTimer() {
       ) : (
         <button onClick={() => setRunning(r => !r)}
           className="px-6 py-2 rounded-full font-semibold text-white transition-all"
-          style={{ background: running ? '#fb923c' : '#34d399' }}>
+          style={{ background: running ? '#c4b5fd' : '#34d399' }}>
           {running ? '⏸ Pause' : seconds === 300 ? '▶ Start 5-Min Movement' : '▶ Resume'}
         </button>
       )}
@@ -396,7 +386,7 @@ function MeditationFocus() {
       <div className="text-2xl font-bold text-slate-700">{m}:{s.toString().padStart(2, '0')}</div>
       <button onClick={() => setRunning(r => !r)}
         className="px-6 py-2 rounded-full font-semibold text-white"
-        style={{ background: running ? '#fb923c' : '#a78bfa' }}>
+        style={{ background: running ? '#c4b5fd' : '#a78bfa' }}>
         {running ? '⏸ Pause' : seconds === 300 ? '▶ Begin Meditation' : '▶ Resume'}
       </button>
       <p className="text-xs text-slate-500 text-center">Close your eyes and focus on each breath</p>
