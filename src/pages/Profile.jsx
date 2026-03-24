@@ -23,6 +23,8 @@ import { base44 } from '@/api/base44Client';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { createPageUrl } from '@/utils';
 import { Link } from 'react-router-dom';
+import BadgeUnlockToast, { triggerBadge } from '@/components/BadgeUnlockToast';
+import XPPopup from '@/components/XPPopup';
 
 const BADGES = {
   'first_flight': { name: 'First Flight', icon: '🕊️', description: 'First login', requirement: 'auto' },
@@ -201,6 +203,8 @@ export default function Profile() {
       if (shouldAward) {
         earnedBadges.push(badgeId);
         badgesChanged = true;
+        // Fire badge notification
+        triggerBadge(badge);
       }
     });
 
@@ -255,6 +259,8 @@ export default function Profile() {
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-sky-50 via-sage-50/30 to-purple-50/20">
+      <BadgeUnlockToast />
+      <XPPopup />
       <div className="max-w-2xl mx-auto px-4 py-8 pb-24">
         <motion.div
           initial={{ opacity: 0, y: -20 }}
@@ -412,16 +418,16 @@ export default function Profile() {
                   transition={{ type: "spring", stiffness: 300 }}
                 >
                   <Card
-                    className={`border-0 shadow-sm ${earned ? 'bg-gradient-to-br from-amber-50 to-orange-50' : 'bg-slate-100 opacity-50'}`}
+                    className={`border-0 shadow-sm transition-all ${earned ? 'bg-gradient-to-br from-amber-50 to-yellow-100 ring-1 ring-amber-200' : 'bg-slate-100 opacity-40'}`}
                   >
                     <CardContent className="p-3 text-center">
-                      <div className={`text-3xl mb-1 ${earned ? 'animate-pulse' : 'grayscale'}`}>
+                      <div className={`text-3xl mb-1 ${earned ? '' : 'grayscale opacity-50'}`}>
                         {badge.icon}
                       </div>
                       <p className={`text-xs font-semibold ${earned ? 'text-slate-800' : 'text-slate-400'}`}>
-                        {badge.name}
+                        {earned ? badge.name : '???'}
                       </p>
-                      <p className="text-xs text-slate-500 mt-1 line-clamp-2">{badge.description}</p>
+                      <p className="text-xs text-slate-500 mt-1 line-clamp-2">{earned ? badge.description : 'Keep going...'}</p>
                     </CardContent>
                   </Card>
                 </motion.div>
