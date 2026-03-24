@@ -195,6 +195,7 @@ export default function Home() {
   return (
     <div className="min-h-screen bg-gradient-to-br from-sky-50 via-sage-50/30 to-purple-50/20">
       <XPPopup />
+      <div className="max-w-2xl mx-auto px-4 py-8 pb-24">
         {/* Breathing Bird */}
         <motion.div
           initial={{ opacity: 0, scale: 0.9 }}
