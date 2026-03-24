@@ -7,19 +7,26 @@ export function averageTrackersByDate(trackers) {
   });
   return Object.entries(byDate)
     .sort((a, b) => b[0].localeCompare(a[0]))
-    .map(([date, entries]) => ({
-      date,
-      id: entries[0].id,
-      mood_score: Math.round((entries.reduce((s, e) => s + (e.mood_score || 5), 0) / entries.length) * 10) / 10,
-      sleep_hours: Math.round((entries.reduce((s, e) => s + (e.sleep_hours || 7), 0) / entries.length) * 10) / 10,
-      study_hours: Math.round((entries.reduce((s, e) => s + (e.study_hours || 0), 0) / entries.length) * 10) / 10,
-      pressure_score: Math.round((entries.reduce((s, e) => s + (e.pressure_score || 5), 0) / entries.length) * 10) / 10,
-      social_energy: entries[entries.length - 1].social_energy,
-      physical_symptoms: [...new Set(entries.flatMap(e => e.physical_symptoms || []))],
-      deadlines: [...new Set(entries.flatMap(e => e.deadlines || []))],
-      notes: entries.map(e => e.notes).filter(Boolean).join('\n---\n'),
-      count: entries.length
-    }));
+    .map(([date, entries]) => {
+      // Sort entries newest-first within the day
+      const sorted = [...entries].sort((a, b) => new Date(b.created_date) - new Date(a.created_date));
+      const latest = sorted[0];
+      return ({
+        date,
+        id: latest.id,
+        // Only mood is averaged
+        mood_score: Math.round((entries.reduce((s, e) => s + (e.mood_score || 5), 0) / entries.length) * 10) / 10,
+        // Sleep, study, pressure come from the latest entry only
+        sleep_hours: latest.sleep_hours ?? 7,
+        study_hours: latest.study_hours ?? 0,
+        pressure_score: latest.pressure_score ?? 5,
+        social_energy: latest.social_energy,
+        physical_symptoms: [...new Set(entries.flatMap(e => e.physical_symptoms || []))],
+        deadlines: [...new Set(entries.flatMap(e => e.deadlines || []))],
+        notes: entries.map(e => e.notes).filter(Boolean).join('\n---\n'),
+        count: entries.length
+      });
+    });
 }
 
 // Calculate burnout score from averaged trackers (0-10, never below 0)
