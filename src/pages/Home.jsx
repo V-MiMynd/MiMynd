@@ -13,10 +13,15 @@ import {
   Edit3,
   AlertCircle,
   Award,
-  Phone
+  Phone,
+  Flame,
+  Zap,
+  Trophy
 } from 'lucide-react';
 import { base44 } from '@/api/base44Client';
 import { useQuery } from '@tanstack/react-query';
+import DailyQuests from '@/components/DailyQuests';
+import XPPopup from '@/components/XPPopup';
 
 const quotes = [
   "You are braver than you believe, stronger than you seem, and smarter than you think.",
@@ -145,6 +150,12 @@ export default function Home() {
     enabled: !!user
   });
 
+  const { data: activityLogs = [] } = useQuery({
+    queryKey: ['activityLogs'],
+    queryFn: () => base44.entities.ActivityLog.filter({ created_by: user.email }),
+    enabled: !!user
+  });
+
   const { data: dailyTrackers = [] } = useQuery({
     queryKey: ['dailyTrackers'],
     queryFn: () => base44.entities.DailyTracker.list('-date', 3),
@@ -183,7 +194,7 @@ export default function Home() {
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-sky-50 via-sage-50/30 to-purple-50/20">
-      <div className="max-w-2xl mx-auto px-4 py-8 pb-24">
+      <XPPopup />
         {/* Breathing Bird */}
         <motion.div
           initial={{ opacity: 0, scale: 0.9 }}
@@ -299,6 +310,18 @@ export default function Home() {
           </div>
         </motion.div>
 
+        {/* Daily Quests */}
+        {user && (
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ delay: 0.6 }}
+            className="mb-6"
+          >
+            <DailyQuests activityLogs={activityLogs} />
+          </motion.div>
+        )}
+
         {/* Gamified streak + points banner */}
         {userProfile && (
           <motion.div
@@ -307,21 +330,40 @@ export default function Home() {
             transition={{ delay: 0.75 }}
             className="mb-6"
           >
-            <Card className="border-0 shadow-md bg-gradient-to-r from-emerald-400 to-teal-500">
-              <CardContent className="p-4">
+            <Card className="border-0 shadow-xl bg-gradient-to-r from-violet-600 to-indigo-700 overflow-hidden relative">
+              <div className="absolute inset-0 opacity-10">
+                {[...Array(6)].map((_, i) => (
+                  <div key={i} className="absolute rounded-full bg-white"
+                    style={{ width: 40+i*20, height: 40+i*20, top: `${i*12}%`, right: `${i*8-5}%`, opacity: 0.3 }} />
+                ))}
+              </div>
+              <CardContent className="p-4 relative">
                 <div className="flex items-center justify-between text-white">
                   <div className="flex items-center gap-3">
-                    <div className="text-3xl">🔥</div>
+                    <motion.div
+                      animate={{ scale: [1, 1.2, 1] }}
+                      transition={{ repeat: Infinity, duration: 1.5 }}
+                      className="text-4xl"
+                    >🔥</motion.div>
                     <div>
-                      <p className="font-bold text-lg leading-tight">{userProfile.current_streak || 0} day streak</p>
-                      <p className="text-xs text-white/80">Best: {userProfile.longest_streak || 0} days</p>
+                      <p className="font-extrabold text-2xl leading-tight">{userProfile.current_streak || 0}</p>
+                      <p className="text-xs text-white/80">day streak 🏆 Best: {userProfile.longest_streak || 0}</p>
                     </div>
                   </div>
                   <div className="text-right">
-                    <p className="font-bold text-lg leading-tight">⭐ {userProfile.points || 0} pts</p>
-                    <p className="text-xs text-white/80">{userProfile.badges?.length || 0} badges</p>
+                    <p className="font-extrabold text-2xl leading-tight">⭐ {userProfile.points || 0}</p>
+                    <p className="text-xs text-white/80">{userProfile.badges?.length || 0} badges unlocked</p>
                   </div>
                 </div>
+                {userProfile.current_streak === 0 && (
+                  <motion.div
+                    initial={{ opacity: 0 }}
+                    animate={{ opacity: 1 }}
+                    className="mt-3 text-center"
+                  >
+                    <p className="text-white/90 text-xs font-medium">🚀 Start your streak today — complete the daily tracker!</p>
+                  </motion.div>
+                )}
               </CardContent>
             </Card>
           </motion.div>
