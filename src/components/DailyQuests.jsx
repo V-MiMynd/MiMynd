@@ -1,5 +1,7 @@
-import React from 'react';
+import React, { useEffect } from 'react';
 import { motion } from 'framer-motion';
+import { base44 } from '@/api/base44Client';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { Card, CardContent } from "@/components/ui/card";
 import { CheckCircle2, Circle, Zap } from 'lucide-react';
 import { Link } from 'react-router-dom';
@@ -15,6 +17,13 @@ const QUESTS = [
 
 export default function DailyQuests({ activityLogs = [] }) {
   const todayStr = format(new Date(), 'yyyy-MM-dd');
+  const queryClient = useQueryClient();
+
+  const { data: user } = useQuery({
+    queryKey: ['currentUser'],
+    queryFn: () => base44.auth.me(),
+    retry: false
+  });
   const todayLogs = activityLogs.filter(l => l.activity_date?.startsWith(todayStr) || l.created_date?.startsWith(todayStr));
 
   const completed = QUESTS.filter(q =>
@@ -23,6 +32,31 @@ export default function DailyQuests({ activityLogs = [] }) {
   const completedCount = completed.length;
   const totalXP = completed.reduce((s, q) => s + q.xp, 0);
   const allDone = completedCount === QUESTS.length;
+
+  // Award 50XP bonus once per day when all quests are complete
+  useEffect(() => {
+    if (!allDone || !user) return;
+    const bonusKey = `quest_bonus_${todayStr}_${user.email}`;
+    if (localStorage.getItem(bonusKey)) return;
+    localStorage.setItem(bonusKey, '1');
+    (async () => {
+      const profiles = await base44.entities.UserProfile.filter({ created_by: user.email });
+      if (profiles.length > 0) {
+        await Promise.all([
+          base44.entities.ActivityLog.create({
+            activity_type: 'streak_complete',
+            points_earned: 50,
+            activity_date: new Date().toISOString()
+          }),
+          base44.entities.UserProfile.update(profiles[0].id, {
+            points: (profiles[0].points || 0) + 50
+          })
+        ]);
+        queryClient.invalidateQueries({ queryKey: ['userProfile'] });
+        queryClient.invalidateQueries({ queryKey: ['activityLogs'] });
+      }
+    })();
+  }, [allDone, user, todayStr]);
 
   return (
     <Card className="border-0 shadow-lg overflow-hidden">
@@ -83,9 +117,10 @@ export default function DailyQuests({ activityLogs = [] }) {
           <motion.div
             initial={{ scale: 0.8, opacity: 0 }}
             animate={{ scale: 1, opacity: 1 }}
-            className="text-center py-2 bg-gradient-to-r from-yellow-50 to-orange-50 rounded-xl"
+            className="text-center py-3 bg-gradient-to-r from-yellow-50 to-orange-50 rounded-xl border border-yellow-200"
           >
-            <p className="text-sm font-bold text-orange-600">🎉 All quests complete! Amazing work!</p>
+            <p className="text-sm font-bold text-orange-600">🎉 All quests complete!</p>
+            <p className="text-xs text-orange-500 mt-0.5">+50 XP bonus awarded! Come back tomorrow for new quests.</p>
           </motion.div>
         )}
       </CardContent>

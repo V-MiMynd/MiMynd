@@ -450,6 +450,61 @@ function SafePlace() {
   );
 }
 
+// ---- TECH DETOX 1HR TIMER ----
+function TechDetoxTimer() {
+  const TOTAL = 3600;
+  const [seconds, setSeconds] = useState(TOTAL);
+  const [running, setRunning] = useState(false);
+  const [done, setDone] = useState(false);
+
+  useEffect(() => {
+    if (!running) return;
+    const interval = setInterval(() => {
+      setSeconds(prev => {
+        if (prev <= 1) { setRunning(false); setDone(true); return 0; }
+        return prev - 1;
+      });
+    }, 1000);
+    return () => clearInterval(interval);
+  }, [running]);
+
+  const h = Math.floor(seconds / 3600);
+  const m = Math.floor((seconds % 3600) / 60);
+  const s = seconds % 60;
+  const progress = ((TOTAL - seconds) / TOTAL) * 100;
+
+  return (
+    <div className="flex flex-col items-center gap-4 py-4">
+      <motion.div animate={{ scale: done ? [1, 1.2, 1] : 1 }} className="text-6xl">
+        {done ? '🎉' : running ? '📵' : '📱'}
+      </motion.div>
+      <div className="w-36 h-36 rounded-full flex items-center justify-center shadow-lg"
+        style={{ background: 'linear-gradient(135deg, #64748b, #334155)' }}>
+        <span className="text-xl font-bold text-white">
+          {h}:{m.toString().padStart(2,'0')}:{s.toString().padStart(2,'0')}
+        </span>
+      </div>
+      <div className="w-full bg-slate-200 rounded-full h-2">
+        <div className="h-2 rounded-full bg-slate-500 transition-all duration-1000" style={{ width: `${progress}%` }} />
+      </div>
+      {done ? (
+        <div className="text-center">
+          <p className="font-bold text-slate-700">1 hour screen-free! 🏆 Amazing!</p>
+          <button onClick={() => { setSeconds(TOTAL); setDone(false); }}
+            className="mt-2 px-4 py-1 rounded-full text-xs bg-slate-500 text-white">Go Again</button>
+        </div>
+      ) : (
+        <button onClick={() => setRunning(r => !r)}
+          className="px-6 py-2 rounded-full font-semibold text-white transition-all"
+          style={{ background: running ? '#c4b5fd' : '#64748b' }}>
+          {running ? '⏸ Pause' : seconds === TOTAL ? '▶ Start 1-Hour Detox' : '▶ Resume'}
+        </button>
+      )}
+      <p className="text-xs text-slate-500 text-center">Put your phone face-down. Draw, cook, stretch, or just breathe.</p>
+    </div>
+  );
+}
+
 // ---- SELF COMPASSION ----
 function SelfCompassion() {
   const phrases = [
@@ -595,7 +650,6 @@ const animationMap = {
   'box-breathing': BoxBreathing,
   '4-7-8-breathing': Breathing478,
   'bhf-breathing': () => <SimpleBreath inCount={4} outCount={6} label="Feel your belly rise as you breathe in" />,
-  'tactical-breather': () => <SimpleBreath inCount={4} holdCount={4} outCount={4} label="Combat stress technique — steady and controlled" />,
   '5-4-3-2-1-grounding': Grounding54321,
   'progressive-relaxation': ProgressiveMuscle,
   'movement-boost': MovementTimer,
@@ -603,9 +657,9 @@ const animationMap = {
   'meditation-mindfulness': MeditationFocus,
   'safe-place-imagery': SafePlace,
   'self-compassion-break': SelfCompassion,
-  'self-compassion-script': SelfCompassion,
   'gratitude-journaling': GratitudeJournal,
   'positive-affirmations': Affirmations,
+  'digital-detox': TechDetoxTimer,
 };
 
 export default function CopingAnimation({ toolId }) {

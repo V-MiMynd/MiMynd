@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useRef } from 'react';
 import confetti from 'canvas-confetti';
-import { motion } from 'framer-motion';
+import { motion, AnimatePresence } from 'framer-motion';
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -17,7 +17,8 @@ import {
   Edit2,
   Save,
   Trophy,
-  Sparkles
+  Sparkles,
+  ChevronDown
 } from 'lucide-react';
 import { base44 } from '@/api/base44Client';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
@@ -38,17 +39,17 @@ const BADGES = {
   'calm_navigator': { name: 'Calm Navigator', icon: '🧘', description: '10 coping tools tried', requirement: 'coping_tool', count: 10 },
   'nest_builder': { name: 'Nest Builder', icon: '🏡', description: '30 journal entries', requirement: 'journal', count: 30 },
   'wind_rider': { name: 'Wind Rider', icon: '🌬️', description: '50 coping tools tried', requirement: 'coping_tool', count: 50 },
-  'ice_feather': { name: 'Ice Feather', icon: '❄️', description: 'Used temperature reset 5 times', requirement: 'tool_specific', toolId: 'tipp-skills', count: 5 },
-  'value_flyer': { name: 'Value Flyer', icon: '🎯', description: 'Values reset 10 times', requirement: 'tool_specific', toolId: 'worst-best-likely', count: 10 },
-  'brave_beak': { name: 'Brave Beak', icon: '🦜', description: 'Labeled emotions 20 times', requirement: 'tool_specific', toolId: 'name-it-tame-it', count: 20 },
+  'ice_feather': { name: 'Ice Feather', icon: '❄️', description: 'Temperature reset 5 times', requirement: 'tool_specific', toolId: 'tipp-skills', count: 5 },
+  'value_flyer': { name: 'Value Flyer', icon: '🎯', description: 'Worst-Best-Likely 10 times', requirement: 'tool_specific', toolId: 'worst-best-likely', count: 10 },
+  'brave_beak': { name: 'Brave Beak', icon: '🦜', description: 'Named emotions 20 times', requirement: 'tool_specific', toolId: 'name-it-tame-it', count: 20 },
   'kind_wings': { name: 'Kind Wings', icon: '💝', description: 'Self-compassion 10 times', requirement: 'tool_specific', toolId: 'self-compassion-break', count: 10 },
   'social_sparrow': { name: 'Social Sparrow', icon: '🐦', description: '10 micro-connections', requirement: 'tool_specific', toolId: 'micro-connections', count: 10 },
-  'golden_feather': { name: 'Golden Feather', icon: '✨', description: '1000 points', requirement: 'points', count: 1000 },
-  'diamond_wings': { name: 'Diamond Wings', icon: '💎', description: '5000 points', requirement: 'points', count: 5000 },
+  'golden_feather': { name: 'Golden Feather', icon: '✨', description: '1000 points earned', requirement: 'points', count: 1000 },
+  'diamond_wings': { name: 'Diamond Wings', icon: '💎', description: '5000 points earned', requirement: 'points', count: 5000 },
   'tracker_champion': { name: 'Tracker Champion', icon: '📊', description: '50 daily trackers', requirement: 'daily_tracker', count: 50 },
   'journal_master': { name: 'Journal Master', icon: '✍️', description: '100 journal entries', requirement: 'journal', count: 100 },
   'cloud_breaker': { name: 'Cloud Breaker', icon: '⛅', description: 'Improved burnout score', requirement: 'burnout_improvement' },
-  'year_in_flight': { name: 'Year in Flight', icon: '🎂', description: '1 year user', requirement: 'account_age', count: 365 },
+  'year_in_flight': { name: 'Year in Flight', icon: '🎂', description: '1 year using the app', requirement: 'account_age', count: 365 },
   'first_coper': { name: 'First Coper', icon: '🌱', description: 'First coping tool tried', requirement: 'coping_tool', count: 1 },
   'coping_pro': { name: 'Coping Pro', icon: '🌿', description: '25 coping tools tried', requirement: 'coping_tool', count: 25 },
   'first_journal': { name: 'Dear Diary', icon: '📓', description: 'First journal entry', requirement: 'journal', count: 1 },
@@ -61,6 +62,27 @@ const BADGES = {
   'breath_master': { name: 'Breath Master', icon: '💨', description: 'Box breathing 10 times', requirement: 'tool_specific', toolId: 'box-breathing', count: 10 },
   'nature_lover': { name: 'Nature Lover', icon: '🌿', description: 'Get Outside 5 times', requirement: 'tool_specific', toolId: 'get-outside', count: 5 },
   'gratitude_guru': { name: 'Gratitude Guru', icon: '🙏', description: 'Gratitude journaling 5 times', requirement: 'tool_specific', toolId: 'gratitude-journaling', count: 5 },
+  'streak_14': { name: 'Fortnight Force', icon: '🌙', description: '14-day streak', requirement: 'streak', count: 14 },
+  'streak_21': { name: 'Triple Week', icon: '🌟', description: '21-day streak', requirement: 'streak', count: 21 },
+  'streak_60': { name: 'Two Months Strong', icon: '🏆', description: '60-day streak', requirement: 'streak', count: 60 },
+  'five_hundred': { name: 'High Flyer', icon: '🚀', description: '500 points earned', requirement: 'points', count: 500 },
+  'two_thousand': { name: 'Sky High', icon: '☁️', description: '2000 points earned', requirement: 'points', count: 2000 },
+  'platinum_wings': { name: 'Platinum Wings', icon: '🌈', description: '10000 points earned', requirement: 'points', count: 10000 },
+  'deep_breather': { name: 'Deep Breather', icon: '🫁', description: '4-7-8 breathing 5 times', requirement: 'tool_specific', toolId: '4-7-8-breathing', count: 5 },
+  'belly_breath': { name: 'Belly Breather', icon: '🌊', description: 'Belly breathing 5 times', requirement: 'tool_specific', toolId: 'bhf-breathing', count: 5 },
+  'muscle_master': { name: 'Muscle Master', icon: '💪', description: 'PMR 5 times', requirement: 'tool_specific', toolId: 'progressive-relaxation', count: 5 },
+  'grounded': { name: 'Grounded', icon: '🌍', description: '5-4-3-2-1 grounding 5 times', requirement: 'tool_specific', toolId: '5-4-3-2-1-grounding', count: 5 },
+  'affirmation_seeker': { name: 'Affirmation Seeker', icon: '🌺', description: 'Affirmations 5 times', requirement: 'tool_specific', toolId: 'positive-affirmations', count: 5 },
+  'zen_master': { name: 'Zen Master', icon: '🧘', description: 'Meditation 10 times', requirement: 'tool_specific', toolId: 'meditation-mindfulness', count: 10 },
+  'move_it': { name: 'Move It!', icon: '🏃', description: 'Movement 5 times', requirement: 'tool_specific', toolId: 'movement-boost', count: 5 },
+  'outdoor_explorer': { name: 'Outdoor Explorer', icon: '🌳', description: 'Get Outside 10 times', requirement: 'tool_specific', toolId: 'get-outside', count: 10 },
+  'scent_seeker': { name: 'Scent Seeker', icon: '🌸', description: 'Aromatherapy 3 times', requirement: 'tool_specific', toolId: 'aromatherapy', count: 3 },
+  'helper_heart': { name: 'Helper Heart', icon: '❤️', description: 'Helped someone 3 times', requirement: 'tool_specific', toolId: 'volunteering-mood', count: 3 },
+  'laugh_lover': { name: 'Laugh Lover', icon: '😂', description: 'Laughter therapy 5 times', requirement: 'tool_specific', toolId: 'laughter-therapy', count: 5 },
+  'sleep_sage': { name: 'Sleep Sage', icon: '😴', description: 'Sleep hygiene 3 times', requirement: 'tool_specific', toolId: 'sleep-hygiene', count: 3 },
+  'coping_legend': { name: 'Coping Legend', icon: '🦁', description: '100 coping tools tried', requirement: 'coping_tool', count: 100 },
+  'study_5': { name: 'Study Buddy', icon: '📝', description: '5 studies read', requirement: 'study_read', count: 5 },
+  'detox_hero': { name: 'Detox Hero', icon: '📵', description: 'Tech detox 3 times', requirement: 'tool_specific', toolId: 'digital-detox', count: 3 },
 };
 
 const LEVELS = [
@@ -93,6 +115,7 @@ function getLevelInfo(points) {
 export default function Profile() {
   const [isEditing, setIsEditing] = useState(false);
   const [username, setUsername] = useState('');
+  const [badgesExpanded, setBadgesExpanded] = useState(false);
   const queryClient = useQueryClient();
 
   const { data: user } = useQuery({
@@ -408,32 +431,63 @@ export default function Profile() {
               Badges ({userProfile.badges?.length || 0}/{Object.keys(BADGES).length})
             </h2>
           </div>
-          <div className="grid grid-cols-3 gap-3">
-            {Object.entries(BADGES).map(([key, badge]) => {
-              const earned = userProfile.badges?.includes(key);
-              return (
-                <motion.div
-                  key={key}
-                  whileHover={earned ? { scale: 1.05 } : {}}
-                  transition={{ type: "spring", stiffness: 300 }}
-                >
-                  <Card
-                    className={`border-0 shadow-sm transition-all ${earned ? 'bg-gradient-to-br from-amber-50 to-yellow-100 ring-1 ring-amber-200' : 'bg-slate-100 opacity-40'}`}
-                  >
-                    <CardContent className="p-3 text-center">
-                      <div className={`text-3xl mb-1 ${earned ? '' : 'grayscale opacity-50'}`}>
-                        {badge.icon}
-                      </div>
-                      <p className={`text-xs font-semibold ${earned ? 'text-slate-800' : 'text-slate-400'}`}>
-                        {earned ? badge.name : '???'}
-                      </p>
-                      <p className="text-xs text-slate-500 mt-1 line-clamp-2">{earned ? badge.description : 'Keep going...'}</p>
-                    </CardContent>
-                  </Card>
-                </motion.div>
-              );
-            })}
-          </div>
+
+          {/* Earned badges — always visible */}
+          {(userProfile.badges?.length || 0) === 0 ? (
+            <p className="text-xs text-slate-400 text-center py-3">No badges yet — start your journey!</p>
+          ) : (
+            <div className="grid grid-cols-4 gap-2 mb-3">
+              {Object.entries(BADGES)
+                .filter(([key]) => userProfile.badges?.includes(key))
+                .map(([key, badge]) => (
+                  <motion.div key={key} whileHover={{ scale: 1.05 }} transition={{ type: 'spring', stiffness: 300 }}>
+                    <Card className="border-0 shadow-sm bg-gradient-to-br from-amber-50 to-yellow-100 ring-1 ring-amber-200">
+                      <CardContent className="p-2 text-center">
+                        <div className="text-2xl mb-0.5">{badge.icon}</div>
+                        <p className="text-xs font-semibold text-slate-800 leading-tight line-clamp-1">{badge.name}</p>
+                      </CardContent>
+                    </Card>
+                  </motion.div>
+                ))}
+            </div>
+          )}
+
+          {/* Explore All Badges dropdown */}
+          <button
+            onClick={() => setBadgesExpanded(e => !e)}
+            className="w-full flex items-center justify-center gap-2 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-xs font-semibold text-slate-600 transition-all"
+          >
+            {badgesExpanded ? 'Hide All Badges' : `Explore All ${Object.keys(BADGES).length} Badges`}
+            <ChevronDown className={`w-4 h-4 transition-transform duration-300 ${badgesExpanded ? 'rotate-180' : ''}`} />
+          </button>
+
+          <AnimatePresence>
+            {badgesExpanded && (
+              <motion.div
+                initial={{ opacity: 0, height: 0 }}
+                animate={{ opacity: 1, height: 'auto' }}
+                exit={{ opacity: 0, height: 0 }}
+                style={{ overflow: 'hidden' }}
+              >
+                <div className="grid grid-cols-3 gap-2 mt-3 pt-3 border-t border-slate-100">
+                  {Object.entries(BADGES).map(([key, badge]) => {
+                    const earned = userProfile.badges?.includes(key);
+                    return (
+                      <Card key={key} className={`border-0 shadow-sm ${earned ? 'bg-gradient-to-br from-amber-50 to-yellow-100 ring-1 ring-amber-200' : 'bg-slate-100 opacity-50'}`}>
+                        <CardContent className="p-2 text-center">
+                          <div className={`text-2xl mb-0.5 ${earned ? '' : 'grayscale'}`}>{badge.icon}</div>
+                          <p className={`text-xs font-semibold leading-tight ${earned ? 'text-slate-800' : 'text-slate-400'}`}>
+                            {earned ? badge.name : '???'}
+                          </p>
+                          <p className="text-xs text-slate-400 mt-0.5 line-clamp-1">{earned ? badge.description : 'Keep going...'}</p>
+                        </CardContent>
+                      </Card>
+                    );
+                  })}
+                </div>
+              </motion.div>
+            )}
+          </AnimatePresence>
         </motion.div>
 
         {/* Peer Volunteer */}
