@@ -6,7 +6,7 @@ const PROMPT_CONFIGS = {
     title: 'Name Your Emotion',
     prompts: [
       'What emotion am I feeling right now? Be specific (not just "bad" or "stressed"):',
-      'Rate its intensity from 1–10:',
+      'Rate its intensity from 1-10:',
       'What triggered this feeling?',
       'After naming it out loud, how does it feel now?'
     ]
@@ -14,7 +14,7 @@ const PROMPT_CONFIGS = {
   'worst-best-likely': {
     title: 'Reality Check Your Worry',
     prompts: [
-      "What am I worried about? Describe the situation:",
+      'What am I worried about? Describe the situation:',
       "What's the WORST that could realistically happen?",
       "What's the BEST outcome that could happen?",
       "What's MOST LIKELY to actually happen?"
@@ -35,7 +35,7 @@ const PROMPT_CONFIGS = {
       'List 5 activities you used to enjoy (or have wanted to try):',
       'Which one feels most doable right now?',
       'What is one tiny step you can take TODAY toward that activity?',
-      'How do you think you'll feel after doing it?'
+      'How do you think you will feel after doing it?'
     ]
   }
 };
