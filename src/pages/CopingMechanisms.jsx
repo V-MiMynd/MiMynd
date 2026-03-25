@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Textarea } from "@/components/ui/textarea";
 import { ExternalLink, Star, Phone, MessageSquare, Award, AlertCircle, Bookmark, BookmarkCheck, X } from 'lucide-react';
+import WritingPromptTool from '@/components/WritingPromptTool';
 import { base44 } from '@/api/base44Client';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import CopingAnimation from '@/components/CopingAnimation';
@@ -13,14 +14,12 @@ const copingTools = [
 { id: '4-7-8-breathing', title: "4-7-8 Breathing", category: "Quick Relief", description: "Calm your nervous system in under 2 minutes", instructions: ["Breathe in through your nose for 4 counts", "Hold your breath for 7 counts", "Breathe out through your mouth for 8 counts", "Repeat 4 times"], evidence: "Reduces cortisol by 23% and calms anxiety within minutes", url: "https://health.clevelandclinic.org/4-7-8-breathing", source: "Cleveland Clinic", color: "from-sky-300 to-blue-400", burnoutTrigger: "high" },
 { id: 'box-breathing', title: "Box Breathing", category: "Quick Relief", description: "Military technique for instant calm", instructions: ["Breathe in for 4 counts", "Hold for 4 counts", "Breathe out for 4 counts", "Hold for 4 counts", "Repeat 4 times"], evidence: "Used by Navy SEALs to stay calm under pressure", url: "https://health.clevelandclinic.org/box-breathing-benefits", source: "Cleveland Clinic", color: "from-blue-300 to-indigo-400", burnoutTrigger: "high" },
 { id: 'bhf-breathing', title: "Deep Belly Breathing", category: "Quick Relief", description: "Activate your body's natural relaxation response", instructions: ["Place one hand on your chest, one on your belly", "Breathe in deeply through your nose for 4 counts", "Feel your belly rise (not your chest)", "Breathe out slowly through your mouth for 6 counts"], evidence: "Slows heart rate and lowers blood pressure within minutes", url: "https://www.bhf.org.uk/informationsupport/heart-matters-magazine/wellbeing/breathing-exercises", source: "British Heart Foundation", color: "from-teal-300 to-cyan-400", burnoutTrigger: "moderate" },
-{ id: 'tactical-breather', title: "Tactical Breather", category: "Quick Relief", description: "Combat stress breathing technique", instructions: ["Breathe in through nose for 4 counts", "Hold for 4 counts", "Breathe out through mouth for 4 counts", "Hold for 4 counts"], evidence: "Regulates nervous system and reduces stress hormones", url: "https://www.health.harvard.edu/mind-and-mood/try-this-take-a-tactical-breather", source: "Harvard Health", color: "from-indigo-300 to-purple-400", burnoutTrigger: "high" },
-{ id: 'tipp-skills', title: "TIPP Skills (Temperature Reset)", category: "Physical", description: "Use cold to interrupt intense emotions", instructions: ["Hold an ice cube or splash cold water on your face", "Or take a cold shower", "The shock resets your nervous system", "Effective for panic attacks and overwhelming emotions"], evidence: "Activates dive reflex, instantly calms nervous system", url: "https://in.nau.edu/wp-content/uploads/sites/202/TIP-Skills.pdf", source: "Northern Arizona University", color: "from-cyan-300 to-blue-400", burnoutTrigger: "high" },
+{ id: 'tipp-skills', title: "TIPP Skills (Temperature Reset)", (Temperature Reset)", category: "Physical", description: "Use cold to interrupt intense emotions", instructions: ["Hold an ice cube or splash cold water on your face", "Or take a cold shower", "The shock resets your nervous system", "Effective for panic attacks and overwhelming emotions"], evidence: "Activates dive reflex, instantly calms nervous system", url: "https://in.nau.edu/wp-content/uploads/sites/202/TIP-Skills.pdf", source: "Northern Arizona University", color: "from-cyan-300 to-blue-400", burnoutTrigger: "high" },
 { id: 'tipp-dbt', title: "DBT TIPP Technique", category: "Physical", description: "Distress tolerance skill for crisis moments", instructions: ["Temperature: Use cold water", "Intense exercise: Do jumping jacks", "Paced breathing: Breathe slowly", "Paired muscle relaxation: Tense and release"], evidence: "Evidence-based DBT technique for emotional regulation", url: "https://dialecticalbehaviortherapy.com/distress-tolerance/tipp/", source: "DBT Tools", color: "from-rose-300 to-pink-400", burnoutTrigger: "high" },
 { id: 'name-it-tame-it', title: "Name It to Tame It", category: "Mindset", description: "Label your emotions to reduce their intensity", instructions: ["Notice what you're feeling", "Name the emotion specifically (not just 'bad')", "Say it out loud or write it down", "Notice the feeling lose some power"], evidence: "Labeling emotions reduces amygdala activation by 50%", url: "https://brownmedpedsresidency.org/self-care-name-it-to-tame-it/", source: "Brown Medicine Pediatrics", color: "from-purple-300 to-violet-400", burnoutTrigger: "moderate" },
 { id: 'movement-boost', title: "Movement Medicine", category: "Physical", description: "Move your body to shift your mood", instructions: ["Do 10 jumping jacks or dance to one song", "Go for a 5-minute walk", "Stretch for 2 minutes", "Any movement counts"], evidence: "Even 5 minutes of movement reduces anxiety", url: "https://www.mentalhealth.org.uk/explore-mental-health/movement/boost-your-mental-health-moving-more", source: "Mental Health Foundation", color: "from-green-300 to-emerald-400", burnoutTrigger: "low" },
 { id: 'safe-place-imagery', title: "Safe Place Visualization", category: "Mindset", description: "Create a mental refuge", instructions: ["Close your eyes and imagine a safe, peaceful place", "Engage all senses: what do you see, hear, smell?", "Stay there for 5 minutes", "Return to this place whenever you need calm"], evidence: "Guided imagery reduces anxiety and improves sleep", url: "https://www.dorsetpain.org.uk/Docs/Safe%20Place%20Guided%20Imagery.pdf", source: "Dorset Pain Management", color: "from-violet-300 to-purple-400", burnoutTrigger: "moderate" },
 { id: 'self-compassion-break', title: "Self-Compassion Break", category: "Mindset", description: "Treat yourself like you'd treat a good friend", instructions: ["Acknowledge: 'This is really hard right now'", "Remind yourself: 'I'm not alone in struggling'", "Place hand on heart and say: 'May I be kind to myself'", "Breathe and let it sink in"], evidence: "Self-compassion reduces depression and increases resilience", url: "https://self-compassion.org/self-compassion-practices/", source: "Center for Mindful Self-Compassion", color: "from-pink-300 to-rose-400", burnoutTrigger: "moderate" },
-{ id: 'self-compassion-script', title: "Self-Compassion Script", category: "Mindset", description: "Guided self-kindness practice", instructions: ["Think of a difficulty you're facing", "Say: 'May I accept myself as I am'", "Say: 'May I give myself the compassion I need'", "Breathe and notice how you feel"], evidence: "Reduces self-criticism and improves mental health", url: "https://www.fammed.wisc.edu/files/webfm-uploads/documents/research/stream/sc-break-script.pdf", source: "UW Madison Family Medicine", color: "from-amber-300 to-orange-400", burnoutTrigger: "moderate" },
 { id: 'micro-connections', title: "Three Micro-Connections Challenge", category: "Social", description: "Small social interactions add up", instructions: ["Make eye contact and smile at 3 people today", "Send a quick 'thinking of you' text", "Chat with a cashier or barista", "Small connections combat loneliness"], evidence: "Brief social interactions boost mood and reduce isolation", url: "https://chadd.org/adhd-news/adhd-news-adults/attention-join-the-three-micro-connections-a-day-challenge/", source: "CHADD", color: "from-teal-300 to-cyan-400", burnoutTrigger: "low" },
 { id: 'worst-best-likely', title: "Worst-Best-Most Likely", category: "Mindset", description: "Reality-check your anxious thoughts", instructions: ["Identify what you're worried about", "Ask: What's the worst that could happen?", "Ask: What's the best that could happen?", "Ask: What's MOST LIKELY to happen?"], evidence: "Cognitive restructuring reduces catastrophic thinking", url: "https://midlandareawellbeing.org/lifehacks/life-hack-worst-best-most-likely/", source: "Midland Area Wellbeing", color: "from-yellow-300 to-amber-400", burnoutTrigger: "moderate" },
 { id: 'progressive-relaxation', title: "Progressive Muscle Relaxation", category: "Physical", description: "Release tension by tensing and relaxing muscle groups", instructions: ["Start with your toes - tense for 5 seconds", "Release and notice the relaxation", "Move up through each muscle group", "End with your face and jaw"], evidence: "Reduces physical anxiety symptoms by 45%", url: "https://www.chop.edu/health-resources/tools-help-stress-progressive-muscle-relaxation", source: "Children's Hospital of Philadelphia", color: "from-emerald-300 to-teal-400", burnoutTrigger: "moderate" },
@@ -161,8 +160,14 @@ export default function CopingMechanisms() {
 
   const savedTools = copingTools.filter((t) => isSaved(t.id));
 
-  const filteredTools = (selectedCategory === "All" ? copingTools : copingTools.filter((t) => t.category === selectedCategory)).
-  filter((t) => !isRatedAndTried(t) || isSaved(t.id)); // hide if rated+tried unless saved
+  const filteredTools = (selectedCategory === "All" ? copingTools : copingTools.filter((t) => t.category === selectedCategory))
+    .sort((a, b) => {
+      const aRated = isRatedAndTried(a) && !isSaved(a.id);
+      const bRated = isRatedAndTried(b) && !isSaved(b.id);
+      if (aRated && !bRated) return 1;
+      if (!aRated && bRated) return -1;
+      return 0;
+    });
 
   const suggestedTools = getSuggestedTools();
 
@@ -180,6 +185,7 @@ export default function CopingMechanisms() {
     base44.entities.UserProfile.update(profile.id, { points: (profile.points || 0) + 15 })]
     );
     queryClient.invalidateQueries({ queryKey: ['userProfile'] });
+    queryClient.invalidateQueries({ queryKey: ['activityLogs'] });
     setSelectedTool(tool);
     setRating(0);
     setNotes('');
@@ -353,8 +359,9 @@ export default function CopingMechanisms() {
                   </div>
                 </div>
                 <div className="mx-1 my-6 px-2">
-                  <CopingAnimation toolId={activeTool.id} />
-                  {!['box-breathing', '4-7-8-breathing', 'bhf-breathing', 'tactical-breather'].includes(activeTool.id) &&
+                   <CopingAnimation toolId={activeTool.id} />
+                   <WritingPromptTool toolId={activeTool.id} />
+                   {!['box-breathing', '4-7-8-breathing', 'bhf-breathing'].includes(activeTool.id) &&
                 <div className="bg-slate-50 rounded-lg p-3 mb-3">
                       <p className="text-xs font-semibold text-slate-700 mb-2">How to do it:</p>
                       <ol className="space-y-1">
