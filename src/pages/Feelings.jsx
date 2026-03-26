@@ -22,6 +22,7 @@ import MonthlyMoodCalendar from '@/components/MonthlyMoodCalendar';
 import BurnoutWeather from '@/components/BurnoutWeather';
 import BurnoutInsights from '@/components/BurnoutInsights';
 import BurnoutAnalysis from '@/components/BurnoutAnalysis';
+import MoodPressureChart from '@/components/MoodPressureChart';
 import { averageTrackersByDate, getMoodEmoji } from '@/utils/trackerUtils';
 
 const moodEmojis = {
@@ -304,6 +305,21 @@ export default function Feelings() {
                     </CardHeader>
                     <CardContent>
                       <MoodChart entries={moodEntries} trackers={averaged} />
+                    </CardContent>
+                  </Card>
+                </motion.div>
+
+                {/* 30-Day Mood & Pressure Chart */}
+                <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }}>
+                  <Card className="border-0 shadow-md bg-white/80 backdrop-blur">
+                    <CardHeader className="pb-2">
+                      <CardTitle className="text-sm font-medium text-slate-600 flex items-center gap-2">
+                        <Activity className="w-4 h-4" />Mood & Pressure (30 days)
+                      </CardTitle>
+                      <p className="text-xs text-slate-400">Identify patterns in your burnout triggers</p>
+                    </CardHeader>
+                    <CardContent>
+                      <MoodPressureChart trackers={averaged} />
                     </CardContent>
                   </Card>
                 </motion.div>

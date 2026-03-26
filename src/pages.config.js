@@ -57,6 +57,7 @@ import Profile from './pages/Profile';
 import Studies from './pages/Studies';
 import TextTherapist from './pages/TextTherapist';
 import VolunteerApplication from './pages/VolunteerApplication';
+import SleepTracker from './pages/SleepTracker';
 import __Layout from './Layout.jsx';
 
 
@@ -71,7 +72,9 @@ export const PAGES = {
     "Studies": Studies,
     "TextTherapist": TextTherapist,
     "VolunteerApplication": VolunteerApplication,
+    "SleepTracker": SleepTracker,
 }
+
 
 export const pagesConfig = {
     mainPage: "Home",
