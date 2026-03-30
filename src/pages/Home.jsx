@@ -21,6 +21,7 @@ import {
 import { base44 } from '@/api/base44Client';
 import { useQuery } from '@tanstack/react-query';
 import DailyQuests from '@/components/DailyQuests';
+import PredictiveBurnout from '@/components/PredictiveBurnout';
 import XPPopup from '@/components/XPPopup';
 
 const quotes = [
@@ -158,7 +159,7 @@ export default function Home() {
 
   const { data: dailyTrackers = [] } = useQuery({
     queryKey: ['dailyTrackers'],
-    queryFn: () => base44.entities.DailyTracker.list('-date', 3),
+    queryFn: () => base44.entities.DailyTracker.list('-date', 30),
     enabled: !!user
   });
 
@@ -310,6 +311,13 @@ export default function Home() {
             ))}
           </div>
         </motion.div>
+
+        {/* Predictive Burnout */}
+        {dailyTrackers.length >= 5 && (
+          <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.55 }} className="mb-6">
+            <PredictiveBurnout trackers={dailyTrackers} />
+          </motion.div>
+        )}
 
         {/* Daily Quests */}
         {user && (

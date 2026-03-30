@@ -36,7 +36,17 @@ const copingTools = [
 { id: 'aromatherapy', title: "Aromatherapy Calm", category: "Daily Habits", description: "Use scent to trigger the relaxation response", instructions: ["Use lavender, chamomile, or citrus essential oil", "Apply a drop to your wrists or diffuse in your room", "Breathe in slowly 5 times", "Use before bed or during stressful moments"], evidence: "Lavender and sweet orange reduce anxiety symptoms measurably", url: "https://health.clevelandclinic.org/stressed-out-aromatherapy-can-help-you-to-feel-calmer", source: "Cleveland Clinic", color: "from-violet-300 to-indigo-400", burnoutTrigger: "moderate" },
 { id: 'volunteering-mood', title: "Help Someone Today", category: "Social", description: "Giving back is one of the most powerful mood boosters", instructions: ["Do one small act of kindness today", "Check on a friend or classmate", "Volunteer locally even for 1 hour", "Notice the 'helper's high' you feel"], evidence: "Volunteering boosts happiness as effectively as therapy for mild depression", url: "https://health.clevelandclinic.org/why-giving-is-good-for-your-health", source: "Cleveland Clinic", color: "from-teal-300 to-green-400", burnoutTrigger: "low" },
 { id: 'laughter-therapy', title: "Laughter Therapy", category: "Daily Habits", description: "Laughter is genuinely medicinal", instructions: ["Watch a funny video or clip (5 minutes)", "Text a friend who makes you laugh", "Listen to a comedy podcast", "Even fake-laughing triggers real physical benefits"], evidence: "Laughter reduces stress hormones and boosts endorphins within minutes", url: "https://health.clevelandclinic.org/is-laughing-good-for-you", source: "Cleveland Clinic", color: "from-yellow-300 to-amber-400", burnoutTrigger: "low" },
-{ id: 'digital-detox', title: "Tech Detox Break", category: "Daily Habits", description: "Unplug to recharge your mental battery", instructions: ["Set a timer for 30–60 minutes phone-free", "Put device face-down or in another room", "Do something tactile: draw, cook, stretch", "Notice how you feel after the break"], evidence: "Short digital detoxes reduce anxiety and improve sleep quality", url: "https://health.clevelandclinic.org/", source: "Cleveland Clinic", color: "from-slate-300 to-blue-400", burnoutTrigger: "moderate" }];
+{ id: 'digital-detox', title: "Tech Detox Break", category: "Daily Habits", description: "Unplug to recharge your mental battery", instructions: ["Set a timer for 30–60 minutes phone-free", "Put device face-down or in another room", "Do something tactile: draw, cook, stretch", "Notice how you feel after the break"], evidence: "Short digital detoxes reduce anxiety and improve sleep quality", url: "https://health.clevelandclinic.org/", source: "Cleveland Clinic", color: "from-slate-300 to-blue-400", burnoutTrigger: "moderate" },
+{ id: 'eft-tapping', title: "EFT Tapping", category: "Physical", description: "Tap acupressure points to quickly reduce stress", instructions: ["Tap the side of your hand 7 times while saying 'Even though I feel stressed, I deeply accept myself'", "Tap your eyebrow, side of eye, under eye, under nose, chin, collarbone, under arm", "Tap each point 7 times while focusing on how you feel", "Take a deep breath and notice the shift"], evidence: "EFT reduces cortisol by up to 24% and anxiety symptoms measurably", url: "https://www.healthline.com/health/eft-tapping", source: "Healthline", color: "from-teal-300 to-emerald-400", burnoutTrigger: "high" },
+{ id: 'body-scan', title: "Body Scan Meditation", category: "Mindset", description: "Release hidden tension through awareness", instructions: ["Lie or sit comfortably and close your eyes", "Start at your feet and slowly move attention up your body", "Notice any tension, warmth, or tightness without judging", "Breathe into tense areas and consciously release them"], evidence: "Body scan practice reduces pain perception and anxiety within weeks", url: "https://www.mindful.org/beginners-body-scan-meditation/", source: "Mindful.org", color: "from-sky-300 to-blue-400", burnoutTrigger: "moderate" },
+{ id: 'pomodoro', title: "Pomodoro Work Breaks", category: "Daily Habits", description: "Structure study time to protect your energy", instructions: ["Set a timer for 25 minutes of focused work", "When it rings, take a 5-minute break (stand, stretch, breathe)", "After 4 rounds, take a 20-minute longer break", "Track what you complete — small wins add up"], evidence: "Structured breaks prevent cognitive fatigue and improve retention", url: "https://www.healthline.com/health/pomodoro-technique", source: "Healthline", color: "from-orange-300 to-red-400", burnoutTrigger: "moderate" },
+{ id: 'creative-expression', title: "Creative Expression", category: "Daily Habits", description: "Draw, doodle, or create to process emotions", instructions: ["Grab any pen/paper or use your phone", "Draw, doodle, or write freely for 10 minutes", "Don't judge the output — focus on the process", "Notice any emotions that surface while creating"], evidence: "Creative activities lower cortisol and improve emotional processing", url: "https://www.apa.org/monitor/2015/07-08/creative-expression", source: "APA", color: "from-pink-300 to-violet-400", burnoutTrigger: "low" },
+{ id: 'worry-time', title: "Scheduled Worry Time", category: "Mindset", description: "Contain worry to a specific window", instructions: ["Pick a 15-minute 'worry slot' each day", "When a worry arises outside that time, note it down and delay it", "During worry time, actively think through your concerns", "When time is up, move on with your day"], evidence: "Containing worry reduces intrusive thoughts by 35% in CBT research", url: "https://www.psychologytools.com/self-help/worry", source: "Psychology Tools", color: "from-yellow-300 to-orange-400", burnoutTrigger: "moderate" },
+{ id: 'walking-meditation', title: "Walking Meditation", category: "Physical", description: "Combine movement and mindfulness", instructions: ["Walk slowly in a quiet space for 10–15 minutes", "Focus on the sensation of each step", "Notice sounds, smells, and sights around you", "When your mind wanders, gently return to your feet"], evidence: "Walking meditation reduces rumination and improves mood within one session", url: "https://www.mindful.org/how-to-practice-walking-meditation/", source: "Mindful.org", color: "from-green-300 to-teal-400", burnoutTrigger: "moderate" },
+{ id: 'cold-shower', title: "Cold Shower Protocol", category: "Physical", description: "Use cold exposure to reset your nervous system", instructions: ["Shower at your normal temperature first", "Gradually reduce to cool, then cold for the last 30–90 seconds", "Focus on slow, controlled breathing throughout", "Notice the alertness and calm afterward"], evidence: "Cold exposure activates the vagus nerve and reduces anxiety within minutes", url: "https://health.clevelandclinic.org/cold-shower-benefits", source: "Cleveland Clinic", color: "from-cyan-300 to-blue-400", burnoutTrigger: "high" },
+{ id: 'power-posing', title: "Power Posing", category: "Physical", description: "Shift your mindset through body language", instructions: ["Stand tall with feet wide, hands on hips", "Hold this expansive posture for 2 minutes", "Or stretch your arms above your head in a V shape", "Notice any shift in how confident or calm you feel"], evidence: "Expansive postures can reduce feelings of stress and increase perceived control", url: "https://www.health.harvard.edu/blog/power-poses", source: "Harvard Health", color: "from-amber-300 to-orange-400", burnoutTrigger: "moderate" },
+{ id: 'strengths-reflection', title: "Strengths Reflection", category: "Mindset", description: "Reconnect with what you do well", instructions: ["Write down 5 personal strengths or things you've done well recently", "Pick one strength and describe a time it helped you", "Reflect: how can this strength help you right now?", "Re-read this whenever you feel self-doubt"], evidence: "Strengths-based reflection builds self-efficacy and reduces burnout", url: "https://positivepsychology.com/strengths-reflection/", source: "Positive Psychology", color: "from-violet-300 to-pink-400", burnoutTrigger: "low" }
+];
 
 
 const categories = ["All", "Quick Relief", "Physical", "Mindset", "Daily Habits", "Social"];
@@ -143,6 +153,16 @@ export default function CopingMechanisms() {
 
   const getUserRating = (toolId) => toolRatings.find((r) => r.tool_id === toolId);
 
+  const getGoToTools = () => {
+    const highRated = toolRatings
+      .filter(r => r.rating >= 4 && r.tried_count >= 2)
+      .sort((a, b) => b.rating - a.rating || b.tried_count - a.tried_count)
+      .slice(0, 2)
+      .map(r => copingTools.find(t => t.id === r.tool_id))
+      .filter(Boolean);
+    return highRated;
+  };
+
   const isRatedAndTried = (tool) => {
     const r = getUserRating(tool.id);
     return r && r.tried_count >= 1;
@@ -159,6 +179,7 @@ export default function CopingMechanisms() {
   };
 
   const savedTools = copingTools.filter((t) => isSaved(t.id));
+  const goToTools = getGoToTools();
 
   const filteredTools = (selectedCategory === "All" ? copingTools : copingTools.filter((t) => t.category === selectedCategory))
     .sort((a, b) => {
@@ -298,6 +319,31 @@ export default function CopingMechanisms() {
                   </CardContent>
                 </Card>
             )}
+            </div>
+          </motion.div>
+        }
+
+        {/* Go-To Tools */}
+        {goToTools.length > 0 &&
+        <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} className="mb-6">
+            <h2 className="text-sm font-semibold text-slate-700 mb-3 flex items-center gap-1">
+              ⭐ Your Go-To Tools
+            </h2>
+            <div className="space-y-3">
+              {goToTools.map((tool) => (
+                <Card key={tool.id} className={`border-0 shadow-md bg-gradient-to-br ${tool.color}`}>
+                  <CardContent className="p-4">
+                    <div className="flex items-center justify-between mb-1">
+                      <h3 className="font-bold text-white">{tool.title}</h3>
+                      <Badge className="bg-white/30 text-white text-xs backdrop-blur">Go-To ⭐</Badge>
+                    </div>
+                    <p className="text-sm text-white/90 mb-2">{tool.description}</p>
+                    <Button size="sm" onClick={() => handleTryIt(tool)} className="w-full bg-white/20 hover:bg-white/30 text-white backdrop-blur">
+                      Try It Again
+                    </Button>
+                  </CardContent>
+                </Card>
+              ))}
             </div>
           </motion.div>
         }

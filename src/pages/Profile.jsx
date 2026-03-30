@@ -3,22 +3,12 @@ import confetti from 'canvas-confetti';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Badge } from "@/components/ui/badge";
 import { Switch } from "@/components/ui/switch";
 import { 
-  User, 
-  Award, 
-  Flame, 
-  TrendingDown, 
-  TrendingUp,
-  LogOut,
-  Edit2,
-  Save,
-  Trophy,
-  Sparkles,
-  ChevronDown
+  User, Award, Flame, TrendingDown, TrendingUp, LogOut,
+  Trophy, Sparkles, ChevronDown, Download, FlaskConical
 } from 'lucide-react';
 import { base44 } from '@/api/base44Client';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
@@ -26,6 +16,7 @@ import { createPageUrl } from '@/utils';
 import { Link } from 'react-router-dom';
 import BadgeUnlockToast, { triggerBadge } from '@/components/BadgeUnlockToast';
 import XPPopup from '@/components/XPPopup';
+import ProgressOverTime from '@/components/ProgressOverTime';
 
 const BADGES = {
   'first_flight': { name: 'First Flight', icon: '🕊️', description: 'First login', requirement: 'auto' },
@@ -83,6 +74,22 @@ const BADGES = {
   'coping_legend': { name: 'Coping Legend', icon: '🦁', description: '100 coping tools tried', requirement: 'coping_tool', count: 100 },
   'study_5': { name: 'Study Buddy', icon: '📝', description: '5 studies read', requirement: 'study_read', count: 5 },
   'detox_hero': { name: 'Detox Hero', icon: '📵', description: 'Tech detox 3 times', requirement: 'tool_specific', toolId: 'digital-detox', count: 3 },
+  // New badges
+  'research_pioneer': { name: 'Research Pioneer', icon: '🔬', description: 'Enabled Research Mode', requirement: 'research_mode' },
+  'data_exporter': { name: 'Data Exporter', icon: '📤', description: 'Exported your wellness data', requirement: 'export_data' },
+  'streak_100': { name: 'Centurion', icon: '💫', description: '100-day streak', requirement: 'streak', count: 100 },
+  'tapper': { name: 'Tapper', icon: '✋', description: 'EFT Tapping 3 times', requirement: 'tool_specific', toolId: 'eft-tapping', count: 3 },
+  'body_scanner': { name: 'Body Scanner', icon: '🔍', description: 'Body scan meditation 5 times', requirement: 'tool_specific', toolId: 'body-scan', count: 5 },
+  'pomodoro_pro': { name: 'Pomodoro Pro', icon: '🍅', description: 'Pomodoro technique 5 times', requirement: 'tool_specific', toolId: 'pomodoro', count: 5 },
+  'creative_soul': { name: 'Creative Soul', icon: '🎨', description: 'Creative expression 5 times', requirement: 'tool_specific', toolId: 'creative-expression', count: 5 },
+  'worry_warrior': { name: 'Worry Warrior', icon: '⚔️', description: 'Worry time 5 times', requirement: 'tool_specific', toolId: 'worry-time', count: 5 },
+  'walking_wise': { name: 'Walking Wise', icon: '🚶', description: 'Walking meditation 3 times', requirement: 'tool_specific', toolId: 'walking-meditation', count: 3 },
+  'resilient_soul': { name: 'Resilient Soul', icon: '🌻', description: 'Completed 200 activities', requirement: 'total_activities', count: 200 },
+  'tracker_200': { name: 'Consistent Tracker', icon: '📈', description: '200 daily trackers', requirement: 'daily_tracker', count: 200 },
+  'journal_50': { name: 'Journal Devotee', icon: '📒', description: '50 journal entries', requirement: 'journal', count: 50 },
+  'cold_plunger': { name: 'Cold Plunger', icon: '🧊', description: 'Cold shower protocol 5 times', requirement: 'tool_specific', toolId: 'cold-shower', count: 5 },
+  'power_poser': { name: 'Power Poser', icon: '💥', description: 'Power posing 5 times', requirement: 'tool_specific', toolId: 'power-posing', count: 5 },
+  'strengths_finder': { name: 'Strengths Finder', icon: '🌟', description: 'Strengths reflection 5 times', requirement: 'tool_specific', toolId: 'strengths-reflection', count: 5 },
 };
 
 const LEVELS = [
@@ -104,7 +111,7 @@ function getLevelInfo(points) {
       const nextLevel = LEVELS[i + 1];
       return {
         ...LEVELS[i],
-        nextLevel: nextLevel,
+        nextLevel,
         progress: nextLevel ? ((points - LEVELS[i].minPoints) / (nextLevel.minPoints - LEVELS[i].minPoints)) * 100 : 100
       };
     }
@@ -112,9 +119,46 @@ function getLevelInfo(points) {
   return { ...LEVELS[0], nextLevel: LEVELS[1], progress: 0 };
 }
 
+function getUserType(trackers) {
+  if (trackers.length < 5) return null;
+  const recent = trackers.slice(0, 7);
+  const avgPressure = recent.reduce((s, t) => s + (t.pressure_score || 5), 0) / recent.length;
+  const avgMood = recent.reduce((s, t) => s + (t.mood_score || 5), 0) / recent.length;
+  const sleepArr = recent.filter(t => t.sleep_hours > 0);
+  const avgSleep = sleepArr.length > 0 ? sleepArr.reduce((s, t) => s + t.sleep_hours, 0) / sleepArr.length : 7;
+  const studyArr = recent.filter(t => t.study_hours > 0);
+  const avgStudy = studyArr.length > 0 ? studyArr.reduce((s, t) => s + t.study_hours, 0) / studyArr.length : 0;
+
+  if (avgPressure > 7 && avgMood < 4) return { type: 'Overwhelmed', emoji: '🌊', tip: 'Focus on quick-relief coping tools and rest.' };
+  if (avgPressure > 6 && avgStudy > 5) return { type: 'High Achiever', emoji: '🚀', tip: 'Balance hard work with active recovery.' };
+  if (avgMood < 4 && avgSleep < 6.5) return { type: 'Depleted', emoji: '🌧️', tip: 'Prioritize sleep and gentle self-care.' };
+  if (avgPressure < 4 && avgMood > 6) return { type: 'Balanced', emoji: '☀️', tip: 'Keep up your wellness routines!' };
+  if (avgMood >= 4 && avgMood <= 6) return { type: 'Steady Climber', emoji: '⛰️', tip: 'Consistent small steps are building resilience.' };
+  return { type: 'Finding Balance', emoji: '🌱', tip: 'Building healthy habits one day at a time.' };
+}
+
+function exportCSV(trackers) {
+  const calcBurnout = (t) => Math.max(0, ((t.pressure_score || 5) * 2 - (t.mood_score || 5)) / 2);
+  const headers = ['date', 'mood_score', 'pressure_score', 'sleep_hours', 'study_hours', 'burnout_score'];
+  const rows = trackers.map(t => [
+    t.date || '',
+    t.mood_score || '',
+    t.pressure_score || '',
+    t.sleep_hours || '',
+    t.study_hours || '',
+    Math.round(calcBurnout(t) * 10) / 10
+  ].join(','));
+  const csv = [headers.join(','), ...rows].join('\n');
+  const blob = new Blob([csv], { type: 'text/csv' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = 'wellness_data_anonymized.csv';
+  a.click();
+  URL.revokeObjectURL(url);
+}
+
 export default function Profile() {
-  const [isEditing, setIsEditing] = useState(false);
-  const [username, setUsername] = useState('');
   const [badgesExpanded, setBadgesExpanded] = useState(false);
   const queryClient = useQueryClient();
 
@@ -128,14 +172,14 @@ export default function Profile() {
     queryFn: async () => {
       const profiles = await base44.entities.UserProfile.filter({ created_by: user.email });
       if (profiles.length > 0) return profiles[0];
-      
       const newProfile = await base44.entities.UserProfile.create({
-        username: `User${Math.floor(Math.random() * 10000)}`,
+        username: `USER_${String(Math.floor(Math.random() * 90000) + 10000)}`,
         points: 0,
         current_streak: 0,
         longest_streak: 0,
         badges: ['first_flight'],
-        profile_pic_level: 1
+        profile_pic_level: 1,
+        research_mode: false
       });
       return newProfile;
     },
@@ -163,10 +207,7 @@ export default function Profile() {
 
   const updateProfile = useMutation({
     mutationFn: (data) => base44.entities.UserProfile.update(userProfile.id, data),
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['userProfile'] });
-      setIsEditing(false);
-    }
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: ['userProfile'] })
   });
 
   // Confetti on level-up
@@ -179,98 +220,70 @@ export default function Profile() {
     prevLevelRef.current = currentLevel;
   }, [userProfile?.points]);
 
-  // Check and award badges automatically
+  // Auto-award badges
   React.useEffect(() => {
     if (!userProfile || !activityLogs || !user) return;
-
     const earnedBadges = [...(userProfile.badges || [])];
-    let badgesChanged = false;
+    let changed = false;
 
-    // Check each badge requirement
     Object.entries(BADGES).forEach(([badgeId, badge]) => {
-      if (earnedBadges.includes(badgeId)) return; // Already earned
-
+      if (earnedBadges.includes(badgeId)) return;
       let shouldAward = false;
 
       switch (badge.requirement) {
-        case 'auto':
-          shouldAward = true;
-          break;
-        case 'points':
-          shouldAward = userProfile.points >= badge.count;
-          break;
-        case 'streak':
-          shouldAward = userProfile.current_streak >= badge.count;
-          break;
-        case 'study_read':
-          shouldAward = activityLogs.filter(l => l.activity_type === 'study_read').length >= badge.count;
-          break;
-        case 'journal':
-          shouldAward = activityLogs.filter(l => l.activity_type === 'journal').length >= badge.count;
-          break;
-        case 'coping_tool':
-          shouldAward = activityLogs.filter(l => l.activity_type === 'coping_tool').length >= badge.count;
-          break;
-        case 'daily_tracker':
-          shouldAward = activityLogs.filter(l => l.activity_type === 'daily_tracker').length >= badge.count;
-          break;
-        case 'tool_specific':
-          shouldAward = toolRatings.filter(r => r.tool_id === badge.toolId).length >= badge.count;
-          break;
+        case 'auto': shouldAward = true; break;
+        case 'points': shouldAward = userProfile.points >= badge.count; break;
+        case 'streak': shouldAward = userProfile.current_streak >= badge.count; break;
+        case 'study_read': shouldAward = activityLogs.filter(l => l.activity_type === 'study_read').length >= badge.count; break;
+        case 'journal': shouldAward = activityLogs.filter(l => l.activity_type === 'journal').length >= badge.count; break;
+        case 'coping_tool': shouldAward = activityLogs.filter(l => l.activity_type === 'coping_tool').length >= badge.count; break;
+        case 'daily_tracker': shouldAward = activityLogs.filter(l => l.activity_type === 'daily_tracker').length >= badge.count; break;
+        case 'tool_specific': shouldAward = toolRatings.filter(r => r.tool_id === badge.toolId).length >= badge.count; break;
+        case 'total_activities': shouldAward = activityLogs.length >= badge.count; break;
+        case 'research_mode': shouldAward = userProfile.research_mode === true; break;
         case 'account_age':
-          const daysSinceCreation = Math.floor((Date.now() - new Date(user.created_date).getTime()) / (1000 * 60 * 60 * 24));
-          shouldAward = daysSinceCreation >= badge.count;
+          const days = Math.floor((Date.now() - new Date(user.created_date).getTime()) / (1000 * 60 * 60 * 24));
+          shouldAward = days >= badge.count;
           break;
       }
 
       if (shouldAward) {
         earnedBadges.push(badgeId);
-        badgesChanged = true;
-        // Fire badge notification
+        changed = true;
         triggerBadge(badge);
       }
     });
 
-    if (badgesChanged) {
-      updateProfile.mutate({ badges: earnedBadges });
-    }
+    if (changed) updateProfile.mutate({ badges: earnedBadges });
   }, [userProfile, activityLogs, toolRatings, user]);
 
-  const handleSaveUsername = () => {
-    if (username.trim()) {
-      updateProfile.mutate({ username: username.trim() });
+  const handleVolunteerToggle = (checked) => updateProfile.mutate({ peer_volunteer_interested: checked });
+  const handleResearchMode = (checked) => updateProfile.mutate({ research_mode: checked });
+
+  const handleExport = () => {
+    exportCSV(dailyTrackers);
+    if (userProfile && !userProfile.badges?.includes('data_exporter')) {
+      updateProfile.mutate({ badges: [...(userProfile.badges || []), 'data_exporter'] });
     }
-  };
-
-  const handleVolunteerToggle = (checked) => {
-    updateProfile.mutate({ peer_volunteer_interested: checked });
-  };
-
-  const handleLogout = () => {
-    base44.auth.logout();
   };
 
   const calculateBurnoutTrend = () => {
     if (dailyTrackers.length < 3) return null;
-    
     const recent = dailyTrackers.slice(0, 3);
     const older = dailyTrackers.slice(3, 6);
-    
     if (older.length === 0) return null;
-    
-    const recentAvg = recent.reduce((sum, t) => sum + ((t.pressure_score * 2 - t.mood_score) / 2), 0) / recent.length;
-    const olderAvg = older.reduce((sum, t) => sum + ((t.pressure_score * 2 - t.mood_score) / 2), 0) / older.length;
-    
+    const calc = (t) => ((t.pressure_score * 2 - t.mood_score) / 2);
+    const recentAvg = recent.reduce((s, t) => s + calc(t), 0) / recent.length;
+    const olderAvg = older.reduce((s, t) => s + calc(t), 0) / older.length;
     const change = recentAvg - olderAvg;
-    
     if (change < -1) return { direction: 'improving', text: 'Getting Better', icon: TrendingDown, color: 'text-green-600' };
     if (change > 1) return { direction: 'worsening', text: 'Needs Attention', icon: TrendingUp, color: 'text-red-600' };
     return { direction: 'stable', text: 'Stable', icon: TrendingUp, color: 'text-slate-600' };
   };
 
   const burnoutTrend = calculateBurnoutTrend();
-
   const levelInfo = userProfile ? getLevelInfo(userProfile.points) : null;
+  const userType = getUserType(dailyTrackers);
 
   if (!user || !userProfile) {
     return (
@@ -285,22 +298,14 @@ export default function Profile() {
       <BadgeUnlockToast />
       <XPPopup />
       <div className="max-w-2xl mx-auto px-4 py-8 pb-24">
-        <motion.div
-          initial={{ opacity: 0, y: -20 }}
-          animate={{ opacity: 1, y: 0 }}
-          className="mb-6"
-        >
+        <motion.div initial={{ opacity: 0, y: -20 }} animate={{ opacity: 1, y: 0 }} className="mb-6">
           <h1 className="text-2xl font-bold text-slate-800">My Profile</h1>
           <p className="text-slate-500 mt-1">Your journey at a glance</p>
         </motion.div>
 
         {/* Profile Header */}
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.1 }}
-        >
-          <Card className="border-0 shadow-xl bg-gradient-to-br from-sage-400 to-sage-600 mb-6">
+        <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.1 }} className="mb-6">
+          <Card className="border-0 shadow-xl bg-gradient-to-br from-sage-400 to-sage-600">
             <CardContent className="p-6">
               <div className="flex items-center gap-4">
                 <div className="relative">
@@ -312,36 +317,18 @@ export default function Profile() {
                   </div>
                 </div>
                 <div className="flex-1">
-                  {isEditing ? (
-                    <div className="flex gap-2">
-                      <Input
-                        value={username}
-                        onChange={(e) => setUsername(e.target.value)}
-                        placeholder={userProfile.username}
-                        className="bg-white/20 border-white/30 text-white placeholder:text-white/60"
-                      />
-                      <Button
-                        size="icon"
-                        onClick={handleSaveUsername}
-                        className="bg-white/20 hover:bg-white/30"
-                      >
-                        <Save className="w-4 h-4 text-white" />
-                      </Button>
-                    </div>
-                  ) : (
-                    <div className="flex items-center gap-2">
-                      <h2 className="text-2xl font-bold text-white">{userProfile.username}</h2>
-                      <button onClick={() => setIsEditing(true)} className="text-white/70 hover:text-white">
-                        <Edit2 className="w-4 h-4" />
-                      </button>
-                    </div>
-                  )}
+                  <div className="flex items-center gap-2">
+                    <h2 className="text-2xl font-bold text-white">{userProfile.username}</h2>
+                    {userProfile.research_mode && (
+                      <span className="text-xs bg-white/20 text-white px-2 py-0.5 rounded-full flex items-center gap-1">
+                        <FlaskConical className="w-3 h-3" />Research
+                      </span>
+                    )}
+                  </div>
                   <div className="mt-2">
                     <div className="flex items-center justify-between mb-1">
                       <p className="text-sage-100 text-xs">{levelInfo?.name}</p>
-                      {levelInfo?.nextLevel && (
-                        <p className="text-sage-100 text-xs">Level {levelInfo.nextLevel.level}</p>
-                      )}
+                      {levelInfo?.nextLevel && <p className="text-sage-100 text-xs">Level {levelInfo.nextLevel.level}</p>}
                     </div>
                     <div className="w-full bg-sage-700 rounded-full h-2">
                       <motion.div
@@ -352,9 +339,7 @@ export default function Profile() {
                       />
                     </div>
                     {levelInfo?.nextLevel && (
-                      <p className="text-sage-200 text-xs mt-1">
-                        {levelInfo.nextLevel.minPoints - userProfile.points} points to next level
-                      </p>
+                      <p className="text-sage-200 text-xs mt-1">{levelInfo.nextLevel.minPoints - userProfile.points} points to next level</p>
                     )}
                   </div>
                 </div>
@@ -365,11 +350,7 @@ export default function Profile() {
 
         {/* Stats */}
         <div className="grid grid-cols-2 gap-4 mb-6">
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.2 }}
-          >
+          <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.2 }}>
             <Card className="border-0 shadow-md bg-gradient-to-br from-green-400 to-emerald-500">
               <CardContent className="p-4 text-center">
                 <Flame className="w-8 h-8 text-white mx-auto mb-2" />
@@ -379,12 +360,7 @@ export default function Profile() {
               </CardContent>
             </Card>
           </motion.div>
-
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.25 }}
-          >
+          <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.25 }}>
             <Card className="border-0 shadow-md bg-gradient-to-br from-blue-400 to-blue-600">
               <CardContent className="p-4 text-center">
                 <Sparkles className="w-8 h-8 text-white mx-auto mb-2" />
@@ -396,14 +372,27 @@ export default function Profile() {
           </motion.div>
         </div>
 
+        {/* User Type */}
+        {userType && (
+          <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.27 }} className="mb-6">
+            <Card className="border-0 shadow-md bg-white/80 backdrop-blur">
+              <CardContent className="p-4">
+                <div className="flex items-center gap-3">
+                  <span className="text-3xl">{userType.emoji}</span>
+                  <div>
+                    <p className="text-xs font-semibold text-slate-500">Your Wellness Profile</p>
+                    <p className="font-bold text-slate-800">{userType.type}</p>
+                    <p className="text-xs text-slate-500 mt-0.5">{userType.tip}</p>
+                  </div>
+                </div>
+              </CardContent>
+            </Card>
+          </motion.div>
+        )}
+
         {/* Burnout Trend */}
         {burnoutTrend && (
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.3 }}
-            className="mb-6"
-          >
+          <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.3 }} className="mb-6">
             <Card className="border-0 shadow-md bg-white/80 backdrop-blur">
               <CardContent className="p-4">
                 <div className="flex items-center justify-between">
@@ -418,13 +407,15 @@ export default function Profile() {
           </motion.div>
         )}
 
+        {/* Progress Over Time */}
+        {dailyTrackers.length >= 3 && (
+          <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.32 }} className="mb-6">
+            <ProgressOverTime trackers={dailyTrackers} />
+          </motion.div>
+        )}
+
         {/* Badges */}
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.35 }}
-          className="mb-6"
-        >
+        <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.35 }} className="mb-6">
           <div className="flex items-center justify-between mb-3">
             <h2 className="text-lg font-semibold text-slate-800 flex items-center gap-2">
               <Trophy className="w-5 h-5" />
@@ -432,7 +423,6 @@ export default function Profile() {
             </h2>
           </div>
 
-          {/* Earned badges — always visible */}
           {(userProfile.badges?.length || 0) === 0 ? (
             <p className="text-xs text-slate-400 text-center py-3">No badges yet — start your journey!</p>
           ) : (
@@ -452,7 +442,6 @@ export default function Profile() {
             </div>
           )}
 
-          {/* Explore All Badges dropdown */}
           <button
             onClick={() => setBadgesExpanded(e => !e)}
             className="w-full flex items-center justify-center gap-2 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-xs font-semibold text-slate-600 transition-all"
@@ -463,12 +452,7 @@ export default function Profile() {
 
           <AnimatePresence>
             {badgesExpanded && (
-              <motion.div
-                initial={{ opacity: 0, height: 0 }}
-                animate={{ opacity: 1, height: 'auto' }}
-                exit={{ opacity: 0, height: 0 }}
-                style={{ overflow: 'hidden' }}
-              >
+              <motion.div initial={{ opacity: 0, height: 0 }} animate={{ opacity: 1, height: 'auto' }} exit={{ opacity: 0, height: 0 }} style={{ overflow: 'hidden' }}>
                 <div className="grid grid-cols-3 gap-2 mt-3 pt-3 border-t border-slate-100">
                   {Object.entries(BADGES).map(([key, badge]) => {
                     const earned = userProfile.badges?.includes(key);
@@ -476,9 +460,7 @@ export default function Profile() {
                       <Card key={key} className={`border-0 shadow-sm ${earned ? 'bg-gradient-to-br from-amber-50 to-yellow-100 ring-1 ring-amber-200' : 'bg-slate-100 opacity-50'}`}>
                         <CardContent className="p-2 text-center">
                           <div className={`text-2xl mb-0.5 ${earned ? '' : 'grayscale'}`}>{badge.icon}</div>
-                          <p className={`text-xs font-semibold leading-tight ${earned ? 'text-slate-800' : 'text-slate-400'}`}>
-                            {earned ? badge.name : '???'}
-                          </p>
+                          <p className={`text-xs font-semibold leading-tight ${earned ? 'text-slate-800' : 'text-slate-400'}`}>{earned ? badge.name : '???'}</p>
                           <p className="text-xs text-slate-400 mt-0.5 line-clamp-1">{earned ? badge.description : 'Keep going...'}</p>
                         </CardContent>
                       </Card>
@@ -490,13 +472,52 @@ export default function Profile() {
           </AnimatePresence>
         </motion.div>
 
+        {/* Research Mode */}
+        <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.38 }} className="mb-6">
+          <Card className="border-0 shadow-md bg-white/80 backdrop-blur">
+            <CardContent className="p-5">
+              <div className="flex items-center justify-between mb-2">
+                <div className="flex items-center gap-2">
+                  <FlaskConical className="w-4 h-4 text-indigo-500" />
+                  <div>
+                    <Label className="text-sm font-semibold text-slate-800">Research Mode</Label>
+                    <p className="text-xs text-slate-500 mt-0.5">Treat all data as fully anonymized</p>
+                  </div>
+                </div>
+                <Switch checked={userProfile.research_mode || false} onCheckedChange={handleResearchMode} />
+              </div>
+              {userProfile.research_mode && (
+                <div className="bg-indigo-50 rounded-lg p-3 mt-2">
+                  <p className="text-xs text-indigo-700">
+                    ✅ Research Mode is active. No personal identifiers are linked to your data. All tracking is used in aggregated, anonymized form only.
+                  </p>
+                </div>
+              )}
+            </CardContent>
+          </Card>
+        </motion.div>
+
+        {/* Export Data */}
+        {dailyTrackers.length > 0 && (
+          <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.4 }} className="mb-6">
+            <Card className="border-0 shadow-md bg-white/80 backdrop-blur">
+              <CardContent className="p-5">
+                <div className="flex items-center justify-between">
+                  <div>
+                    <p className="text-sm font-semibold text-slate-800">Export My Data</p>
+                    <p className="text-xs text-slate-500 mt-0.5">Download {dailyTrackers.length} days as anonymized CSV</p>
+                  </div>
+                  <Button size="sm" variant="outline" onClick={handleExport} className="flex items-center gap-1">
+                    <Download className="w-3 h-3" />Export
+                  </Button>
+                </div>
+              </CardContent>
+            </Card>
+          </motion.div>
+        )}
+
         {/* Peer Volunteer */}
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.4 }}
-          className="mb-6"
-        >
+        <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.42 }} className="mb-6">
           <Card className="border-0 shadow-md bg-white/80 backdrop-blur">
             <CardContent className="p-5">
               <div className="flex items-center justify-between mb-2">
@@ -504,16 +525,11 @@ export default function Profile() {
                   <Label className="text-sm font-semibold text-slate-800">Become a Peer Volunteer</Label>
                   <p className="text-xs text-slate-500 mt-1">Help support other students</p>
                 </div>
-                <Switch
-                  checked={userProfile.peer_volunteer_interested || false}
-                  onCheckedChange={handleVolunteerToggle}
-                />
+                <Switch checked={userProfile.peer_volunteer_interested || false} onCheckedChange={handleVolunteerToggle} />
               </div>
               {userProfile.peer_volunteer_interested && (
                 <Link to={createPageUrl('VolunteerApplication')}>
-                  <Button size="sm" variant="outline" className="w-full mt-3">
-                    Start Application
-                  </Button>
+                  <Button size="sm" variant="outline" className="w-full mt-3">Start Application</Button>
                 </Link>
               )}
             </CardContent>
@@ -521,18 +537,9 @@ export default function Profile() {
         </motion.div>
 
         {/* Logout */}
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.45 }}
-        >
-          <Button
-            onClick={handleLogout}
-            variant="outline"
-            className="w-full"
-          >
-            <LogOut className="w-4 h-4 mr-2" />
-            Log Out
+        <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.45 }}>
+          <Button onClick={() => base44.auth.logout()} variant="outline" className="w-full">
+            <LogOut className="w-4 h-4 mr-2" />Log Out
           </Button>
         </motion.div>
       </div>

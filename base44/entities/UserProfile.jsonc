@@ -1,0 +1,72 @@
+{
+  "name": "UserProfile",
+  "type": "object",
+  "properties": {
+    "username": {
+      "type": "string",
+      "description": "Anonymous display name"
+    },
+    "points": {
+      "type": "number",
+      "default": 0,
+      "description": "Total points earned"
+    },
+    "current_streak": {
+      "type": "number",
+      "default": 0
+    },
+    "longest_streak": {
+      "type": "number",
+      "default": 0
+    },
+    "last_login_date": {
+      "type": "string",
+      "format": "date"
+    },
+    "badges": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "default": []
+    },
+    "profile_pic_level": {
+      "type": "number",
+      "default": 1
+    },
+    "is_peer_volunteer": {
+      "type": "boolean",
+      "default": false
+    },
+    "peer_volunteer_interested": {
+      "type": "boolean",
+      "default": false
+    },
+    "volunteer_rating": {
+      "type": "number"
+    },
+    "research_mode": {
+      "type": "boolean",
+      "default": false,
+      "description": "Enables fully anonymized data research mode"
+    }
+  },
+  "required": [],
+  "rls": {
+    "create": {
+      "created_by": "{{user.email}}"
+    },
+    "read": {
+      "created_by": "{{user.email}}"
+    },
+    "update": {
+      "created_by": "{{user.email}}"
+    },
+    "delete": {
+      "created_by": "{{user.email}}"
+    },
+    "write": {
+      "created_by": "{{user.email}}"
+    }
+  }
+}
