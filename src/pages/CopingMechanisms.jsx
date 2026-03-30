@@ -86,6 +86,13 @@ export default function CopingMechanisms() {
     queryFn: () => base44.entities.CopingToolRating.list()
   });
 
+  const { data: activityLogs = [] } = useQuery({
+    queryKey: ['activityLogs'],
+    queryFn: () => base44.entities.ActivityLog.list('-activity_date', 500)
+  });
+
+  const triedToolIds = new Set(activityLogs.filter(l => l.activity_type === 'coping_tool' && l.reference_id).map(l => l.reference_id));
+
   const { data: dailyTrackers = [] } = useQuery({
     queryKey: ['dailyTrackers'],
     queryFn: () => base44.entities.DailyTracker.list('-date', 3)
@@ -164,8 +171,7 @@ export default function CopingMechanisms() {
   };
 
   const isRatedAndTried = (tool) => {
-    const r = getUserRating(tool.id);
-    return r && r.tried_count >= 1;
+    return triedToolIds.has(tool.id);
   };
 
   const isSaved = (toolId) => {
@@ -183,10 +189,10 @@ export default function CopingMechanisms() {
 
   const filteredTools = (selectedCategory === "All" ? copingTools : copingTools.filter((t) => t.category === selectedCategory))
     .sort((a, b) => {
-      const aRated = isRatedAndTried(a) && !isSaved(a.id);
-      const bRated = isRatedAndTried(b) && !isSaved(b.id);
-      if (aRated && !bRated) return 1;
-      if (!aRated && bRated) return -1;
+      const aTried = isRatedAndTried(a) && !isSaved(a.id);
+      const bTried = isRatedAndTried(b) && !isSaved(b.id);
+      if (aTried && !bTried) return 1;
+      if (!aTried && bTried) return -1;
       return 0;
     });
 
@@ -222,7 +228,10 @@ export default function CopingMechanisms() {
           <div className="flex items-start justify-between mb-2">
             <div className="flex-1 pr-2">
               <h3 className="font-bold text-slate-800">{tool.title}</h3>
-              <Badge variant="secondary" className="mt-1 text-xs bg-indigo-50 text-indigo-700">{tool.category}</Badge>
+              <div className="flex gap-1 flex-wrap mt-1">
+                <Badge variant="secondary" className="text-xs bg-indigo-50 text-indigo-700">{tool.category}</Badge>
+                {isRatedAndTried(tool) && <Badge variant="secondary" className="text-xs bg-slate-100 text-slate-400">✓ Already tried</Badge>}
+              </div>
             </div>
             <div className="flex items-center gap-1">
               {userRating?.tried_count >= 1 && <StarRating value={userRating.rating} size={4} readonly />}
