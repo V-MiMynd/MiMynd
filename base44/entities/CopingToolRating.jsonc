@@ -1,0 +1,51 @@
+{
+  "name": "CopingToolRating",
+  "type": "object",
+  "properties": {
+    "tool_id": {
+      "type": "string",
+      "description": "ID of the coping tool"
+    },
+    "rating": {
+      "type": "number",
+      "minimum": 1,
+      "maximum": 5,
+      "description": "Rating out of 5"
+    },
+    "tried_count": {
+      "type": "number",
+      "default": 0,
+      "description": "Number of times tried"
+    },
+    "notes": {
+      "type": "string",
+      "description": "Optional notes about the tool"
+    },
+    "saved": {
+      "type": "boolean",
+      "default": false,
+      "description": "Whether the user has bookmarked this tool"
+    }
+  },
+  "required": [
+    "tool_id",
+    "rating"
+  ],
+  "rls": {
+    "create": {
+      "created_by": "{{user.email}}"
+    },
+    "read": {
+      "created_by": "{{user.email}}"
+    },
+    "update": {
+      "created_by": "{{user.email}}"
+    },
+    "delete": {
+      "created_by": "{{user.email}}"
+    },
+    "write": {
+      "created_by": "{{user.email}}"
+    }
+  }
+}
