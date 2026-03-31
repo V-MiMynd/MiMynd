@@ -1,9 +1,9 @@
 import React, { useState } from 'react';
-import { motion } from 'framer-motion';
+import { motion, AnimatePresence } from 'framer-motion';
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { ExternalLink, BookOpen, Award } from 'lucide-react';
+import { ExternalLink, BookOpen, Award, ChevronDown, ChevronUp, Zap, Brain, Moon, Users, Dumbbell, Apple, Smartphone, Lightbulb, GraduationCap } from 'lucide-react';
 import { base44 } from '@/api/base44Client';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 
@@ -490,7 +490,94 @@ const studies = [
   }
 ];
 
+const categoryMeta = {
+  "All":        { icon: Lightbulb, color: "from-sky-500 to-blue-600", bg: "bg-sky-50" },
+  "Exercise":   { icon: Dumbbell,  color: "from-emerald-500 to-teal-600", bg: "bg-emerald-50" },
+  "Sleep":      { icon: Moon,      color: "from-indigo-500 to-purple-600", bg: "bg-indigo-50" },
+  "Social":     { icon: Users,     color: "from-blue-500 to-indigo-600", bg: "bg-blue-50" },
+  "Mindfulness":{ icon: Brain,     color: "from-violet-500 to-purple-600", bg: "bg-violet-50" },
+  "Academic":   { icon: GraduationCap, color: "from-teal-500 to-cyan-600", bg: "bg-teal-50" },
+  "Brain Science":{ icon: Zap,    color: "from-purple-500 to-indigo-600", bg: "bg-purple-50" },
+  "Nutrition":  { icon: Apple,     color: "from-green-500 to-emerald-600", bg: "bg-green-50" },
+  "Screen Time":{ icon: Smartphone,color: "from-orange-500 to-red-500", bg: "bg-orange-50" },
+};
+
 const categories = ["All", "Exercise", "Sleep", "Social", "Mindfulness", "Academic", "Brain Science", "Nutrition", "Screen Time"];
+
+function StudyCard({ study, index, onRead }) {
+  const [expanded, setExpanded] = useState(false);
+  return (
+    <motion.div
+      initial={{ opacity: 0, y: 20 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ delay: 0.05 + index * 0.04 }}
+    >
+      <Card className="border-0 shadow-md hover:shadow-lg transition-all bg-white overflow-hidden">
+        {/* Coloured top strip */}
+        <div className={`h-1.5 bg-gradient-to-r ${study.color}`} />
+        <CardContent className="p-4">
+          <div className="flex items-start gap-3">
+            <div className={`w-9 h-9 rounded-xl bg-gradient-to-br ${study.color} flex items-center justify-center flex-shrink-0`}>
+              <BookOpen className="w-4 h-4 text-white" />
+            </div>
+            <div className="flex-1 min-w-0">
+              <div className="flex items-center gap-2 mb-1">
+                <Badge variant="secondary" className="text-xs bg-slate-100 text-slate-600">{study.category}</Badge>
+              </div>
+              <h3 className="font-bold text-slate-800 text-sm leading-snug">{study.title}</h3>
+              <p className="text-xs text-slate-500 mt-0.5">{study.source}</p>
+            </div>
+            <button
+              onClick={() => setExpanded(e => !e)}
+              className="text-slate-400 hover:text-slate-600 flex-shrink-0 ml-1"
+            >
+              {expanded ? <ChevronUp className="w-5 h-5" /> : <ChevronDown className="w-5 h-5" />}
+            </button>
+          </div>
+
+          <AnimatePresence>
+            {expanded && (
+              <motion.div
+                initial={{ height: 0, opacity: 0 }}
+                animate={{ height: 'auto', opacity: 1 }}
+                exit={{ height: 0, opacity: 0 }}
+                transition={{ duration: 0.25 }}
+                className="overflow-hidden"
+              >
+                <ul className="mt-3 space-y-1.5 mb-3">
+                  {study.bullets.map((bullet, i) => (
+                    <li key={i} className="text-sm text-slate-600 flex items-start gap-2">
+                      <span className="text-indigo-400 font-bold flex-shrink-0">•</span>
+                      <span>{bullet}</span>
+                    </li>
+                  ))}
+                </ul>
+                <div className="bg-amber-50 border border-amber-100 rounded-lg p-3 mb-3">
+                  <p className="text-xs font-semibold text-amber-700 mb-1">💡 Real Talk</p>
+                  <p className="text-sm text-amber-800 leading-relaxed">{study.impact}</p>
+                </div>
+                <div className="flex items-center justify-between">
+                  <a
+                    href={study.url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    onClick={() => onRead(study.id)}
+                    className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-gradient-to-r ${study.color} text-white text-xs font-semibold`}
+                  >
+                    <ExternalLink className="w-3 h-3" /> Read Study
+                  </a>
+                  <span className="text-xs text-slate-400 flex items-center gap-1">
+                    <Award className="w-3 h-3 text-amber-400" /> +10 pts when you read
+                  </span>
+                </div>
+              </motion.div>
+            )}
+          </AnimatePresence>
+        </CardContent>
+      </Card>
+    </motion.div>
+  );
+}
 
 export default function Studies() {
   const [selectedCategory, setSelectedCategory] = useState("All");
@@ -528,119 +615,56 @@ export default function Studies() {
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-sky-50 via-blue-50/30 to-purple-50/20">
+    <div className="min-h-screen bg-gradient-to-br from-slate-50 via-sky-50/30 to-indigo-50/20">
       <div className="max-w-2xl mx-auto px-4 py-8 pb-24">
-        <motion.div
-          initial={{ opacity: 0, y: -20 }}
-          animate={{ opacity: 1, y: 0 }}
-          className="mb-6"
-        >
+        {/* Header */}
+        <motion.div initial={{ opacity: 0, y: -20 }} animate={{ opacity: 1, y: 0 }} className="mb-6">
           <h1 className="text-2xl font-bold text-slate-800">Research For Real Life</h1>
-          <p className="text-slate-500 mt-1">Science-backed insights, teenager-friendly</p>
+          <p className="text-slate-500 mt-1">Science-backed insights, teenager-friendly · tap to explore</p>
         </motion.div>
 
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.1 }}
-          className="mb-6"
-        >
-          <div className="flex gap-2 overflow-x-auto pb-2 scrollbar-hide">
-            {categories.map((category) => (
-              <Button
-                key={category}
-                variant={selectedCategory === category ? "default" : "outline"}
-                size="sm"
-                onClick={() => setSelectedCategory(category)}
-                className={selectedCategory === category ? "bg-gradient-to-r from-sky-500 to-blue-600 hover:from-sky-600 hover:to-blue-700" : ""}
-              >
-                {category}
-              </Button>
-            ))}
+        {/* Stats bar */}
+        <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.08 }} className="mb-6">
+          <div className="flex gap-3 overflow-x-auto pb-1 scrollbar-hide">
+            {categories.slice(1).map((cat) => {
+              const meta = categoryMeta[cat];
+              const Icon = meta.icon;
+              const count = studies.filter(s => s.category === cat).length;
+              return (
+                <button
+                  key={cat}
+                  onClick={() => setSelectedCategory(selectedCategory === cat ? 'All' : cat)}
+                  className={`flex-shrink-0 flex flex-col items-center gap-1 px-3 py-2 rounded-xl border-2 transition-all ${
+                    selectedCategory === cat
+                      ? `bg-gradient-to-br ${meta.color} border-transparent text-white shadow-md`
+                      : `bg-white border-slate-100 text-slate-600 hover:border-slate-200`
+                  }`}
+                >
+                  <Icon className="w-4 h-4" />
+                  <span className="text-xs font-medium whitespace-nowrap">{cat}</span>
+                  <span className={`text-xs font-bold ${selectedCategory === cat ? 'text-white/80' : 'text-slate-400'}`}>{count}</span>
+                </button>
+              );
+            })}
           </div>
         </motion.div>
 
-        <div className="space-y-4">
-          {filteredStudies.map((study, index) => (
-            <motion.div
-              key={study.id}
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: 0.2 + index * 0.05 }}
-            >
-              <a 
-                href={study.url} 
-                target="_blank" 
-                rel="noopener noreferrer"
-                onClick={() => handleStudyClick(study.id)}
-                className="block"
-              >
-                <Card className={`border-0 shadow-md hover:shadow-xl transition-all bg-gradient-to-br ${study.color} cursor-pointer overflow-hidden`}>
-                  <CardContent className="p-5">
-                    <div className="flex items-start gap-3 mb-3">
-                      <div className="w-10 h-10 rounded-xl bg-white/20 backdrop-blur flex items-center justify-center flex-shrink-0">
-                        <BookOpen className="w-5 h-5 text-white" />
-                      </div>
-                      <div className="flex-1">
-                        <Badge variant="secondary" className="bg-white/30 text-white text-xs mb-2 backdrop-blur">
-                          {study.category}
-                        </Badge>
-                        <h3 className="font-bold text-white text-lg leading-tight">{study.title}</h3>
-                      </div>
-                      <ExternalLink className="w-4 h-4 text-white/70 flex-shrink-0" />
-                    </div>
-
-                    <ul className="space-y-2 mb-4">
-                      {study.bullets.map((bullet, i) => (
-                        <li key={i} className="text-sm text-white/90 flex items-start gap-2">
-                          <span className="text-white/70 flex-shrink-0">•</span>
-                          <span>{bullet}</span>
-                        </li>
-                      ))}
-                    </ul>
-
-                    <div className="bg-white/10 backdrop-blur-sm rounded-lg p-3 mb-3">
-                      <p className="text-xs font-semibold text-white/80 mb-1">💡 Real Talk:</p>
-                      <p className="text-sm text-white/90 leading-relaxed">
-                        {study.impact}
-                      </p>
-                    </div>
-
-                    <div className="flex items-center justify-between text-xs text-white/70">
-                      <span>Source: {study.source}</span>
-                      <span className="flex items-center gap-1">
-                        <Award className="w-3 h-3" />
-                        +10 pts
-                      </span>
-                    </div>
-                  </CardContent>
-                </Card>
-              </a>
-            </motion.div>
-          ))}
+        {/* Count */}
+        <div className="flex items-center justify-between mb-4">
+          <span className="text-sm text-slate-500">
+            {selectedCategory === 'All' ? `${studies.length} studies` : `${filteredStudies.length} in ${selectedCategory}`}
+          </span>
+          {selectedCategory !== 'All' && (
+            <button onClick={() => setSelectedCategory('All')} className="text-xs text-blue-500 hover:underline">View all</button>
+          )}
         </div>
 
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.5 }}
-          className="mt-8"
-        >
-          <Card className="border-0 shadow-sm bg-white/80 backdrop-blur">
-            <CardContent className="p-5">
-              <div className="flex items-start gap-3">
-                <BookOpen className="w-5 h-5 text-blue-600 flex-shrink-0 mt-0.5" />
-                <div>
-                  <h3 className="font-semibold text-slate-800 mb-1">Why This Matters</h3>
-                  <p className="text-sm text-slate-600 leading-relaxed">
-                    Every study here is peer-reviewed research that proves these strategies actually work for teens and young adults. 
-                    Knowledge is power - especially when it comes to your mental health.
-                  </p>
-                </div>
-              </div>
-            </CardContent>
-          </Card>
-        </motion.div>
+        {/* Cards */}
+        <div className="space-y-3">
+          {filteredStudies.map((study, index) => (
+            <StudyCard key={study.id} study={study} index={index} onRead={handleStudyClick} />
+          ))}
+        </div>
       </div>
     </div>
   );
