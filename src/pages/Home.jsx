@@ -16,12 +16,13 @@ import {
   Phone,
   Flame,
   Zap,
-  Trophy
+  Trophy,
+  Sparkles
 } from 'lucide-react';
 import { base44 } from '@/api/base44Client';
 import { useQuery } from '@tanstack/react-query';
 import DailyQuests from '@/components/DailyQuests';
-import PredictiveBurnout from '@/components/PredictiveBurnout';
+import BurnoutWarningCard from '@/components/BurnoutWarningCard';
 import XPPopup from '@/components/XPPopup';
 
 const quotes = [
@@ -188,7 +189,7 @@ export default function Home() {
     { label: 'Daily Tracker', icon: Edit3, page: 'Feelings', color: 'from-blue-400 to-indigo-500' },
     { label: 'Journal', icon: BookOpen, page: 'Feelings', color: 'from-purple-400 to-violet-500' },
     { label: 'Coping Tools', icon: Brain, page: 'CopingMechanisms', color: 'from-emerald-400 to-teal-500' },
-    { label: 'Studies', icon: Award, page: 'Studies', color: 'from-sky-400 to-blue-500' },
+    { label: 'Habits', icon: Flame, page: 'HabitTracker', color: 'from-orange-400 to-amber-500' },
     { label: 'Support', icon: MessageSquare, page: 'TextTherapist', color: 'from-violet-400 to-purple-500' },
     { label: 'Profile', icon: User, page: 'Profile', color: 'from-teal-400 to-green-500' }
   ];
@@ -312,10 +313,27 @@ export default function Home() {
           </div>
         </motion.div>
 
-        {/* Predictive Burnout */}
-        {dailyTrackers.length >= 5 && (
+        {/* Discover nudge when enough data */}
+        {dailyTrackers.length >= 3 && (
+          <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.52 }} className="mb-6">
+            <Link to={createPageUrl('EmotionDiscovery')}>
+              <Card className="border-0 shadow-md bg-gradient-to-r from-violet-500 to-indigo-600 cursor-pointer hover:shadow-lg transition-all">
+                <CardContent className="p-4 flex items-center justify-between text-white">
+                  <div>
+                    <p className="font-bold text-sm">🫧 Emotion Discovery</p>
+                    <p className="text-xs text-white/80 mt-0.5">See patterns in your mood & daily data</p>
+                  </div>
+                  <Sparkles className="w-6 h-6 text-white/80" />
+                </CardContent>
+              </Card>
+            </Link>
+          </motion.div>
+        )}
+
+        {/* Predictive Burnout Warning */}
+        {dailyTrackers.length >= 3 && (
           <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.55 }} className="mb-6">
-            <PredictiveBurnout trackers={dailyTrackers} />
+            <BurnoutWarningCard trackers={dailyTrackers} />
           </motion.div>
         )}
 

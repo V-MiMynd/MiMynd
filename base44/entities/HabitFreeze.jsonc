@@ -1,0 +1,33 @@
+{
+  "name": "HabitFreeze",
+  "type": "object",
+  "properties": {
+    "habit_key": {
+      "type": "string",
+      "description": "Which habit the freeze was applied to"
+    },
+    "freeze_date": {
+      "type": "string",
+      "format": "date",
+      "description": "The date the streak freeze was applied"
+    }
+  },
+  "required": [
+    "habit_key",
+    "freeze_date"
+  ],
+  "rls": {
+    "create": {
+      "created_by": "{{user.email}}"
+    },
+    "read": {
+      "created_by": "{{user.email}}"
+    },
+    "update": {
+      "created_by": "{{user.email}}"
+    },
+    "delete": {
+      "created_by": "{{user.email}}"
+    }
+  }
+}

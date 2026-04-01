@@ -59,6 +59,7 @@ import TextTherapist from './pages/TextTherapist';
 import VolunteerApplication from './pages/VolunteerApplication';
 import SleepTracker from './pages/SleepTracker';
 import EmotionDiscovery from './pages/EmotionDiscovery';
+import HabitTracker from './pages/HabitTracker';
 import __Layout from './Layout.jsx';
 
 
@@ -75,6 +76,7 @@ export const PAGES = {
     "VolunteerApplication": VolunteerApplication,
     "SleepTracker": SleepTracker,
     "EmotionDiscovery": EmotionDiscovery,
+    "HabitTracker": HabitTracker,
 }
 
 
