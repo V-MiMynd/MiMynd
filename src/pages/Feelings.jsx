@@ -24,6 +24,7 @@ import BurnoutInsights from '@/components/BurnoutInsights';
 import BurnoutAnalysis from '@/components/BurnoutAnalysis';
 import MoodPressureChart from '@/components/MoodPressureChart';
 import { averageTrackersByDate, getMoodEmoji } from '@/utils/trackerUtils';
+import EmotionDiscovery from './EmotionDiscovery';
 
 const moodEmojis = {
   'great': '😊', 'good': '🙂', 'okay': '😐', 'low': '😔', 'struggling': '😢'
@@ -172,11 +173,12 @@ export default function Feelings() {
         </AnimatePresence>
 
         <Tabs value={activeTab} onValueChange={setActiveTab} className="mb-6">
-          <TabsList className="grid w-full grid-cols-5 mb-6 bg-white/60 backdrop-blur">
+          <TabsList className="grid w-full grid-cols-6 mb-6 bg-white/60 backdrop-blur">
             <TabsTrigger value="tracker" className="text-xs">Tracker</TabsTrigger>
             <TabsTrigger value="analytics" className="text-xs">Analytics</TabsTrigger>
             <TabsTrigger value="personalized" className="text-xs">For You</TabsTrigger>
             <TabsTrigger value="mood" className="text-xs">Mood</TabsTrigger>
+            <TabsTrigger value="discover" className="text-xs">Discover</TabsTrigger>
             <TabsTrigger value="journal" className="text-xs">Journal</TabsTrigger>
           </TabsList>
 
@@ -372,6 +374,11 @@ export default function Feelings() {
                 </Card>
               </>
             )}
+          </TabsContent>
+
+          {/* DISCOVER TAB */}
+          <TabsContent value="discover">
+            <EmotionDiscovery />
           </TabsContent>
 
           {/* JOURNAL TAB */}
