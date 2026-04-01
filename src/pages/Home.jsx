@@ -16,8 +16,7 @@ import {
   Phone,
   Flame,
   Zap,
-  Trophy,
-  Sparkles
+  Trophy
 } from 'lucide-react';
 import { base44 } from '@/api/base44Client';
 import { useQuery } from '@tanstack/react-query';
@@ -312,23 +311,6 @@ export default function Home() {
             ))}
           </div>
         </motion.div>
-
-        {/* Discover nudge when enough data */}
-        {dailyTrackers.length >= 3 && (
-          <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.52 }} className="mb-6">
-            <Link to={createPageUrl('EmotionDiscovery')}>
-              <Card className="border-0 shadow-md bg-gradient-to-r from-violet-500 to-indigo-600 cursor-pointer hover:shadow-lg transition-all">
-                <CardContent className="p-4 flex items-center justify-between text-white">
-                  <div>
-                    <p className="font-bold text-sm">🫧 Emotion Discovery</p>
-                    <p className="text-xs text-white/80 mt-0.5">See patterns in your mood & daily data</p>
-                  </div>
-                  <Sparkles className="w-6 h-6 text-white/80" />
-                </CardContent>
-              </Card>
-            </Link>
-          </motion.div>
-        )}
 
         {/* Predictive Burnout Warning */}
         {dailyTrackers.length >= 3 && (
