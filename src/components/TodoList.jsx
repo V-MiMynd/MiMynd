@@ -35,8 +35,45 @@ export default function TodoList({ trackers = [] }) {
 
   const { data: todos = [] } = useQuery({
     queryKey: ['todoItems'],
-    queryFn: () => base44.entities.TodoItem.list('order', 100),
+    queryFn: () => base44.entities.TodoItem.list('order', 200),
   });
+
+  // Cleanup: remove items older than 2 weeks & deduplicate by text
+  useEffect(() => {
+    if (!todos.length) return;
+    const twoWeeksAgo = new Date();
+    twoWeeksAgo.setDate(twoWeeksAgo.getDate() - 14);
+
+    // Delete items older than 2 weeks
+    const stale = todos.filter(t => t.created_date && new Date(t.created_date) < twoWeeksAgo);
+    stale.forEach(async t => {
+      await base44.entities.TodoItem.delete(t.id);
+    });
+
+    // Deduplicate: group by lowercased text
+    const groups = {};
+    todos.forEach(t => {
+      const key = t.text.trim().toLowerCase();
+      if (!groups[key]) groups[key] = [];
+      groups[key].push(t);
+    });
+    Object.values(groups).forEach(async group => {
+      if (group.length <= 1) return;
+      // Sort oldest first, keep first, bold it, delete rest
+      group.sort((a, b) => new Date(a.created_date) - new Date(b.created_date));
+      const [keep, ...dupes] = group;
+      if (!keep.bold) {
+        await base44.entities.TodoItem.update(keep.id, { bold: true });
+      }
+      dupes.forEach(async d => {
+        await base44.entities.TodoItem.delete(d.id);
+      });
+    });
+
+    if (stale.length || Object.values(groups).some(g => g.length > 1)) {
+      queryClient.invalidateQueries({ queryKey: ['todoItems'] });
+    }
+  }, [todos.length]);
 
   // Sync deadlines from daily trackers
   useEffect(() => {
@@ -59,10 +96,17 @@ export default function TodoList({ trackers = [] }) {
 
   const addTodo = async () => {
     if (!newText.trim()) return;
-    await base44.entities.TodoItem.create({
-      text: newText.trim(), completed: false, color: newColor,
-      bold: newBold, italic: newItalic, priority: newPriority, source: 'manual', order: todos.length
-    });
+    const key = newText.trim().toLowerCase();
+    const existing = todos.find(t => t.text.trim().toLowerCase() === key);
+    if (existing) {
+      // Already exists — just bold it
+      await base44.entities.TodoItem.update(existing.id, { bold: true });
+    } else {
+      await base44.entities.TodoItem.create({
+        text: newText.trim(), completed: false, color: newColor,
+        bold: newBold, italic: newItalic, priority: newPriority, source: 'manual', order: todos.length
+      });
+    }
     setNewText('');
     queryClient.invalidateQueries({ queryKey: ['todoItems'] });
   };
