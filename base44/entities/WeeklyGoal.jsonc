@@ -1,0 +1,69 @@
+{
+  "name": "WeeklyGoal",
+  "type": "object",
+  "properties": {
+    "title": {
+      "type": "string",
+      "description": "Goal title"
+    },
+    "target": {
+      "type": "number",
+      "description": "Target count/value"
+    },
+    "unit": {
+      "type": "string",
+      "description": "Unit of measurement e.g. times, hours"
+    },
+    "category": {
+      "type": "string",
+      "enum": [
+        "mood",
+        "sleep",
+        "exercise",
+        "journal",
+        "coping",
+        "social",
+        "custom"
+      ],
+      "description": "Goal category"
+    },
+    "progress": {
+      "type": "number",
+      "default": 0,
+      "description": "Current progress"
+    },
+    "week_start": {
+      "type": "string",
+      "format": "date",
+      "description": "Monday of the goal week"
+    },
+    "notified": {
+      "type": "boolean",
+      "default": false,
+      "description": "Whether near-completion notification was sent"
+    },
+    "color": {
+      "type": "string",
+      "default": "#6366f1"
+    }
+  },
+  "required": [
+    "title",
+    "target",
+    "week_start"
+  ],
+  "rls": {
+    "create": {
+      "created_by": "{{user.email}}"
+    },
+    "read": {
+      "created_by": "{{user.email}}"
+    },
+    "update": {
+      "created_by": "{{user.email}}"
+    },
+    "delete": {
+      "created_by": "{{user.email}}"
+    }
+  }
+}

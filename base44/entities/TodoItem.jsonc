@@ -1,0 +1,70 @@
+{
+  "name": "TodoItem",
+  "type": "object",
+  "properties": {
+    "text": {
+      "type": "string",
+      "description": "Task text"
+    },
+    "completed": {
+      "type": "boolean",
+      "default": false
+    },
+    "color": {
+      "type": "string",
+      "default": "#6366f1",
+      "description": "Item color"
+    },
+    "bold": {
+      "type": "boolean",
+      "default": false
+    },
+    "italic": {
+      "type": "boolean",
+      "default": false
+    },
+    "priority": {
+      "type": "string",
+      "enum": [
+        "low",
+        "medium",
+        "high"
+      ],
+      "default": "medium"
+    },
+    "source": {
+      "type": "string",
+      "enum": [
+        "manual",
+        "deadline"
+      ],
+      "default": "manual",
+      "description": "Whether this was synced from daily tracker deadlines"
+    },
+    "deadline_ref": {
+      "type": "string",
+      "description": "Original deadline text if synced"
+    },
+    "order": {
+      "type": "number",
+      "default": 0
+    }
+  },
+  "required": [
+    "text"
+  ],
+  "rls": {
+    "create": {
+      "created_by": "{{user.email}}"
+    },
+    "read": {
+      "created_by": "{{user.email}}"
+    },
+    "update": {
+      "created_by": "{{user.email}}"
+    },
+    "delete": {
+      "created_by": "{{user.email}}"
+    }
+  }
+}

@@ -23,6 +23,8 @@ import { useQuery } from '@tanstack/react-query';
 import DailyQuests from '@/components/DailyQuests';
 import BurnoutWarningCard from '@/components/BurnoutWarningCard';
 import XPPopup from '@/components/XPPopup';
+import WeeklyGoals from '@/components/WeeklyGoals';
+import TodoList from '@/components/TodoList';
 
 const quotes = [
   "You are braver than you believe, stronger than you seem, and smarter than you think.",
@@ -316,6 +318,28 @@ export default function Home() {
         {dailyTrackers.length >= 3 && (
           <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.55 }} className="mb-6">
             <BurnoutWarningCard trackers={dailyTrackers} />
+          </motion.div>
+        )}
+
+        {/* Weekly Goals */}
+        {user && (
+          <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.58 }} className="mb-6">
+            <Card className="border-0 shadow-md bg-white/80 backdrop-blur">
+              <CardContent className="p-4">
+                <WeeklyGoals />
+              </CardContent>
+            </Card>
+          </motion.div>
+        )}
+
+        {/* To-Do List */}
+        {user && (
+          <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.62 }} className="mb-6">
+            <Card className="border-0 shadow-md bg-white/80 backdrop-blur">
+              <CardContent className="p-4">
+                <TodoList trackers={dailyTrackers} />
+              </CardContent>
+            </Card>
           </motion.div>
         )}
 
