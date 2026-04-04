@@ -33,29 +33,32 @@ export default function TodoList({ trackers = [] }) {
   const inputRef = useRef();
   const queryClient = useQueryClient();
 
-  const { data: todos = [] } = useQuery({
+  const cleanupRan = useRef(false);
+
+  const { data: todos = [], isSuccess } = useQuery({
     queryKey: ['todoItems'],
     queryFn: () => base44.entities.TodoItem.list('order', 200),
   });
 
-  // Cleanup: remove items older than 2 weeks, completed items older than 1 day, & deduplicate
+  // Cleanup: run once after first successful load
   useEffect(() => {
-    if (!todos.length) return;
-    const twoWeeksAgo = new Date(Date.now() - 14 * 24 * 60 * 60 * 1000);
-    const oneDayAgo = new Date(Date.now() - 24 * 60 * 60 * 1000);
+    if (!isSuccess || !todos.length || cleanupRan.current) return;
+    cleanupRan.current = true;
+
+    const now = Date.now();
+    const twoWeeksMs = 14 * 24 * 60 * 60 * 1000;
+    const oneDayMs = 24 * 60 * 60 * 1000;
 
     const toDelete = new Set();
 
     todos.forEach(t => {
       if (!t.created_date) return;
-      const created = new Date(t.created_date);
-      // Delete anything older than 2 weeks
-      if (created < twoWeeksAgo) { toDelete.add(t.id); return; }
-      // Delete completed items older than 1 day
-      if (t.completed && created < oneDayAgo) { toDelete.add(t.id); return; }
+      const age = now - new Date(t.created_date).getTime();
+      if (age > twoWeeksMs) { toDelete.add(t.id); return; }
+      if (t.completed && age > oneDayMs) { toDelete.add(t.id); return; }
     });
 
-    // Deduplicate: group by lowercased text, keep oldest, bold it, delete rest
+    // Deduplicate
     const groups = {};
     todos.forEach(t => {
       if (toDelete.has(t.id)) return;
@@ -63,7 +66,6 @@ export default function TodoList({ trackers = [] }) {
       if (!groups[key]) groups[key] = [];
       groups[key].push(t);
     });
-
     const boldUpdates = [];
     Object.values(groups).forEach(group => {
       if (group.length <= 1) return;
@@ -80,7 +82,7 @@ export default function TodoList({ trackers = [] }) {
       await Promise.all(boldUpdates.map(id => base44.entities.TodoItem.update(id, { bold: true })));
       queryClient.invalidateQueries({ queryKey: ['todoItems'] });
     })();
-  }, [JSON.stringify(todos.map(t => t.id + t.completed + t.created_date))]);
+  }, [isSuccess]);
 
   // Sync deadlines from daily trackers
   useEffect(() => {
@@ -252,6 +254,12 @@ export default function TodoList({ trackers = [] }) {
                   {/* Priority dot */}
                   <div className="w-2 h-2 rounded-full flex-shrink-0" style={{ background: PRIORITY_META[todo.priority || 'medium'].color }} />
 
+                  {/* Always-visible X delete */}
+                  <button onClick={() => deleteTodo(todo.id)}
+                    className="w-5 h-5 rounded-full flex items-center justify-center text-slate-300 hover:text-red-400 hover:bg-red-50 flex-shrink-0 transition-colors">
+                    <X className="w-3 h-3" />
+                  </button>
+
                   {/* Edit controls */}
                   {editMode && (
                     <div className="flex items-center gap-1 flex-shrink-0">
@@ -297,11 +305,10 @@ export default function TodoList({ trackers = [] }) {
                   <Check className="w-3 h-3 text-white" />
                 </button>
                 <p className="flex-1 text-sm text-slate-400 line-through truncate">{todo.text}</p>
-                {editMode && (
-                  <button onClick={() => deleteTodo(todo.id)} className="text-slate-300 hover:text-red-400">
-                    <Trash2 className="w-3 h-3" />
-                  </button>
-                )}
+                <button onClick={() => deleteTodo(todo.id)}
+                  className="text-slate-300 hover:text-red-400 transition-colors">
+                  <X className="w-3 h-3" />
+                </button>
               </div>
             ))}
           </div>
