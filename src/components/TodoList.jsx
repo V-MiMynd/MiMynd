@@ -38,42 +38,49 @@ export default function TodoList({ trackers = [] }) {
     queryFn: () => base44.entities.TodoItem.list('order', 200),
   });
 
-  // Cleanup: remove items older than 2 weeks & deduplicate by text
+  // Cleanup: remove items older than 2 weeks, completed items older than 1 day, & deduplicate
   useEffect(() => {
     if (!todos.length) return;
-    const twoWeeksAgo = new Date();
-    twoWeeksAgo.setDate(twoWeeksAgo.getDate() - 14);
+    const twoWeeksAgo = new Date(Date.now() - 14 * 24 * 60 * 60 * 1000);
+    const oneDayAgo = new Date(Date.now() - 24 * 60 * 60 * 1000);
 
-    // Delete items older than 2 weeks
-    const stale = todos.filter(t => t.created_date && new Date(t.created_date) < twoWeeksAgo);
-    stale.forEach(async t => {
-      await base44.entities.TodoItem.delete(t.id);
+    const toDelete = new Set();
+
+    todos.forEach(t => {
+      if (!t.created_date) return;
+      const created = new Date(t.created_date);
+      // Delete anything older than 2 weeks
+      if (created < twoWeeksAgo) { toDelete.add(t.id); return; }
+      // Delete completed items older than 1 day
+      if (t.completed && created < oneDayAgo) { toDelete.add(t.id); return; }
     });
 
-    // Deduplicate: group by lowercased text
+    // Deduplicate: group by lowercased text, keep oldest, bold it, delete rest
     const groups = {};
     todos.forEach(t => {
+      if (toDelete.has(t.id)) return;
       const key = t.text.trim().toLowerCase();
       if (!groups[key]) groups[key] = [];
       groups[key].push(t);
     });
-    Object.values(groups).forEach(async group => {
+
+    const boldUpdates = [];
+    Object.values(groups).forEach(group => {
       if (group.length <= 1) return;
-      // Sort oldest first, keep first, bold it, delete rest
       group.sort((a, b) => new Date(a.created_date) - new Date(b.created_date));
       const [keep, ...dupes] = group;
-      if (!keep.bold) {
-        await base44.entities.TodoItem.update(keep.id, { bold: true });
-      }
-      dupes.forEach(async d => {
-        await base44.entities.TodoItem.delete(d.id);
-      });
+      if (!keep.bold) boldUpdates.push(keep.id);
+      dupes.forEach(d => toDelete.add(d.id));
     });
 
-    if (stale.length || Object.values(groups).some(g => g.length > 1)) {
+    if (toDelete.size === 0 && boldUpdates.length === 0) return;
+
+    (async () => {
+      await Promise.all([...toDelete].map(id => base44.entities.TodoItem.delete(id)));
+      await Promise.all(boldUpdates.map(id => base44.entities.TodoItem.update(id, { bold: true })));
       queryClient.invalidateQueries({ queryKey: ['todoItems'] });
-    }
-  }, [todos.length]);
+    })();
+  }, [JSON.stringify(todos.map(t => t.id + t.completed + t.created_date))]);
 
   // Sync deadlines from daily trackers
   useEffect(() => {
