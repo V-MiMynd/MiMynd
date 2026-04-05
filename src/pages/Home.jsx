@@ -12,11 +12,10 @@ import {
   User,
   Edit3,
   AlertCircle,
-  Award,
   Phone,
-  Flame,
-  Zap,
-  Trophy
+  Moon,
+  Sparkles,
+  Bell
 } from 'lucide-react';
 import { base44 } from '@/api/base44Client';
 import { useQuery } from '@tanstack/react-query';
@@ -190,10 +189,29 @@ export default function Home() {
     { label: 'Daily Tracker', icon: Edit3, page: 'Feelings', color: 'from-blue-400 to-indigo-500' },
     { label: 'Journal', icon: BookOpen, page: 'Feelings', color: 'from-purple-400 to-violet-500' },
     { label: 'Coping Tools', icon: Brain, page: 'CopingMechanisms', color: 'from-emerald-400 to-teal-500' },
-    { label: 'Habits', icon: Flame, page: 'HabitTracker', color: 'from-orange-400 to-amber-500' },
+    { label: 'Sleep', icon: Moon, page: 'SleepTracker', color: 'from-blue-500 to-indigo-600' },
     { label: 'Support', icon: MessageSquare, page: 'TextTherapist', color: 'from-violet-400 to-purple-500' },
     { label: 'Profile', icon: User, page: 'Profile', color: 'from-teal-400 to-green-500' }
   ];
+
+  // 8:30pm reminder email
+  useEffect(() => {
+    if (!user || todayTracker) return;
+    const now = new Date();
+    const hours = now.getHours();
+    const minutes = now.getMinutes();
+    const isPastReminder = hours > 20 || (hours === 20 && minutes >= 30);
+    if (!isPastReminder) return;
+    const lastNotified = localStorage.getItem('lastTrackerReminder');
+    const today = now.toISOString().split('T')[0];
+    if (lastNotified === today) return;
+    localStorage.setItem('lastTrackerReminder', today);
+    base44.integrations.Core.SendEmail({
+      to: user.email,
+      subject: "Don't forget your daily check-in 💙",
+      body: `Hi ${user.full_name || 'there'},\n\nIt's getting late and you haven't completed your daily check-in yet! Just a few minutes of reflection can make a big difference.\n\nKeep your streak going — your mental wellness journey matters.\n\nTake care,\nThe MindTrack Team`
+    }).catch(() => {});
+  }, [user, todayTracker]);
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-sky-50 via-sage-50/30 to-purple-50/20">
@@ -337,7 +355,7 @@ export default function Home() {
           <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.62 }} className="mb-6">
             <Card className="border-0 shadow-md bg-white/80 backdrop-blur">
               <CardContent className="p-4">
-                <TodoList trackers={dailyTrackers} />
+                <TodoList />
               </CardContent>
             </Card>
           </motion.div>

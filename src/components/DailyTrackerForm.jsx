@@ -12,10 +12,10 @@ import { base44 } from '@/api/base44Client';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 
 const socialEnergyLevels = [
-  { value: 'very_low', label: 'Very Low', color: 'bg-red-100 text-red-700' },
-  { value: 'low', label: 'Low', color: 'bg-orange-100 text-orange-700' },
-  { value: 'moderate', label: 'Moderate', color: 'bg-yellow-100 text-yellow-700' },
-  { value: 'high', label: 'High', color: 'bg-green-100 text-green-700' },
+  { value: 'very_low', label: 'Very Low', color: 'bg-indigo-100 text-indigo-700' },
+  { value: 'low', label: 'Low', color: 'bg-blue-100 text-blue-700' },
+  { value: 'moderate', label: 'Moderate', color: 'bg-violet-100 text-violet-700' },
+  { value: 'high', label: 'High', color: 'bg-teal-100 text-teal-700' },
   { value: 'very_high', label: 'Very High', color: 'bg-emerald-100 text-emerald-700' },
 ];
 
@@ -41,6 +41,15 @@ export default function DailyTrackerForm({ onClose, existingEntry, todayCount = 
   });
 
   const [newDeadline, setNewDeadline] = useState('');
+  const [deadlinesToAdd, setDeadlinesToAdd] = useState(new Set());
+
+  const toggleDeadlineForTodo = (deadline) => {
+    setDeadlinesToAdd(prev => {
+      const next = new Set(prev);
+      next.has(deadline) ? next.delete(deadline) : next.add(deadline);
+      return next;
+    });
+  };
 
   const saveMutation = useMutation({
     mutationFn: async (data) => {
@@ -72,6 +81,11 @@ export default function DailyTrackerForm({ onClose, existingEntry, todayCount = 
       const totalPoints = 10 + streakBonus;
       
       // Award points for new daily tracker + streak bonus
+      const deadlineItems = [...deadlinesToAdd].map(d => base44.entities.TodoItem.create({
+        text: d, completed: false, color: '#6366f1', bold: false, italic: false,
+        priority: 'high', source: 'deadline', deadline_ref: d, order: 999
+      }));
+
       await Promise.all([
         base44.entities.DailyTracker.create(data),
         base44.entities.ActivityLog.create({
@@ -83,12 +97,14 @@ export default function DailyTrackerForm({ onClose, existingEntry, todayCount = 
           points: (profile.points || 0) + totalPoints,
           current_streak: streak,
           longest_streak: Math.max(profile.longest_streak || 0, streak)
-        })
+        }),
+        ...deadlineItems
       ]);
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['dailyTrackers'] });
       queryClient.invalidateQueries({ queryKey: ['userProfile'] });
+      queryClient.invalidateQueries({ queryKey: ['todoItems'] });
       onClose();
     },
   });
@@ -222,8 +238,17 @@ export default function DailyTrackerForm({ onClose, existingEntry, todayCount = 
             </div>
             <div className="space-y-2">
               {formData.deadlines.map((deadline, index) => (
-                <div key={index} className="flex items-center justify-between bg-slate-50 rounded-lg p-2">
-                  <span className="text-sm">{deadline}</span>
+                <div key={index} className="flex items-center justify-between bg-slate-50 rounded-lg p-2 gap-2">
+                  <span className="text-sm flex-1">{deadline}</span>
+                  <label className="flex items-center gap-1 text-xs text-indigo-600 cursor-pointer whitespace-nowrap">
+                    <input
+                      type="checkbox"
+                      checked={deadlinesToAdd.has(deadline)}
+                      onChange={() => toggleDeadlineForTodo(deadline)}
+                      className="accent-indigo-500"
+                    />
+                    Add to To-Do
+                  </label>
                   <Button
                     type="button"
                     variant="ghost"
@@ -231,7 +256,7 @@ export default function DailyTrackerForm({ onClose, existingEntry, todayCount = 
                     onClick={() => removeDeadline(index)}
                     className="h-6 w-6"
                   >
-                    <Trash2 className="w-3 h-3 text-red-500" />
+                    <Trash2 className="w-3 h-3 text-slate-400" />
                   </Button>
                 </div>
               ))}
@@ -267,7 +292,7 @@ export default function DailyTrackerForm({ onClose, existingEntry, todayCount = 
                   variant={formData.physical_symptoms.includes(symptom) ? "default" : "outline"}
                   className={`cursor-pointer ${
                     formData.physical_symptoms.includes(symptom)
-                      ? 'bg-red-100 text-red-700 hover:bg-red-200'
+                      ? 'bg-indigo-100 text-indigo-700 hover:bg-indigo-200'
                       : 'hover:bg-slate-100'
                   }`}
                   onClick={() => toggleSymptom(symptom)}
@@ -316,7 +341,7 @@ export default function DailyTrackerForm({ onClose, existingEntry, todayCount = 
             <Button
               type="submit"
               disabled={saveMutation.isPending}
-              className={`flex-1 ${todayCount > 0 ? 'bg-teal-500 hover:bg-teal-600' : 'bg-blue-500 hover:bg-blue-600'}`}
+              className="flex-1 bg-indigo-500 hover:bg-indigo-600"
             >
               <Save className="w-4 h-4 mr-2" />
               {saveMutation.isPending ? 'Saving...' : 'Save Entry'}
