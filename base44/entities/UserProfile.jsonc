@@ -9,7 +9,12 @@
     "points": {
       "type": "number",
       "default": 0,
-      "description": "Total points earned"
+      "description": "Total XP points earned"
+    },
+    "leaves": {
+      "type": "number",
+      "default": 0,
+      "description": "Leaf currency for the shop"
     },
     "current_streak": {
       "type": "number",
@@ -47,8 +52,28 @@
     },
     "research_mode": {
       "type": "boolean",
-      "default": false,
-      "description": "Enables fully anonymized data research mode"
+      "default": false
+    },
+    "active_theme": {
+      "type": "string",
+      "default": "default",
+      "description": "Active dashboard theme key"
+    },
+    "unlocked_themes": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "default": [
+        "default"
+      ]
+    },
+    "unlocked_badges": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "default": []
     }
   },
   "required": [],

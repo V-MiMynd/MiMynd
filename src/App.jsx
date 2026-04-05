@@ -5,6 +5,10 @@ import NavigationTracker from '@/lib/NavigationTracker'
 import { pagesConfig } from './pages.config'
 import { BrowserRouter as Router, Route, Routes } from 'react-router-dom';
 import PageNotFound from './lib/PageNotFound';
+import LeafShop from './pages/LeafShop';
+import ThemeProvider from './components/ThemeProvider';
+import { base44 } from '@/api/base44Client';
+import { useQuery } from '@tanstack/react-query';
 import { AuthProvider, useAuth } from '@/lib/AuthContext';
 import UserNotRegisteredError from '@/components/UserNotRegisteredError';
 
@@ -17,6 +21,15 @@ const LayoutWrapper = ({ children, currentPageName }) => Layout ?
   : <>{children}</>;
 
 const AuthenticatedApp = () => {
+  const { data: themeProfile } = useQuery({
+    queryKey: ['userProfile'],
+    queryFn: async () => {
+      const user = await base44.auth.me();
+      const profiles = await base44.entities.UserProfile.filter({ created_by: user.email });
+      return profiles[0] || null;
+    }
+  });
+  const activeTheme = themeProfile?.active_theme || 'default';
   const { isLoadingAuth, isLoadingPublicSettings, authError, navigateToLogin } = useAuth();
 
   // Show loading spinner while checking app public settings or auth
@@ -41,6 +54,7 @@ const AuthenticatedApp = () => {
 
   // Render the main app
   return (
+    <ThemeProvider themeKey={activeTheme}>
     <Routes>
       <Route path="/" element={
         <LayoutWrapper currentPageName={mainPageKey}>
@@ -58,8 +72,10 @@ const AuthenticatedApp = () => {
           }
         />
       ))}
+      <Route path="/LeafShop" element={<LayoutWrapper currentPageName="LeafShop"><LeafShop /></LayoutWrapper>} />
       <Route path="*" element={<PageNotFound />} />
     </Routes>
+    </ThemeProvider>
   );
 };
 

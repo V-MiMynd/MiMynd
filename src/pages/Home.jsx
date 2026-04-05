@@ -15,7 +15,8 @@ import {
   Phone,
   Moon,
   Sparkles,
-  Bell
+  Bell,
+  ShoppingBag
 } from 'lucide-react';
 import { base44 } from '@/api/base44Client';
 import { useQuery } from '@tanstack/react-query';
@@ -191,7 +192,8 @@ export default function Home() {
     { label: 'Coping Tools', icon: Brain, page: 'CopingMechanisms', color: 'from-emerald-400 to-teal-500' },
     { label: 'Sleep', icon: Moon, page: 'SleepTracker', color: 'from-blue-500 to-indigo-600' },
     { label: 'Support', icon: MessageSquare, page: 'TextTherapist', color: 'from-violet-400 to-purple-500' },
-    { label: 'Profile', icon: User, page: 'Profile', color: 'from-teal-400 to-green-500' }
+    { label: 'Profile', icon: User, page: 'Profile', color: 'from-teal-400 to-green-500' },
+  { label: 'Leaf Shop', icon: ShoppingBag, page: 'LeafShop', color: 'from-green-400 to-emerald-500' }
   ];
 
   // 8:30pm reminder email
@@ -374,6 +376,24 @@ export default function Home() {
         )}
 
         {/* Gamified streak + points banner */}
+        {/* Leaf Balance */}
+        {userProfile && (
+          <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.72 }} className="mb-6">
+            <Link to={createPageUrl('LeafShop')}>
+              <Card className="border-0 shadow-md bg-gradient-to-r from-green-400 to-emerald-500 cursor-pointer hover:shadow-lg transition-all">
+                <CardContent className="p-4 flex items-center justify-between">
+                  <div className="text-white">
+                    <p className="text-xs font-medium opacity-90">Your Leaf Balance</p>
+                    <p className="text-2xl font-bold">🍃 {userProfile.leaves || 0}</p>
+                    <p className="text-xs opacity-80 mt-0.5">Tap to visit the Leaf Shop</p>
+                  </div>
+                  <ShoppingBag className="w-10 h-10 text-white/70" />
+                </CardContent>
+              </Card>
+            </Link>
+          </motion.div>
+        )}
+
         {userProfile && (
           <motion.div
             initial={{ opacity: 0, y: 20 }}

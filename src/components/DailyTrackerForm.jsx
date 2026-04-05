@@ -79,6 +79,9 @@ export default function DailyTrackerForm({ onClose, existingEntry, todayCount = 
       
       const streakBonus = streak > 1 ? (streak - 1) * 5 : 0;
       const totalPoints = 10 + streakBonus;
+      // Leaf economy: 5 base + 2 per streak day
+      const leafBonus = streak > 1 ? (streak - 1) * 2 : 0;
+      const totalLeaves = 5 + leafBonus;
       
       // Award points for new daily tracker + streak bonus
       const deadlineItems = [...deadlinesToAdd].map(d => base44.entities.TodoItem.create({
@@ -95,6 +98,7 @@ export default function DailyTrackerForm({ onClose, existingEntry, todayCount = 
         }),
         base44.entities.UserProfile.update(profile.id, {
           points: (profile.points || 0) + totalPoints,
+          leaves: (profile.leaves || 0) + totalLeaves,
           current_streak: streak,
           longest_streak: Math.max(profile.longest_streak || 0, streak)
         }),
