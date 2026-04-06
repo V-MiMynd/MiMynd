@@ -59,10 +59,13 @@ export default function TodoList({ trackers = [] }) {
     });
 
     // Deduplicate
+    // Normalize text for fuzzy dedup (remove punctuation, extra spaces)
+    const normalize = (s) => s.trim().toLowerCase().replace(/[^\w\s]/g, '').replace(/\s+/g, ' ');
+
     const groups = {};
     todos.forEach(t => {
       if (toDelete.has(t.id)) return;
-      const key = t.text.trim().toLowerCase();
+      const key = normalize(t.text);
       if (!groups[key]) groups[key] = [];
       groups[key].push(t);
     });
@@ -105,8 +108,9 @@ export default function TodoList({ trackers = [] }) {
 
   const addTodo = async () => {
     if (!newText.trim()) return;
-    const key = newText.trim().toLowerCase();
-    const existing = todos.find(t => t.text.trim().toLowerCase() === key);
+    const normalize = (s) => s.trim().toLowerCase().replace(/[^\w\s]/g, '').replace(/\s+/g, ' ');
+    const key = normalize(newText);
+    const existing = todos.find(t => normalize(t.text) === key);
     if (existing) {
       // Already exists — just bold it
       await base44.entities.TodoItem.update(existing.id, { bold: true });

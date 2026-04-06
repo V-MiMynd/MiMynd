@@ -506,6 +506,9 @@ const categories = ["All", "Exercise", "Sleep", "Social", "Mindfulness", "Academ
 
 function StudyCard({ study, index, onRead }) {
   const [expanded, setExpanded] = useState(false);
+  const hookText = study.impact.split('.')[0] + '.';
+  const meta = categoryMeta[study.category];
+  const Icon = meta?.icon || BookOpen;
   return (
     <motion.div
       initial={{ opacity: 0, y: 20 }}
@@ -513,27 +516,27 @@ function StudyCard({ study, index, onRead }) {
       transition={{ delay: 0.05 + index * 0.04 }}
     >
       <Card className="border-0 shadow-md hover:shadow-lg transition-all bg-white overflow-hidden">
-        {/* Coloured top strip */}
-        <div className={`h-1.5 bg-gradient-to-r ${study.color}`} />
+        <div className={`h-2 bg-gradient-to-r ${study.color}`} />
         <CardContent className="p-4">
+          {/* Header row */}
           <div className="flex items-start gap-3">
-            <div className={`w-9 h-9 rounded-xl bg-gradient-to-br ${study.color} flex items-center justify-center flex-shrink-0`}>
-              <BookOpen className="w-4 h-4 text-white" />
+            <div className={`w-11 h-11 rounded-xl bg-gradient-to-br ${study.color} flex items-center justify-center flex-shrink-0 shadow-sm`}>
+              <Icon className="w-5 h-5 text-white" />
             </div>
             <div className="flex-1 min-w-0">
               <div className="flex items-center gap-2 mb-1">
-                <Badge variant="secondary" className="text-xs bg-slate-100 text-slate-600">{study.category}</Badge>
+                <Badge variant="secondary" className={`text-xs ${meta?.bg || 'bg-slate-100'} text-slate-700 border-0`}>{study.category}</Badge>
+                <span className="text-xs text-slate-400">~2 min</span>
               </div>
-              <h3 className="font-bold text-slate-800 text-sm leading-snug">{study.title}</h3>
-              <p className="text-xs text-slate-500 mt-0.5">{study.source}</p>
+              <h3 className="font-bold text-slate-800 text-base leading-snug">{study.title}</h3>
             </div>
-            <button
-              onClick={() => setExpanded(e => !e)}
-              className="text-slate-400 hover:text-slate-600 flex-shrink-0 ml-1"
-            >
+            <button onClick={() => setExpanded(e => !e)} className="text-slate-400 hover:text-slate-600 flex-shrink-0 ml-1">
               {expanded ? <ChevronUp className="w-5 h-5" /> : <ChevronDown className="w-5 h-5" />}
             </button>
           </div>
+
+          {/* Hook preview - always visible */}
+          <p className="text-sm text-slate-600 mt-3 italic leading-relaxed">"{hookText}"</p>
 
           <AnimatePresence>
             {expanded && (
@@ -544,35 +547,37 @@ function StudyCard({ study, index, onRead }) {
                 transition={{ duration: 0.25 }}
                 className="overflow-hidden"
               >
-                <ul className="mt-3 space-y-1.5 mb-3">
+                <ul className="mt-3 space-y-2 mb-3">
                   {study.bullets.map((bullet, i) => (
-                    <li key={i} className="text-sm text-slate-600 flex items-start gap-2">
-                      <span className="text-indigo-400 font-bold flex-shrink-0">•</span>
+                    <li key={i} className="text-sm text-slate-700 flex items-start gap-2 bg-slate-50 rounded-lg p-2">
+                      <span className="text-lg leading-none flex-shrink-0">{['💡','📌','✅','🔑','⚡'][i % 5]}</span>
                       <span>{bullet}</span>
                     </li>
                   ))}
                 </ul>
-                <div className="bg-amber-50 border border-amber-100 rounded-lg p-3 mb-3">
-                  <p className="text-xs font-semibold text-amber-700 mb-1">💡 Real Talk</p>
-                  <p className="text-sm text-amber-800 leading-relaxed">{study.impact}</p>
+                <div className={`${meta?.bg || 'bg-amber-50'} border rounded-xl p-3 mb-3`}>
+                  <p className="text-xs font-bold text-slate-600 mb-1">💬 The bottom line</p>
+                  <p className="text-sm text-slate-700 leading-relaxed font-medium">{study.impact}</p>
                 </div>
                 <div className="flex items-center justify-between">
-                  <a
-                    href={study.url}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    onClick={() => onRead(study.id)}
-                    className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-gradient-to-r ${study.color} text-white text-xs font-semibold`}
-                  >
-                    <ExternalLink className="w-3 h-3" /> Read Study
+                  <a href={study.url} target="_blank" rel="noopener noreferrer" onClick={() => onRead(study.id)}
+                    className={`flex items-center gap-1.5 px-4 py-2 rounded-xl bg-gradient-to-r ${study.color} text-white text-sm font-semibold shadow-sm`}>
+                    <ExternalLink className="w-3 h-3" /> Read Source
                   </a>
                   <span className="text-xs text-slate-400 flex items-center gap-1">
-                    <Award className="w-3 h-3 text-amber-400" /> +10 pts when you read
+                    <Award className="w-3 h-3 text-amber-400" /> +10 pts
                   </span>
                 </div>
               </motion.div>
             )}
           </AnimatePresence>
+
+          {!expanded && (
+            <button onClick={() => setExpanded(true)}
+              className={`mt-3 w-full text-xs font-semibold py-2 rounded-lg bg-gradient-to-r ${study.color} text-white opacity-80 hover:opacity-100 transition-opacity`}>
+              Tap to learn more ↓
+            </button>
+          )}
         </CardContent>
       </Card>
     </motion.div>

@@ -10,6 +10,7 @@ import {
   TrendingUp, BookOpen, Plus, Calendar, Activity,
   ChevronRight, ClipboardList, Bell
 } from 'lucide-react';
+import { Link } from 'react-router-dom';
 import { format, subDays, parseISO, isSameDay, startOfWeek, endOfWeek, eachDayOfInterval } from 'date-fns';
 import QuickMoodCheckin from '@/components/QuickMoodCheckin';
 import MoodChart from '@/components/MoodChart';
@@ -185,6 +186,19 @@ export default function Feelings() {
           {/* TRACKER TAB */}
           <TabsContent value="tracker" className="space-y-4">
             <MonthlyMoodCalendar trackers={rawTrackers} />
+
+            {/* Sleep Tracker quick link */}
+            <Link to="/SleepTracker">
+              <Card className="border-0 shadow-sm bg-gradient-to-r from-indigo-50 to-purple-50 cursor-pointer hover:shadow-md transition-all">
+                <CardContent className="p-4 flex items-center justify-between">
+                  <div>
+                    <p className="text-sm font-semibold text-indigo-800">😴 Sleep Tracker</p>
+                    <p className="text-xs text-indigo-600 mt-0.5">Log tonight's sleep & get AI tips</p>
+                  </div>
+                  <ChevronRight className="w-5 h-5 text-indigo-400" />
+                </CardContent>
+              </Card>
+            </Link>
 
             {averaged.length > 0 ? (
               averaged.slice(0, 7).map(tracker => (

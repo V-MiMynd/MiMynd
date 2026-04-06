@@ -137,23 +137,40 @@ function getUserType(trackers) {
   return { type: 'Finding Balance', emoji: '🌱', tip: 'Building healthy habits one day at a time.' };
 }
 
-function exportCSV(trackers) {
+function exportTxt(trackers) {
   const calcBurnout = (t) => Math.max(0, ((t.pressure_score || 5) * 2 - (t.mood_score || 5)) / 2);
-  const headers = ['date', 'mood_score', 'pressure_score', 'sleep_hours', 'study_hours', 'burnout_score'];
-  const rows = trackers.map(t => [
-    t.date || '',
-    t.mood_score || '',
-    t.pressure_score || '',
-    t.sleep_hours || '',
-    t.study_hours || '',
-    Math.round(calcBurnout(t) * 10) / 10
-  ].join(','));
-  const csv = [headers.join(','), ...rows].join('\n');
-  const blob = new Blob([csv], { type: 'text/csv' });
+  const moodLabel = (s) => s >= 8 ? '😊 Really good' : s >= 6 ? '🙂 Pretty good' : s >= 4 ? '😐 Okay' : s >= 2 ? '😔 Not great' : '😢 Struggling';
+  const pressureLabel = (s) => s >= 8 ? '🔥 Very stressed' : s >= 6 ? '⚠️ Stressed' : s >= 4 ? '😐 Some pressure' : '😌 Relaxed';
+  const burnoutLabel = (b) => b >= 7 ? '🚨 High burnout risk' : b >= 4 ? '⚠️ Moderate stress' : '✅ Doing well';
+
+  let text = `=== My Wellness Journey 💙 ===\nExported on: ${new Date().toLocaleDateString('en-US', { year:'numeric',month:'long',day:'numeric' })}\nTotal entries: ${trackers.length}\n\n`;
+  text += `📊 QUICK STATS\n`;
+  if (trackers.length > 0) {
+    const avgMood = trackers.reduce((s,t) => s + (t.mood_score||5), 0) / trackers.length;
+    const avgSleep = trackers.reduce((s,t) => s + (t.sleep_hours||0), 0) / trackers.length;
+    text += `  Average mood: ${avgMood.toFixed(1)}/10 — ${moodLabel(avgMood)}\n`;
+    text += `  Average sleep: ${avgSleep.toFixed(1)} hours/night\n\n`;
+  }
+  text += `📅 DAILY ENTRIES\n${'─'.repeat(40)}\n`;
+  trackers.forEach(t => {
+    const burnout = calcBurnout(t);
+    const date = t.date ? new Date(t.date + 'T12:00:00').toLocaleDateString('en-US', {weekday:'long', month:'long', day:'numeric', year:'numeric'}) : 'Unknown date';
+    text += `\n📅 ${date}\n`;
+    text += `  How I felt:     ${moodLabel(t.mood_score || 5)} (${t.mood_score || '?'}/10)\n`;
+    text += `  Pressure level: ${pressureLabel(t.pressure_score || 5)} (${t.pressure_score || '?'}/10)\n`;
+    if (t.sleep_hours) text += `  Sleep:          😴 ${t.sleep_hours} hours\n`;
+    if (t.study_hours) text += `  Study time:     📚 ${t.study_hours} hours\n`;
+    text += `  Overall status: ${burnoutLabel(burnout)}\n`;
+    if (t.notes) text += `  My notes:       "${t.notes}"\n`;
+    if (t.deadlines?.length) text += `  Deadlines:      ${t.deadlines.join(', ')}\n`;
+  });
+  text += `\n${'─'.repeat(40)}\nExported from MindTrack — your wellness companion 💙\n`;
+
+  const blob = new Blob([text], { type: 'text/plain' });
   const url = URL.createObjectURL(blob);
   const a = document.createElement('a');
   a.href = url;
-  a.download = 'wellness_data_anonymized.csv';
+  a.download = 'my_wellness_journey.txt';
   a.click();
   URL.revokeObjectURL(url);
 }
@@ -261,7 +278,7 @@ export default function Profile() {
   const handleResearchMode = (checked) => updateProfile.mutate({ research_mode: checked });
 
   const handleExport = () => {
-    exportCSV(dailyTrackers);
+    exportTxt(dailyTrackers);
     if (userProfile && !userProfile.badges?.includes('data_exporter')) {
       updateProfile.mutate({ badges: [...(userProfile.badges || []), 'data_exporter'] });
     }
@@ -310,7 +327,7 @@ export default function Profile() {
               <div className="flex items-center gap-4">
                 <div className="relative">
                   <div className="w-20 h-20 bg-white/20 backdrop-blur rounded-full flex items-center justify-center text-4xl">
-                    {levelInfo?.emoji}
+                    {userProfile.active_avatar || levelInfo?.emoji}
                   </div>
                   <div className="absolute -bottom-1 -right-1 bg-green-400 text-green-900 text-xs font-bold rounded-full w-7 h-7 flex items-center justify-center border-2 border-white">
                     {levelInfo?.level}
@@ -349,7 +366,7 @@ export default function Profile() {
         </motion.div>
 
         {/* Stats */}
-        <div className="grid grid-cols-2 gap-4 mb-6">
+        <div className="grid grid-cols-2 gap-4 mb-4">
           <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.2 }}>
             <Card className="border-0 shadow-md bg-gradient-to-br from-green-400 to-emerald-500">
               <CardContent className="p-4 text-center">
@@ -365,12 +382,44 @@ export default function Profile() {
               <CardContent className="p-4 text-center">
                 <Sparkles className="w-8 h-8 text-white mx-auto mb-2" />
                 <p className="text-3xl font-bold text-white">{userProfile.points}</p>
-                <p className="text-xs text-white/80">Total Points</p>
+                <p className="text-xs text-white/80">XP Points</p>
                 <p className="text-xs text-white/60 mt-1">{levelInfo?.name}</p>
               </CardContent>
             </Card>
           </motion.div>
         </div>
+
+        {/* Leaves balance + LeafShop link */}
+        <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.27 }} className="mb-4">
+          <Link to="/LeafShop">
+            <Card className="border-0 shadow-md bg-gradient-to-r from-green-400 to-emerald-500 cursor-pointer hover:shadow-lg transition-all">
+              <CardContent className="p-4 flex items-center justify-between">
+                <div className="text-white">
+                  <p className="text-xs font-medium opacity-90">Leaf Balance · Tap to Shop</p>
+                  <p className="text-3xl font-bold">🍃 {userProfile.leaves || 0}</p>
+                </div>
+                <div className="text-right text-white/80 text-sm">
+                  <p className="font-semibold">Change avatar</p>
+                  <p>Buy themes & badges</p>
+                </div>
+              </CardContent>
+            </Card>
+          </Link>
+        </motion.div>
+
+        {/* What's the difference? clarity card */}
+        <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.29 }} className="mb-6">
+          <Card className="border-0 shadow-sm bg-slate-50">
+            <CardContent className="p-4">
+              <p className="text-xs font-bold text-slate-600 mb-2">📖 What's the difference between these?</p>
+              <div className="space-y-1.5">
+                <p className="text-xs text-slate-600">⭐ <strong>XP Points</strong> — earned by doing activities (journaling, coping tools, studies). Used for leveling up. You can't spend them.</p>
+                <p className="text-xs text-slate-600">🍃 <strong>Leaves</strong> — earned by doing daily check-ins & streaks. Spend them in the Leaf Shop on avatars, themes & badges!</p>
+                <p className="text-xs text-slate-600">🏆 <strong>Badges</strong> — earned automatically as you hit milestones, OR bought with leaves in the shop. They're collectibles!</p>
+              </div>
+            </CardContent>
+          </Card>
+        </motion.div>
 
         {/* User Type */}
         {userType && (
@@ -470,6 +519,30 @@ export default function Profile() {
               </motion.div>
             )}
           </AnimatePresence>
+        </motion.div>
+
+        {/* Notification Consent */}
+        <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.37 }} className="mb-6">
+          <Card className="border-0 shadow-md bg-white/80 backdrop-blur">
+            <CardContent className="p-5">
+              <div className="flex items-center justify-between">
+                <div className="flex items-center gap-2">
+                  <span className="text-lg">🔔</span>
+                  <div>
+                    <Label className="text-sm font-semibold text-slate-800">Wellness Reminders</Label>
+                    <p className="text-xs text-slate-500 mt-0.5">Get an email reminder at 8:30pm if you haven't checked in</p>
+                  </div>
+                </div>
+                <Switch checked={userProfile.notification_consent || false}
+                  onCheckedChange={(checked) => updateProfile.mutate({ notification_consent: checked })} />
+              </div>
+              {userProfile.notification_consent && (
+                <div className="bg-blue-50 rounded-lg p-3 mt-2">
+                  <p className="text-xs text-blue-700">✅ You'll get a gentle reminder if you haven't tracked by 8:30pm. You can turn this off anytime.</p>
+                </div>
+              )}
+            </CardContent>
+          </Card>
         </motion.div>
 
         {/* Research Mode */}

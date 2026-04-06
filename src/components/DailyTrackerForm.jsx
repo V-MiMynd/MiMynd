@@ -79,9 +79,8 @@ export default function DailyTrackerForm({ onClose, existingEntry, todayCount = 
       
       const streakBonus = streak > 1 ? (streak - 1) * 5 : 0;
       const totalPoints = 10 + streakBonus;
-      // Leaf economy: 5 base + 2 per streak day
-      const leafBonus = streak > 1 ? (streak - 1) * 2 : 0;
-      const totalLeaves = 5 + leafBonus;
+      // Leaf economy: 20 base + 5 per streak day bonus
+      const totalLeaves = 20 + (streak > 1 ? (streak - 1) * 5 : 0);
       
       // Award points for new daily tracker + streak bonus
       const deadlineItems = [...deadlinesToAdd].map(d => base44.entities.TodoItem.create({

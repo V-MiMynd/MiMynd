@@ -49,7 +49,8 @@ export default function DailyQuests({ activityLogs = [] }) {
             activity_date: new Date().toISOString()
           }),
           base44.entities.UserProfile.update(profiles[0].id, {
-            points: (profiles[0].points || 0) + 50
+            points: (profiles[0].points || 0) + 50,
+            leaves: (profiles[0].leaves || 0) + 30
           })
         ]);
         queryClient.invalidateQueries({ queryKey: ['userProfile'] });
@@ -60,7 +61,7 @@ export default function DailyQuests({ activityLogs = [] }) {
 
   return (
     <Card className="border-0 shadow-lg overflow-hidden">
-      <div className={`p-4 ${allDone ? 'bg-gradient-to-r from-yellow-400 to-orange-400' : 'bg-gradient-to-r from-violet-600 to-indigo-600'}`}>
+      <div className={`p-4 ${allDone ? 'bg-gradient-to-r from-sky-300 to-blue-400' : 'bg-gradient-to-r from-violet-600 to-indigo-600'}`}>
         <div className="flex items-center justify-between text-white">
           <div className="flex items-center gap-2">
             <Zap className="w-5 h-5" />
@@ -117,10 +118,10 @@ export default function DailyQuests({ activityLogs = [] }) {
           <motion.div
             initial={{ scale: 0.8, opacity: 0 }}
             animate={{ scale: 1, opacity: 1 }}
-            className="text-center py-3 bg-gradient-to-r from-yellow-50 to-orange-50 rounded-xl border border-yellow-200"
+            className="text-center py-3 bg-gradient-to-r from-sky-50 to-blue-50 rounded-xl border border-sky-200"
           >
-            <p className="text-sm font-bold text-orange-600">🎉 All quests complete!</p>
-            <p className="text-xs text-orange-500 mt-0.5">+50 XP bonus awarded! Come back tomorrow for new quests.</p>
+            <p className="text-sm font-bold text-blue-600">🎉 All quests complete!</p>
+            <p className="text-xs text-blue-500 mt-0.5">+50 XP & 🍃 30 leaves bonus awarded! Come back tomorrow for new quests.</p>
           </motion.div>
         )}
       </CardContent>

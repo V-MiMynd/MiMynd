@@ -192,8 +192,7 @@ export default function Home() {
     { label: 'Coping Tools', icon: Brain, page: 'CopingMechanisms', color: 'from-emerald-400 to-teal-500' },
     { label: 'Sleep', icon: Moon, page: 'SleepTracker', color: 'from-blue-500 to-indigo-600' },
     { label: 'Support', icon: MessageSquare, page: 'TextTherapist', color: 'from-violet-400 to-purple-500' },
-    { label: 'Profile', icon: User, page: 'Profile', color: 'from-teal-400 to-green-500' },
-  { label: 'Leaf Shop', icon: ShoppingBag, page: 'LeafShop', color: 'from-green-400 to-emerald-500' }
+    { label: 'Leaf Shop', icon: ShoppingBag, page: 'LeafShop', color: 'from-green-400 to-emerald-500' }
   ];
 
   // 8:30pm reminder email
@@ -208,6 +207,7 @@ export default function Home() {
     const today = now.toISOString().split('T')[0];
     if (lastNotified === today) return;
     localStorage.setItem('lastTrackerReminder', today);
+    if (!userProfile?.notification_consent) return;
     base44.integrations.Core.SendEmail({
       to: user.email,
       subject: "Don't forget your daily check-in 💙",

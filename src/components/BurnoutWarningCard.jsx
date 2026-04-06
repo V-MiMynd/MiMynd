@@ -7,8 +7,8 @@ import { createPageUrl } from '@/utils';
 
 const LOW_EFFORT_TOOLS = [
   { id: 'box-breathing', label: 'Box Breathing', desc: '4 min · Instant calm', icon: Wind, color: 'from-sky-400 to-blue-500' },
-  { id: 'grounding-5-4-3-2-1', label: '5-4-3-2-1 Grounding', desc: '3 min · Reduces overwhelm', icon: Brain, color: 'from-violet-400 to-purple-500' },
-  { id: 'progressive-muscle', label: 'Muscle Relaxation', desc: '5 min · Releases tension', icon: Zap, color: 'from-emerald-400 to-teal-500' },
+  { id: '5-4-3-2-1-grounding', label: '5-4-3-2-1 Grounding', desc: '3 min · Reduces overwhelm', icon: Brain, color: 'from-violet-400 to-purple-500' },
+  { id: 'progressive-relaxation', label: 'Muscle Relaxation', desc: '5 min · Releases tension', icon: Zap, color: 'from-emerald-400 to-teal-500' },
   { id: 'sleep-hygiene', label: 'Sleep Hygiene Tip', desc: '1 min · Tonight habit', icon: Moon, color: 'from-indigo-400 to-purple-500' },
 ];
 
@@ -100,7 +100,7 @@ export default function BurnoutWarningCard({ trackers }) {
               {warning.suggestedTools.map(tool => {
                 const Icon = tool.icon;
                 return (
-                  <Link key={tool.id} to={createPageUrl('CopingMechanisms')} className="block">
+                  <Link key={tool.id} to={`${createPageUrl('CopingMechanisms')}?tool=${tool.id}`} className="block">
                     <div className="flex items-center gap-3 p-2.5 bg-white rounded-xl shadow-sm hover:shadow-md transition-all">
                       <div className={`w-8 h-8 rounded-lg bg-gradient-to-br ${tool.color} flex items-center justify-center flex-shrink-0`}>
                         <Icon className="w-4 h-4 text-white" />
