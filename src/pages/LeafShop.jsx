@@ -48,7 +48,7 @@ export const SHOP_BADGES = [
   { key: 'moonchaser', name: 'Moon Chaser', emoji: '🌙', cost: 380, description: 'Dreams are worth chasing' },
   { key: 'rainbow_heart', name: 'Rainbow Heart', emoji: '🌈', cost: 550, description: 'Love and colour in everything' },
   { key: 'anchor', name: 'Anchored', emoji: '⚓', cost: 320, description: 'Steady no matter the waves' },
-  { key: 'seed_to_tree', name: 'Seed to Tree', emoji: '🌳', cost: 750, description: 'Look how far you have grown' }, emoji: '🌳', cost: 750, description: 'Look how far you've grown' },
+  { key: 'seed_to_tree', name: 'Seed to Tree', emoji: '🌳', cost: 750, description: 'Look how far you have grown' },
 ];
 
 export const AVATARS = [

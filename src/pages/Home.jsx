@@ -195,18 +195,12 @@ export default function Home() {
     { label: 'Leaf Shop', icon: ShoppingBag, page: 'LeafShop', color: 'from-green-400 to-emerald-500' }
   ];
 
-  // 8:30pm reminder email
+  // Reminder email
   useEffect(() => {
-    if (!user || todayTracker) return;
+    if (!user || todayTracker || !userProfile?.notification_consent) return;
     const now = new Date();
     const hours = now.getHours();
     const minutes = now.getMinutes();
-  
-    const lastNotified = localStorage.getItem('lastTrackerReminder');
-    const today = now.toISOString().split('T')[0];
-    if (lastNotified === today) return;
-    localStorage.setItem('lastTrackerReminder', today);
-    if (!userProfile?.notification_consent || todayTracker) return;
     const notifHour = userProfile?.notification_hour ?? 20;
     const isPastReminder = hours > notifHour || (hours === notifHour && minutes >= 0);
     if (!isPastReminder) return;
@@ -219,7 +213,7 @@ export default function Home() {
       subject: "Don't lose your streak! 🐦 FlockMind",
       body: `Don't lose your streak!\n\nHey ${userProfile?.username || user.full_name || 'there'}! Quick check-in time! How are you feeling today?\nJust a 30-second check-in can make a difference, in both how you feel and how we can help you.\n\nhttps://flockmind.base44.app\nLots of love,\nFlockMind`
     }).catch(() => {});
-  }, [user, todayTracker]);
+  }, [user, todayTracker, userProfile]);
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-sky-50 via-sage-50/30 to-purple-50/20">
