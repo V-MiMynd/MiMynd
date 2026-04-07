@@ -201,17 +201,23 @@ export default function Home() {
     const now = new Date();
     const hours = now.getHours();
     const minutes = now.getMinutes();
-    const isPastReminder = hours > 20 || (hours === 20 && minutes >= 30);
+  
+    const lastNotified = localStorage.getItem('lastTrackerReminder');
+    const today = now.toISOString().split('T')[0];
+    if (lastNotified === today) return;
+    localStorage.setItem('lastTrackerReminder', today);
+    if (!userProfile?.notification_consent || todayTracker) return;
+    const notifHour = userProfile?.notification_hour ?? 20;
+    const isPastReminder = hours > notifHour || (hours === notifHour && minutes >= 0);
     if (!isPastReminder) return;
     const lastNotified = localStorage.getItem('lastTrackerReminder');
     const today = now.toISOString().split('T')[0];
     if (lastNotified === today) return;
     localStorage.setItem('lastTrackerReminder', today);
-    if (!userProfile?.notification_consent) return;
     base44.integrations.Core.SendEmail({
       to: user.email,
-      subject: "Don't forget your daily check-in 💙",
-      body: `Hi ${user.full_name || 'there'},\n\nIt's getting late and you haven't completed your daily check-in yet! Just a few minutes of reflection can make a big difference.\n\nKeep your streak going — your mental wellness journey matters.\n\nTake care,\nThe MindTrack Team`
+      subject: "Don't lose your streak! 🐦 FlockMind",
+      body: `Don't lose your streak!\n\nHey ${userProfile?.username || user.full_name || 'there'}! Quick check-in time! How are you feeling today?\nJust a 30-second check-in can make a difference, in both how you feel and how we can help you.\n\nhttps://flockmind.base44.app\nLots of love,\nFlockMind`
     }).catch(() => {});
   }, [user, todayTracker]);
 

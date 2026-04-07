@@ -7,13 +7,11 @@
     },
     "points": {
       "type": "number",
-      "default": 0,
-      "description": "XP points for leveling up (earned by doing activities)"
+      "default": 0
     },
     "leaves": {
       "type": "number",
-      "default": 0,
-      "description": "Leaf currency for the shop (earned by daily check-ins + streaks)"
+      "default": 0
     },
     "current_streak": {
       "type": "number",
@@ -75,8 +73,7 @@
     },
     "active_avatar": {
       "type": "string",
-      "default": "\ud83c\udf31",
-      "description": "Currently active avatar emoji"
+      "default": "\ud83c\udf31"
     },
     "unlocked_avatars": {
       "type": "array",
@@ -89,8 +86,12 @@
     },
     "notification_consent": {
       "type": "boolean",
-      "default": false,
-      "description": "User agreed to receive wellness reminders"
+      "default": false
+    },
+    "notification_hour": {
+      "type": "number",
+      "default": 20,
+      "description": "Hour (14-22) to send reminder email"
     }
   },
   "required": [],

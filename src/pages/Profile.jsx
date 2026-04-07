@@ -137,40 +137,78 @@ function getUserType(trackers) {
   return { type: 'Finding Balance', emoji: '🌱', tip: 'Building healthy habits one day at a time.' };
 }
 
-function exportTxt(trackers) {
+function exportHtmlChart(trackers) {
   const calcBurnout = (t) => Math.max(0, ((t.pressure_score || 5) * 2 - (t.mood_score || 5)) / 2);
-  const moodLabel = (s) => s >= 8 ? '😊 Really good' : s >= 6 ? '🙂 Pretty good' : s >= 4 ? '😐 Okay' : s >= 2 ? '😔 Not great' : '😢 Struggling';
-  const pressureLabel = (s) => s >= 8 ? '🔥 Very stressed' : s >= 6 ? '⚠️ Stressed' : s >= 4 ? '😐 Some pressure' : '😌 Relaxed';
-  const burnoutLabel = (b) => b >= 7 ? '🚨 High burnout risk' : b >= 4 ? '⚠️ Moderate stress' : '✅ Doing well';
+  const last30 = [...trackers].sort((a,b) => new Date(a.date)-new Date(b.date)).slice(-30);
 
-  let text = `=== My Wellness Journey 💙 ===\nExported on: ${new Date().toLocaleDateString('en-US', { year:'numeric',month:'long',day:'numeric' })}\nTotal entries: ${trackers.length}\n\n`;
-  text += `📊 QUICK STATS\n`;
-  if (trackers.length > 0) {
-    const avgMood = trackers.reduce((s,t) => s + (t.mood_score||5), 0) / trackers.length;
-    const avgSleep = trackers.reduce((s,t) => s + (t.sleep_hours||0), 0) / trackers.length;
-    text += `  Average mood: ${avgMood.toFixed(1)}/10 — ${moodLabel(avgMood)}\n`;
-    text += `  Average sleep: ${avgSleep.toFixed(1)} hours/night\n\n`;
-  }
-  text += `📅 DAILY ENTRIES\n${'─'.repeat(40)}\n`;
-  trackers.forEach(t => {
+  const rows = last30.map(t => {
     const burnout = calcBurnout(t);
-    const date = t.date ? new Date(t.date + 'T12:00:00').toLocaleDateString('en-US', {weekday:'long', month:'long', day:'numeric', year:'numeric'}) : 'Unknown date';
-    text += `\n📅 ${date}\n`;
-    text += `  How I felt:     ${moodLabel(t.mood_score || 5)} (${t.mood_score || '?'}/10)\n`;
-    text += `  Pressure level: ${pressureLabel(t.pressure_score || 5)} (${t.pressure_score || '?'}/10)\n`;
-    if (t.sleep_hours) text += `  Sleep:          😴 ${t.sleep_hours} hours\n`;
-    if (t.study_hours) text += `  Study time:     📚 ${t.study_hours} hours\n`;
-    text += `  Overall status: ${burnoutLabel(burnout)}\n`;
-    if (t.notes) text += `  My notes:       "${t.notes}"\n`;
-    if (t.deadlines?.length) text += `  Deadlines:      ${t.deadlines.join(', ')}\n`;
-  });
-  text += `\n${'─'.repeat(40)}\nExported from MindTrack — your wellness companion 💙\n`;
+    const moodPct = ((t.mood_score || 5) / 10 * 100).toFixed(0);
+    const pressPct = ((t.pressure_score || 5) / 10 * 100).toFixed(0);
+    const burnPct = (Math.min(burnout, 10) / 10 * 100).toFixed(0);
+    const date = t.date ? new Date(t.date + 'T12:00:00').toLocaleDateString('en-US', {month:'short', day:'numeric'}) : '?';
+    return `
+      <tr>
+        <td style="padding:6px 8px;font-size:12px;color:#64748b;white-space:nowrap">${date}</td>
+        <td style="padding:6px 8px">
+          <div style="background:#e0f2fe;border-radius:6px;height:16px;width:120px">
+            <div style="background:#38bdf8;border-radius:6px;height:16px;width:${moodPct}%"></div>
+          </div>
+          <span style="font-size:11px;color:#0ea5e9">${t.mood_score || '?'}/10</span>
+        </td>
+        <td style="padding:6px 8px">
+          <div style="background:#ede9fe;border-radius:6px;height:16px;width:120px">
+            <div style="background:#8b5cf6;border-radius:6px;height:16px;width:${pressPct}%"></div>
+          </div>
+          <span style="font-size:11px;color:#7c3aed">${t.pressure_score || '?'}/10</span>
+        </td>
+        <td style="padding:6px 8px">
+          <div style="background:#fce7f3;border-radius:6px;height:16px;width:120px">
+            <div style="background:${burnout >= 7 ? '#ef4444' : burnout >= 4 ? '#f59e0b' : '#22c55e'};border-radius:6px;height:16px;width:${burnPct}%"></div>
+          </div>
+          <span style="font-size:11px;color:${burnout >= 7 ? '#ef4444' : burnout >= 4 ? '#f59e0b' : '#22c55e'}">${burnout.toFixed(1)}/10</span>
+        </td>
+        <td style="padding:6px 8px;font-size:12px;color:#64748b">${t.sleep_hours ? t.sleep_hours + 'h' : '-'}</td>
+      </tr>`;
+  }).join('');
 
-  const blob = new Blob([text], { type: 'text/plain' });
+  const avgMood = last30.length ? (last30.reduce((s,t)=>s+(t.mood_score||5),0)/last30.length).toFixed(1) : '-';
+  const avgSleep = last30.length ? (last30.reduce((s,t)=>s+(t.sleep_hours||0),0)/last30.length).toFixed(1) : '-';
+  const avgBurnout = last30.length ? (last30.reduce((s,t)=>s+calcBurnout(t),0)/last30.length).toFixed(1) : '-';
+
+  const html = `<!DOCTYPE html>
+<html><head><meta charset="UTF-8">
+<title>My Wellness Report — FlockMind</title>
+<style>
+  body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; background: #f8fafc; margin: 0; padding: 24px; color: #1e293b; }
+  .header { background: linear-gradient(135deg, #6366f1, #38bdf8); color: white; padding: 28px 32px; border-radius: 16px; margin-bottom: 24px; }
+  .header h1 { margin: 0 0 4px; font-size: 26px; } .header p { margin: 0; opacity: .85; font-size: 14px; }
+  .stats { display: flex; gap: 16px; margin-bottom: 24px; }
+  .stat { background: white; border-radius: 12px; padding: 16px 20px; flex: 1; box-shadow: 0 1px 4px rgba(0,0,0,.06); }
+  .stat .val { font-size: 28px; font-weight: 700; } .stat .lbl { font-size: 12px; color: #64748b; margin-top: 4px; }
+  table { width: 100%; border-collapse: collapse; background: white; border-radius: 12px; overflow: hidden; box-shadow: 0 1px 4px rgba(0,0,0,.06); }
+  th { background: #f1f5f9; padding: 10px 8px; font-size: 12px; color: #64748b; text-align: left; font-weight: 600; }
+  tr:nth-child(even) { background: #f8fafc; }
+  .footer { text-align: center; color: #94a3b8; font-size: 12px; margin-top: 28px; padding-top: 16px; border-top: 1px solid #e2e8f0; }
+</style></head><body>
+<div class="header"><h1>🐦 My Wellness Report</h1><p>Generated ${new Date().toLocaleDateString('en-US',{year:'numeric',month:'long',day:'numeric'})} · Last ${last30.length} entries</p></div>
+<div class="stats">
+  <div class="stat"><div class="val" style="color:#38bdf8">${avgMood}/10</div><div class="lbl">Avg Mood</div></div>
+  <div class="stat"><div class="val" style="color:#a78bfa">${avgBurnout}/10</div><div class="lbl">Avg Burnout</div></div>
+  <div class="stat"><div class="val" style="color:#34d399">${avgSleep}h</div><div class="lbl">Avg Sleep</div></div>
+  <div class="stat"><div class="val" style="color:#f472b6">${last30.length}</div><div class="lbl">Total Entries</div></div>
+</div>
+<table><thead><tr>
+  <th>Date</th><th>Mood 🌤️</th><th>Pressure 💜</th><th>Burnout Risk ⚡</th><th>Sleep 😴</th>
+</tr></thead><tbody>${rows}</tbody></table>
+<div class="footer">Exported from FlockMind — your wellness companion 💙</div>
+</body></html>`;
+
+  const blob = new Blob([html], { type: 'text/html' });
   const url = URL.createObjectURL(blob);
   const a = document.createElement('a');
   a.href = url;
-  a.download = 'my_wellness_journey.txt';
+  a.download = 'my_wellness_report.html';
   a.click();
   URL.revokeObjectURL(url);
 }
@@ -278,7 +316,7 @@ export default function Profile() {
   const handleResearchMode = (checked) => updateProfile.mutate({ research_mode: checked });
 
   const handleExport = () => {
-    exportTxt(dailyTrackers);
+    exportHtmlChart(dailyTrackers);
     if (userProfile && !userProfile.badges?.includes('data_exporter')) {
       updateProfile.mutate({ badges: [...(userProfile.badges || []), 'data_exporter'] });
     }
@@ -530,15 +568,25 @@ export default function Profile() {
                   <span className="text-lg">🔔</span>
                   <div>
                     <Label className="text-sm font-semibold text-slate-800">Wellness Reminders</Label>
-                    <p className="text-xs text-slate-500 mt-0.5">Get an email reminder at 8:30pm if you haven't checked in</p>
+                    <p className="text-xs text-slate-500 mt-0.5">Get an email reminder if you haven't checked in</p>
                   </div>
                 </div>
                 <Switch checked={userProfile.notification_consent || false}
                   onCheckedChange={(checked) => updateProfile.mutate({ notification_consent: checked })} />
               </div>
               {userProfile.notification_consent && (
-                <div className="bg-blue-50 rounded-lg p-3 mt-2">
-                  <p className="text-xs text-blue-700">✅ You'll get a gentle reminder if you haven't tracked by 8:30pm. You can turn this off anytime.</p>
+                <div className="mt-3 space-y-2">
+                  <Label className="text-xs text-slate-600">Reminder time</Label>
+                  <select
+                    value={userProfile.notification_hour ?? 20}
+                    onChange={e => updateProfile.mutate({ notification_hour: Number(e.target.value) })}
+                    className="w-full border border-slate-200 rounded-lg px-3 py-2 text-sm text-slate-700 focus:outline-none focus:border-blue-400"
+                  >
+                    {[14,15,16,17,18,19,20,21,22].map(h => (
+                      <option key={h} value={h}>{h <= 12 ? h : h-12}:00 {h < 12 ? 'AM' : 'PM'}</option>
+                    ))}
+                  </select>
+                  <p className="text-xs text-blue-700">✅ You'll get an email if you haven't tracked by your chosen time. You can change or disable this anytime.</p>
                 </div>
               )}
             </CardContent>
