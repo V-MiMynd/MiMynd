@@ -360,7 +360,7 @@ export default function Profile() {
 
         {/* Profile Header */}
         <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.1 }} className="mb-6">
-          <Card className="border-0 shadow-xl bg-gradient-to-br from-blue-400 to-blue-600">
+          <Card className="border-0 shadow-xl bg-gradient-to-br from-sage-500 to-sage-700">
             <CardContent className="p-6">
               <div className="flex items-center gap-4">
                 <div className="relative">
