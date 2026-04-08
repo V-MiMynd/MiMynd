@@ -208,10 +208,32 @@ export default function Home() {
     const today = now.toISOString().split('T')[0];
     if (lastNotified === today) return;
     localStorage.setItem('lastTrackerReminder', today);
+    const name = userProfile?.username || user.full_name || 'there';
+    const emailHtml = `<!DOCTYPE html>
+<html><head><meta charset="UTF-8"></head>
+<body style="background:#ffffff;margin:0;padding:48px 40px;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;max-width:600px;">
+  <h1 style="font-size:38px;font-weight:800;margin:0 0 28px 0;">
+    <span style="color:#7c3aed;">Don’t lose </span><span style="color:#38bdf8;">your streak!</span>
+  </h1>
+  <p style="font-size:17px;color:#1e293b;line-height:1.75;margin:0 0 24px 0;font-style:italic;">
+    Hey ${name}! Quick check-in time! How are you feeling today?<br/>
+    Just a 30-second check-in can make a difference, in both how you feel and how we can help you.
+  </p>
+  <p style="font-size:17px;color:#1e293b;line-height:1.9;margin:0 0 40px 0;font-style:italic;">
+    <a href="https://flockmind.base44.app" style="color:#1e293b;text-decoration:none;">https://flockmind.base44.app</a><br/>
+    Lots of love,<br/>
+    FlockMind
+  </p>
+  <div style="text-align:center;">
+    <img src="https://media.base44.com/images/public/699a08be47a8b2395f1aaece/1abb6742f_JournalingExportexample.png" alt="FlockMind" style="display:none" />
+    <div style="font-size:72px;letter-spacing:-2px;margin-bottom:8px;">🧠🪶</div>
+    <p style="font-size:22px;font-weight:900;letter-spacing:4px;color:#1e3a8a;margin:0;">FLOCKMIND</p>
+  </div>
+</body></html>`;
     base44.integrations.Core.SendEmail({
       to: user.email,
-      subject: "Don't lose your streak! 🐦 FlockMind",
-      body: `Don't lose your streak!\n\nHey ${userProfile?.username || user.full_name || 'there'}! Quick check-in time! How are you feeling today?\nJust a 30-second check-in can make a difference, in both how you feel and how we can help you.\n\nhttps://flockmind.base44.app\nLots of love,\nFlockMind`
+      subject: "Don\u2019t lose your streak! \uD83D\uDC26 FlockMind",
+      body: emailHtml
     }).catch(() => {});
   }, [user, todayTracker, userProfile]);
 
