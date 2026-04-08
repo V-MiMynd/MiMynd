@@ -213,8 +213,45 @@ function exportHtmlChart(trackers) {
   URL.revokeObjectURL(url);
 }
 
+const TAG_COLORS = ['#7c3aed', '#2563eb', '#16a34a', '#db2777', '#0891b2', '#d97706'];
+
+async function exportJournalsAsEmail(journals, userEmail) {
+  const entriesHtml = journals.map((j, idx) => {
+    const tagColors = (j.tags || []).map((tag, i) => `<span style="color:${TAG_COLORS[i % TAG_COLORS.length]};font-size:14px;font-weight:600;margin-right:12px;">${tag}</span>`).join('');
+    const date = j.created_date ? new Date(j.created_date).toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' }) : '';
+    const content = (j.content || '').replace(/<[^>]+>/g, ' ').trim();
+    return `
+      <div style="background:#ffffff;padding:40px 48px;margin-bottom:32px;border-radius:8px;box-shadow:0 1px 6px rgba(0,0,0,0.06);page-break-after:always;">
+        <h1 style="font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;font-size:42px;font-weight:800;color:#1d3fbd;margin:0 0 8px 0;line-height:1.1;">${j.title || 'Untitled'}</h1>
+        ${date ? `<p style="font-size:13px;color:#94a3b8;margin:0 0 10px 0;">${date}</p>` : ''}
+        ${tagColors ? `<div style="margin-bottom:20px;">${tagColors}</div>` : ''}
+        <p style="font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;font-size:18px;color:#0f172a;line-height:1.7;margin:0;white-space:pre-wrap;">${content}</p>
+      </div>`;
+  }).join('');
+
+  const html = `<!DOCTYPE html>
+<html><head><meta charset="UTF-8"></head>
+<body style="background:#f8fafc;margin:0;padding:32px;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;">
+  <div style="max-width:700px;margin:0 auto;">
+    <div style="background:linear-gradient(135deg,#1d3fbd,#38bdf8);color:white;padding:28px 40px;border-radius:12px;margin-bottom:28px;">
+      <h2 style="margin:0 0 4px;font-size:22px;">📓 My Journal Export</h2>
+      <p style="margin:0;opacity:.85;font-size:13px;">Generated ${new Date().toLocaleDateString('en-US',{year:'numeric',month:'long',day:'numeric'})} · ${journals.length} entr${journals.length === 1 ? 'y' : 'ies'}</p>
+    </div>
+    ${entriesHtml}
+    <div style="text-align:center;color:#94a3b8;font-size:12px;margin-top:24px;padding-top:16px;border-top:1px solid #e2e8f0;">Exported from FlockMind — your wellness companion 💙</div>
+  </div>
+</body></html>`;
+
+  await base44.integrations.Core.SendEmail({
+    to: userEmail,
+    subject: `📓 My FlockMind Journal Export — ${journals.length} entr${journals.length === 1 ? 'y' : 'ies'}`,
+    body: html
+  });
+}
+
 export default function Profile() {
   const [badgesExpanded, setBadgesExpanded] = useState(false);
+  const [journalExporting, setJournalExporting] = useState(false);
   const queryClient = useQueryClient();
 
   const { data: user } = useQuery({
@@ -244,6 +281,12 @@ export default function Profile() {
   const { data: dailyTrackers = [] } = useQuery({
     queryKey: ['dailyTrackers'],
     queryFn: () => base44.entities.DailyTracker.list('-date', 100)
+  });
+
+  const { data: journals = [] } = useQuery({
+    queryKey: ['journals'],
+    queryFn: () => base44.entities.JournalEntry.list('-created_date', 200),
+    enabled: !!user
   });
 
   const { data: activityLogs = [] } = useQuery({
@@ -620,16 +663,37 @@ export default function Profile() {
 
         {/* Export Data */}
         {dailyTrackers.length > 0 && (
-          <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.4 }} className="mb-6">
+          <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.4 }} className="mb-4">
             <Card className="border-0 shadow-md bg-white/80 backdrop-blur">
               <CardContent className="p-5">
                 <div className="flex items-center justify-between">
                   <div>
-                    <p className="text-sm font-semibold text-slate-800">Export My Data</p>
-                    <p className="text-xs text-slate-500 mt-0.5">Download {dailyTrackers.length} days as anonymized CSV</p>
+                    <p className="text-sm font-semibold text-slate-800">Export My Wellness Data</p>
+                    <p className="text-xs text-slate-500 mt-0.5">Download {dailyTrackers.length} days as HTML report</p>
                   </div>
                   <Button size="sm" variant="outline" onClick={handleExport} className="flex items-center gap-1">
                     <Download className="w-3 h-3" />Export
+                  </Button>
+                </div>
+              </CardContent>
+            </Card>
+          </motion.div>
+        )}
+
+        {/* Export Journals */}
+        {journals.length > 0 && (
+          <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.41 }} className="mb-6">
+            <Card className="border-0 shadow-md bg-white/80 backdrop-blur">
+              <CardContent className="p-5">
+                <div className="flex items-center justify-between">
+                  <div>
+                    <p className="text-sm font-semibold text-slate-800">Export My Journal</p>
+                    <p className="text-xs text-slate-500 mt-0.5">{journals.length} entr{journals.length === 1 ? 'y' : 'ies'} — sent to your email inbox</p>
+                  </div>
+                  <Button size="sm" variant="outline" disabled={journalExporting}
+                    onClick={async () => { setJournalExporting(true); await exportJournalsAsEmail(journals, user.email); setJournalExporting(false); }}
+                    className="flex items-center gap-1">
+                    <Download className="w-3 h-3" />{journalExporting ? 'Sending...' : 'Email Me'}
                   </Button>
                 </div>
               </CardContent>
