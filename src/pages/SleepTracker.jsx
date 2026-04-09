@@ -15,14 +15,20 @@ const DISTURBANCE_OPTIONS = [
 
 const QUALITY_LABELS = ['', 'Very Poor', 'Poor', 'Fair', 'Good', 'Excellent'];
 
+function calcHours(bed, wake) {
+  const [bH, bM] = bed.split(':').map(Number);
+  const [wH, wM] = wake.split(':').map(Number);
+  let b = bH * 60 + bM, w = wH * 60 + wM;
+  if (w <= b) w += 1440;
+  return Math.round((w - b) / 60 * 10) / 10;
+}
+
 function StarRating({ value, onChange }) {
   return (
     <div className="flex gap-2">
       {[1, 2, 3, 4, 5].map(n => (
         <button key={n} onClick={() => onChange(n)} className="focus:outline-none">
-          <Star
-            className={`w-8 h-8 transition-colors ${n <= value ? 'fill-amber-400 text-amber-400' : 'text-slate-200'}`}
-          />
+          <Star className={`w-8 h-8 transition-colors ${n <= value ? 'fill-amber-400 text-amber-400' : 'text-slate-200'}`} />
         </button>
       ))}
     </div>
@@ -33,11 +39,12 @@ export default function SleepTracker() {
   const queryClient = useQueryClient();
   const todayStr = format(new Date(), 'yyyy-MM-dd');
 
-  const [hours, setHours] = useState(7);
   const [quality, setQuality] = useState(0);
   const [bedtime, setBedtime] = useState('23:00');
   const [wakeTime, setWakeTime] = useState('07:00');
   const [disturbances, setDisturbances] = useState([]);
+  const [notes, setNotes] = useState('');
+  const [hadDreams, setHadDreams] = useState(null); // true=dreams, false=nightmares, null=none
   const [loading, setLoading] = useState(false);
   const [saved, setSaved] = useState(false);
   const [recs, setRecs] = useState('');
@@ -53,6 +60,14 @@ export default function SleepTracker() {
   });
 
   const todayLog = sleepLogs.find(l => l.date === todayStr);
+  const derivedHours = calcHours(bedtime, wakeTime);
+
+  const avgHours = sleepLogs.length
+    ? (sleepLogs.reduce((s, l) => s + l.sleep_hours, 0) / sleepLogs.length).toFixed(1)
+    : null;
+  const avgQuality = sleepLogs.length
+    ? (sleepLogs.reduce((s, l) => s + l.sleep_quality, 0) / sleepLogs.length).toFixed(1)
+    : null;
 
   const toggleDisturbance = (d) =>
     setDisturbances(prev => prev.includes(d) ? prev.filter(x => x !== d) : [...prev, d]);
@@ -61,6 +76,7 @@ export default function SleepTracker() {
     if (!quality) return;
     setLoading(true);
 
+    const hours = derivedHours;
     const avgMood = trackers.length
       ? (trackers.reduce((s, t) => s + (t.mood_score || 0), 0) / trackers.length).toFixed(1)
       : 'unknown';
@@ -71,9 +87,13 @@ export default function SleepTracker() {
       ? (trackers.reduce((s, t) => s + (t.pressure_score || 0), 0) / trackers.length).toFixed(1)
       : 'unknown';
 
+    const dreamsNote = hadDreams === true ? 'Had pleasant dreams.' : hadDreams === false ? 'Had nightmares.' : '';
+
     const prompt = `A student logged ${hours} hours of sleep with quality ${quality}/5 (${QUALITY_LABELS[quality]}).
 Bedtime: ${bedtime}, Wake time: ${wakeTime}.
 Disturbances: ${disturbances.length ? disturbances.join(', ') : 'none reported'}.
+${dreamsNote}
+${notes ? `Personal notes: ${notes}` : ''}
 Recent 2-week averages: mood ${avgMood}/10, study hours ${avgStudy}h/day, pressure ${avgPressure}/10.
 
 Provide 3-4 personalized, practical sleep hygiene recommendations tailored to these habits. Be warm, concise, and actionable. No generic advice — reference their specific patterns.`;
@@ -115,7 +135,7 @@ Provide 3-4 personalized, practical sleep hygiene recommendations tailored to th
     <div className="min-h-screen bg-gradient-to-br from-indigo-950 via-slate-900 to-purple-950">
       <div className="max-w-lg mx-auto px-4 py-8 pb-28">
         {/* Header */}
-        <motion.div initial={{ opacity: 0, y: -20 }} animate={{ opacity: 1, y: 0 }} className="flex items-center gap-3 mb-8">
+        <motion.div initial={{ opacity: 0, y: -20 }} animate={{ opacity: 1, y: 0 }} className="flex items-center gap-3 mb-6">
           <button onClick={() => window.history.back()} className="p-2 rounded-full bg-white/10 text-white">
             <ChevronLeft className="w-5 h-5" />
           </button>
@@ -126,6 +146,27 @@ Provide 3-4 personalized, practical sleep hygiene recommendations tailored to th
             <p className="text-indigo-300 text-sm">Nightly sleep insights & hygiene tips</p>
           </div>
         </motion.div>
+
+        {/* Averages */}
+        {avgHours && (
+          <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="mb-5">
+            <div className="grid grid-cols-2 gap-3">
+              <div className="bg-white/10 rounded-2xl p-4 text-center">
+                <p className="text-3xl font-bold text-white">{avgHours}<span className="text-lg font-normal text-indigo-300">h</span></p>
+                <p className="text-xs text-indigo-300 mt-1">Avg Sleep Duration</p>
+              </div>
+              <div className="bg-white/10 rounded-2xl p-4 text-center">
+                <div className="flex justify-center gap-0.5 mb-1">
+                  {Array.from({ length: Math.round(parseFloat(avgQuality)) }).map((_, i) => (
+                    <Star key={i} className="w-4 h-4 fill-amber-400 text-amber-400" />
+                  ))}
+                </div>
+                <p className="text-white font-semibold">{avgQuality}/5</p>
+                <p className="text-xs text-indigo-300 mt-0.5">Avg Sleep Quality</p>
+              </div>
+            </div>
+          </motion.div>
+        )}
 
         {/* 14-day trend */}
         {chartData.length >= 3 && (
@@ -167,7 +208,7 @@ Provide 3-4 personalized, practical sleep hygiene recommendations tailored to th
                   </div>
                   <div className="grid grid-cols-3 gap-3 mb-4">
                     <div className="bg-white/10 rounded-xl p-3 text-center">
-                      <p className="text-2xl font-bold text-white">{todayLog?.sleep_hours ?? hours}h</p>
+                      <p className="text-2xl font-bold text-white">{todayLog?.sleep_hours ?? derivedHours}h</p>
                       <p className="text-xs text-indigo-300">Duration</p>
                     </div>
                     <div className="bg-white/10 rounded-xl p-3 text-center">
@@ -197,39 +238,15 @@ Provide 3-4 personalized, practical sleep hygiene recommendations tailored to th
             </motion.div>
           ) : (
             <motion.div key="form" initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} className="space-y-4">
-              {/* Hours */}
-              <Card className="bg-white/5 border-white/10">
-                <CardContent className="p-5">
-                  <p className="text-sm font-medium text-indigo-200 mb-3">How many hours did you sleep?</p>
-                  <div className="flex items-center gap-4">
-                    <button onClick={() => setHours(h => Math.max(1, h - 0.5))}
-                      className="w-10 h-10 rounded-full bg-white/10 text-white text-xl font-bold flex items-center justify-center">−</button>
-                    <div className="flex-1 text-center">
-                      <span className="text-4xl font-bold text-white">{hours}</span>
-                      <span className="text-indigo-300 ml-1">hrs</span>
-                    </div>
-                    <button onClick={() => setHours(h => Math.min(12, h + 0.5))}
-                      className="w-10 h-10 rounded-full bg-white/10 text-white text-xl font-bold flex items-center justify-center">+</button>
-                  </div>
-                </CardContent>
-              </Card>
 
-              {/* Quality */}
+              {/* Sleep schedule */}
               <Card className="bg-white/5 border-white/10">
                 <CardContent className="p-5">
-                  <p className="text-sm font-medium text-indigo-200 mb-3">Sleep quality?</p>
-                  <StarRating value={quality} onChange={setQuality} />
-                  {quality > 0 && <p className="text-xs text-amber-300 mt-2">{QUALITY_LABELS[quality]}</p>}
-                </CardContent>
-              </Card>
-
-              {/* Times */}
-              <Card className="bg-white/5 border-white/10">
-                <CardContent className="p-5">
-                  <p className="text-sm font-medium text-indigo-200 mb-3 flex items-center gap-2">
-                    <Clock className="w-4 h-4" /> Sleep schedule
+                  <p className="text-sm font-medium text-indigo-200 mb-1 flex items-center gap-2">
+                    <Clock className="w-4 h-4" /> When did you sleep?
                   </p>
-                  <div className="grid grid-cols-2 gap-3">
+                  <p className="text-xs text-indigo-400 mb-3">We'll calculate your hours automatically.</p>
+                  <div className="grid grid-cols-2 gap-3 mb-3">
                     <div>
                       <label className="text-xs text-indigo-400 mb-1 block">Bedtime</label>
                       <input type="time" value={bedtime} onChange={e => setBedtime(e.target.value)}
@@ -240,6 +257,43 @@ Provide 3-4 personalized, practical sleep hygiene recommendations tailored to th
                       <input type="time" value={wakeTime} onChange={e => setWakeTime(e.target.value)}
                         className="w-full bg-white/10 border border-white/10 rounded-lg px-3 py-2 text-white text-sm focus:outline-none focus:border-indigo-400" />
                     </div>
+                  </div>
+                  <div className="bg-indigo-900/40 rounded-lg px-4 py-2 text-center">
+                    <span className="text-indigo-200 text-sm">That's </span>
+                    <span className="text-white font-bold text-lg">{derivedHours}h</span>
+                    <span className="text-indigo-200 text-sm"> of sleep</span>
+                  </div>
+                </CardContent>
+              </Card>
+
+              {/* Quality */}
+              <Card className="bg-white/5 border-white/10">
+                <CardContent className="p-5">
+                  <p className="text-sm font-medium text-indigo-200 mb-3">How was your sleep overall?</p>
+                  <StarRating value={quality} onChange={setQuality} />
+                  {quality > 0 && <p className="text-xs text-amber-300 mt-2">{QUALITY_LABELS[quality]}</p>}
+                </CardContent>
+              </Card>
+
+              {/* Dreams */}
+              <Card className="bg-white/5 border-white/10">
+                <CardContent className="p-5">
+                  <p className="text-sm font-medium text-indigo-200 mb-3">Did you have any dreams or nightmares?</p>
+                  <div className="flex gap-3">
+                    {[
+                      { label: '😴 No dreams', value: null },
+                      { label: '✨ Pleasant dreams', value: true },
+                      { label: '😰 Nightmares', value: false },
+                    ].map(opt => (
+                      <button key={String(opt.value)} onClick={() => setHadDreams(opt.value)}
+                        className={`flex-1 px-2 py-2 rounded-xl text-xs font-medium border transition-all ${
+                          hadDreams === opt.value
+                            ? 'bg-indigo-500 border-indigo-400 text-white'
+                            : 'bg-white/5 border-white/10 text-indigo-300'
+                        }`}>
+                        {opt.label}
+                      </button>
+                    ))}
                   </div>
                 </CardContent>
               </Card>
@@ -260,6 +314,20 @@ Provide 3-4 personalized, practical sleep hygiene recommendations tailored to th
                       </button>
                     ))}
                   </div>
+                </CardContent>
+              </Card>
+
+              {/* Notes */}
+              <Card className="bg-white/5 border-white/10">
+                <CardContent className="p-5">
+                  <p className="text-sm font-medium text-indigo-200 mb-3">Anything else about your sleep? (optional)</p>
+                  <textarea
+                    value={notes}
+                    onChange={e => setNotes(e.target.value)}
+                    placeholder="e.g. kept waking up, felt really rested, had a weird dream about..."
+                    rows={3}
+                    className="w-full bg-white/10 border border-white/10 rounded-lg px-3 py-2 text-white text-sm placeholder:text-indigo-400/60 focus:outline-none focus:border-indigo-400 resize-none"
+                  />
                 </CardContent>
               </Card>
 

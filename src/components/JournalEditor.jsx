@@ -5,7 +5,7 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
 import { Badge } from "@/components/ui/badge";
-import { X, Save, Trash2, Plus, Download, Check } from 'lucide-react';
+import { X, Save, Trash2, Plus, Download, Check, MessageCircle, PenLine, Loader2 } from 'lucide-react';
 import { base44 } from '@/api/base44Client';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { format } from 'date-fns';
@@ -23,6 +23,9 @@ export default function JournalEditor({ journal, onClose }) {
   });
 
   const [newTag, setNewTag] = useState('');
+  const [talkMode, setTalkMode] = useState(false);
+  const [talkText, setTalkText] = useState('');
+  const [polishing, setPolishing] = useState(false);
   const [currentJournalId, setCurrentJournalId] = useState(journal?.id);
 
   const saveMutation = useMutation({
@@ -86,6 +89,17 @@ export default function JournalEditor({ journal, onClose }) {
     };
   }, [formData.content, formData.title]);
 
+  const handlePolish = async () => {
+    if (!talkText.trim()) return;
+    setPolishing(true);
+    const result = await base44.integrations.Core.InvokeLLM({
+      prompt: `The following is a raw, unfiltered personal journal entry written casually. Rewrite it as a clean, readable, first-person journal entry. Keep the meaning, tone, and personal details intact — just make it flow better, fix grammar, and organize it into paragraphs. Do NOT add anything new or change the meaning.\n\nRaw entry:\n${talkText}`
+    });
+    setFormData(prev => ({ ...prev, content: result }));
+    setTalkMode(false);
+    setPolishing(false);
+  };
+
   const handleSubmit = (e) => {
     e.preventDefault();
     saveMutation.mutate(formData);
@@ -146,6 +160,10 @@ export default function JournalEditor({ journal, onClose }) {
             )}
           </div>
           <div className="flex items-center gap-2">
+            <Button variant="ghost" size="sm" onClick={() => setTalkMode(m => !m)} title="Talk mode" className="text-xs gap-1">
+              {talkMode ? <PenLine className="w-3 h-3" /> : <MessageCircle className="w-3 h-3" />}
+              {talkMode ? 'Write' : 'Talk'}
+            </Button>
             <Button variant="ghost" size="icon" onClick={handleExport} title="Export">
               <Download className="w-4 h-4" />
             </Button>
@@ -161,10 +179,27 @@ export default function JournalEditor({ journal, onClose }) {
         )}
       </CardHeader>
       <CardContent className="p-6">
+        {talkMode && (
+          <div className="mb-4 bg-violet-50 rounded-xl p-4">
+            <p className="text-sm font-semibold text-violet-700 mb-1 flex items-center gap-1"><MessageCircle className="w-4 h-4" /> Talk about your day</p>
+            <p className="text-xs text-violet-500 mb-3">Just type freely — don't worry about grammar or structure. AI will tidy it up into a proper journal entry.</p>
+            <textarea
+              value={talkText}
+              onChange={e => setTalkText(e.target.value)}
+              placeholder="Today was kind of rough because... I woke up late and then... honestly I felt really good when..."
+              className="w-full min-h-[160px] border border-violet-200 rounded-lg px-3 py-2 text-sm text-slate-700 placeholder:text-slate-400 focus:outline-none focus:border-violet-400 resize-none bg-white"
+            />
+            <Button type="button" onClick={handlePolish} disabled={!talkText.trim() || polishing}
+              className="mt-2 w-full bg-violet-600 hover:bg-violet-700 text-white">
+              {polishing ? <><Loader2 className="w-4 h-4 animate-spin mr-2" />Polishing...</> : '✨ Polish with AI'}
+            </Button>
+          </div>
+        )}
         <form onSubmit={handleSubmit} className="space-y-6">
           <div>
             <Label className="text-sm font-semibold mb-2 block">Title (Optional)</Label>
-            <Input
+            <input
+              className="w-full border border-input rounded-md px-3 py-2 text-sm focus:outline-none focus:border-blue-400"
               value={formData.title}
               onChange={(e) => setFormData(prev => ({ ...prev, title: e.target.value }))}
               placeholder="Give your entry a title..."

@@ -1,6 +1,7 @@
 import React from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { createPageUrl } from '@/utils';
+import BadgeUnlockToast from '@/components/BadgeUnlockToast';
 import { motion } from 'framer-motion';
 import { BookOpen, Heart, Brain, Home, User, HeartHandshake } from 'lucide-react';
 
@@ -72,6 +73,7 @@ export default function Layout({ children, currentPageName }) {
         .focus\\:border-sage-400:focus { border-color: var(--sage-400); }
       `}</style>
       
+      <BadgeUnlockToast />
       {children}
       
       {/* Bottom Navigation */}

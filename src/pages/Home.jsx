@@ -165,6 +165,15 @@ export default function Home() {
     enabled: !!user
   });
 
+  const { data: todaySleep } = useQuery({
+    queryKey: ['todaySleep'],
+    queryFn: async () => {
+      const logs = await base44.entities.SleepLog.filter({ date: new Date().toISOString().split('T')[0] });
+      return logs[0] || null;
+    },
+    enabled: !!user
+  });
+
   const { data: todayTracker } = useQuery({
     queryKey: ['todayTracker'],
     queryFn: async () => {
@@ -212,9 +221,7 @@ export default function Home() {
     const emailHtml = `<!DOCTYPE html>
 <html><head><meta charset="UTF-8"></head>
 <body style="background:#ffffff;margin:0;padding:48px 40px;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;max-width:600px;">
-  <h1 style="font-size:38px;font-weight:800;margin:0 0 28px 0;">
-    <span style="color:#7c3aed;">Don’t lose </span><span style="color:#38bdf8;">your streak!</span>
-  </h1>
+  <h1 style="font-size:38px;font-weight:800;margin:0 0 28px 0;color:#38bdf8;">Don’t lose your streak!</h1>
   <p style="font-size:17px;color:#1e293b;line-height:1.75;margin:0 0 24px 0;font-style:italic;">
     Hey ${name}! Quick check-in time! How are you feeling today?<br/>
     Just a 30-second check-in can make a difference, in both how you feel and how we can help you.
@@ -225,8 +232,6 @@ export default function Home() {
     FlockMind
   </p>
   <div style="text-align:center;">
-    <img src="https://media.base44.com/images/public/699a08be47a8b2395f1aaece/1abb6742f_JournalingExportexample.png" alt="FlockMind" style="display:none" />
-    <div style="font-size:72px;letter-spacing:-2px;margin-bottom:8px;">🧠🪶</div>
     <p style="font-size:22px;font-weight:900;letter-spacing:4px;color:#1e3a8a;margin:0;">FLOCKMIND</p>
   </div>
 </body></html>`;
@@ -281,6 +286,38 @@ export default function Home() {
                     </p>
                   </div>
                   <Heart className={`w-8 h-8 ${todayTracker ? 'text-emerald-600' : 'text-white'}`} />
+                </div>
+              </CardContent>
+            </Card>
+          </Link>
+        </motion.div>
+
+        {/* Sleep Quick Card */}
+        <motion.div
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ delay: 0.25 }}
+          className="mb-6"
+        >
+          <Link to={createPageUrl('SleepTracker')}>
+            <Card className={`border-0 shadow-md cursor-pointer transition-all ${
+              todaySleep
+                ? 'bg-gradient-to-r from-indigo-50 to-purple-50 hover:shadow-lg'
+                : 'bg-gradient-to-r from-indigo-500 to-purple-600 hover:shadow-xl'
+            }`}>
+              <CardContent className="p-4">
+                <div className="flex items-center justify-between">
+                  <div className={todaySleep ? 'text-indigo-900' : 'text-white'}>
+                    <h3 className="font-bold text-base mb-0.5">
+                      {todaySleep ? '🌙 Sleep Logged' : '🌙 Log Last Night\'s Sleep'}
+                    </h3>
+                    <p className="text-xs opacity-80">
+                      {todaySleep
+                        ? `${todaySleep.sleep_hours}h · ${['','Very Poor','Poor','Fair','Good','Excellent'][todaySleep.sleep_quality]}`
+                        : 'Track your sleep quality & get tips'}
+                    </p>
+                  </div>
+                  <Moon className={`w-7 h-7 ${todaySleep ? 'text-indigo-400' : 'text-white'}`} />
                 </div>
               </CardContent>
             </Card>

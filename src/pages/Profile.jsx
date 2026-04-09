@@ -14,7 +14,7 @@ import { base44 } from '@/api/base44Client';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { createPageUrl } from '@/utils';
 import { Link } from 'react-router-dom';
-import BadgeUnlockToast, { triggerBadge } from '@/components/BadgeUnlockToast';
+import { triggerBadge } from '@/components/BadgeUnlockToast';
 import XPPopup from '@/components/XPPopup';
 import ProgressOverTime from '@/components/ProgressOverTime';
 
@@ -388,7 +388,6 @@ export default function Profile() {
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-sky-50 via-sage-50/30 to-purple-50/20">
-      <BadgeUnlockToast />
       <XPPopup />
       <div className="max-w-2xl mx-auto px-4 py-8 pb-24">
         <motion.div initial={{ opacity: 0, y: -20 }} animate={{ opacity: 1, y: 0 }} className="mb-6">
