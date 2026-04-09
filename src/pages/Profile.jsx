@@ -675,27 +675,6 @@ export default function Profile() {
           </motion.div>
         )}
 
-        {/* Export Journals */}
-        {journals.length > 0 && (
-          <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.41 }} className="mb-6">
-            <Card className="border-0 shadow-md bg-white/80 backdrop-blur">
-              <CardContent className="p-5">
-                <div className="flex items-center justify-between">
-                  <div>
-                    <p className="text-sm font-semibold text-slate-800">Export My Journal</p>
-                    <p className="text-xs text-slate-500 mt-0.5">{journals.length} entr{journals.length === 1 ? 'y' : 'ies'} — sent to your email inbox</p>
-                  </div>
-                  <Button size="sm" variant="outline"
-                    onClick={() => exportJournalsAsHtml(journals)}
-                    className="flex items-center gap-1">
-                    <Download className="w-3 h-3" />Download
-                  </Button>
-                </div>
-              </CardContent>
-            </Card>
-          </motion.div>
-        )}
-
         {/* Peer Volunteer */}
         <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.42 }} className="mb-6">
           <Card className="border-0 shadow-md bg-white/80 backdrop-blur">

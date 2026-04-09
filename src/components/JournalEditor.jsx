@@ -92,20 +92,26 @@ export default function JournalEditor({ journal, onClose }) {
     onClose();
   };
 
+  const TAG_COLORS = ['#7c3aed', '#2563eb', '#16a34a', '#db2777', '#0891b2', '#d97706'];
+
   const handleExport = () => {
-    const exportData = {
-      ...formData,
-      created_date: journal?.created_date || new Date().toISOString(),
-      updated_date: new Date().toISOString()
-    };
-    
-    const dataStr = JSON.stringify(exportData, null, 2);
-    const dataBlob = new Blob([dataStr], { type: 'application/json' });
-    const url = URL.createObjectURL(dataBlob);
-    const link = document.createElement('a');
-    link.href = url;
-    link.download = `journal-${format(new Date(), 'yyyy-MM-dd')}.json`;
-    link.click();
+    const j = { ...formData, created_date: journal?.created_date || new Date().toISOString() };
+    const tagColors = (j.tags || []).map((tag, i) => `<span style="color:${TAG_COLORS[i % TAG_COLORS.length]};font-size:14px;font-weight:600;margin-right:14px;">${tag}</span>`).join('');
+    const date = j.created_date ? new Date(j.created_date).toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' }) : '';
+    const content = (j.content || '').replace(/<[^>]+>/g, ' ').trim();
+    const html = `<!DOCTYPE html><html><head><meta charset="UTF-8"><title>${j.title || 'Journal Entry'}</title></head>
+<body style="background:#ffffff;margin:0;padding:52px 56px;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;">
+  <h1 style="font-size:48px;font-weight:800;color:#1d3fbd;margin:0 0 6px 0;line-height:1.1;">${j.title || 'Untitled'}</h1>
+  ${date ? `<p style="font-size:13px;color:#94a3b8;margin:0 0 12px 0;">${date}</p>` : ''}
+  ${tagColors ? `<div style="margin-bottom:24px;">${tagColors}</div>` : '<div style="margin-bottom:24px;"></div>'}
+  <p style="font-size:18px;color:#0f172a;line-height:1.75;margin:0;white-space:pre-wrap;">${content}</p>
+</body></html>`;
+    const blob = new Blob([html], { type: 'text/html' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `${j.title || 'journal'}.html`;
+    a.click();
     URL.revokeObjectURL(url);
   };
 
