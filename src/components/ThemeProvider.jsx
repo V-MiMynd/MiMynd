@@ -344,6 +344,15 @@ const THEME_VARS = {
   },
 };
 
+export function applyTheme(themeKey) {
+  const root = document.documentElement;
+  const allKeys = new Set();
+  Object.values(THEME_VARS).forEach(vars => Object.keys(vars).forEach(k => allKeys.add(k)));
+  allKeys.forEach(k => root.style.removeProperty(k));
+  const vars = THEME_VARS[themeKey] || THEME_VARS.default;
+  Object.entries(vars).forEach(([k, v]) => root.style.setProperty(k, v));
+}
+
 export default function ThemeProvider({ themeKey, children }) {
   useEffect(() => {
     const root = document.documentElement;

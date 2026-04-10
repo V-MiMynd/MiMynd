@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Leaf, Palette, Award, CheckCircle, Lock, Smile } from 'lucide-react';
 import { base44 } from '@/api/base44Client';
+import { applyTheme } from '@/components/ThemeProvider';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 
 export const THEMES = [
@@ -133,6 +134,7 @@ export default function LeafShop() {
       if ((profile.leaves || 0) < cost) throw new Error('Not enough leaves! 🍃');
       const updates = { leaves: (profile.leaves || 0) - cost };
       if (type === 'theme') {
+        applyTheme(key);
         const unlocked = profile.unlocked_themes || ['default'];
         if (!unlocked.includes(key)) updates.unlocked_themes = [...unlocked, key];
         updates.active_theme = key;
@@ -155,7 +157,7 @@ export default function LeafShop() {
   });
 
   const activateTheme = useMutation({
-    mutationFn: (key) => base44.entities.UserProfile.update(profile.id, { active_theme: key }),
+    mutationFn: (key) => { applyTheme(key); return base44.entities.UserProfile.update(profile.id, { active_theme: key }); },
     onSuccess: () => { queryClient.invalidateQueries({ queryKey: ['userProfile'] }); showToast('🎨 Theme applied!'); }
   });
 
