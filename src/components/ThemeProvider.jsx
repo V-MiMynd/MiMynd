@@ -351,18 +351,24 @@ export function applyTheme(themeKey) {
   allKeys.forEach(k => root.style.removeProperty(k));
   const vars = THEME_VARS[themeKey] || THEME_VARS.default;
   Object.entries(vars).forEach(([k, v]) => root.style.setProperty(k, v));
+
+  // Inject/update override stylesheet so page-level hardcoded gradients yield to the theme
+  let styleEl = document.getElementById('flockmind-theme-override');
+  if (!styleEl) {
+    styleEl = document.createElement('style');
+    styleEl.id = 'flockmind-theme-override';
+    document.head.appendChild(styleEl);
+  }
+  styleEl.textContent = `
+    html, body { background: hsl(var(--background)) !important; }
+    .min-h-screen:not([data-preserve-bg]) { background: hsl(var(--background)) !important; }
+    .bg-card, .bg-white { background: hsl(var(--card)) !important; }
+  `;
 }
 
 export default function ThemeProvider({ themeKey, children }) {
   useEffect(() => {
-    const root = document.documentElement;
-    // Reset all known vars first
-    const allKeys = new Set();
-    Object.values(THEME_VARS).forEach(vars => Object.keys(vars).forEach(k => allKeys.add(k)));
-    allKeys.forEach(k => root.style.removeProperty(k));
-    // Apply new theme (fall back to default if key not found)
-    const vars = THEME_VARS[themeKey] || THEME_VARS.default;
-    Object.entries(vars).forEach(([k, v]) => root.style.setProperty(k, v));
+    applyTheme(themeKey);
   }, [themeKey]);
 
   return children;

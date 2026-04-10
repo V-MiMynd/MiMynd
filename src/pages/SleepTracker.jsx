@@ -132,7 +132,7 @@ Provide 3-4 personalized, practical sleep hygiene recommendations tailored to th
   }).filter(d => d.hours !== null);
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-indigo-950 via-slate-900 to-purple-950">
+    <div className="min-h-screen bg-gradient-to-br from-indigo-950 via-slate-900 to-purple-950" data-preserve-bg>
       <div className="max-w-lg mx-auto px-4 py-8 pb-28">
         {/* Header */}
         <motion.div initial={{ opacity: 0, y: -20 }} animate={{ opacity: 1, y: 0 }} className="flex items-center gap-3 mb-6">
