@@ -1,3 +1,4 @@
+import React from 'react';
 import { Toaster } from "@/components/ui/toaster"
 import { QueryClientProvider } from '@tanstack/react-query'
 import { queryClientInstance } from '@/lib/query-client'
@@ -30,6 +31,12 @@ const AuthenticatedApp = () => {
     }
   });
   const activeTheme = themeProfile?.active_theme || 'default';
+  // Eagerly apply on profile load so the theme is correct immediately
+  React.useEffect(() => {
+    if (themeProfile?.active_theme) {
+      import('@/components/ThemeProvider').then(({ applyTheme }) => applyTheme(themeProfile.active_theme));
+    }
+  }, [themeProfile?.active_theme]);
   const { isLoadingAuth, isLoadingPublicSettings, authError, navigateToLogin } = useAuth();
 
   // Show loading spinner while checking app public settings or auth
