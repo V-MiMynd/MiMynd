@@ -397,7 +397,7 @@ export default function Profile() {
 
         {/* Profile Header */}
         <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.1 }} className="mb-6">
-          <Card className="border-0 shadow-xl bg-gradient-to-br from-sage-500 to-sage-700">
+          <Card className="border-0 shadow-xl bg-primary">
             <CardContent className="p-6">
               <div className="flex items-center gap-4">
                 <div className="relative">
@@ -410,7 +410,7 @@ export default function Profile() {
                 </div>
                 <div className="flex-1">
                   <div className="flex items-center gap-2">
-                    <h2 className="text-2xl font-bold text-white">{userProfile.username}</h2>
+                    <h2 className="text-2xl font-bold text-primary-foreground">{userProfile.username}</h2>
                     {userProfile.research_mode && (
                       <span className="text-xs bg-white/20 text-white px-2 py-0.5 rounded-full flex items-center gap-1">
                         <FlaskConical className="w-3 h-3" />Research
@@ -419,10 +419,10 @@ export default function Profile() {
                   </div>
                   <div className="mt-2">
                     <div className="flex items-center justify-between mb-1">
-                      <p className="text-sage-100 text-xs">{levelInfo?.name}</p>
-                      {levelInfo?.nextLevel && <p className="text-sage-100 text-xs">Level {levelInfo.nextLevel.level}</p>}
+                      <p className="text-primary-foreground/80 text-xs">{levelInfo?.name}</p>
+                      {levelInfo?.nextLevel && <p className="text-primary-foreground/80 text-xs">Level {levelInfo.nextLevel.level}</p>}
                     </div>
-                    <div className="w-full bg-sage-700 rounded-full h-2">
+                    <div className="w-full bg-primary-foreground/20 rounded-full h-2">
                       <motion.div
                         initial={{ width: 0 }}
                         animate={{ width: `${levelInfo?.progress || 0}%` }}
@@ -431,7 +431,7 @@ export default function Profile() {
                       />
                     </div>
                     {levelInfo?.nextLevel && (
-                      <p className="text-sage-200 text-xs mt-1">{levelInfo.nextLevel.minPoints - userProfile.points} points to next level</p>
+                      <p className="text-primary-foreground/70 text-xs mt-1">{levelInfo.nextLevel.minPoints - userProfile.points} points to next level</p>
                     )}
                   </div>
                 </div>
@@ -443,22 +443,22 @@ export default function Profile() {
         {/* Stats */}
         <div className="grid grid-cols-2 gap-4 mb-4">
           <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.2 }}>
-            <Card className="border-0 shadow-md bg-gradient-to-br from-green-400 to-emerald-500">
+            <Card className="border-0 shadow-md bg-primary">
               <CardContent className="p-4 text-center">
-                <Flame className="w-8 h-8 text-white mx-auto mb-2" />
-                <p className="text-3xl font-bold text-white">{userProfile.current_streak}</p>
-                <p className="text-xs text-white/80">Day Streak</p>
-                <p className="text-xs text-white/60 mt-1">Best: {userProfile.longest_streak}</p>
+                <Flame className="w-8 h-8 text-primary-foreground mx-auto mb-2" />
+                <p className="text-3xl font-bold text-primary-foreground">{userProfile.current_streak}</p>
+                <p className="text-xs text-primary-foreground/80">Day Streak</p>
+                <p className="text-xs text-primary-foreground/60 mt-1">Best: {userProfile.longest_streak}</p>
               </CardContent>
             </Card>
           </motion.div>
           <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.25 }}>
-            <Card className="border-0 shadow-md bg-gradient-to-br from-blue-400 to-blue-600">
+            <Card className="border-0 shadow-md bg-primary">
               <CardContent className="p-4 text-center">
-                <Sparkles className="w-8 h-8 text-white mx-auto mb-2" />
-                <p className="text-3xl font-bold text-white">{userProfile.points}</p>
-                <p className="text-xs text-white/80">XP Points</p>
-                <p className="text-xs text-white/60 mt-1">{levelInfo?.name}</p>
+                <Sparkles className="w-8 h-8 text-primary-foreground mx-auto mb-2" />
+                <p className="text-3xl font-bold text-primary-foreground">{userProfile.points}</p>
+                <p className="text-xs text-primary-foreground/80">XP Points</p>
+                <p className="text-xs text-primary-foreground/60 mt-1">{levelInfo?.name}</p>
               </CardContent>
             </Card>
           </motion.div>
@@ -467,13 +467,13 @@ export default function Profile() {
         {/* Leaves balance + LeafShop link */}
         <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.27 }} className="mb-4">
           <Link to="/LeafShop">
-            <Card className="border-0 shadow-md bg-gradient-to-r from-green-400 to-emerald-500 cursor-pointer hover:shadow-lg transition-all">
+            <Card className="border-0 shadow-md bg-primary cursor-pointer hover:shadow-lg transition-all">
               <CardContent className="p-4 flex items-center justify-between">
-                <div className="text-white">
+                <div className="text-primary-foreground">
                   <p className="text-xs font-medium opacity-90">Leaf Balance · Tap to Shop</p>
                   <p className="text-3xl font-bold">🍃 {userProfile.leaves || 0}</p>
                 </div>
-                <div className="text-right text-white/80 text-sm">
+                <div className="text-right text-primary-foreground/80 text-sm">
                   <p className="font-semibold">Change avatar</p>
                   <p>Buy themes & badges</p>
                 </div>

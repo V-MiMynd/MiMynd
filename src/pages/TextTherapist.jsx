@@ -109,10 +109,10 @@ export default function TextTherapist() {
                 transition={{ delay: 0.2 + index * 0.1 }}
               >
                 <Card className="border-0 shadow-lg hover:shadow-xl transition-all bg-white/80 backdrop-blur overflow-hidden">
-                  <div className={`h-2 bg-gradient-to-r ${therapist.color}`} />
+                  <div className="h-2 bg-primary" />
                   <CardContent className="p-5">
                     <div className="flex items-start gap-4 mb-4">
-                      <div className={`w-12 h-12 rounded-xl bg-gradient-to-br ${therapist.color} flex items-center justify-center flex-shrink-0`}>
+                      <div className="w-12 h-12 rounded-xl bg-primary flex items-center justify-center flex-shrink-0">
                         <therapist.icon className="w-6 h-6 text-white" />
                       </div>
                       <div className="flex-1">
@@ -150,7 +150,7 @@ export default function TextTherapist() {
                     <Link 
                       to={createPageUrl(therapist.type === 'professional' ? 'LicensedTherapist' : 'PeerVolunteer')}
                     >
-                      <Button className={`w-full bg-gradient-to-r ${therapist.color} hover:opacity-90`}>
+                      <Button className="w-full bg-primary text-primary-foreground hover:opacity-90">
                         <MessageSquare className="w-4 h-4 mr-2" />
                         Start Conversation
                       </Button>

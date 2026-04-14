@@ -280,10 +280,10 @@ export default function CopingMechanisms() {
 
           <div className="flex items-center gap-2">
             <Button size="sm" onClick={() => handleTryIt(tool)}
-            className="flex-1 bg-gradient-to-r from-blue-400 to-indigo-500 hover:from-blue-500 hover:to-indigo-600 text-white text-xs h-8">
+            className="flex-1 bg-primary text-primary-foreground text-xs h-8">
               <Award className="w-3 h-3 mr-1" />Try It (+15 pts)
             </Button>
-            <a href={tool.url} target="_blank" rel="noopener noreferrer" className="flex items-center gap-1 text-xs text-blue-500 hover:text-blue-600">
+            <a href={tool.url} target="_blank" rel="noopener noreferrer" className="flex items-center gap-1 text-xs text-primary hover:opacity-80">
               <ExternalLink className="w-3 h-3" />Source
             </a>
           </div>
@@ -391,7 +391,7 @@ export default function CopingMechanisms() {
           <Button key={cat} size="sm" variant={selectedCategory === cat ? "default" : "outline"}
           onClick={() => setSelectedCategory(cat)}
           className={selectedCategory === cat ?
-          "bg-gradient-to-r from-blue-400 to-indigo-500 text-white border-0 whitespace-nowrap" :
+          "bg-primary text-primary-foreground border-0 whitespace-nowrap" :
           "bg-white/70 text-slate-600 border-slate-200 whitespace-nowrap hover:bg-white"}>
               {cat}
             </Button>
@@ -445,7 +445,7 @@ export default function CopingMechanisms() {
                       </ol>
                     </div>
                 }
-                  <button onClick={() => handleFinishTool(activeTool)} className="bg-gradient-to-r text-white my-6 pt-3 pr-12 pb-3 pl-12 text-sm font-bold rounded-xl w-full from-blue-400 to-indigo-500 hover:from-blue-500 hover:to-indigo-600">
+                  <button onClick={() => handleFinishTool(activeTool)} className="bg-primary text-primary-foreground my-6 pt-3 pr-12 pb-3 pl-12 text-sm font-bold rounded-xl w-full">
                   
                     ✓ I Did It! (+15 pts)
                   </button>
@@ -475,7 +475,7 @@ export default function CopingMechanisms() {
                       <Button variant="outline" onClick={() => setShowRatingModal(false)} className="flex-1">Cancel</Button>
                       <Button onClick={() => rateTool.mutate({ toolId: selectedTool.id, rating, notes })}
                     disabled={rating === 0 || rateTool.isPending}
-                    className="flex-1 bg-gradient-to-r from-blue-400 to-indigo-500 hover:from-blue-500 hover:to-indigo-600 text-white">
+                    className="flex-1 bg-primary text-primary-foreground">
                         {rateTool.isPending ? 'Saving...' : 'Submit (+5 pts)'}
                       </Button>
                     </div>

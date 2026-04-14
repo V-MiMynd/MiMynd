@@ -561,7 +561,7 @@ function StudyCard({ study, index, onRead }) {
                 </div>
                 <div className="flex items-center justify-between">
                   <a href={study.url} target="_blank" rel="noopener noreferrer" onClick={() => onRead(study.id)}
-                    className={`flex items-center gap-1.5 px-4 py-2 rounded-xl bg-gradient-to-r ${study.color} text-white text-sm font-semibold shadow-sm`}>
+                    className="flex items-center gap-1.5 px-4 py-2 rounded-xl bg-primary text-primary-foreground text-sm font-semibold shadow-sm">
                     <ExternalLink className="w-3 h-3" /> Read Source
                   </a>
                   <span className="text-xs text-slate-400 flex items-center gap-1">
@@ -574,7 +574,7 @@ function StudyCard({ study, index, onRead }) {
 
           {!expanded && (
             <button onClick={() => setExpanded(true)}
-              className={`mt-3 w-full text-xs font-semibold py-2 rounded-lg bg-gradient-to-r ${study.color} text-white opacity-80 hover:opacity-100 transition-opacity`}>
+              className="mt-3 w-full text-xs font-semibold py-2 rounded-lg bg-primary text-primary-foreground opacity-80 hover:opacity-100 transition-opacity">
               Tap to learn more ↓
             </button>
           )}

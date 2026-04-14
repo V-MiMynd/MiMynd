@@ -126,7 +126,7 @@ export default function Feelings() {
             className={`border-0 cursor-pointer transition-all relative ${
               hasTodayEntry
                 ? 'bg-gradient-to-r from-teal-50 to-sky-50 hover:shadow-md'
-                : 'bg-gradient-to-r from-blue-500 to-violet-600 hover:shadow-lg'
+                : 'bg-primary hover:shadow-lg'
             }`}
             onClick={() => setShowDailyTracker(true)}
           >
@@ -265,7 +265,7 @@ export default function Feelings() {
                 </div>
                 <h3 className="text-lg font-semibold text-slate-700">Complete your Daily Tracker</h3>
                 <p className="text-slate-500 mt-2">Get personalised insights after tracking your mood today</p>
-                <Button className="mt-4 bg-gradient-to-r from-blue-500 to-violet-600 text-white" onClick={() => setShowDailyTracker(true)}>
+                <Button className="mt-4 bg-primary text-primary-foreground" onClick={() => setShowDailyTracker(true)}>
                   Track Today
                 </Button>
               </div>
@@ -404,7 +404,7 @@ export default function Feelings() {
           {/* JOURNAL TAB */}
           <TabsContent value="journal" className="space-y-3">
             <Button onClick={() => { setSelectedJournal(null); setShowJournalEditor(true); }}
-              className="w-full bg-gradient-to-r from-violet-500 to-indigo-600 hover:from-violet-600 hover:to-indigo-700 mb-4">
+              className="w-full bg-primary text-primary-foreground mb-4">
               <Plus className="w-4 h-4 mr-2" />New Journal Entry
             </Button>
 

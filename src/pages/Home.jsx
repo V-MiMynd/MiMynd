@@ -217,12 +217,12 @@ export default function Home() {
   const burnoutScore = calculateBurnoutScore();
 
   const quickButtons = [
-    { label: 'Daily Tracker', icon: Edit3, page: 'Feelings', color: 'from-blue-400 to-indigo-500' },
-    { label: 'Journal', icon: BookOpen, page: 'Feelings', color: 'from-purple-400 to-violet-500' },
-    { label: 'Coping Tools', icon: Brain, page: 'CopingMechanisms', color: 'from-emerald-400 to-teal-500' },
-    { label: 'Sleep', icon: Moon, page: 'SleepTracker', color: 'from-blue-500 to-indigo-600' },
-    { label: 'Support', icon: MessageSquare, page: 'TextTherapist', color: 'from-violet-400 to-purple-500' },
-    { label: 'Leaf Shop', icon: ShoppingBag, page: 'LeafShop', color: 'from-green-400 to-emerald-500' }
+    { label: 'Daily Tracker', icon: Edit3, page: 'Feelings' },
+    { label: 'Journal', icon: BookOpen, page: 'Feelings' },
+    { label: 'Coping Tools', icon: Brain, page: 'CopingMechanisms' },
+    { label: 'Sleep', icon: Moon, page: 'SleepTracker' },
+    { label: 'Support', icon: MessageSquare, page: 'TextTherapist' },
+    { label: 'Leaf Shop', icon: ShoppingBag, page: 'LeafShop' }
   ];
 
   // Reminder email
@@ -292,7 +292,7 @@ export default function Home() {
             <Card className={`border-0 shadow-md cursor-pointer transition-all ${
               todayTracker 
                 ? 'bg-gradient-to-r from-emerald-50 to-teal-50 hover:shadow-lg'
-                : 'bg-gradient-to-r from-blue-400 to-indigo-500 hover:shadow-xl'
+                : 'bg-primary hover:shadow-xl'
             }`}>
               <CardContent className="p-5">
                 <div className="flex items-center justify-between">
@@ -324,8 +324,8 @@ export default function Home() {
             <Card className={`border-0 shadow-md cursor-pointer transition-all ${
               todaySleep
                 ? 'bg-gradient-to-r from-indigo-50 to-purple-50 hover:shadow-lg'
-                : 'bg-gradient-to-r from-indigo-500 to-purple-600 hover:shadow-xl'
-            }`}>
+                : 'bg-primary hover:shadow-xl'
+                }`}>
               <CardContent className="p-4">
                 <div className="flex items-center justify-between">
                   <div className={todaySleep ? 'text-indigo-900' : 'text-white'}>
@@ -402,7 +402,7 @@ export default function Home() {
                 transition={{ delay: 0.45 + index * 0.05 }}
               >
                 <Link to={createPageUrl(btn.page)}>
-                  <Card className={`border-0 shadow-md hover:shadow-lg transition-all cursor-pointer bg-gradient-to-br ${btn.color} group`}>
+                  <Card className="border-0 shadow-md hover:shadow-lg transition-all cursor-pointer bg-primary group">
                     <CardContent className="p-4 text-center">
                       <btn.icon className="w-8 h-8 text-white mx-auto mb-2 group-hover:scale-110 transition-transform" />
                       <p className="text-sm font-semibold text-white">{btn.label}</p>
@@ -440,7 +440,7 @@ export default function Home() {
         {userProfile && (
           <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.72 }} className="mb-6">
             <Link to={createPageUrl('LeafShop')}>
-              <Card className="border-0 shadow-md bg-gradient-to-r from-green-400 to-emerald-500 cursor-pointer hover:shadow-lg transition-all">
+              <Card className="border-0 shadow-md bg-primary cursor-pointer hover:shadow-lg transition-all">
                 <CardContent className="p-4 flex items-center justify-between">
                   <div className="text-white">
                     <p className="text-xs font-medium opacity-90">Your Leaf Balance</p>
@@ -461,7 +461,7 @@ export default function Home() {
             transition={{ delay: 0.75 }}
             className="mb-6"
           >
-            <Card className="border-0 shadow-xl bg-gradient-to-r from-violet-600 to-indigo-700 overflow-hidden relative">
+            <Card className="border-0 shadow-xl bg-primary overflow-hidden relative">
               <div className="absolute inset-0 opacity-10">
                 {[...Array(6)].map((_, i) => (
                   <div key={i} className="absolute rounded-full bg-white"
@@ -537,29 +537,29 @@ export default function Home() {
           animate={{ opacity: 1, y: 0 }}
           transition={{ delay: 0.9 }}
         >
-          <Card className="border-0 shadow-sm bg-gradient-to-r from-blue-50 to-indigo-50">
+          <Card className="border-0 shadow-sm bg-primary">
             <CardContent className="p-4">
               <div className="flex items-start gap-2 mb-3">
-                <AlertCircle className="w-4 h-4 text-indigo-600 flex-shrink-0 mt-0.5" />
+                <AlertCircle className="w-4 h-4 text-primary-foreground flex-shrink-0 mt-0.5" />
                 <div>
-                  <h3 className="font-semibold text-indigo-800 text-xs">In Crisis?</h3>
-                  <p className="text-xs text-indigo-700">Get help immediately:</p>
+                  <h3 className="font-semibold text-primary-foreground text-xs">In Crisis?</h3>
+                  <p className="text-xs text-primary-foreground/80">Get help immediately:</p>
                 </div>
               </div>
               <div className="space-y-2">
                 <a 
                   href="tel:988"
-                  className="flex items-center justify-between p-2 bg-white rounded-lg hover:shadow-md transition-all"
+                  className="flex items-center justify-between p-2 bg-white/20 rounded-lg hover:bg-white/30 transition-all"
                 >
-                  <span className="text-xs font-medium text-slate-800">988 Suicide & Crisis Lifeline</span>
-                  <Phone className="w-3 h-3 text-indigo-600" />
+                  <span className="text-xs font-medium text-primary-foreground">988 Suicide & Crisis Lifeline</span>
+                  <Phone className="w-3 h-3 text-primary-foreground" />
                 </a>
                 <a 
                   href="sms:741741?body=HELLO"
-                  className="flex items-center justify-between p-2 bg-white rounded-lg hover:shadow-md transition-all"
+                  className="flex items-center justify-between p-2 bg-white/20 rounded-lg hover:bg-white/30 transition-all"
                 >
-                  <span className="text-xs font-medium text-slate-800">Text HELLO to 741741</span>
-                  <MessageSquare className="w-3 h-3 text-indigo-600" />
+                  <span className="text-xs font-medium text-primary-foreground">Text HELLO to 741741</span>
+                  <MessageSquare className="w-3 h-3 text-primary-foreground" />
                 </a>
               </div>
             </CardContent>

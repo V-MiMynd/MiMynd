@@ -61,7 +61,7 @@ export default function DailyQuests({ activityLogs = [] }) {
 
   return (
     <Card className="border-0 shadow-lg overflow-hidden">
-      <div className={`p-4 ${allDone ? 'bg-gradient-to-r from-sky-300 to-blue-400' : 'bg-gradient-to-r from-violet-600 to-indigo-600'}`}>
+      <div className={`p-4 bg-primary`}>
         <div className="flex items-center justify-between text-white">
           <div className="flex items-center gap-2">
             <Zap className="w-5 h-5" />
