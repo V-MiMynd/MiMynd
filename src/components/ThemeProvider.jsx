@@ -389,7 +389,6 @@ export function applyTheme(themeKey) {
   styleEl.textContent = `
     html, body { background: hsl(var(--background)) !important; }
     .min-h-screen:not([data-preserve-bg]) { background: hsl(var(--background)) !important; }
-    .bg-card, .bg-white { background: hsl(var(--card)) !important; }
   `;
 }
 
