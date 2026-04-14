@@ -60,7 +60,29 @@ const quotes = [
 
 const BreathingBird = () => {
   const [phase, setPhase] = useState('inhale');
-  
+  const [colors, setColors] = useState({ c1: '#7dd3fc', c2: '#93c5fd', c3: '#a78bfa' });
+
+  useEffect(() => {
+    const updateColors = () => {
+      const style = getComputedStyle(document.documentElement);
+      const primary = style.getPropertyValue('--primary').trim();
+      const accent = style.getPropertyValue('--accent').trim();
+      const secondary = style.getPropertyValue('--secondary').trim();
+      if (primary) {
+        setColors({
+          c1: `hsl(${secondary || primary})`,
+          c2: `hsl(${primary})`,
+          c3: `hsl(${accent || primary})`,
+        });
+      }
+    };
+    updateColors();
+    // Re-read on theme changes via MutationObserver on root style
+    const observer = new MutationObserver(updateColors);
+    observer.observe(document.documentElement, { attributes: true, attributeFilter: ['style'] });
+    return () => observer.disconnect();
+  }, []);
+
   useEffect(() => {
     const cycle = () => {
       setPhase('inhale');
@@ -107,9 +129,9 @@ const BreathingBird = () => {
           />
           <defs>
             <linearGradient id="birdGradient" x1="0%" y1="0%" x2="100%" y2="100%">
-              <stop offset="0%" stopColor="#7dd3fc" />
-              <stop offset="50%" stopColor="#93c5fd" />
-              <stop offset="100%" stopColor="#a78bfa" />
+              <stop offset="0%" stopColor={colors.c1} />
+              <stop offset="50%" stopColor={colors.c2} />
+              <stop offset="100%" stopColor={colors.c3} />
             </linearGradient>
           </defs>
         </svg>
