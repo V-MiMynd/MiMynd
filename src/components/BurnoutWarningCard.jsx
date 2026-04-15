@@ -65,22 +65,22 @@ export default function BurnoutWarningCard({ trackers }) {
         animate={{ opacity: 1, y: 0, scale: 1 }}
         exit={{ opacity: 0, scale: 0.95 }}
       >
-        <Card className={`border-0 shadow-lg overflow-hidden ${isHigh ? 'bg-gradient-to-br from-red-50 to-orange-50' : 'bg-gradient-to-br from-amber-50 to-yellow-50'}`}>
-          <div className={`h-1 ${isHigh ? 'bg-gradient-to-r from-red-400 to-orange-500' : 'bg-gradient-to-r from-amber-400 to-yellow-500'}`} />
+        <Card className="border-0 shadow-lg overflow-hidden bg-accent/40">
+          <div className="h-1 bg-primary" />
           <CardContent className="p-4">
             <div className="flex items-start justify-between mb-3">
               <div className="flex items-start gap-2">
-                <AlertTriangle className={`w-5 h-5 flex-shrink-0 mt-0.5 ${isHigh ? 'text-red-500' : 'text-amber-500'}`} />
+                <AlertTriangle className="w-5 h-5 flex-shrink-0 mt-0.5 text-primary" />
                 <div>
-                  <h3 className={`font-bold text-sm ${isHigh ? 'text-red-800' : 'text-amber-800'}`}>
+                  <h3 className="font-bold text-sm text-foreground">
                     {isHigh ? '⚠️ Burnout Risk Detected' : '📈 Pressure Building Up'}
                   </h3>
-                  <p className={`text-xs mt-0.5 ${isHigh ? 'text-red-600' : 'text-amber-700'}`}>
+                  <p className="text-xs mt-0.5 text-muted-foreground">
                     {isHigh ? 'Your trends suggest you may be approaching burnout.' : 'Catching this early — here\'s what can help.'}
                   </p>
                 </div>
               </div>
-              <button onClick={() => setDismissed(true)} className="text-slate-400 hover:text-slate-600">
+              <button onClick={() => setDismissed(true)} className="text-muted-foreground hover:text-foreground">
                 <X className="w-4 h-4" />
               </button>
             </div>
@@ -88,7 +88,7 @@ export default function BurnoutWarningCard({ trackers }) {
             {/* Triggers */}
             <div className="flex flex-wrap gap-1.5 mb-3">
               {warning.triggers.map((t, i) => (
-                <span key={i} className={`text-xs px-2 py-0.5 rounded-full font-medium ${isHigh ? 'bg-red-100 text-red-700' : 'bg-amber-100 text-amber-700'}`}>
+                <span key={i} className="text-xs px-2 py-0.5 rounded-full font-medium bg-primary/10 text-primary">
                   {t}
                 </span>
               ))}
@@ -116,7 +116,7 @@ export default function BurnoutWarningCard({ trackers }) {
               })}
             </div>
 
-            <div className={`mt-3 text-center text-xs ${isHigh ? 'text-red-500' : 'text-amber-600'}`}>
+            <div className="mt-3 text-center text-xs text-muted-foreground">
               <TrendingUp className="w-3 h-3 inline mr-1" />
               Based on your last {Math.min(trackers.length, 5)} check-ins
             </div>

@@ -231,28 +231,7 @@ export default function EmotionDiscovery() {
           </CardContent>
         </Card>
 
-        <div className="space-y-3">
-          {moodCorrelations.map(mc => (
-            <Card key={mc.mood} className="border-0 shadow-sm">
-              <CardContent className="p-3 flex items-center gap-3">
-                <div className="w-10 h-10 rounded-full flex items-center justify-center text-xl flex-shrink-0"
-                  style={{ background: MOOD_COLORS[mc.mood] + '22' }}>
-                  {MOOD_EMOJIS[mc.mood]}
-                </div>
-                <div className="flex-1 min-w-0">
-                  <div className="flex items-center gap-2">
-                    <span className="text-sm font-semibold text-slate-700 capitalize">{mc.mood}</span>
-                    <Badge variant="secondary" className="text-xs bg-slate-100 text-slate-500">{mc.count}x logged</Badge>
-                  </div>
-                  <p className="text-xs text-slate-500 mt-0.5">
-                    Avg {factorMeta?.label}: <strong>{mc.avgFactor}{factorMeta?.unit}</strong>
-                  </p>
-                </div>
-                <CorrelationBadge value={mc.correlation} />
-              </CardContent>
-            </Card>
-          ))}
-        </div>
+
       </motion.div>
 
       <Card className="border-0 shadow-sm bg-white/70">
