@@ -137,12 +137,7 @@ function TreeSVG({ stage, streak }) {
         );
       })}
 
-      {/* Streak number on trunk */}
-      {stage >= 2 && (
-        <text x="80" y={trunkY + trunkH * 0.55} fontSize="9" textAnchor="middle" fill="white" fontWeight="bold" opacity="0.9">
-          {streak}🔥
-        </text>
-      )}
+
     </svg>
   );
 }

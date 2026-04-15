@@ -174,11 +174,11 @@ export default function PersonalizedCoping({ todayTracker }) {
           transition={{ delay: index * 0.1 }}
         >
           <Card className="border-0 shadow-lg bg-white/80 backdrop-blur overflow-hidden">
-            <div className={`h-2 bg-gradient-to-r ${item.color}`} />
+            <div className="h-1.5 bg-primary" />
             <CardContent className="p-5">
               <div className="flex items-start gap-3 mb-4">
-                <div className={`w-12 h-12 rounded-xl bg-gradient-to-br ${item.color} flex items-center justify-center flex-shrink-0`}>
-                  <item.icon className="w-6 h-6 text-white" />
+                <div className="w-12 h-12 rounded-xl bg-primary flex items-center justify-center flex-shrink-0">
+                  <item.icon className="w-6 h-6 text-primary-foreground" />
                 </div>
                 <div className="flex-1">
                   <h3 className="font-semibold text-slate-800 text-lg">{item.title}</h3>

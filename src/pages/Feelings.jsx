@@ -24,6 +24,7 @@ import BurnoutWeather from '@/components/BurnoutWeather';
 import BurnoutInsights from '@/components/BurnoutInsights';
 import BurnoutAnalysis from '@/components/BurnoutAnalysis';
 import MoodPressureChart from '@/components/MoodPressureChart';
+import WellnessTrends from '@/components/WellnessTrends';
 import { averageTrackersByDate, getMoodEmoji } from '@/utils/trackerUtils';
 import EmotionDiscovery from './EmotionDiscovery';
 import HabitTree from '@/components/HabitTree';
@@ -271,6 +272,7 @@ export default function Feelings() {
           {/* ANALYTICS TAB — numbers allowed here */}
           <TabsContent value="analytics" className="space-y-6">
             <BurnoutAnalysis trackers={averaged} />
+            <WellnessTrends trackers={averaged} />
             <PatternDetection trackers={averaged} />
           </TabsContent>
 
