@@ -130,7 +130,7 @@ export default function MonthlyMoodCalendar({ trackers = [] }) {
               {selectedData.deadlines?.length > 0 && (
                 <div className="mt-2 bg-rose-50 rounded-lg p-2">
                   <p className="text-xs text-rose-700 font-semibold mb-1">📋 Deadlines that week</p>
-                  {selectedData.deadlines.map((d, i) => <p key={i} className="text-xs text-rose-600">• {d}</p>)}
+                  <p className="text-xs text-rose-600">{selectedData.deadlines.map(d => `• ${d}`).join('\n')}</p>
                 </div>
               )}
               {selectedData.physical_symptoms?.length > 0 && (
