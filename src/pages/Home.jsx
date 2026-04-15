@@ -421,23 +421,27 @@ export default function Home() {
         >
           <h2 className="text-sm font-semibold text-slate-700 mb-3">Quick Actions</h2>
           <div className="grid grid-cols-2 gap-3">
-            {quickButtons.filter(Boolean).map((btn, index) => (
-              <motion.div
-                key={btn.label}
-                initial={{ opacity: 0, scale: 0.9 }}
-                animate={{ opacity: 1, scale: 1 }}
-                transition={{ delay: 0.45 + index * 0.05 }}
-              >
-                <Link to={createPageUrl(btn.page)}>
-                  <Card className={`border-0 shadow-md hover:shadow-lg transition-all cursor-pointer ${btn.colorClass} group`}>
-                    <CardContent className="p-4 text-center">
-                      <btn.icon className="w-8 h-8 mx-auto mb-2 group-hover:scale-110 transition-transform opacity-80" />
-                      <p className="text-sm font-semibold">{btn.label}</p>
-                    </CardContent>
-                  </Card>
-                </Link>
-              </motion.div>
-            ))}
+            {quickButtons.filter(Boolean).map((btn, index) => {
+              const BtnIcon = btn.icon;
+              if (!BtnIcon) return null;
+              return (
+                <motion.div
+                  key={btn.label}
+                  initial={{ opacity: 0, scale: 0.9 }}
+                  animate={{ opacity: 1, scale: 1 }}
+                  transition={{ delay: 0.45 + index * 0.05 }}
+                >
+                  <Link to={createPageUrl(btn.page)}>
+                    <Card className={`border-0 shadow-md hover:shadow-lg transition-all cursor-pointer ${btn.colorClass} group`}>
+                      <CardContent className="p-4 text-center">
+                        <BtnIcon className="w-8 h-8 mx-auto mb-2 group-hover:scale-110 transition-transform opacity-80" />
+                        <p className="text-sm font-semibold">{btn.label}</p>
+                      </CardContent>
+                    </Card>
+                  </Link>
+                </motion.div>
+              );
+            })}
           </div>
         </motion.div>
 
