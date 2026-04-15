@@ -26,6 +26,7 @@ import BurnoutAnalysis from '@/components/BurnoutAnalysis';
 import MoodPressureChart from '@/components/MoodPressureChart';
 import { averageTrackersByDate, getMoodEmoji } from '@/utils/trackerUtils';
 import EmotionDiscovery from './EmotionDiscovery';
+import HabitTree from '@/components/HabitTree';
 
 const moodEmojis = {
   'great': '😊', 'good': '🙂', 'okay': '😐', 'low': '😔', 'struggling': '😢'
@@ -66,6 +67,23 @@ export default function Feelings() {
   const { data: rawTrackers = [] } = useQuery({
     queryKey: ['dailyTrackers'],
     queryFn: () => base44.entities.DailyTracker.list('-date', 90)
+  });
+
+  const { data: userProfileData } = useQuery({
+    queryKey: ['userProfile'],
+    queryFn: async () => {
+      const user = await base44.auth.me();
+      const profiles = await base44.entities.UserProfile.filter({ created_by: user.email });
+      return profiles[0] || null;
+    }
+  });
+
+  const { data: activityLogs = [] } = useQuery({
+    queryKey: ['activityLogs'],
+    queryFn: async () => {
+      const user = await base44.auth.me();
+      return base44.entities.ActivityLog.filter({ created_by: user.email });
+    }
   });
 
   const averaged = averageTrackersByDate(rawTrackers);
@@ -397,7 +415,11 @@ export default function Feelings() {
           </TabsContent>
 
           {/* DISCOVER TAB */}
-          <TabsContent value="discover">
+          <TabsContent value="discover" className="space-y-4">
+            <HabitTree
+              streak={userProfileData?.current_streak || 0}
+              copingCount={activityLogs.filter(l => l.activity_type === 'coping_tool').length}
+            />
             <EmotionDiscovery />
           </TabsContent>
 

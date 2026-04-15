@@ -17,7 +17,6 @@ import { Link } from 'react-router-dom';
 import { triggerBadge } from '@/components/BadgeUnlockToast';
 import XPPopup from '@/components/XPPopup';
 import ProgressOverTime from '@/components/ProgressOverTime';
-import HabitTree from '@/components/HabitTree';
 
 const BADGES = {
   'first_flight': { name: 'First Flight', icon: '🕊️', description: 'First login', requirement: 'auto' },
@@ -504,14 +503,6 @@ export default function Profile() {
               </CardContent>
             </Card>
           </Link>
-        </motion.div>
-
-        {/* Habit Tree */}
-        <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.29 }} className="mb-6">
-          <HabitTree
-            streak={userProfile.current_streak || 0}
-            copingCount={activityLogs.filter(l => l.activity_type === 'coping_tool').length}
-          />
         </motion.div>
 
         {/* User Type */}
