@@ -217,12 +217,12 @@ export default function Home() {
   const burnoutScore = calculateBurnoutScore();
 
   const quickButtons = [
-    { label: 'Daily Tracker', icon: Edit3, page: 'Feelings' },
-    { label: 'Journal', icon: BookOpen, page: 'Feelings' },
-    { label: 'Coping Tools', icon: Brain, page: 'CopingMechanisms' },
-    { label: 'Sleep', icon: Moon, page: 'SleepTracker' },
-    { label: 'Support', icon: MessageSquare, page: 'TextTherapist' },
-    { label: 'Leaf Shop', icon: ShoppingBag, page: 'LeafShop' }
+    { label: 'Daily Tracker', icon: Edit3, page: 'Feelings', colorClass: 'bg-primary text-primary-foreground' },
+    { label: 'Journal', icon: BookOpen, page: 'Feelings', colorClass: 'bg-secondary text-secondary-foreground' },
+    { label: 'Coping Tools', icon: Brain, page: 'CopingMechanisms', colorClass: 'bg-accent text-accent-foreground' },
+    { label: 'Sleep', icon: Moon, page: 'SleepTracker', colorClass: 'bg-muted text-muted-foreground' },
+    { label: 'Support', icon: MessageSquare, page: 'TextTherapist', colorClass: 'bg-primary text-primary-foreground' },
+    { label: 'Leaf Shop', icon: ShoppingBag, page: 'LeafShop', colorClass: 'bg-secondary text-secondary-foreground' }
   ];
 
   // Reminder email
@@ -402,10 +402,10 @@ export default function Home() {
                 transition={{ delay: 0.45 + index * 0.05 }}
               >
                 <Link to={createPageUrl(btn.page)}>
-                  <Card className="border-0 shadow-md hover:shadow-lg transition-all cursor-pointer bg-primary group">
+                  <Card className={`border-0 shadow-md hover:shadow-lg transition-all cursor-pointer ${btn.colorClass} group`}>
                     <CardContent className="p-4 text-center">
-                      <btn.icon className="w-8 h-8 text-white mx-auto mb-2 group-hover:scale-110 transition-transform" />
-                      <p className="text-sm font-semibold text-white">{btn.label}</p>
+                      <btn.icon className="w-8 h-8 mx-auto mb-2 group-hover:scale-110 transition-transform opacity-80" />
+                      <p className="text-sm font-semibold">{btn.label}</p>
                     </CardContent>
                   </Card>
                 </Link>

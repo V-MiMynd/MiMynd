@@ -504,11 +504,19 @@ const categoryMeta = {
 
 const categories = ["All", "Exercise", "Sleep", "Social", "Mindfulness", "Academic", "Brain Science", "Nutrition", "Screen Time"];
 
+const THEME_COLORS = [
+  { bg: 'bg-primary', text: 'text-primary-foreground', border: 'border-primary/30' },
+  { bg: 'bg-secondary', text: 'text-secondary-foreground', border: 'border-secondary/30' },
+  { bg: 'bg-accent', text: 'text-accent-foreground', border: 'border-accent/30' },
+  { bg: 'bg-muted', text: 'text-muted-foreground', border: 'border-muted/30' },
+];
+
 function StudyCard({ study, index, onRead }) {
   const [expanded, setExpanded] = useState(false);
   const hookText = study.impact.split('.')[0] + '.';
   const meta = categoryMeta[study.category];
   const Icon = meta?.icon || BookOpen;
+  const tc = THEME_COLORS[index % THEME_COLORS.length];
   return (
     <motion.div
       initial={{ opacity: 0, y: 20 }}
@@ -516,12 +524,12 @@ function StudyCard({ study, index, onRead }) {
       transition={{ delay: 0.05 + index * 0.04 }}
     >
       <Card className="border-0 shadow-md hover:shadow-lg transition-all bg-white overflow-hidden">
-        <div className={`h-2 bg-gradient-to-r ${study.color}`} />
+        <div className={`h-2 ${tc.bg}`} />
         <CardContent className="p-4">
           {/* Header row */}
           <div className="flex items-start gap-3">
-            <div className={`w-11 h-11 rounded-xl bg-gradient-to-br ${study.color} flex items-center justify-center flex-shrink-0 shadow-sm`}>
-              <Icon className="w-5 h-5 text-white" />
+            <div className={`w-11 h-11 rounded-xl ${tc.bg} flex items-center justify-center flex-shrink-0 shadow-sm`}>
+              <Icon className={`w-5 h-5 ${tc.text}`} />
             </div>
             <div className="flex-1 min-w-0">
               <div className="flex items-center gap-2 mb-1">
@@ -561,7 +569,7 @@ function StudyCard({ study, index, onRead }) {
                 </div>
                 <div className="flex items-center justify-between">
                   <a href={study.url} target="_blank" rel="noopener noreferrer" onClick={() => onRead(study.id)}
-                    className="flex items-center gap-1.5 px-4 py-2 rounded-xl bg-primary text-primary-foreground text-sm font-semibold shadow-sm">
+                    className={`flex items-center gap-1.5 px-4 py-2 rounded-xl ${tc.bg} ${tc.text} text-sm font-semibold shadow-sm`}>
                     <ExternalLink className="w-3 h-3" /> Read Source
                   </a>
                   <span className="text-xs text-slate-400 flex items-center gap-1">
@@ -574,7 +582,7 @@ function StudyCard({ study, index, onRead }) {
 
           {!expanded && (
             <button onClick={() => setExpanded(true)}
-              className="mt-3 w-full text-xs font-semibold py-2 rounded-lg bg-primary text-primary-foreground opacity-80 hover:opacity-100 transition-opacity">
+              className={`mt-3 w-full text-xs font-semibold py-2 rounded-lg ${tc.bg} ${tc.text} opacity-80 hover:opacity-100 transition-opacity`}>
               Tap to learn more ↓
             </button>
           )}
