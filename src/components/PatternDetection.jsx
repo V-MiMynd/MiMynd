@@ -1,6 +1,6 @@
 import React from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { LineChart, Line, XAxis, YAxis, Tooltip, ResponsiveContainer, ScatterChart, Scatter } from 'recharts';
+import { LineChart, Line, XAxis, YAxis, Tooltip, ResponsiveContainer, ScatterChart, Scatter, CartesianGrid } from 'recharts';
 import { format, parseISO, differenceInDays } from 'date-fns';
 import { TrendingUp, TrendingDown, Minus, AlertCircle } from 'lucide-react';
 
@@ -158,11 +158,44 @@ export default function PatternDetection({ trackers }) {
         <CardContent>
           <div className="h-[200px]">
             <ResponsiveContainer width="100%" height="100%">
-              <ScatterChart>
-                <XAxis dataKey="workload" name="Study hours" tick={{ fontSize: 11 }} label={{ value: 'Study Hours', position: 'insideBottom', offset: -5, fontSize: 11 }} />
-                <YAxis dataKey="mood" name="Mood" tick={{ fontSize: 11 }} label={{ value: 'Mood', angle: -90, position: 'insideLeft', fontSize: 11 }} />
-                <Tooltip content={<CustomTooltip />} cursor={{ strokeDasharray: '3 3' }} />
-                <Scatter data={moodVsWorkload} fill="#f59e0b" />
+              <ScatterChart margin={{ top: 8, right: 16, left: -16, bottom: 20 }}>
+                <CartesianGrid strokeDasharray="3 3" stroke="#f1f5f9" />
+                <XAxis
+                  dataKey="workload"
+                  type="number"
+                  name="Study hrs"
+                  domain={[0, 'auto']}
+                  tick={{ fontSize: 10 }}
+                  tickLine={false}
+                  axisLine={false}
+                  label={{ value: 'Study Hours', position: 'insideBottom', offset: -12, fontSize: 10, fill: '#94a3b8' }}
+                />
+                <YAxis
+                  dataKey="mood"
+                  type="number"
+                  name="Mood"
+                  domain={[0, 10]}
+                  ticks={[2, 4, 6, 8, 10]}
+                  tick={{ fontSize: 10 }}
+                  tickLine={false}
+                  axisLine={false}
+                  label={{ value: 'Mood', angle: -90, position: 'insideLeft', offset: 12, fontSize: 10, fill: '#94a3b8' }}
+                />
+                <Tooltip
+                  cursor={{ strokeDasharray: '3 3' }}
+                  content={({ active, payload }) => {
+                    if (!active || !payload?.length) return null;
+                    const d = payload[0].payload;
+                    return (
+                      <div className="bg-white px-3 py-2 rounded-lg shadow-lg border border-slate-100 text-xs">
+                        <p className="font-semibold text-slate-700 mb-1">{d.date}</p>
+                        <p className="text-slate-600">Study: <strong>{d.workload}h</strong></p>
+                        <p className="text-slate-600">Mood: <strong>{d.mood}/10</strong></p>
+                      </div>
+                    );
+                  }}
+                />
+                <Scatter data={moodVsWorkload} fill="#f59e0b" fillOpacity={0.8} stroke="#d97706" strokeWidth={1} />
               </ScatterChart>
             </ResponsiveContainer>
           </div>
