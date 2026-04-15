@@ -8,7 +8,7 @@ import { Badge } from "@/components/ui/badge";
 import { Switch } from "@/components/ui/switch";
 import { 
   User, Award, Flame, TrendingDown, TrendingUp, LogOut,
-  Trophy, Sparkles, ChevronDown, Download, FlaskConical
+  Trophy, Sparkles, ChevronDown, Download, FlaskConical, HelpCircle
 } from 'lucide-react';
 import { base44 } from '@/api/base44Client';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
@@ -246,6 +246,7 @@ function exportJournalsAsHtml(journals) {
 
 export default function Profile() {
   const [badgesExpanded, setBadgesExpanded] = useState(false);
+  const [showCurrencyInfo, setShowCurrencyInfo] = useState(false);
 
   const queryClient = useQueryClient();
 
@@ -441,6 +442,28 @@ export default function Profile() {
         </motion.div>
 
         {/* Stats */}
+        <div className="relative mb-1 flex justify-end">
+          <button
+            onClick={() => setShowCurrencyInfo(v => !v)}
+            className="flex items-center gap-1 text-xs text-slate-400 hover:text-slate-600 transition-colors"
+          >
+            <HelpCircle className="w-4 h-4" />
+            <span>What's the difference?</span>
+          </button>
+          {showCurrencyInfo && (
+            <>
+              <div className="fixed inset-0 z-10" onClick={() => setShowCurrencyInfo(false)} />
+              <div className="absolute right-0 top-6 z-20 w-72 bg-white rounded-xl shadow-xl border border-slate-100 p-4">
+              <p className="text-xs font-bold text-slate-700 mb-2">XP, Leaves & Badges</p>
+              <div className="space-y-2">
+                <p className="text-xs text-slate-600">⭐ <strong>XP Points</strong> — earned by doing activities (journaling, coping tools, studies). Used for leveling up. You can't spend them.</p>
+                <p className="text-xs text-slate-600">🍃 <strong>Leaves</strong> — earned by daily check-ins & streaks. Spend them in the Leaf Shop on avatars, themes & badges!</p>
+                <p className="text-xs text-slate-600">🏆 <strong>Badges</strong> — earned automatically as you hit milestones, OR bought with leaves in the shop.</p>
+              </div>
+            </div>
+            </>
+          )}
+        </div>
         <div className="grid grid-cols-2 gap-4 mb-4">
           <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.2 }}>
             <Card className="border-0 shadow-md bg-secondary">
@@ -480,20 +503,6 @@ export default function Profile() {
               </CardContent>
             </Card>
           </Link>
-        </motion.div>
-
-        {/* What's the difference? clarity card */}
-        <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.29 }} className="mb-6">
-          <Card className="border-0 shadow-sm bg-slate-50">
-            <CardContent className="p-4">
-              <p className="text-xs font-bold text-slate-600 mb-2">📖 What's the difference between these?</p>
-              <div className="space-y-1.5">
-                <p className="text-xs text-slate-600">⭐ <strong>XP Points</strong> — earned by doing activities (journaling, coping tools, studies). Used for leveling up. You can't spend them.</p>
-                <p className="text-xs text-slate-600">🍃 <strong>Leaves</strong> — earned by doing daily check-ins & streaks. Spend them in the Leaf Shop on avatars, themes & badges!</p>
-                <p className="text-xs text-slate-600">🏆 <strong>Badges</strong> — earned automatically as you hit milestones, OR bought with leaves in the shop. They're collectibles!</p>
-              </div>
-            </CardContent>
-          </Card>
         </motion.div>
 
         {/* User Type */}
