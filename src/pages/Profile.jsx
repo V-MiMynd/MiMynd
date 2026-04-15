@@ -624,15 +624,25 @@ export default function Profile() {
               </div>
               <div className="mt-3 space-y-2">
                 <Label className="text-xs text-slate-600">Reminder time</Label>
-                <select
-                  value={userProfile.notification_hour ?? 20}
-                  onChange={e => updateProfile.mutate({ notification_hour: Number(e.target.value) })}
-                  className="w-full border border-slate-200 rounded-lg px-3 py-2 text-sm text-slate-700 focus:outline-none focus:border-blue-400"
-                >
-                  {[14,15,16,17,18,19,20,21,22].map(h => (
-                    <option key={h} value={h}>{h <= 12 ? h : h-12}:00 {h < 12 ? 'AM' : 'PM'}</option>
-                  ))}
-                </select>
+                <div className="grid grid-cols-3 gap-2">
+                  {[14,15,16,17,18,19,20,21,22].map(h => {
+                    const label = `${h <= 12 ? h : h-12}:00 ${h < 12 ? 'AM' : 'PM'}`;
+                    const selected = (userProfile.notification_hour ?? 20) === h;
+                    return (
+                      <button
+                        key={h}
+                        onClick={() => updateProfile.mutate({ notification_hour: h })}
+                        className={`min-h-[44px] rounded-lg text-sm font-medium border transition-all ${
+                          selected
+                            ? 'bg-blue-500 text-white border-blue-500'
+                            : 'bg-white text-slate-600 border-slate-200 hover:border-blue-300'
+                        }`}
+                      >
+                        {label}
+                      </button>
+                    );
+                  })}
+                </div>
                 {(userProfile.notification_consent ?? true)
                   ? <p className="text-xs text-blue-700">✅ You'll get an email if you haven't tracked by your chosen time.</p>
                   : <p className="text-xs text-slate-400">Reminders are off — toggle on to receive check-in emails.</p>
@@ -733,6 +743,37 @@ export default function Profile() {
                 className="flex-1 bg-red-500 hover:bg-red-600 text-white"
                 onClick={async () => {
                   setShowDeleteDialog(false);
+                  // Delete all user data before logging out
+                  try {
+                    const [moods, journals, trackers, activities, sleepLogs, todos, challenges, goals, ratings] = await Promise.all([
+                      base44.entities.MoodEntry.list('-created_date', 500),
+                      base44.entities.JournalEntry.list('-created_date', 500),
+                      base44.entities.DailyTracker.list('-date', 500),
+                      base44.entities.ActivityLog.list('-created_date', 500),
+                      base44.entities.SleepLog.list('-date', 500),
+                      base44.entities.TodoItem.list('order', 500),
+                      base44.entities.WeeklyChallenge.list('-created_date', 200),
+                      base44.entities.WeeklyGoal.list('-created_date', 200),
+                      base44.entities.CopingToolRating.list('-created_date', 200),
+                    ]);
+                    const allDeletes = [
+                      ...moods, ...journals, ...trackers, ...activities,
+                      ...sleepLogs, ...todos, ...challenges, ...goals, ...ratings
+                    ].map(item => {
+                      const entityName = item.activity_type !== undefined ? 'ActivityLog'
+                        : item.mood !== undefined && item.note !== undefined ? 'MoodEntry'
+                        : item.content !== undefined ? 'JournalEntry'
+                        : item.sleep_hours !== undefined && item.bedtime !== undefined ? 'SleepLog'
+                        : item.mood_score !== undefined ? 'DailyTracker'
+                        : item.text !== undefined ? 'TodoItem'
+                        : item.challenge_id !== undefined ? 'WeeklyChallenge'
+                        : item.target !== undefined ? 'WeeklyGoal'
+                        : 'CopingToolRating';
+                      return base44.entities[entityName].delete(item.id);
+                    });
+                    if (userProfile) await base44.entities.UserProfile.delete(userProfile.id);
+                    await Promise.allSettled(allDeletes);
+                  } catch (_) {}
                   base44.auth.logout();
                 }}
               >

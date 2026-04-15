@@ -159,15 +159,15 @@ export default function JournalEditor({ journal, onClose }) {
               </div>
             )}
           </div>
-          <div className="flex items-center gap-2">
-            <Button variant="ghost" size="sm" onClick={() => setTalkMode(m => !m)} title="Talk mode" className="text-xs gap-1">
-              {talkMode ? <PenLine className="w-3 h-3" /> : <MessageCircle className="w-3 h-3" />}
+          <div className="flex items-center gap-1">
+            <Button variant="ghost" size="sm" onClick={() => setTalkMode(m => !m)} title="Talk mode" className="text-xs gap-1 min-h-[44px] min-w-[44px]">
+              {talkMode ? <PenLine className="w-4 h-4" /> : <MessageCircle className="w-4 h-4" />}
               {talkMode ? 'Write' : 'Talk'}
             </Button>
-            <Button variant="ghost" size="icon" onClick={handleExport} title="Export">
-              <Download className="w-4 h-4" />
+            <Button variant="ghost" size="icon" onClick={handleExport} title="Export" className="min-h-[44px] min-w-[44px]">
+              <Download className="w-5 h-5" />
             </Button>
-            <Button variant="ghost" size="icon" onClick={onClose}>
+            <Button variant="ghost" size="icon" onClick={onClose} className="min-h-[44px] min-w-[44px]">
               <X className="w-5 h-5" />
             </Button>
           </div>
@@ -257,6 +257,7 @@ export default function JournalEditor({ journal, onClose }) {
                   }
                 }}
                 disabled={deleteMutation.isPending}
+                className="min-h-[44px]"
               >
                 <Trash2 className="w-4 h-4 mr-2" />
                 Delete

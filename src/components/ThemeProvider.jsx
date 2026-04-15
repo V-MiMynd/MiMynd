@@ -397,5 +397,22 @@ export default function ThemeProvider({ themeKey, children }) {
     applyTheme(themeKey || 'default');
   }, [themeKey]);
 
+  // Sync with Android/system dark mode when on the default theme
+  useEffect(() => {
+    if (themeKey && themeKey !== 'default') return;
+    const mq = window.matchMedia('(prefers-color-scheme: dark)');
+    const handler = (e) => {
+      if (e.matches) {
+        applyTheme('midnight');
+      } else {
+        applyTheme('default');
+      }
+    };
+    // Apply on mount
+    if (mq.matches) applyTheme('midnight');
+    mq.addEventListener('change', handler);
+    return () => mq.removeEventListener('change', handler);
+  }, [themeKey]);
+
   return children;
 }
