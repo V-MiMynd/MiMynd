@@ -1,7 +1,7 @@
 export default function StreakBgDecorator() {
   return (
     <div className="absolute inset-0 opacity-10">
-      {[...Array(6)].map((_, i) => (
+      {Array(6).fill(null).map((_, i) => (
         <div
           key={`decorator-${i}`}
           className="absolute rounded-full bg-white"
