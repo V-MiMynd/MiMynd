@@ -22,9 +22,6 @@ export const CHALLENGES = [
     badge: { name: 'Breath Challenger', icon: '💨', description: 'Completed the Box Breathing weekly challenge' },
     leaves_reward: 50,
     xp_reward: 100,
-    color: 'from-sky-50 to-blue-50',
-    accent: 'text-sky-700',
-    border: 'border-sky-200',
   },
   {
     id: 'gratitude_5',
@@ -38,9 +35,6 @@ export const CHALLENGES = [
     badge: { name: 'Gratitude Champion', icon: '🌟', description: 'Completed the Gratitude Journaling weekly challenge' },
     leaves_reward: 75,
     xp_reward: 150,
-    color: 'from-amber-50 to-yellow-50',
-    accent: 'text-amber-700',
-    border: 'border-amber-200',
   },
   {
     id: 'journal_3',
@@ -54,9 +48,6 @@ export const CHALLENGES = [
     badge: { name: 'Weekly Wordsmith', icon: '✍️', description: 'Completed the 3-journal weekly challenge' },
     leaves_reward: 60,
     xp_reward: 120,
-    color: 'from-violet-50 to-purple-50',
-    accent: 'text-violet-700',
-    border: 'border-violet-200',
   },
   {
     id: 'tracker_5',
@@ -70,9 +61,6 @@ export const CHALLENGES = [
     badge: { name: 'Tracker Champion', icon: '📊', description: 'Completed the 5-day tracker weekly challenge' },
     leaves_reward: 80,
     xp_reward: 160,
-    color: 'from-teal-50 to-emerald-50',
-    accent: 'text-teal-700',
-    border: 'border-teal-200',
   },
   {
     id: 'coping_4',
@@ -86,9 +74,6 @@ export const CHALLENGES = [
     badge: { name: 'Coping Master', icon: '🌿', description: 'Completed the 4-coping-tool weekly challenge' },
     leaves_reward: 65,
     xp_reward: 130,
-    color: 'from-green-50 to-lime-50',
-    accent: 'text-green-700',
-    border: 'border-green-200',
   },
 ];
 
@@ -206,20 +191,20 @@ export default function WeeklyChallenges({ activityLogs = [], toolRatings = [] }
 
   return (
     <Card className="border-0 shadow-lg overflow-hidden">
-      <div className="p-4 bg-gradient-to-r from-violet-600 to-indigo-600">
-        <div className="flex items-center justify-between text-white">
+      <div className="p-4 bg-primary">
+        <div className="flex items-center justify-between text-primary-foreground">
           <div className="flex items-center gap-2">
             <Trophy className="w-5 h-5" />
             <span className="font-bold text-sm">Weekly Challenges</span>
           </div>
-          <span className="text-xs bg-white/20 px-2 py-0.5 rounded-full">
+          <span className="text-xs bg-primary-foreground/20 px-2 py-0.5 rounded-full">
             {myChallenges.filter(c => c.completed).length}/{weekChallenges.length} done
           </span>
         </div>
-        <p className="text-white/70 text-xs mt-1">Earn exclusive badges + 🍃 leaves</p>
+        <p className="text-primary-foreground/70 text-xs mt-1">Earn exclusive badges + 🍃 leaves</p>
       </div>
 
-      <div className="p-3 bg-white space-y-3">
+      <CardContent className="p-3 space-y-3">
         {weekChallenges.map((challenge, i) => {
           const joined = getJoined(challenge.id);
           const progress = joined ? getProgress(challenge, joined) : 0;
@@ -234,12 +219,12 @@ export default function WeeklyChallenges({ activityLogs = [], toolRatings = [] }
               animate={{ opacity: 1, x: 0 }}
               transition={{ delay: i * 0.08 }}
             >
-              <div className={`rounded-xl border p-3 bg-gradient-to-r ${challenge.color} ${challenge.border}`}>
+              <div className={`rounded-xl border border-border p-3 bg-secondary`}>
                 <div className="flex items-start gap-3">
                   <span className="text-2xl mt-0.5">{challenge.emoji}</span>
                   <div className="flex-1 min-w-0">
                     <div className="flex items-center justify-between gap-2">
-                      <p className={`text-sm font-semibold ${challenge.accent} leading-tight`}>{challenge.title}</p>
+                      <p className="text-sm font-semibold text-secondary-foreground leading-tight">{challenge.title}</p>
                       {claimed ? (
                         <CheckCircle2 className="w-5 h-5 text-green-500 flex-shrink-0" />
                       ) : !joined ? (
@@ -253,23 +238,23 @@ export default function WeeklyChallenges({ activityLogs = [], toolRatings = [] }
                         </Button>
                       ) : null}
                     </div>
-                    <p className="text-xs text-slate-500 mt-0.5">{challenge.description}</p>
+                    <p className="text-xs text-muted-foreground mt-0.5">{challenge.description}</p>
 
                     {joined && (
                       <>
                         <div className="mt-2 flex items-center gap-2">
-                          <div className="flex-1 bg-white/60 rounded-full h-1.5">
+                          <div className="flex-1 bg-muted rounded-full h-1.5">
                             <motion.div
                               initial={{ width: 0 }}
                               animate={{ width: `${pct}%` }}
                               transition={{ duration: 0.6 }}
-                              className={`h-full rounded-full ${isComplete ? 'bg-green-500' : 'bg-indigo-400'}`}
+                              className={`h-full rounded-full ${isComplete ? 'bg-green-500' : 'bg-primary'}`}
                             />
                           </div>
-                          <span className="text-xs font-bold text-slate-600 flex-shrink-0">{progress}/{challenge.target}</span>
+                          <span className="text-xs font-bold text-foreground flex-shrink-0">{progress}/{challenge.target}</span>
                         </div>
                         <div className="mt-1.5 flex items-center justify-between">
-                          <span className="text-xs text-slate-500">
+                          <span className="text-xs text-muted-foreground">
                             🏅 {challenge.badge.name} · 🍃 {challenge.leaves_reward} · ⭐ {challenge.xp_reward} XP
                           </span>
                           {isComplete && !claimed && (
@@ -288,8 +273,8 @@ export default function WeeklyChallenges({ activityLogs = [], toolRatings = [] }
 
                     {!joined && (
                       <div className="mt-1 flex items-center gap-1">
-                        <Lock className="w-3 h-3 text-slate-400" />
-                        <span className="text-xs text-slate-400">
+                        <Lock className="w-3 h-3 text-muted-foreground" />
+                        <span className="text-xs text-muted-foreground">
                           🏅 {challenge.badge.name} · 🍃 {challenge.leaves_reward} leaves on completion
                         </span>
                       </div>
@@ -300,7 +285,7 @@ export default function WeeklyChallenges({ activityLogs = [], toolRatings = [] }
             </motion.div>
           );
         })}
-      </div>
+      </CardContent>
     </Card>
   );
 }
