@@ -219,7 +219,7 @@ export default function WeeklyChallenges({ activityLogs = [], toolRatings = [], 
       </div>
 
       <CardContent className="p-3 space-y-3">
-        {weekChallenges.map((challenge, i) => {
+        {weekChallenges.filter(Boolean).map((challenge, i) => {
           const joined = getJoined(challenge.id);
           const progress = joined ? getProgress(challenge, joined) : 0;
           const pct = Math.min((progress / challenge.target) * 100, 100);
