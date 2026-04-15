@@ -19,12 +19,13 @@ const ANIMALS = [
 export default function UsernameEditor({ username, onSave }) {
   const [editing, setEditing] = useState(false);
   const [adjective, setAdjective] = useState(() => {
-    const parts = username?.split('_')[0] || '';
-    return ADJECTIVES.includes(parts) ? parts : ADJECTIVES[0];
+    const prefix = username?.split('_')[0] || '';
+    return ADJECTIVES.find(a => prefix.startsWith(a)) || ADJECTIVES[0];
   });
   const [animal, setAnimal] = useState(() => {
-    const parts = username?.split('_')[0] || '';
-    const animalPart = parts.replace(adjective, '');
+    const prefix = username?.split('_')[0] || '';
+    const foundAdj = ADJECTIVES.find(a => prefix.startsWith(a)) || '';
+    const animalPart = prefix.slice(foundAdj.length);
     return ANIMALS.includes(animalPart) ? animalPart : ANIMALS[0];
   });
 

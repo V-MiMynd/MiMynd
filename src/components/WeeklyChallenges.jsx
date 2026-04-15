@@ -80,13 +80,19 @@ export const CHALLENGES = [
 // Pick 3 challenges per week deterministically by week number
 function getChallengesForWeek(weekStart) {
   const weekNum = Math.floor(new Date(weekStart).getTime() / (7 * 24 * 60 * 60 * 1000));
-  const indices = [];
+  const seen = new Set();
+  const result = [];
   let i = weekNum;
-  while (indices.length < 3) {
-    indices.push(i % CHALLENGES.length);
+  while (result.length < 3) {
+    const idx = i % CHALLENGES.length;
+    if (!seen.has(idx)) {
+      seen.add(idx);
+      result.push(CHALLENGES[idx]);
+    }
     i++;
+    if (i - weekNum > CHALLENGES.length * 2) break; // safety
   }
-  return [...new Set(indices)].slice(0, 3).map(idx => CHALLENGES[idx]);
+  return result;
 }
 
 export default function WeeklyChallenges({ activityLogs = [], toolRatings = [], sleepLogs = [] }) {
