@@ -1,9 +1,9 @@
 import React from 'react';
-import { Link, useLocation } from 'react-router-dom';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { createPageUrl } from '@/utils';
 import BadgeUnlockToast from '@/components/BadgeUnlockToast';
 import { motion } from 'framer-motion';
-import { BookOpen, Heart, Brain, Home, User, HeartHandshake } from 'lucide-react';
+import { BookOpen, Heart, Brain, Home, User, HeartHandshake, ChevronLeft } from 'lucide-react';
 
 const navItems = [
   { name: 'Home', icon: Home, page: 'Home' },
@@ -14,11 +14,32 @@ const navItems = [
   { name: 'Profile', icon: User, page: 'Profile' },
 ];
 
+const PAGE_TITLES = {
+  Home: 'FlockMind',
+  CopingMechanisms: 'Coping Tools',
+  Feelings: 'My Feelings',
+  Studies: 'Studies',
+  TextTherapist: 'Support',
+  Profile: 'Profile',
+  SleepTracker: 'Sleep Tracker',
+  LeafShop: 'Leaf Shop',
+  HabitTracker: 'Habit Tracker',
+  MindChat: 'MindChat',
+  PeerVolunteer: 'Peer Volunteers',
+  LicensedTherapist: 'Licensed Therapists',
+  CallTherapist: 'Call a Therapist',
+  VolunteerApplication: 'Volunteer Application',
+  EmotionDiscovery: 'Emotion Discovery',
+};
+
 export default function Layout({ children, currentPageName }) {
+  const navigate = useNavigate();
   const hideNav = false;
+  const isHome = currentPageName === 'Home';
+  const title = PAGE_TITLES[currentPageName] || currentPageName;
 
   return (
-    <div className="min-h-screen">
+    <div className="min-h-screen" style={{ paddingTop: 'env(safe-area-inset-top)' }}>
       <style>{`
         :root {
           --sage-50: #f0f4f1;
@@ -73,8 +94,24 @@ export default function Layout({ children, currentPageName }) {
         .focus\\:border-sage-400:focus { border-color: var(--sage-400); }
       `}</style>
       
+      {/* Top Bar */}
+      {!isHome && (
+        <div className="fixed top-0 left-0 right-0 z-50 bg-white/90 backdrop-blur-lg border-b border-slate-100 flex items-center px-4 h-12" style={{ paddingTop: 'env(safe-area-inset-top)', height: 'calc(48px + env(safe-area-inset-top))' }}>
+          <button
+            onClick={() => navigate(-1)}
+            className="flex items-center gap-1 text-sm text-slate-500 hover:text-slate-800 transition-colors mr-3"
+          >
+            <ChevronLeft className="w-5 h-5" />
+            <span>Back</span>
+          </button>
+          <span className="font-semibold text-slate-800 flex-1 text-center pr-12 text-sm">{title}</span>
+        </div>
+      )}
+
       <BadgeUnlockToast />
+      <div style={!isHome ? { marginTop: 'calc(48px + env(safe-area-inset-top))' } : {}}>
       {children}
+      </div>
       
       {/* Bottom Navigation */}
       {!hideNav && (

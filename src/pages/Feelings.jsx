@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { base44 } from '@/api/base44Client';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
@@ -28,6 +28,7 @@ import WellnessTrends from '@/components/WellnessTrends';
 import { averageTrackersByDate, getMoodEmoji } from '@/utils/trackerUtils';
 import EmotionDiscovery from './EmotionDiscovery';
 import HabitTree from '@/components/HabitTree';
+import usePullToRefresh from '@/hooks/usePullToRefresh';
 
 const moodEmojis = {
   'great': '😊', 'good': '🙂', 'okay': '😐', 'low': '😔', 'struggling': '😢'
@@ -54,6 +55,14 @@ export default function Feelings() {
   const [showJournalEditor, setShowJournalEditor] = useState(false);
   const [selectedJournal, setSelectedJournal] = useState(null);
   const queryClient = useQueryClient();
+
+  const handleRefresh = useCallback(() => {
+    queryClient.invalidateQueries({ queryKey: ['moodEntries'] });
+    queryClient.invalidateQueries({ queryKey: ['journalEntries'] });
+    queryClient.invalidateQueries({ queryKey: ['dailyTrackers'] });
+  }, [queryClient]);
+
+  const { isPulling, pullDistance, threshold } = usePullToRefresh(handleRefresh);
 
   const { data: moodEntries = [] } = useQuery({
     queryKey: ['moodEntries'],
@@ -133,6 +142,16 @@ export default function Feelings() {
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-slate-50 via-blue-50/30 to-violet-50/20">
+      {/* Pull-to-refresh indicator */}
+      {isPulling && (
+        <div className="fixed top-12 left-0 right-0 z-40 flex justify-center pointer-events-none">
+          <div className="bg-white rounded-full shadow-lg px-4 py-2 flex items-center gap-2 text-sm text-slate-500"
+            style={{ transform: `scale(${Math.min(pullDistance / threshold, 1)})`, opacity: Math.min(pullDistance / threshold, 1) }}>
+            <div className={`w-4 h-4 border-2 border-slate-300 border-t-indigo-500 rounded-full ${pullDistance >= threshold ? 'animate-spin' : ''}`} />
+            {pullDistance >= threshold ? 'Release to refresh' : 'Pull to refresh'}
+          </div>
+        </div>
+      )}
       <div className="max-w-2xl mx-auto px-4 py-8 pb-24">
         <motion.div initial={{ opacity: 0, y: -20 }} animate={{ opacity: 1, y: 0 }} className="mb-6">
           <h1 className="text-2xl font-bold text-slate-800">My Feelings</h1>

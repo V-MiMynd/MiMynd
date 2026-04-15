@@ -4,7 +4,8 @@ import { QueryClientProvider } from '@tanstack/react-query'
 import { queryClientInstance } from '@/lib/query-client'
 import NavigationTracker from '@/lib/NavigationTracker'
 import { pagesConfig } from './pages.config'
-import { BrowserRouter as Router, Route, Routes } from 'react-router-dom';
+import { BrowserRouter as Router, Route, Routes, useLocation } from 'react-router-dom';
+import { AnimatePresence, motion } from 'framer-motion';
 import PageNotFound from './lib/PageNotFound';
 import LeafShop from './pages/LeafShop';
 import ThemeProvider from './components/ThemeProvider';
@@ -22,6 +23,7 @@ const LayoutWrapper = ({ children, currentPageName }) => Layout ?
   : <>{children}</>;
 
 const AuthenticatedApp = () => {
+  const location = useLocation();
   const { data: themeProfile } = useQuery({
     queryKey: ['userProfile'],
     queryFn: async () => {
@@ -62,26 +64,36 @@ const AuthenticatedApp = () => {
   // Render the main app
   return (
     <ThemeProvider themeKey={activeTheme}>
-    <Routes>
+    <AnimatePresence mode="wait" initial={false}>
+    <Routes location={location} key={location.pathname}>
       <Route path="/" element={
-        <LayoutWrapper currentPageName={mainPageKey}>
-          <MainPage />
-        </LayoutWrapper>
+        <motion.div initial={{ opacity: 0, x: 20 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -20 }} transition={{ duration: 0.2 }}>
+          <LayoutWrapper currentPageName={mainPageKey}>
+            <MainPage />
+          </LayoutWrapper>
+        </motion.div>
       } />
       {Object.entries(Pages).map(([path, Page]) => (
         <Route
           key={path}
           path={`/${path}`}
           element={
-            <LayoutWrapper currentPageName={path}>
-              <Page />
-            </LayoutWrapper>
+            <motion.div initial={{ opacity: 0, x: 20 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -20 }} transition={{ duration: 0.2 }}>
+              <LayoutWrapper currentPageName={path}>
+                <Page />
+              </LayoutWrapper>
+            </motion.div>
           }
         />
       ))}
-      <Route path="/LeafShop" element={<LayoutWrapper currentPageName="LeafShop"><LeafShop /></LayoutWrapper>} />
+      <Route path="/LeafShop" element={
+        <motion.div initial={{ opacity: 0, x: 20 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -20 }} transition={{ duration: 0.2 }}>
+          <LayoutWrapper currentPageName="LeafShop"><LeafShop /></LayoutWrapper>
+        </motion.div>
+      } />
       <Route path="*" element={<PageNotFound />} />
     </Routes>
+    </AnimatePresence>
     </ThemeProvider>
   );
 };

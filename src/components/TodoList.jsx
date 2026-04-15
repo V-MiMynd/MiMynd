@@ -111,39 +111,49 @@ export default function TodoList({ trackers = [] }) {
     const normalize = (s) => s.trim().toLowerCase().replace(/[^\w\s]/g, '').replace(/\s+/g, ' ');
     const key = normalize(newText);
     const existing = todos.find(t => normalize(t.text) === key);
+    const optimisticItem = {
+      id: `optimistic-${Date.now()}`, text: newText.trim(), completed: false,
+      color: newColor, bold: newBold, italic: newItalic, priority: newPriority, source: 'manual', order: todos.length
+    };
+    if (!existing) {
+      queryClient.setQueryData(['todoItems'], old => [...(old || []), optimisticItem]);
+    }
+    setNewText('');
     if (existing) {
-      // Already exists — just bold it
       await base44.entities.TodoItem.update(existing.id, { bold: true });
     } else {
       await base44.entities.TodoItem.create({
-        text: newText.trim(), completed: false, color: newColor,
+        text: optimisticItem.text, completed: false, color: newColor,
         bold: newBold, italic: newItalic, priority: newPriority, source: 'manual', order: todos.length
       });
     }
-    setNewText('');
     queryClient.invalidateQueries({ queryKey: ['todoItems'] });
   };
 
   const toggleComplete = async (todo) => {
     const nowCompleted = !todo.completed;
-    await base44.entities.TodoItem.update(todo.id, { completed: nowCompleted });
+    queryClient.setQueryData(['todoItems'], old => (old || []).map(t => t.id === todo.id ? { ...t, completed: nowCompleted } : t));
     if (nowCompleted) fireConfetti();
+    await base44.entities.TodoItem.update(todo.id, { completed: nowCompleted });
     queryClient.invalidateQueries({ queryKey: ['todoItems'] });
   };
 
   const deleteTodo = async (id) => {
+    queryClient.setQueryData(['todoItems'], old => (old || []).filter(t => t.id !== id));
     await base44.entities.TodoItem.delete(id);
     queryClient.invalidateQueries({ queryKey: ['todoItems'] });
   };
 
   const saveEdit = async (id) => {
     if (!editText.trim()) return;
-    await base44.entities.TodoItem.update(id, { text: editText.trim() });
+    queryClient.setQueryData(['todoItems'], old => (old || []).map(t => t.id === id ? { ...t, text: editText.trim() } : t));
     setEditingId(null);
+    await base44.entities.TodoItem.update(id, { text: editText.trim() });
     queryClient.invalidateQueries({ queryKey: ['todoItems'] });
   };
 
   const updateStyle = async (todo, changes) => {
+    queryClient.setQueryData(['todoItems'], old => (old || []).map(t => t.id === todo.id ? { ...t, ...changes } : t));
     await base44.entities.TodoItem.update(todo.id, changes);
     queryClient.invalidateQueries({ queryKey: ['todoItems'] });
   };

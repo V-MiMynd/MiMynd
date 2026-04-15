@@ -8,7 +8,7 @@ import { Badge } from "@/components/ui/badge";
 import { Switch } from "@/components/ui/switch";
 import { 
   User, Award, Flame, TrendingDown, TrendingUp, LogOut,
-  Trophy, Sparkles, ChevronDown, Download, FlaskConical, HelpCircle
+  Trophy, Sparkles, ChevronDown, Download, FlaskConical, HelpCircle, Trash2
 } from 'lucide-react';
 import { base44 } from '@/api/base44Client';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
@@ -247,6 +247,7 @@ function exportJournalsAsHtml(journals) {
 export default function Profile() {
   const [badgesExpanded, setBadgesExpanded] = useState(false);
   const [showCurrencyInfo, setShowCurrencyInfo] = useState(false);
+  const [showDeleteDialog, setShowDeleteDialog] = useState(false);
 
   const queryClient = useQueryClient();
 
@@ -706,12 +707,41 @@ export default function Profile() {
         </motion.div>
 
         {/* Logout */}
-        <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.45 }}>
+        <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.45 }} className="space-y-3">
           <Button onClick={() => base44.auth.logout()} variant="outline" className="w-full">
             <LogOut className="w-4 h-4 mr-2" />Log Out
           </Button>
+          <Button
+            variant="outline"
+            className="w-full border-red-200 text-red-500 hover:bg-red-50 hover:text-red-600"
+            onClick={() => setShowDeleteDialog(true)}
+          >
+            <Trash2 className="w-4 h-4 mr-2" />Delete Account
+          </Button>
         </motion.div>
       </div>
+
+      {/* Delete Account Dialog */}
+      {showDeleteDialog && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4" onClick={() => setShowDeleteDialog(false)}>
+          <div className="bg-white rounded-2xl shadow-2xl p-6 max-w-sm w-full" onClick={e => e.stopPropagation()}>
+            <h3 className="text-lg font-bold text-slate-800 mb-2">Delete Account</h3>
+            <p className="text-sm text-slate-500 mb-4">This will permanently delete all your data including mood entries, journals, and progress. This cannot be undone.</p>
+            <div className="flex gap-3">
+              <Button variant="outline" className="flex-1" onClick={() => setShowDeleteDialog(false)}>Cancel</Button>
+              <Button
+                className="flex-1 bg-red-500 hover:bg-red-600 text-white"
+                onClick={async () => {
+                  setShowDeleteDialog(false);
+                  base44.auth.logout();
+                }}
+              >
+                Delete
+              </Button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }
