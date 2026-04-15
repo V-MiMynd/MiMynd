@@ -59,7 +59,6 @@ const THEME_COLORS = [
   { bg: 'bg-primary', text: 'text-primary-foreground' },
   { bg: 'bg-secondary', text: 'text-secondary-foreground' },
   { bg: 'bg-accent', text: 'text-accent-foreground' },
-  { bg: 'bg-muted', text: 'text-muted-foreground' },
 ];
 
 const categories = ["All", "Quick Relief", "Physical", "Mindset", "Daily Habits", "Social"];

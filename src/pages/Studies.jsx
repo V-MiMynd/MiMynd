@@ -508,7 +508,6 @@ const THEME_COLORS = [
   { bg: 'bg-primary', text: 'text-primary-foreground', border: 'border-primary/30' },
   { bg: 'bg-secondary', text: 'text-secondary-foreground', border: 'border-secondary/30' },
   { bg: 'bg-accent', text: 'text-accent-foreground', border: 'border-accent/30' },
-  { bg: 'bg-muted', text: 'text-muted-foreground', border: 'border-muted/30' },
 ];
 
 function StudyCard({ study, index, onRead }) {

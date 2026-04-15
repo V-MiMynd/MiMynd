@@ -220,9 +220,9 @@ export default function Home() {
     { label: 'Daily Tracker', icon: Edit3, page: 'Feelings', colorClass: 'bg-primary text-primary-foreground' },
     { label: 'Journal', icon: BookOpen, page: 'Feelings', colorClass: 'bg-secondary text-secondary-foreground' },
     { label: 'Coping Tools', icon: Brain, page: 'CopingMechanisms', colorClass: 'bg-accent text-accent-foreground' },
-    { label: 'Sleep', icon: Moon, page: 'SleepTracker', colorClass: 'bg-muted text-muted-foreground' },
-    { label: 'Support', icon: MessageSquare, page: 'TextTherapist', colorClass: 'bg-primary text-primary-foreground' },
-    { label: 'Leaf Shop', icon: ShoppingBag, page: 'LeafShop', colorClass: 'bg-secondary text-secondary-foreground' }
+    { label: 'Sleep', icon: Moon, page: 'SleepTracker', colorClass: 'bg-primary text-primary-foreground' },
+    { label: 'Support', icon: MessageSquare, page: 'TextTherapist', colorClass: 'bg-secondary text-secondary-foreground' },
+    { label: 'Leaf Shop', icon: ShoppingBag, page: 'LeafShop', colorClass: 'bg-accent text-accent-foreground' }
   ];
 
   // Reminder email
