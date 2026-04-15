@@ -540,12 +540,7 @@ export default function Home() {
                   "{todayQuote}"
                 </motion.p>
               </AnimatePresence>
-              <div className="flex justify-center gap-1 mt-3">
-                {[...Array(Math.min(5, quotes.length))].map((_, i) => (
-                  <div key={i} className="w-1.5 h-1.5 rounded-full transition-all"
-                    style={{ background: i === quoteIdx % 5 ? '#a78bfa' : '#e2e8f0' }} />
-                ))}
-              </div>
+
             </CardContent>
           </Card>
         </motion.div>
