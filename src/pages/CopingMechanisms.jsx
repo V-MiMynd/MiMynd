@@ -55,6 +55,13 @@ const copingTools = [
 ];
 
 
+const THEME_COLORS = [
+  { bg: 'bg-primary', text: 'text-primary-foreground' },
+  { bg: 'bg-secondary', text: 'text-secondary-foreground' },
+  { bg: 'bg-accent', text: 'text-accent-foreground' },
+  { bg: 'bg-muted', text: 'text-muted-foreground' },
+];
+
 const categories = ["All", "Quick Relief", "Physical", "Mindset", "Daily Habits", "Social"];
 
 function StarRating({ value, onChange, size = 7, readonly = false }) {
@@ -330,20 +337,23 @@ export default function CopingMechanisms() {
         <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.15 }} className="mb-6">
             <h2 className="text-sm font-semibold text-slate-700 mb-3">💡 Suggested For You</h2>
             <div className="space-y-3">
-              {suggestedTools.map((tool) =>
-            <Card key={tool.id} className={`border-0 shadow-md bg-gradient-to-br ${tool.color}`}>
-                  <CardContent className="p-4">
-                    <div className="flex items-center justify-between mb-2">
-                      <h3 className="font-bold text-white">{tool.title}</h3>
-                      <Badge className="bg-white/30 text-white text-xs backdrop-blur">Recommended</Badge>
-                    </div>
-                    <p className="text-sm text-white/90 mb-2">{tool.description}</p>
-                    <Button size="sm" onClick={() => handleTryIt(tool)} className="w-full bg-white/20 hover:bg-white/30 text-white backdrop-blur">
-                      Try This Now
-                    </Button>
-                  </CardContent>
-                </Card>
-            )}
+              {suggestedTools.map((tool, i) => {
+                const tc = THEME_COLORS[i % THEME_COLORS.length];
+                return (
+                  <Card key={tool.id} className={`border-0 shadow-md ${tc.bg}`}>
+                    <CardContent className="p-4">
+                      <div className="flex items-center justify-between mb-2">
+                        <h3 className={`font-bold ${tc.text}`}>{tool.title}</h3>
+                        <Badge className={`${tc.text} bg-white/20 text-xs backdrop-blur border-0`}>Recommended</Badge>
+                      </div>
+                      <p className={`text-sm ${tc.text} opacity-80 mb-2`}>{tool.description}</p>
+                      <Button size="sm" onClick={() => handleTryIt(tool)} className={`w-full bg-white/20 hover:bg-white/30 ${tc.text} backdrop-blur border-0`}>
+                        Try This Now
+                      </Button>
+                    </CardContent>
+                  </Card>
+                );
+              })}
             </div>
           </motion.div>
         }
@@ -355,20 +365,23 @@ export default function CopingMechanisms() {
               ⭐ Your Go-To Tools
             </h2>
             <div className="space-y-3">
-              {goToTools.map((tool) => (
-                <Card key={tool.id} className={`border-0 shadow-md bg-gradient-to-br ${tool.color}`}>
-                  <CardContent className="p-4">
-                    <div className="flex items-center justify-between mb-1">
-                      <h3 className="font-bold text-white">{tool.title}</h3>
-                      <Badge className="bg-white/30 text-white text-xs backdrop-blur">Go-To ⭐</Badge>
-                    </div>
-                    <p className="text-sm text-white/90 mb-2">{tool.description}</p>
-                    <Button size="sm" onClick={() => handleTryIt(tool)} className="w-full bg-white/20 hover:bg-white/30 text-white backdrop-blur">
-                      Try It Again
-                    </Button>
-                  </CardContent>
-                </Card>
-              ))}
+              {goToTools.map((tool, i) => {
+                const tc = THEME_COLORS[(i + 2) % THEME_COLORS.length];
+                return (
+                  <Card key={tool.id} className={`border-0 shadow-md ${tc.bg}`}>
+                    <CardContent className="p-4">
+                      <div className="flex items-center justify-between mb-1">
+                        <h3 className={`font-bold ${tc.text}`}>{tool.title}</h3>
+                        <Badge className={`${tc.text} bg-white/20 text-xs backdrop-blur border-0`}>Go-To ⭐</Badge>
+                      </div>
+                      <p className={`text-sm ${tc.text} opacity-80 mb-2`}>{tool.description}</p>
+                      <Button size="sm" onClick={() => handleTryIt(tool)} className={`w-full bg-white/20 hover:bg-white/30 ${tc.text} backdrop-blur border-0`}>
+                        Try It Again
+                      </Button>
+                    </CardContent>
+                  </Card>
+                );
+              })}
             </div>
           </motion.div>
         }
