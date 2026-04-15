@@ -16,6 +16,7 @@ import { createPageUrl } from '@/utils';
 import { Link } from 'react-router-dom';
 import { triggerBadge } from '@/components/BadgeUnlockToast';
 import XPPopup from '@/components/XPPopup';
+import UsernameEditor from '@/components/UsernameEditor';
 import ProgressOverTime from '@/components/ProgressOverTime';
 
 const BADGES = {
@@ -412,8 +413,11 @@ export default function Profile() {
                   </div>
                 </div>
                 <div className="flex-1">
-                  <div className="flex items-center gap-2">
-                    <h2 className="text-2xl font-bold text-primary-foreground">{userProfile.username}</h2>
+                  <div className="flex items-center gap-2 flex-wrap">
+                    <UsernameEditor
+                      username={userProfile.username}
+                      onSave={(newName) => updateProfile.mutate({ username: newName })}
+                    />
                     {userProfile.research_mode && (
                       <span className="text-xs bg-white/20 text-white px-2 py-0.5 rounded-full flex items-center gap-1">
                         <FlaskConical className="w-3 h-3" />Research
