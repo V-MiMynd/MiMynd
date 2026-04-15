@@ -8,18 +8,13 @@ import {
 } from 'recharts';
 import { format, subDays } from 'date-fns';
 
-// Linear regression: adds a `${key}_trend` field to each data point
-function addTrendLine(data, key) {
-  const valid = data.map((d, i) => ({ i, v: d[key] })).filter(d => d.v !== null);
-  if (valid.length < 2) return data;
-  const n = valid.length;
-  const sumX = valid.reduce((s, d) => s + d.i, 0);
-  const sumY = valid.reduce((s, d) => s + d.v, 0);
-  const sumXY = valid.reduce((s, d) => s + d.i * d.v, 0);
-  const sumX2 = valid.reduce((s, d) => s + d.i * d.i, 0);
-  const slope = (n * sumXY - sumX * sumY) / (n * sumX2 - sumX * sumX);
-  const intercept = (sumY - slope * sumX) / n;
-  return data.map((d, i) => ({ ...d, [`${key}_trend`]: parseFloat((slope * i + intercept).toFixed(2)) }));
+// Rolling average: smooths data while following the actual curve
+function addTrendLine(data, key, window = 3) {
+  return data.map((d, i) => {
+    const slice = data.slice(Math.max(0, i - window + 1), i + 1).map(x => x[key]).filter(v => v !== null);
+    const avg = slice.length ? slice.reduce((a, b) => a + b, 0) / slice.length : null;
+    return { ...d, [`${key}_trend`]: avg !== null ? parseFloat(avg.toFixed(2)) : null };
+  });
 }
 
 function buildChartData(trackers, days) {
