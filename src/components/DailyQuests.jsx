@@ -24,7 +24,11 @@ export default function DailyQuests({ activityLogs = [] }) {
     queryFn: () => base44.auth.me(),
     retry: false
   });
-  const todayLogs = activityLogs.filter(l => l.activity_date?.startsWith(todayStr) || l.created_date?.startsWith(todayStr));
+  // Use both activity_date and created_date to find today's logs (some entries only have created_date)
+  const todayLogs = activityLogs.filter(l => {
+    const d = (l.activity_date || l.created_date || '').substring(0, 10);
+    return d === todayStr;
+  });
 
   const completed = QUESTS.filter(q =>
     todayLogs.some(l => l.activity_type === q.activity)

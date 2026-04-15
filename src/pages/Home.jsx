@@ -21,6 +21,7 @@ import {
 import { base44 } from '@/api/base44Client';
 import { useQuery } from '@tanstack/react-query';
 import DailyQuests from '@/components/DailyQuests';
+import WeeklyChallenges from '@/components/WeeklyChallenges';
 import BurnoutWarningCard from '@/components/BurnoutWarningCard';
 import XPPopup from '@/components/XPPopup';
 
@@ -183,6 +184,12 @@ export default function Home() {
   const { data: dailyTrackers = [] } = useQuery({
     queryKey: ['dailyTrackers'],
     queryFn: () => base44.entities.DailyTracker.list('-date', 30),
+    enabled: !!user
+  });
+
+  const { data: toolRatings = [] } = useQuery({
+    queryKey: ['copingToolRatings'],
+    queryFn: () => base44.entities.CopingToolRating.filter({ created_by: user.email }),
     enabled: !!user
   });
 
@@ -432,6 +439,18 @@ export default function Home() {
             className="mb-6"
           >
             <DailyQuests activityLogs={activityLogs} />
+          </motion.div>
+        )}
+
+        {/* Weekly Challenges */}
+        {user && (
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ delay: 0.65 }}
+            className="mb-6"
+          >
+            <WeeklyChallenges activityLogs={activityLogs} toolRatings={toolRatings} />
           </motion.div>
         )}
 

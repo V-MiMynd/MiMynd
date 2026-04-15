@@ -108,6 +108,7 @@ export default function DailyTrackerForm({ onClose, existingEntry, todayCount = 
       queryClient.invalidateQueries({ queryKey: ['dailyTrackers'] });
       queryClient.invalidateQueries({ queryKey: ['userProfile'] });
       queryClient.invalidateQueries({ queryKey: ['todoItems'] });
+      queryClient.invalidateQueries({ queryKey: ['activityLogs'] });
       onClose();
     },
   });

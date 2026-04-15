@@ -1,0 +1,53 @@
+{
+  "name": "WeeklyChallenge",
+  "type": "object",
+  "properties": {
+    "challenge_id": {
+      "type": "string",
+      "description": "The ID of the challenge template"
+    },
+    "week_start": {
+      "type": "string",
+      "format": "date",
+      "description": "Monday of the challenge week"
+    },
+    "progress": {
+      "type": "number",
+      "default": 0,
+      "description": "Current number of completions"
+    },
+    "completed": {
+      "type": "boolean",
+      "default": false,
+      "description": "Whether the challenge was fully completed"
+    },
+    "reward_claimed": {
+      "type": "boolean",
+      "default": false,
+      "description": "Whether the reward has been claimed"
+    },
+    "last_logged_date": {
+      "type": "string",
+      "format": "date",
+      "description": "Last date progress was recorded (prevents double-counting)"
+    }
+  },
+  "required": [
+    "challenge_id",
+    "week_start"
+  ],
+  "rls": {
+    "create": {
+      "created_by": "{{user.email}}"
+    },
+    "read": {
+      "created_by": "{{user.email}}"
+    },
+    "update": {
+      "created_by": "{{user.email}}"
+    },
+    "delete": {
+      "created_by": "{{user.email}}"
+    }
+  }
+}
