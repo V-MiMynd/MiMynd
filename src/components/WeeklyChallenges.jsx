@@ -24,15 +24,15 @@ export const CHALLENGES = [
     xp_reward: 100,
   },
   {
-    id: 'mindful_checkin_5',
-    title: '5-Day Mindful Check-in',
-    description: 'Log your mood & energy 5 times this week',
-    emoji: '🧘',
+    id: 'sleep_tracker_5',
+    title: '5 Nights of Sleep Tracking',
+    description: 'Log your sleep 5 times this week',
+    emoji: '🌙',
     target: 5,
-    activity_type: 'daily_tracker',
+    activity_type: 'sleep_log',
     tool_id: null,
-    badge_id: 'mindful_checkin_champion',
-    badge: { name: 'Mindful Mapper', icon: '🧘', description: 'Completed the 5-day mindful check-in challenge' },
+    badge_id: 'sleep_tracker_champion',
+    badge: { name: 'Sleep Champion', icon: '🌙', description: 'Completed the 5-night sleep tracking challenge' },
     leaves_reward: 75,
     xp_reward: 150,
   },
@@ -89,7 +89,7 @@ function getChallengesForWeek(weekStart) {
   return [...new Set(indices)].slice(0, 3).map(idx => CHALLENGES[idx]);
 }
 
-export default function WeeklyChallenges({ activityLogs = [], toolRatings = [] }) {
+export default function WeeklyChallenges({ activityLogs = [], toolRatings = [], sleepLogs = [] }) {
   const queryClient = useQueryClient();
   const weekStart = format(startOfWeek(new Date(), { weekStartsOn: 1 }), 'yyyy-MM-dd');
   const weekEnd = format(addDays(new Date(weekStart), 6), 'yyyy-MM-dd');
@@ -154,6 +154,14 @@ export default function WeeklyChallenges({ activityLogs = [], toolRatings = [] }
       const d = (l.activity_date || l.created_date || '').substring(0, 10);
       return d >= weekStart && d <= weekEnd;
     });
+
+    if (challenge.activity_type === 'sleep_log') {
+      const weekSleepLogs = sleepLogs.filter(l => {
+        const d = (l.date || '').substring(0, 10);
+        return d >= weekStart && d <= weekEnd;
+      });
+      return Math.min(weekSleepLogs.length, challenge.target);
+    }
 
     if (challenge.activity_type === 'coping_tool' && challenge.tool_id) {
       // Count tool ratings created this week for specific tool

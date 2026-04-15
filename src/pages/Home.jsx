@@ -202,6 +202,12 @@ export default function Home() {
     enabled: !!user
   });
 
+  const { data: sleepLogs = [] } = useQuery({
+    queryKey: ['sleepLogs'],
+    queryFn: () => base44.entities.SleepLog.list('-date', 30),
+    enabled: !!user
+  });
+
   const { data: todayTracker } = useQuery({
     queryKey: ['todayTracker'],
     queryFn: async () => {
@@ -450,7 +456,7 @@ export default function Home() {
             transition={{ delay: 0.65 }}
             className="mb-6"
           >
-            <WeeklyChallenges activityLogs={activityLogs} toolRatings={toolRatings} />
+            <WeeklyChallenges activityLogs={activityLogs} toolRatings={toolRatings} sleepLogs={sleepLogs} />
           </motion.div>
         )}
 
