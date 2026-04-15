@@ -234,7 +234,7 @@ export default function Home() {
 
   // Reminder email
   useEffect(() => {
-    if (!user || todayTracker || !userProfile?.notification_consent) return;
+    if (!user || todayTracker || (userProfile?.notification_consent === false)) return;
     const now = new Date();
     const hours = now.getHours();
     const minutes = now.getMinutes();

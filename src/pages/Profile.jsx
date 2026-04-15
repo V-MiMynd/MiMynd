@@ -267,7 +267,8 @@ export default function Profile() {
         longest_streak: 0,
         badges: ['first_flight'],
         profile_pic_level: 1,
-        research_mode: false
+        research_mode: false,
+        notification_consent: true
       });
       return newProfile;
     },
@@ -617,24 +618,25 @@ export default function Profile() {
                     <p className="text-xs text-slate-500 mt-0.5">Get an email reminder if you haven't checked in</p>
                   </div>
                 </div>
-                <Switch checked={userProfile.notification_consent || false}
+                <Switch checked={userProfile.notification_consent ?? true}
                   onCheckedChange={(checked) => updateProfile.mutate({ notification_consent: checked })} />
               </div>
-              {userProfile.notification_consent && (
-                <div className="mt-3 space-y-2">
-                  <Label className="text-xs text-slate-600">Reminder time</Label>
-                  <select
-                    value={userProfile.notification_hour ?? 20}
-                    onChange={e => updateProfile.mutate({ notification_hour: Number(e.target.value) })}
-                    className="w-full border border-slate-200 rounded-lg px-3 py-2 text-sm text-slate-700 focus:outline-none focus:border-blue-400"
-                  >
-                    {[14,15,16,17,18,19,20,21,22].map(h => (
-                      <option key={h} value={h}>{h <= 12 ? h : h-12}:00 {h < 12 ? 'AM' : 'PM'}</option>
-                    ))}
-                  </select>
-                  <p className="text-xs text-blue-700">✅ You'll get an email if you haven't tracked by your chosen time. You can change or disable this anytime.</p>
-                </div>
-              )}
+              <div className="mt-3 space-y-2">
+                <Label className="text-xs text-slate-600">Reminder time</Label>
+                <select
+                  value={userProfile.notification_hour ?? 20}
+                  onChange={e => updateProfile.mutate({ notification_hour: Number(e.target.value) })}
+                  className="w-full border border-slate-200 rounded-lg px-3 py-2 text-sm text-slate-700 focus:outline-none focus:border-blue-400"
+                >
+                  {[14,15,16,17,18,19,20,21,22].map(h => (
+                    <option key={h} value={h}>{h <= 12 ? h : h-12}:00 {h < 12 ? 'AM' : 'PM'}</option>
+                  ))}
+                </select>
+                {(userProfile.notification_consent ?? true)
+                  ? <p className="text-xs text-blue-700">✅ You'll get an email if you haven't tracked by your chosen time.</p>
+                  : <p className="text-xs text-slate-400">Reminders are off — toggle on to receive check-in emails.</p>
+                }
+              </div>
             </CardContent>
           </Card>
         </motion.div>
