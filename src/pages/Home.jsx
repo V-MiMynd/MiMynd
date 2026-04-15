@@ -506,7 +506,7 @@ export default function Home() {
           >
             <Card className="border-0 shadow-xl bg-primary overflow-hidden relative">
               <div className="absolute inset-0 opacity-10">
-                {[...Array(6)].map((_, i) => (
+                {Array.from({ length: 6 }, (_, i) => (
                   <div key={i} className="absolute rounded-full bg-white"
                     style={{ width: 40+i*20, height: 40+i*20, top: `${i*12}%`, right: `${i*8-5}%`, opacity: 0.3 }} />
                 ))}
