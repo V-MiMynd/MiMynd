@@ -41,8 +41,8 @@ export default function MonthlyMoodCalendar({ trackers = [] }) {
       </CardHeader>
       <CardContent>
         <div className="grid grid-cols-7 mb-1">
-          {['S','M','T','W','T','F','S'].map((d, i) => (
-            <div key={i} className="text-center text-xs text-slate-400 py-1 font-medium">{d}</div>
+          {['Sun','Mon','Tue','Wed','Thu','Fri','Sat'].map((d, i) => (
+            <div key={`day-${i}`} className="text-center text-xs text-slate-400 py-1 font-medium">{d}</div>
           ))}
         </div>
 
