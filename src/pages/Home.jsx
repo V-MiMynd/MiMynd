@@ -252,6 +252,20 @@ export default function Home() {
     if (lastNotified === today) return;
     localStorage.setItem('lastTrackerReminder', today);
     const name = userProfile?.username || user.full_name || 'there';
+
+    // Browser push notification
+    if ('Notification' in window) {
+      const doNotify = () => new Notification("Don't lose your streak! 🐦 FlockMind", {
+        body: `Hey ${name}! Quick 30-second check-in — how are you feeling today?`,
+        icon: '/favicon.ico',
+      });
+      if (Notification.permission === 'granted') {
+        doNotify();
+      } else if (Notification.permission !== 'denied') {
+        Notification.requestPermission().then(p => { if (p === 'granted') doNotify(); });
+      }
+    }
+
     const emailHtml = `<!DOCTYPE html>
 <html><head><meta charset="UTF-8"></head>
 <body style="background:#ffffff;margin:0;padding:48px 40px;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;max-width:600px;">
