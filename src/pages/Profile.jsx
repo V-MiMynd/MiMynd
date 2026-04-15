@@ -443,22 +443,22 @@ export default function Profile() {
         {/* Stats */}
         <div className="grid grid-cols-2 gap-4 mb-4">
           <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.2 }}>
-            <Card className="border-0 shadow-md bg-primary">
+            <Card className="border-0 shadow-md bg-secondary">
               <CardContent className="p-4 text-center">
-                <Flame className="w-8 h-8 text-primary-foreground mx-auto mb-2" />
-                <p className="text-3xl font-bold text-primary-foreground">{userProfile.current_streak}</p>
-                <p className="text-xs text-primary-foreground/80">Day Streak</p>
-                <p className="text-xs text-primary-foreground/60 mt-1">Best: {userProfile.longest_streak}</p>
+                <Flame className="w-8 h-8 text-secondary-foreground mx-auto mb-2" />
+                <p className="text-3xl font-bold text-secondary-foreground">{userProfile.current_streak}</p>
+                <p className="text-xs text-secondary-foreground/80">Day Streak</p>
+                <p className="text-xs text-secondary-foreground/60 mt-1">Best: {userProfile.longest_streak}</p>
               </CardContent>
             </Card>
           </motion.div>
           <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.25 }}>
-            <Card className="border-0 shadow-md bg-primary">
+            <Card className="border-0 shadow-md bg-accent">
               <CardContent className="p-4 text-center">
-                <Sparkles className="w-8 h-8 text-primary-foreground mx-auto mb-2" />
-                <p className="text-3xl font-bold text-primary-foreground">{userProfile.points}</p>
-                <p className="text-xs text-primary-foreground/80">XP Points</p>
-                <p className="text-xs text-primary-foreground/60 mt-1">{levelInfo?.name}</p>
+                <Sparkles className="w-8 h-8 text-accent-foreground mx-auto mb-2" />
+                <p className="text-3xl font-bold text-accent-foreground">{userProfile.points}</p>
+                <p className="text-xs text-accent-foreground/80">XP Points</p>
+                <p className="text-xs text-accent-foreground/60 mt-1">{levelInfo?.name}</p>
               </CardContent>
             </Card>
           </motion.div>
@@ -467,13 +467,13 @@ export default function Profile() {
         {/* Leaves balance + LeafShop link */}
         <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.27 }} className="mb-4">
           <Link to="/LeafShop">
-            <Card className="border-0 shadow-md bg-primary cursor-pointer hover:shadow-lg transition-all">
+            <Card className="border-0 shadow-md bg-secondary cursor-pointer hover:shadow-lg transition-all">
               <CardContent className="p-4 flex items-center justify-between">
-                <div className="text-primary-foreground">
+                <div className="text-secondary-foreground">
                   <p className="text-xs font-medium opacity-90">Leaf Balance · Tap to Shop</p>
                   <p className="text-3xl font-bold">🍃 {userProfile.leaves || 0}</p>
                 </div>
-                <div className="text-right text-primary-foreground/80 text-sm">
+                <div className="text-right text-secondary-foreground/80 text-sm">
                   <p className="font-semibold">Change avatar</p>
                   <p>Buy themes & badges</p>
                 </div>

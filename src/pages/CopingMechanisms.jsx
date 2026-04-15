@@ -241,9 +241,10 @@ export default function CopingMechanisms() {
     setShowRatingModal(true);
   };
 
-  const ToolCard = ({ tool, compact = false }) => {
+  const ToolCard = ({ tool, compact = false, colorIndex = 0 }) => {
     const userRating = getUserRating(tool.id);
     const saved = isSaved(tool.id);
+    const tc = THEME_COLORS[colorIndex % THEME_COLORS.length];
     return (
       <Card className="border-0 shadow-md hover:shadow-lg transition-all bg-white/80 backdrop-blur">
         <CardContent className={compact ? "p-4" : "p-5"}>
@@ -251,7 +252,7 @@ export default function CopingMechanisms() {
             <div className="flex-1 pr-2">
               <h3 className="font-bold text-slate-800">{tool.title}</h3>
               <div className="flex gap-1 flex-wrap mt-1">
-                <Badge variant="secondary" className="text-xs bg-indigo-50 text-indigo-700">{tool.category}</Badge>
+                <Badge variant="secondary" className={`text-xs ${tc.bg} ${tc.text} border-0`}>{tool.category}</Badge>
                 {isRatedAndTried(tool) && <Badge variant="secondary" className="text-xs bg-slate-100 text-slate-400">✓ Already tried</Badge>}
               </div>
             </div>
@@ -272,7 +273,7 @@ export default function CopingMechanisms() {
               <ol className="space-y-1">
                 {tool.instructions.map((instr, i) =>
               <li key={i} className="text-xs text-slate-600 flex gap-2">
-                    <span className="font-semibold text-indigo-400">{i + 1}.</span>
+                    <span className="font-semibold" style={{color: `hsl(var(--primary))`}}>{i + 1}.</span>
                     <span>{instr}</span>
                   </li>
               )}
@@ -280,8 +281,8 @@ export default function CopingMechanisms() {
             </div>
           }
 
-          <div className="bg-blue-50 rounded-lg p-2 mb-3">
-            <p className="text-xs text-blue-700">{tool.evidence}</p>
+          <div className={`${tc.bg} opacity-80 rounded-lg p-2 mb-3`}>
+            <p className={`text-xs ${tc.text}`}>{tool.evidence}</p>
           </div>
 
           <div className="flex items-center gap-2">
@@ -392,7 +393,7 @@ export default function CopingMechanisms() {
               <BookmarkCheck className="w-4 h-4 text-blue-500" /> Saved Mechanisms
             </h2>
             <div className="space-y-3">
-              {savedTools.map((tool) => <ToolCard key={tool.id} tool={tool} compact />)}
+              {savedTools.map((tool, i) => <ToolCard key={tool.id} tool={tool} compact colorIndex={i} />)}
             </div>
           </motion.div>
         }
@@ -414,7 +415,7 @@ export default function CopingMechanisms() {
         <div className="space-y-4">
           {filteredTools.map((tool, index) =>
           <motion.div key={tool.id} initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.2 + index * 0.03 }}>
-              <ToolCard tool={tool} />
+              <ToolCard tool={tool} colorIndex={index} />
             </motion.div>
           )}
         </div>
