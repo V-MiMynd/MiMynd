@@ -467,15 +467,15 @@ export default function Profile() {
         {/* Leaves balance + LeafShop link */}
         <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.27 }} className="mb-4">
           <Link to="/LeafShop">
-            <Card className="border-0 shadow-md bg-secondary cursor-pointer hover:shadow-lg transition-all">
+            <Card className="border-0 shadow-md bg-primary cursor-pointer hover:shadow-lg transition-all">
               <CardContent className="p-4 flex items-center justify-between">
-                <div className="text-secondary-foreground">
+                <div className="text-primary-foreground">
                   <p className="text-xs font-medium opacity-90">Leaf Balance · Tap to Shop</p>
                   <p className="text-3xl font-bold">🍃 {userProfile.leaves || 0}</p>
                 </div>
-                <div className="text-right text-secondary-foreground/80 text-sm">
-                  <p className="font-semibold">Change avatar</p>
-                  <p>Buy themes & badges</p>
+                <div className="text-right text-primary-foreground/80 text-sm">
+                  <p className="font-semibold text-primary-foreground">Change avatar</p>
+                  <p className="text-primary-foreground/80">Buy themes & badges</p>
                 </div>
               </CardContent>
             </Card>
