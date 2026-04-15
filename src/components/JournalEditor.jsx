@@ -72,22 +72,13 @@ export default function JournalEditor({ journal, onClose }) {
   });
 
   useEffect(() => {
-    if (autoSaveTimeout.current) {
-      clearTimeout(autoSaveTimeout.current);
-    }
-
-    if (formData.content.trim().length > 0) {
-      autoSaveTimeout.current = setTimeout(() => {
-        saveMutation.mutate(formData);
-      }, 2000);
-    }
-
-    return () => {
-      if (autoSaveTimeout.current) {
-        clearTimeout(autoSaveTimeout.current);
-      }
-    };
-  }, [formData.content, formData.title]);
+    if (!formData.content.trim()) return;
+    if (autoSaveTimeout.current) clearTimeout(autoSaveTimeout.current);
+    autoSaveTimeout.current = setTimeout(() => {
+      saveMutation.mutate(formData);
+    }, 1000);
+    return () => clearTimeout(autoSaveTimeout.current);
+  }, [formData.content, formData.title, formData.tags]);
 
   const handlePolish = async () => {
     if (!talkText.trim()) return;
