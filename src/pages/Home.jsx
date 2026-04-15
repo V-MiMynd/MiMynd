@@ -24,6 +24,7 @@ import DailyQuests from '@/components/DailyQuests';
 import WeeklyChallenges from '@/components/WeeklyChallenges';
 import BurnoutWarningCard from '@/components/BurnoutWarningCard';
 import XPPopup from '@/components/XPPopup';
+import StreakBgDecorator from '@/components/StreakBgDecorator';
 
 
 const quotes = [
@@ -505,12 +506,7 @@ export default function Home() {
             className="mb-6"
           >
             <Card className="border-0 shadow-xl bg-primary overflow-hidden relative">
-              <div className="absolute inset-0 opacity-10">
-                {Array.from({ length: 6 }, (_, i) => (
-                  <div key={i} className="absolute rounded-full bg-white"
-                    style={{ width: 40+i*20, height: 40+i*20, top: `${i*12}%`, right: `${i*8-5}%`, opacity: 0.3 }} />
-                ))}
-              </div>
+              <StreakBgDecorator />
               <CardContent className="p-4 relative">
                 <div className="flex items-center justify-between text-white">
                   <div className="flex items-center gap-3">
