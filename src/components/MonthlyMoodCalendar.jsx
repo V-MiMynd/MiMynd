@@ -1,5 +1,4 @@
 import React, { useState } from 'react';
-import { AnimatePresence, motion } from 'framer-motion';
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { ChevronLeft, ChevronRight, X } from 'lucide-react';
@@ -23,6 +22,7 @@ export default function MonthlyMoodCalendar({ trackers = [] }) {
 
   return (
     <Card className="border-0 shadow-md bg-white/80 backdrop-blur">
+      <style>{`@keyframes fadeIn { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: translateY(0); } }`}</style>
       <CardHeader className="pb-2">
         <div className="flex items-center justify-between">
           <CardTitle className="text-sm font-medium text-slate-600">📅 Monthly Mood Map</CardTitle>
@@ -91,14 +91,11 @@ export default function MonthlyMoodCalendar({ trackers = [] }) {
         </div>
 
         {/* Selected day detail */}
-        <AnimatePresence>
-          {selectedDay && selectedData && (
-            <motion.div
-              initial={{ opacity: 0, height: 0 }}
-              animate={{ opacity: 1, height: 'auto' }}
-              exit={{ opacity: 0, height: 0 }}
-              className="mt-4 border-t border-slate-100 pt-4"
-            >
+        {selectedDay && selectedData && (
+          <div
+            className="mt-4 border-t border-slate-100 pt-4"
+            style={{ animation: 'fadeIn 0.2s ease' }}
+          >
               <div className="flex items-center justify-between mb-3">
                 <h3 className="text-sm font-semibold text-slate-700">
                   {format(selectedDay, 'EEEE, MMM d')}
@@ -148,9 +145,8 @@ export default function MonthlyMoodCalendar({ trackers = [] }) {
                   <p className="text-xs text-slate-600 whitespace-pre-line">{selectedData.notes}</p>
                 </div>
               )}
-            </motion.div>
-          )}
-        </AnimatePresence>
+          </div>
+        )}
       </CardContent>
     </Card>
   );
