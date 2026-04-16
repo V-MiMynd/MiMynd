@@ -28,6 +28,7 @@ import WellnessTrends from '@/components/WellnessTrends';
 import { averageTrackersByDate, getMoodEmoji } from '@/utils/trackerUtils';
 import EmotionDiscovery from './EmotionDiscovery';
 import HabitTree from '@/components/HabitTree';
+import AIJournalReports from '@/components/AIJournalReports';
 import usePullToRefresh from '@/hooks/usePullToRefresh';
 
 const moodEmojis = {
@@ -441,6 +442,7 @@ export default function Feelings() {
               streak={userProfileData?.current_streak || 0}
               copingCount={activityLogs.filter(l => l.activity_type === 'coping_tool').length}
             />
+            <AIJournalReports journals={journals} />
             <EmotionDiscovery />
           </TabsContent>
 
@@ -492,9 +494,6 @@ export default function Feelings() {
                   <JournalEditor
                     journal={selectedJournal}
                     onClose={() => { setShowJournalEditor(false); setSelectedJournal(null); }}
-                    moodEntries={moodEntries}
-                    trackers={rawTrackers}
-                    journals={journals}
                   />
                 </motion.div>
               </motion.div>

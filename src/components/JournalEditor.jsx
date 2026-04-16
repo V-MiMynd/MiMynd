@@ -11,7 +11,7 @@ import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { format } from 'date-fns';
 import AIJournalAssistant from './AIJournalAssistant';
 
-export default function JournalEditor({ journal, onClose, moodEntries = [], trackers = [], journals = [] }) {
+export default function JournalEditor({ journal, onClose }) {
   const queryClient = useQueryClient();
   const isEditing = !!journal;
   const autoSaveTimeout = useRef(null);
@@ -264,12 +264,7 @@ export default function JournalEditor({ journal, onClose, moodEntries = [], trac
           </p>
         </form>
 
-        <AIJournalAssistant
-          moodEntries={moodEntries}
-          trackers={trackers}
-          journals={journals}
-          currentContent={formData.content}
-        />
+        <AIJournalAssistant currentContent={formData.content} />
       </CardContent>
     </Card>
   );
