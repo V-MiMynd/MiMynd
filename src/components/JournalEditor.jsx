@@ -9,8 +9,9 @@ import { X, Save, Trash2, Plus, Download, Check, MessageCircle, PenLine, Loader2
 import { base44 } from '@/api/base44Client';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { format } from 'date-fns';
+import AIJournalAssistant from './AIJournalAssistant';
 
-export default function JournalEditor({ journal, onClose }) {
+export default function JournalEditor({ journal, onClose, moodEntries = [], trackers = [], journals = [] }) {
   const queryClient = useQueryClient();
   const isEditing = !!journal;
   const autoSaveTimeout = useRef(null);
@@ -262,6 +263,13 @@ export default function JournalEditor({ journal, onClose }) {
             ✨ Auto-saves as you type • 🔒 Encrypted & secure
           </p>
         </form>
+
+        <AIJournalAssistant
+          moodEntries={moodEntries}
+          trackers={trackers}
+          journals={journals}
+          currentContent={formData.content}
+        />
       </CardContent>
     </Card>
   );

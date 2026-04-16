@@ -489,7 +489,13 @@ export default function Feelings() {
                 onClick={() => setShowJournalEditor(false)}>
                 <motion.div initial={{ scale: 0.9 }} animate={{ scale: 1 }} exit={{ scale: 0.9 }}
                   onClick={e => e.stopPropagation()} className="w-full max-w-2xl">
-                  <JournalEditor journal={selectedJournal} onClose={() => { setShowJournalEditor(false); setSelectedJournal(null); }} />
+                  <JournalEditor
+                    journal={selectedJournal}
+                    onClose={() => { setShowJournalEditor(false); setSelectedJournal(null); }}
+                    moodEntries={moodEntries}
+                    trackers={rawTrackers}
+                    journals={journals}
+                  />
                 </motion.div>
               </motion.div>
             )}
