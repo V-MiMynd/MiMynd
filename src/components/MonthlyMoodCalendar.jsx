@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
+import { AnimatePresence, motion } from 'framer-motion';
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { ChevronLeft, ChevronRight, X } from 'lucide-react';
@@ -53,11 +53,14 @@ export default function MonthlyMoodCalendar({ trackers = [] }) {
             const isToday = isSameDay(day, new Date());
             const isSelected = selectedDay && isSameDay(day, selectedDay);
             return (
-              <motion.button
+              <button
                 key={day.toString()}
-                whileHover={data ? { scale: 1.15 } : {}}
-                whileTap={data ? { scale: 0.9 } : {}}
                 onClick={() => data && setSelectedDay(isSelected ? null : day)}
+                style={{ transition: 'transform 0.15s' }}
+                onMouseEnter={e => { if (data) e.currentTarget.style.transform = 'scale(1.15)'; }}
+                onMouseLeave={e => { e.currentTarget.style.transform = 'scale(1)'; }}
+                onMouseDown={e => { if (data) e.currentTarget.style.transform = 'scale(0.9)'; }}
+                onMouseUp={e => { if (data) e.currentTarget.style.transform = 'scale(1.15)'; }}
                 className={`
                   aspect-square rounded-lg flex items-center justify-center text-lg relative
                   ${isToday ? 'ring-2 ring-blue-400 ring-offset-1' : ''}
@@ -77,7 +80,7 @@ export default function MonthlyMoodCalendar({ trackers = [] }) {
                 ) : (
                   <span className="text-xs text-slate-300">{format(day, 'd')}</span>
                 )}
-              </motion.button>
+              </button>
             );
           })}
         </div>
