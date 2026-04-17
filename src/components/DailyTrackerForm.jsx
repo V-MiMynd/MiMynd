@@ -244,15 +244,6 @@ export default function DailyTrackerForm({ onClose, existingEntry, todayCount = 
               {formData.deadlines.map((deadline, index) => (
                 <div key={index} className="flex items-center justify-between bg-slate-50 rounded-lg p-2 gap-2">
                   <span className="text-sm flex-1">{deadline}</span>
-                  <label className="flex items-center gap-1 text-xs text-indigo-600 cursor-pointer whitespace-nowrap">
-                    <input
-                      type="checkbox"
-                      checked={deadlinesToAdd.has(deadline)}
-                      onChange={() => toggleDeadlineForTodo(deadline)}
-                      className="accent-indigo-500"
-                    />
-                    Add to To-Do
-                  </label>
                   <Button
                     type="button"
                     variant="ghost"
