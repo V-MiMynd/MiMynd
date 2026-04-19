@@ -97,14 +97,7 @@ export default function Layout({ children, currentPageName }) {
       {/* Top Bar */}
       {!isHome && (
         <div className="fixed top-0 left-0 right-0 z-50 bg-white/90 backdrop-blur-lg border-b border-slate-100 flex items-center px-4 h-12" style={{ paddingTop: 'env(safe-area-inset-top)', height: 'calc(48px + env(safe-area-inset-top))' }}>
-          <button
-            onClick={() => navigate(-1)}
-            className="flex items-center gap-1 text-sm text-slate-500 hover:text-slate-800 transition-colors mr-3"
-          >
-            <ChevronLeft className="w-5 h-5" />
-            <span>Back</span>
-          </button>
-          <span className="font-semibold text-slate-800 flex-1 text-center pr-12 text-sm">{title}</span>
+          <span className="font-semibold text-slate-800 flex-1 text-center text-sm">{title}</span>
         </div>
       )}
 
