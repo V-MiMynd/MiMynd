@@ -199,7 +199,7 @@ export default function WeeklyChallenges({ activityLogs = [], toolRatings = [], 
         }).then(() => queryClient.invalidateQueries({ queryKey: ['weeklyChallenges', weekStart] }));
       }
     });
-  }, [activityLogs, toolRatings, myChallenges.length]);
+  }, [JSON.stringify(activityLogs.map(l => l.id)), JSON.stringify(toolRatings.map(r => r.id)), myChallenges.length]);
 
   const getJoined = (challengeId) => myChallenges.find(c => c.challenge_id === challengeId);
 

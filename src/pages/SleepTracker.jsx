@@ -54,9 +54,14 @@ export default function SleepTracker() {
     queryFn: () => base44.entities.SleepLog.list('-date', 30)
   });
 
+  const twoWeeksAgo = format(subDays(new Date(), 14), 'yyyy-MM-dd');
+
   const { data: trackers = [] } = useQuery({
     queryKey: ['dailyTrackers'],
-    queryFn: () => base44.entities.DailyTracker.list('-date', 14)
+    queryFn: async () => {
+      const all = await base44.entities.DailyTracker.list('-date', 30);
+      return all.filter(t => t.date >= twoWeeksAgo);
+    }
   });
 
   const todayLog = sleepLogs.find(l => l.date === todayStr);
