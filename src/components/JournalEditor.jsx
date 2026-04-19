@@ -260,7 +260,7 @@ export default function JournalEditor({ journal, onClose }) {
             </Button>
           </div>
           <p className="text-xs text-slate-500 text-center mt-2">
-            ✨ Auto-saves as you type • 🔒 Encrypted & secure
+            ✨ Auto-saves as you type • 🔒 Private to you
           </p>
         </form>
 
