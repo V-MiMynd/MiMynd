@@ -9,13 +9,9 @@ import {
   MessageSquare, 
   Heart,
   Brain,
-  User,
   Edit3,
   AlertCircle,
   Phone,
-  Moon,
-  Sparkles,
-  Bell,
   ShoppingBag
 } from 'lucide-react';
 import { base44 } from '@/api/base44Client';
@@ -194,20 +190,7 @@ export default function Home() {
     enabled: !!user
   });
 
-  const { data: todaySleep } = useQuery({
-    queryKey: ['todaySleep'],
-    queryFn: async () => {
-      const logs = await base44.entities.SleepLog.filter({ date: new Date().toISOString().split('T')[0] });
-      return logs[0] || null;
-    },
-    enabled: !!user
-  });
-
-  const { data: sleepLogs = [] } = useQuery({
-    queryKey: ['sleepLogs'],
-    queryFn: () => base44.entities.SleepLog.list('-date', 30),
-    enabled: !!user
-  });
+  const sleepLogs = [];
 
   const { data: todayTracker } = useQuery({
     queryKey: ['todayTracker'],
@@ -234,7 +217,6 @@ export default function Home() {
     { label: 'Daily Tracker', icon: Edit3, page: 'Feelings', colorClass: 'bg-primary text-primary-foreground' },
     { label: 'Journal', icon: BookOpen, page: 'Feelings', colorClass: 'bg-secondary text-secondary-foreground' },
     { label: 'Coping Tools', icon: Brain, page: 'CopingMechanisms', colorClass: 'bg-accent text-accent-foreground' },
-    { label: 'Sleep', icon: Moon, page: 'SleepTracker', colorClass: 'bg-primary text-primary-foreground' },
     { label: 'Support', icon: MessageSquare, page: 'TextTherapist', colorClass: 'bg-secondary text-secondary-foreground' },
     { label: 'Leaf Shop', icon: ShoppingBag, page: 'LeafShop', colorClass: 'bg-accent text-accent-foreground' }
   ];
@@ -335,38 +317,6 @@ export default function Home() {
                     </p>
                   </div>
                   <Heart className={`w-8 h-8 ${todayTracker ? 'text-emerald-600' : 'text-white'}`} />
-                </div>
-              </CardContent>
-            </Card>
-          </Link>
-        </motion.div>
-
-        {/* Sleep Quick Card */}
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.25 }}
-          className="mb-6"
-        >
-          <Link to={createPageUrl('SleepTracker')}>
-            <Card className={`border-0 shadow-md cursor-pointer transition-all ${
-              todaySleep
-                ? 'bg-gradient-to-r from-indigo-50 to-purple-50 hover:shadow-lg'
-                : 'bg-primary hover:shadow-xl'
-                }`}>
-              <CardContent className="p-4">
-                <div className="flex items-center justify-between">
-                  <div className={todaySleep ? 'text-indigo-900' : 'text-white'}>
-                    <h3 className="font-bold text-base mb-0.5">
-                      {todaySleep ? '🌙 Sleep Logged' : '🌙 Log Last Night\'s Sleep'}
-                    </h3>
-                    <p className="text-xs opacity-80">
-                      {todaySleep
-                        ? `${todaySleep.sleep_hours}h · ${['','Very Poor','Poor','Fair','Good','Excellent'][todaySleep.sleep_quality]}`
-                        : 'Track your sleep quality & get tips'}
-                    </p>
-                  </div>
-                  <Moon className={`w-7 h-7 ${todaySleep ? 'text-indigo-400' : 'text-white'}`} />
                 </div>
               </CardContent>
             </Card>
