@@ -12,7 +12,6 @@ const QUESTS = [
   { id: 'tracker', label: 'Complete Daily Tracker', emoji: '📋', xp: 50, page: 'Feelings', activity: 'daily_tracker' },
   { id: 'coping', label: 'Try a Coping Tool', emoji: '🧠', xp: 30, page: 'CopingMechanisms', activity: 'coping_tool' },
   { id: 'journal', label: 'Write a Journal Entry', emoji: '📓', xp: 40, page: 'Feelings', activity: 'journal' },
-  { id: 'study', label: 'Read a Study Article', emoji: '📚', xp: 20, page: 'Studies', activity: 'study_read' },
 ];
 
 export default function DailyQuests({ activityLogs = [] }) {
@@ -64,26 +63,26 @@ export default function DailyQuests({ activityLogs = [] }) {
   }, [allDone, user, todayStr]);
 
   return (
-    <div className="bg-white border border-slate-200 rounded-2xl overflow-hidden shadow-md">
-      <div className="p-4 bg-white">
+    <div className="border border-slate-200 rounded-2xl overflow-hidden shadow-md">
+      <div className="p-4 bg-gradient-to-r from-primary to-primary/80">
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-2">
-            <Zap className="w-5 h-5 text-violet-500" />
-            <span className="font-bold text-sm text-slate-800">Daily Quests</span>
+            <Zap className="w-5 h-5 text-primary-foreground" />
+            <span className="font-bold text-sm text-primary-foreground">Daily Quests</span>
           </div>
           <div className="flex items-center gap-2">
-            <span className="text-xs font-bold bg-violet-100 text-violet-700 px-2 py-0.5 rounded-full">
+            <span className="text-xs font-bold bg-white/20 text-primary-foreground px-2 py-0.5 rounded-full">
               +{totalXP} XP
             </span>
-            <span className="text-xs font-bold text-slate-500">{completedCount}/{QUESTS.length}</span>
+            <span className="text-xs font-bold text-primary-foreground/70">{completedCount}/{QUESTS.length}</span>
           </div>
         </div>
-        <div className="mt-2 bg-slate-200 rounded-full h-1.5">
+        <div className="mt-2 bg-white/20 rounded-full h-1.5">
           <motion.div
             initial={{ width: 0 }}
             animate={{ width: `${(completedCount / QUESTS.length) * 100}%` }}
             transition={{ duration: 0.8, ease: "easeOut" }}
-            className="h-full bg-violet-500 rounded-full"
+            className="h-full bg-white rounded-full"
           />
         </div>
       </div>
@@ -121,10 +120,10 @@ export default function DailyQuests({ activityLogs = [] }) {
           <motion.div
             initial={{ scale: 0.8, opacity: 0 }}
             animate={{ scale: 1, opacity: 1 }}
-            className="text-center py-3 bg-yellow-400/10 rounded-xl border border-yellow-400/20"
+            className="text-center py-3 bg-emerald-50 rounded-xl border border-emerald-200"
           >
-            <p className="text-sm font-bold text-yellow-300">🎉 All quests complete!</p>
-            <p className="text-xs text-yellow-400/70 mt-0.5">+50 XP & 🍃 30 leaves bonus awarded!</p>
+            <p className="text-sm font-bold text-emerald-700">🎉 All quests complete!</p>
+            <p className="text-xs text-emerald-600/70 mt-0.5">+50 XP & 🍃 30 leaves bonus awarded!</p>
           </motion.div>
         )}
       </div>
