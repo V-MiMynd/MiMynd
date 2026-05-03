@@ -455,7 +455,7 @@ export default function Home() {
 
 
 
-        {/* Daily Quests */}
+        {/* Weekly Challenges */}
         {user && (
           <motion.div
             initial={{ opacity: 0, y: 20 }}
@@ -463,11 +463,11 @@ export default function Home() {
             transition={{ delay: 0.6 }}
             className="mb-6"
           >
-            <DailyQuests activityLogs={activityLogs} />
+            <WeeklyChallenges activityLogs={activityLogs} toolRatings={toolRatings} sleepLogs={sleepLogs} />
           </motion.div>
         )}
 
-        {/* Weekly Challenges */}
+        {/* Daily Quests */}
         {user && (
           <motion.div
             initial={{ opacity: 0, y: 20 }}
@@ -475,7 +475,7 @@ export default function Home() {
             transition={{ delay: 0.65 }}
             className="mb-6"
           >
-            <WeeklyChallenges activityLogs={activityLogs} toolRatings={toolRatings} sleepLogs={sleepLogs} />
+            <DailyQuests activityLogs={activityLogs} />
           </motion.div>
         )}
 

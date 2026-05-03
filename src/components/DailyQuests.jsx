@@ -64,26 +64,26 @@ export default function DailyQuests({ activityLogs = [] }) {
   }, [allDone, user, todayStr]);
 
   return (
-    <div className="bg-white/5 border border-white/10 rounded-2xl overflow-hidden">
-      <div className="p-4 bg-gradient-to-r from-violet-600/80 to-indigo-600/80">
-        <div className="flex items-center justify-between text-white">
+    <div className="bg-white border border-slate-200 rounded-2xl overflow-hidden shadow-md">
+      <div className="p-4 bg-white">
+        <div className="flex items-center justify-between">
           <div className="flex items-center gap-2">
-            <Zap className="w-5 h-5 text-yellow-300" />
-            <span className="font-bold text-sm">Daily Quests</span>
+            <Zap className="w-5 h-5 text-violet-500" />
+            <span className="font-bold text-sm text-slate-800">Daily Quests</span>
           </div>
           <div className="flex items-center gap-2">
-            <span className="text-xs font-bold bg-yellow-400/20 text-yellow-300 px-2 py-0.5 rounded-full">
+            <span className="text-xs font-bold bg-violet-100 text-violet-700 px-2 py-0.5 rounded-full">
               +{totalXP} XP
             </span>
-            <span className="text-xs font-bold text-white/60">{completedCount}/{QUESTS.length}</span>
+            <span className="text-xs font-bold text-slate-500">{completedCount}/{QUESTS.length}</span>
           </div>
         </div>
-        <div className="mt-2 bg-white/20 rounded-full h-1.5">
+        <div className="mt-2 bg-slate-200 rounded-full h-1.5">
           <motion.div
             initial={{ width: 0 }}
             animate={{ width: `${(completedCount / QUESTS.length) * 100}%` }}
             transition={{ duration: 0.8, ease: "easeOut" }}
-            className="h-full bg-yellow-300 rounded-full"
+            className="h-full bg-violet-500 rounded-full"
           />
         </div>
       </div>
@@ -98,18 +98,18 @@ export default function DailyQuests({ activityLogs = [] }) {
               transition={{ delay: i * 0.07 }}
             >
               <Link to={createPageUrl(quest.page)}>
-                <div className={`flex items-center gap-3 p-2.5 rounded-xl transition-all ${done ? 'bg-emerald-500/15 border border-emerald-500/20' : 'bg-white/5 hover:bg-white/10 border border-white/5'}`}>
+                <div className={`flex items-center gap-3 p-2.5 rounded-xl transition-all ${done ? 'bg-emerald-50 border border-emerald-200' : 'bg-slate-50 hover:bg-slate-100 border border-slate-200'}`}>
                   <span className={`text-xl ${done ? 'opacity-60' : ''}`}>{quest.emoji}</span>
                   <div className="flex-1">
-                    <p className={`text-sm font-medium ${done ? 'line-through text-white/30' : 'text-white/80'}`}>
+                    <p className={`text-sm font-medium ${done ? 'line-through text-slate-400' : 'text-slate-800'}`}>
                       {quest.label}
                     </p>
                   </div>
                   <div className="flex items-center gap-2">
-                    <span className={`text-xs font-bold ${done ? 'text-emerald-400' : 'text-yellow-300'}`}>+{quest.xp} XP</span>
+                    <span className={`text-xs font-bold ${done ? 'text-emerald-500' : 'text-violet-600'}`}>+{quest.xp} XP</span>
                     {done
                       ? <CheckCircle2 className="w-5 h-5 text-emerald-400" />
-                      : <Circle className="w-5 h-5 text-white/20" />
+                      : <Circle className="w-5 h-5 text-slate-300" />
                     }
                   </div>
                 </div>
