@@ -5,7 +5,6 @@ import { createPageUrl } from '@/utils';
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { 
-  BookOpen, 
   MessageSquare, 
   Heart,
   Brain,
@@ -232,7 +231,7 @@ export default function Home() {
 
   const quickButtons = [
     { label: 'Daily Tracker', icon: Edit3, page: 'Feelings', colorClass: 'bg-primary text-primary-foreground' },
-    { label: 'Journal', icon: BookOpen, page: 'Feelings', colorClass: 'bg-secondary text-secondary-foreground' },
+    { label: 'Journal', icon: Edit3, page: 'Feelings', colorClass: 'bg-secondary text-secondary-foreground' },
     { label: 'Coping Tools', icon: Brain, page: 'CopingMechanisms', colorClass: 'bg-accent text-accent-foreground' },
     { label: 'Sleep', icon: Moon, page: 'SleepTracker', colorClass: 'bg-primary text-primary-foreground' },
     { label: 'Support', icon: MessageSquare, page: 'TextTherapist', colorClass: 'bg-secondary text-secondary-foreground' },

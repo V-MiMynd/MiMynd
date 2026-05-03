@@ -3,13 +3,12 @@ import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { createPageUrl } from '@/utils';
 import BadgeUnlockToast from '@/components/BadgeUnlockToast';
 import { motion } from 'framer-motion';
-import { BookOpen, Heart, Brain, Home, User, HeartHandshake, ChevronLeft } from 'lucide-react';
+import { Heart, Brain, Home, User, HeartHandshake } from 'lucide-react';
 
 const navItems = [
   { name: 'Home', icon: Home, page: 'Home' },
   { name: 'Coping', icon: Brain, page: 'CopingMechanisms' },
   { name: 'Feelings', icon: Heart, page: 'Feelings' },
-  { name: 'Studies', icon: BookOpen, page: 'Studies' },
   { name: 'Support', icon: HeartHandshake, page: 'TextTherapist' },
   { name: 'Profile', icon: User, page: 'Profile' },
 ];
@@ -18,7 +17,6 @@ const PAGE_TITLES = {
   Home: 'FlockMind',
   CopingMechanisms: 'Coping Tools',
   Feelings: 'My Feelings',
-  Studies: 'Studies',
   TextTherapist: 'Support',
   Profile: 'Profile',
   SleepTracker: 'Sleep Tracker',
