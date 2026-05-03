@@ -64,31 +64,30 @@ export default function DailyQuests({ activityLogs = [] }) {
   }, [allDone, user, todayStr]);
 
   return (
-    <Card className="border-0 shadow-lg overflow-hidden">
-      <div className={`p-4 bg-primary`}>
+    <div className="bg-white/5 border border-white/10 rounded-2xl overflow-hidden">
+      <div className="p-4 bg-gradient-to-r from-violet-600/80 to-indigo-600/80">
         <div className="flex items-center justify-between text-white">
           <div className="flex items-center gap-2">
-            <Zap className="w-5 h-5" />
+            <Zap className="w-5 h-5 text-yellow-300" />
             <span className="font-bold text-sm">Daily Quests</span>
           </div>
           <div className="flex items-center gap-2">
-            <span className="text-xs font-medium bg-white/20 px-2 py-0.5 rounded-full">
-              +{totalXP} XP earned
+            <span className="text-xs font-bold bg-yellow-400/20 text-yellow-300 px-2 py-0.5 rounded-full">
+              +{totalXP} XP
             </span>
-            <span className="text-xs font-bold">{completedCount}/{QUESTS.length}</span>
+            <span className="text-xs font-bold text-white/60">{completedCount}/{QUESTS.length}</span>
           </div>
         </div>
-        {/* Progress bar */}
         <div className="mt-2 bg-white/20 rounded-full h-1.5">
           <motion.div
             initial={{ width: 0 }}
             animate={{ width: `${(completedCount / QUESTS.length) * 100}%` }}
             transition={{ duration: 0.8, ease: "easeOut" }}
-            className="h-full bg-white rounded-full"
+            className="h-full bg-yellow-300 rounded-full"
           />
         </div>
       </div>
-      <CardContent className="p-3 bg-white space-y-2">
+      <div className="p-3 space-y-2">
         {QUESTS.map((quest, i) => {
           const done = todayLogs.some(l => l.activity_type === quest.activity);
           return (
@@ -99,18 +98,18 @@ export default function DailyQuests({ activityLogs = [] }) {
               transition={{ delay: i * 0.07 }}
             >
               <Link to={createPageUrl(quest.page)}>
-                <div className={`flex items-center gap-3 p-2.5 rounded-xl transition-all ${done ? 'bg-green-50' : 'bg-slate-50 hover:bg-violet-50'}`}>
-                  <span className="text-xl">{quest.emoji}</span>
+                <div className={`flex items-center gap-3 p-2.5 rounded-xl transition-all ${done ? 'bg-emerald-500/15 border border-emerald-500/20' : 'bg-white/5 hover:bg-white/10 border border-white/5'}`}>
+                  <span className={`text-xl ${done ? 'opacity-60' : ''}`}>{quest.emoji}</span>
                   <div className="flex-1">
-                    <p className={`text-sm font-medium ${done ? 'line-through text-slate-400' : 'text-slate-700'}`}>
+                    <p className={`text-sm font-medium ${done ? 'line-through text-white/30' : 'text-white/80'}`}>
                       {quest.label}
                     </p>
                   </div>
                   <div className="flex items-center gap-2">
-                    <span className={`text-xs font-bold ${done ? 'text-green-500' : 'text-violet-500'}`}>+{quest.xp} XP</span>
+                    <span className={`text-xs font-bold ${done ? 'text-emerald-400' : 'text-yellow-300'}`}>+{quest.xp} XP</span>
                     {done
-                      ? <CheckCircle2 className="w-5 h-5 text-green-500" />
-                      : <Circle className="w-5 h-5 text-slate-300" />
+                      ? <CheckCircle2 className="w-5 h-5 text-emerald-400" />
+                      : <Circle className="w-5 h-5 text-white/20" />
                     }
                   </div>
                 </div>
@@ -122,13 +121,13 @@ export default function DailyQuests({ activityLogs = [] }) {
           <motion.div
             initial={{ scale: 0.8, opacity: 0 }}
             animate={{ scale: 1, opacity: 1 }}
-            className="text-center py-3 bg-gradient-to-r from-sky-50 to-blue-50 rounded-xl border border-sky-200"
+            className="text-center py-3 bg-yellow-400/10 rounded-xl border border-yellow-400/20"
           >
-            <p className="text-sm font-bold text-blue-600">🎉 All quests complete!</p>
-            <p className="text-xs text-blue-500 mt-0.5">+50 XP & 🍃 30 leaves bonus awarded! Come back tomorrow for new quests.</p>
+            <p className="text-sm font-bold text-yellow-300">🎉 All quests complete!</p>
+            <p className="text-xs text-yellow-400/70 mt-0.5">+50 XP & 🍃 30 leaves bonus awarded!</p>
           </motion.div>
         )}
-      </CardContent>
-    </Card>
+      </div>
+    </div>
   );
 }
