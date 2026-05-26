@@ -148,6 +148,12 @@ export default function Home() {
     enabled: !!user
   });
 
+  const { data: journals = [] } = useQuery({
+    queryKey: ['journalEntries'],
+    queryFn: () => base44.entities.JournalEntry.list('-created_date', 10),
+    enabled: !!user
+  });
+
   const { data: todayTracker } = useQuery({
     queryKey: ['todayTracker'],
     queryFn: async () => {
@@ -212,7 +218,7 @@ export default function Home() {
         {/* Recovery Score */}
         {dailyTrackers.length >= 3 && (
           <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.25 }} className="mb-4">
-            <RecoveryScore trackers={dailyTrackers} />
+            <RecoveryScore trackers={dailyTrackers} journals={journals} />
           </motion.div>
         )}
 
