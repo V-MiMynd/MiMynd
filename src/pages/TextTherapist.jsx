@@ -5,9 +5,9 @@ import { ExternalLink, Phone, MessageSquare, Heart, BookOpen, Users } from 'luci
 
 const CRISIS_RESOURCES = [
   { name: '988 Suicide & Crisis Lifeline', detail: 'Call or text 988 — 24/7', action: 'tel:988', emoji: '📞' },
-  { name: 'Crisis Text Line', detail: 'Text HELLO to 741741', action: 'sms:741741?body=HELLO', emoji: '💬' },
-  { name: 'Teen Line', detail: 'Text TEEN to 839863 (6–9pm PT)', action: 'sms:839863?body=TEEN', emoji: '🌙' },
-  { name: 'Trevor Project (LGBTQ+)', detail: 'Text START to 678-678', action: 'sms:678678?body=START', emoji: '🌈' },
+  { name: 'Crisis Text Line', detail: 'Text HELLO to 741741', action: 'sms:741741', emoji: '💬' },
+  { name: 'Teen Line', detail: 'Text TEEN to 839863 (6–9pm PT)', action: 'sms:839863', emoji: '🌙' },
+  { name: 'Trevor Project (LGBTQ+)', detail: 'Text START to 678-678', action: 'sms:678-678', emoji: '🌈' },
 ];
 
 const EXTERNAL_RESOURCES = [

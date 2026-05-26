@@ -307,7 +307,7 @@ export default function Home() {
                   <span className="text-xs font-medium text-primary-foreground">988 Suicide & Crisis Lifeline</span>
                   <Phone className="w-3 h-3 text-primary-foreground" />
                 </a>
-                <a href="sms:741741?body=HELLO" className="flex items-center justify-between p-2 bg-white/20 rounded-lg hover:bg-white/30 transition-all">
+                <a href="sms:741741" className="flex items-center justify-between p-2 bg-white/20 rounded-lg hover:bg-white/30 transition-all">
                   <span className="text-xs font-medium text-primary-foreground">Text HELLO to 741741</span>
                   <MessageSquare className="w-3 h-3 text-primary-foreground" />
                 </a>
