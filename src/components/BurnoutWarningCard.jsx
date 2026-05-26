@@ -13,9 +13,13 @@ const LOW_EFFORT_TOOLS = [
 ];
 
 function analyzeTrend(trackers) {
-  const sorted = [...trackers].sort((a, b) => new Date(b.date) - new Date(a.date));
-  if (sorted.length < 3) return null;
-  const recent = sorted.slice(0, 3);
+  const threeDaysAgo = new Date();
+  threeDaysAgo.setDate(threeDaysAgo.getDate() - 3);
+  threeDaysAgo.setHours(0, 0, 0, 0);
+  const recent = [...trackers]
+    .filter(t => new Date(t.date + 'T00:00:00') >= threeDaysAgo)
+    .sort((a, b) => new Date(b.date) - new Date(a.date));
+  if (recent.length < 3) return null;
 
   const avgPressure = recent.reduce((s, t) => s + (t.pressure_score || 5), 0) / recent.length;
   const avgMood = recent.reduce((s, t) => s + (t.mood_score || 5), 0) / recent.length;
@@ -114,7 +118,7 @@ export default function BurnoutWarningCard({ trackers }) {
 
             <div className="mt-3 text-center text-xs text-muted-foreground">
               <TrendingUp className="w-3 h-3 inline mr-1" />
-              Based on your last 3 check-ins
+              Based on the past 3 days
             </div>
           </CardContent>
         </Card>

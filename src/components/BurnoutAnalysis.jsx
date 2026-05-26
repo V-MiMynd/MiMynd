@@ -7,8 +7,12 @@ import { averageTrackersByDate, calcBurnoutScore, getBurnoutWeather } from '@/ut
 // Analytics page — numbers ARE allowed here
 export default function BurnoutAnalysis({ trackers = [] }) {
   const averaged = averageTrackersByDate(trackers);
-  const sorted = [...averaged].sort((a, b) => b.date.localeCompare(a.date));
-  const recent = sorted.slice(0, 3);
+  const threeDaysAgo = new Date();
+  threeDaysAgo.setDate(threeDaysAgo.getDate() - 3);
+  threeDaysAgo.setHours(0, 0, 0, 0);
+  const recent = averaged
+    .filter(t => new Date(t.date + 'T00:00:00') >= threeDaysAgo)
+    .sort((a, b) => b.date.localeCompare(a.date));
 
   if (recent.length < 3) {
     return (
@@ -16,7 +20,7 @@ export default function BurnoutAnalysis({ trackers = [] }) {
         <CardContent className="p-6 text-center">
           <TrendingUp className="w-10 h-10 text-slate-300 mx-auto mb-3" />
           <p className="font-semibold text-slate-600">Burnout Analysis</p>
-          <p className="text-sm text-slate-400 mt-1">Not enough data yet — log at least 3 days to see your burnout assessment.</p>
+          <p className="text-sm text-slate-400 mt-1">Not enough data — you need at least 3 logs from the past 3 days to see your burnout assessment.</p>
         </CardContent>
       </Card>
     );
@@ -49,7 +53,7 @@ export default function BurnoutAnalysis({ trackers = [] }) {
             <div className="text-5xl">{weather.emoji}</div>
             <div className="flex-1">
               <h3 className="text-xl font-bold text-slate-800">{weather.label}</h3>
-              <p className="text-sm text-slate-500 mt-0.5">Based on your last 3 entries</p>
+              <p className="text-sm text-slate-500 mt-0.5">Based on the past 3 days</p>
               <p className="text-sm text-slate-600 mt-1">{weather.desc}</p>
               {/* Score shown only on Analytics */}
               <div className="mt-3">
