@@ -220,10 +220,14 @@ export default function Home() {
   });
 
   const calculateBurnoutScore = () => {
-    if (dailyTrackers.length < 3) return null;
-    const score = dailyTrackers.reduce((sum, t) => {
+    const threeDaysAgo = new Date();
+    threeDaysAgo.setDate(threeDaysAgo.getDate() - 3);
+    threeDaysAgo.setHours(0, 0, 0, 0);
+    const recent = dailyTrackers.filter(t => t.date && new Date(t.date + 'T00:00:00') >= threeDaysAgo);
+    if (recent.length < 3) return null;
+    const score = recent.reduce((sum, t) => {
       return sum + ((t.pressure_score * 2 - t.mood_score) / 2);
-    }, 0) / dailyTrackers.length;
+    }, 0) / recent.length;
     return Math.round(score * 10) / 10;
   };
 
@@ -385,7 +389,7 @@ export default function Home() {
                 <div className="flex items-center justify-between mb-2">
                   <div>
                     <h3 className="font-semibold text-slate-800">Your Burnout Score</h3>
-                    <p className="text-xs text-slate-500">Based on your last 3 entries</p>
+                    <p className="text-xs text-slate-500">Based on the past 3 days</p>
                   </div>
                   <div className={`text-2xl font-bold ${
                     burnoutScore >= 7 ? 'text-purple-600' :
@@ -446,7 +450,7 @@ export default function Home() {
         </motion.div>
 
         {/* Predictive Burnout Warning */}
-        {dailyTrackers.length >= 3 && (
+        {dailyTrackers.filter(t => { const d = new Date(); d.setDate(d.getDate()-3); d.setHours(0,0,0,0); return t.date && new Date(t.date+'T00:00:00') >= d; }).length >= 3 && (
           <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.55 }} className="mb-6">
             <BurnoutWarningCard trackers={dailyTrackers} />
           </motion.div>

@@ -4,9 +4,14 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Info } from 'lucide-react';
 
 export function calculateBurnoutScore(trackers) {
-  if (!trackers || trackers.length < 3) return null;
-  
-  const lastThree = trackers.slice(0, 3);
+  if (!trackers) return null;
+  const threeDaysAgo = new Date();
+  threeDaysAgo.setDate(threeDaysAgo.getDate() - 3);
+  threeDaysAgo.setHours(0, 0, 0, 0);
+  const lastThree = trackers
+    .filter(t => t.date && new Date(t.date + 'T00:00:00') >= threeDaysAgo)
+    .sort((a, b) => (b.date || '').localeCompare(a.date || ''));
+  if (lastThree.length < 3) return null;
   
   const scores = lastThree.map(entry => {
     // Sleep scoring (convert hours to burnout scale)
@@ -61,7 +66,7 @@ export default function BurnoutScoreCalculator({ trackers, showInfo = false }) {
         <div className="flex items-center justify-between mb-3">
           <div>
             <h3 className="font-semibold text-slate-800">Burnout Score</h3>
-            <p className="text-xs text-slate-500">Based on your last 3 entries</p>
+            <p className="text-xs text-slate-500">Based on the past 3 days</p>
           </div>
           <div className="text-center">
             <div className="text-3xl mb-1">{weather.emoji}</div>
@@ -90,7 +95,7 @@ export default function BurnoutScoreCalculator({ trackers, showInfo = false }) {
             <div className="flex items-start gap-2 text-xs text-slate-500">
               <Info className="w-3 h-3 mt-0.5 flex-shrink-0" />
               <p>
-                Burnout score combines stress, sleep, mood, energy, and social connection from your last 3 daily trackers.
+                Burnout score combines stress, sleep, mood, energy, and social connection from the past 3 calendar days.
               </p>
             </div>
           </div>
