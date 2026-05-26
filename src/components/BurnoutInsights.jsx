@@ -6,10 +6,14 @@ import { averageTrackersByDate, calcBurnoutScore } from '@/utils/trackerUtils';
 
 export default function BurnoutInsights({ trackers = [], journals = [] }) {
   const averaged = averageTrackersByDate(trackers);
-  const sorted = [...averaged].sort((a, b) => b.date.localeCompare(a.date));
-  const recent3 = sorted.slice(0, 3);
+  const threeDaysAgo = new Date();
+  threeDaysAgo.setDate(threeDaysAgo.getDate() - 3);
+  threeDaysAgo.setHours(0, 0, 0, 0);
+  const recent3 = averaged
+    .filter(t => new Date(t.date + 'T00:00:00') >= threeDaysAgo)
+    .sort((a, b) => b.date.localeCompare(a.date));
 
-  // Require at least 3 logged entries
+  // Require logs from the past 3 calendar days
   if (recent3.length < 3) return null;
 
   const insights = [];

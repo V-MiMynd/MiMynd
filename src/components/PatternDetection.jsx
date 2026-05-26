@@ -5,10 +5,12 @@ import { format, parseISO, differenceInDays } from 'date-fns';
 import { TrendingUp, TrendingDown, Minus, AlertCircle } from 'lucide-react';
 
 export default function PatternDetection({ trackers }) {
-  // Use only the last 3 logged entries
+  // Use only entries from the past 3 calendar days
+  const threeDaysAgo = new Date();
+  threeDaysAgo.setDate(threeDaysAgo.getDate() - 3);
+  threeDaysAgo.setHours(0, 0, 0, 0);
   const sortedTrackers = [...trackers]
-    .sort((a, b) => new Date(b.date) - new Date(a.date))
-    .slice(0, 3)
+    .filter(t => new Date(t.date + 'T00:00:00') >= threeDaysAgo)
     .sort((a, b) => new Date(a.date) - new Date(b.date));
 
   // Mood vs Sleep
@@ -102,7 +104,7 @@ export default function PatternDetection({ trackers }) {
       <Card className="border-0 shadow-sm bg-slate-50">
         <CardContent className="p-8 text-center">
           <AlertCircle className="w-12 h-12 text-slate-400 mx-auto mb-3" />
-          <p className="text-slate-600">Not enough data — log at least 3 entries to see pattern analysis.</p>
+          <p className="text-slate-600">Not enough data — log at least 3 days in the past 3 days to see pattern analysis.</p>
         </CardContent>
       </Card>
     );

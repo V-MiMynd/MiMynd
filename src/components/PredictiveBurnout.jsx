@@ -24,9 +24,12 @@ export default function PredictiveBurnout({ trackers = [] }) {
   );
 
   const analysis = useMemo(() => {
-    if (sorted.length < 3) return null;
+    const threeDaysAgo = new Date();
+    threeDaysAgo.setDate(threeDaysAgo.getDate() - 3);
+    threeDaysAgo.setHours(0, 0, 0, 0);
+    const recent = sorted.filter(t => new Date(t.date + 'T00:00:00') >= threeDaysAgo);
+    if (recent.length < 3) return null;
 
-    const recent = sorted.slice(0, 3);
     const burnouts = recent.map(calcBurnout);
 
     const risingStreak = burnouts[0] > burnouts[1] && burnouts[1] > burnouts[2];
@@ -34,8 +37,8 @@ export default function PredictiveBurnout({ trackers = [] }) {
     const avgSleep = sleepEntries.length > 0
       ? sleepEntries.reduce((s, t) => s + t.sleep_hours, 0) / sleepEntries.length : 7;
     const avgPressure = recent.reduce((s, t) => s + (t.pressure_score || 5), 0) / recent.length;
-    // Compare against older entries if available, otherwise no spike
-    const olderEntries = sorted.slice(3, 6);
+    // Compare against entries older than 3 days if available
+    const olderEntries = sorted.filter(t => new Date(t.date + 'T00:00:00') < threeDaysAgo);
     const oldAvgPressure = olderEntries.length > 0
       ? olderEntries.reduce((s, t) => s + (t.pressure_score || 5), 0) / olderEntries.length : avgPressure;
     const pressureSpike = avgPressure - oldAvgPressure > 2;
@@ -61,7 +64,7 @@ export default function PredictiveBurnout({ trackers = [] }) {
       .filter(d => d.avg > 5.5);
 
     const reasons = [];
-    if (risingStreak) reasons.push('Burnout rising across last 3 entries');
+    if (risingStreak) reasons.push('Burnout rising over the past 3 days');
     if (lowSleepHighStress) reasons.push('Low sleep + high pressure detected');
     if (pressureSpike) reasons.push('Academic pressure spiked recently');
 
