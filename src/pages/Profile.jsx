@@ -493,19 +493,19 @@ export default function Profile() {
           </motion.div>
         </div>
 
-        {/* Leaves balance + LeafShop link */}
+        {/* Leaves balance — small, low-key */}
         <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.27 }} className="mb-4">
           <Link to="/LeafShop">
-            <Card className="border-0 shadow-md bg-primary cursor-pointer hover:shadow-lg transition-all">
-              <CardContent className="p-4 flex items-center justify-between">
-                <div className="text-primary-foreground">
-                  <p className="text-xs font-medium opacity-90">Leaf Balance · Tap to Shop</p>
-                  <p className="text-3xl font-bold">🍃 {userProfile.leaves || 0}</p>
+            <Card className="border-0 shadow-sm bg-white/70 cursor-pointer hover:shadow-md transition-all">
+              <CardContent className="p-3 flex items-center justify-between">
+                <div className="flex items-center gap-2">
+                  <span className="text-xl">🍃</span>
+                  <div>
+                    <p className="text-xs text-slate-500">Leaf balance</p>
+                    <p className="font-semibold text-slate-700">{userProfile.leaves || 0} leaves</p>
+                  </div>
                 </div>
-                <div className="text-right text-primary-foreground/80 text-sm">
-                  <p className="font-semibold text-primary-foreground">Change avatar</p>
-                  <p className="text-primary-foreground/80">Buy themes & badges</p>
-                </div>
+                <p className="text-xs text-slate-400 underline underline-offset-2">Visit shop →</p>
               </CardContent>
             </Card>
           </Link>
@@ -553,63 +553,34 @@ export default function Profile() {
           </motion.div>
         )}
 
-        {/* Badges */}
-        <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.35 }} className="mb-6">
-          <div className="flex items-center justify-between mb-3">
-            <h2 className="text-lg font-semibold text-slate-800 flex items-center gap-2">
-              <Trophy className="w-5 h-5" />
-              Badges ({userProfile.badges?.length || 0}/{Object.keys(BADGES).length})
-            </h2>
-          </div>
+        {/* Badges — compact, not overwhelming */}
+        {(userProfile.badges?.length || 0) > 0 && (
+          <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.35 }} className="mb-6">
+            <div className="flex items-center justify-between mb-2">
+              <h2 className="text-sm font-semibold text-slate-600 flex items-center gap-2">
+                <Trophy className="w-4 h-4" />
+                Earned Badges ({userProfile.badges?.length || 0})
+              </h2>
+              <button
+                onClick={() => setBadgesExpanded(e => !e)}
+                className="text-xs text-slate-400 hover:text-slate-600 underline underline-offset-2"
+              >
+                {badgesExpanded ? 'show less' : 'show all'}
+              </button>
+            </div>
 
-          {(userProfile.badges?.length || 0) === 0 ? (
-            <p className="text-xs text-slate-400 text-center py-3">No badges yet — start your journey!</p>
-          ) : (
-            <div className="grid grid-cols-4 gap-2 mb-3">
+            <div className={`grid grid-cols-5 gap-2 ${!badgesExpanded ? 'max-h-24 overflow-hidden' : ''}`}>
               {Object.entries(BADGES)
                 .filter(([key]) => userProfile.badges?.includes(key))
                 .map(([key, badge]) => (
-                  <motion.div key={key} whileHover={{ scale: 1.05 }} transition={{ type: 'spring', stiffness: 300 }}>
-                    <Card className="border-0 shadow-sm bg-gradient-to-br from-amber-50 to-yellow-100 ring-1 ring-amber-200">
-                      <CardContent className="p-2 text-center">
-                        <div className="text-2xl mb-0.5">{badge.icon}</div>
-                        <p className="text-xs font-semibold text-slate-800 leading-tight line-clamp-1">{badge.name}</p>
-                      </CardContent>
-                    </Card>
-                  </motion.div>
+                  <div key={key} title={badge.description} className="flex flex-col items-center bg-slate-50 rounded-xl p-2 text-center border border-slate-100">
+                    <span className="text-xl">{badge.icon}</span>
+                    <p className="text-xs text-slate-500 mt-0.5 leading-tight line-clamp-1">{badge.name}</p>
+                  </div>
                 ))}
             </div>
-          )}
-
-          <button
-            onClick={() => setBadgesExpanded(e => !e)}
-            className="w-full flex items-center justify-center gap-2 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-xs font-semibold text-slate-600 transition-all"
-          >
-            {badgesExpanded ? 'Hide All Badges' : `Explore All ${Object.keys(BADGES).length} Badges`}
-            <ChevronDown className={`w-4 h-4 transition-transform duration-300 ${badgesExpanded ? 'rotate-180' : ''}`} />
-          </button>
-
-          <AnimatePresence>
-            {badgesExpanded && (
-              <motion.div initial={{ opacity: 0, height: 0 }} animate={{ opacity: 1, height: 'auto' }} exit={{ opacity: 0, height: 0 }} style={{ overflow: 'hidden' }}>
-                <div className="grid grid-cols-3 gap-2 mt-3 pt-3 border-t border-slate-100">
-                  {Object.entries(BADGES).map(([key, badge]) => {
-                    const earned = userProfile.badges?.includes(key);
-                    return (
-                      <Card key={key} className={`border-0 shadow-sm ${earned ? 'bg-gradient-to-br from-amber-50 to-yellow-100 ring-1 ring-amber-200' : 'bg-slate-100 opacity-50'}`}>
-                        <CardContent className="p-2 text-center">
-                          <div className={`text-2xl mb-0.5 ${earned ? '' : 'grayscale'}`}>{badge.icon}</div>
-                          <p className={`text-xs font-semibold leading-tight ${earned ? 'text-slate-800' : 'text-slate-400'}`}>{earned ? badge.name : '???'}</p>
-                          <p className="text-xs text-slate-400 mt-0.5 line-clamp-1">{earned ? badge.description : 'Keep going...'}</p>
-                        </CardContent>
-                      </Card>
-                    );
-                  })}
-                </div>
-              </motion.div>
-            )}
-          </AnimatePresence>
-        </motion.div>
+          </motion.div>
+        )}
 
         {/* Notification Consent */}
         <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.37 }} className="mb-6">

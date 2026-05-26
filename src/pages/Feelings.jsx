@@ -30,6 +30,9 @@ import EmotionDiscovery from './EmotionDiscovery';
 import HabitTree from '@/components/HabitTree';
 import AIJournalReports from '@/components/AIJournalReports';
 import usePullToRefresh from '@/hooks/usePullToRefresh';
+import AcademicPressureMap from '@/components/AcademicPressureMap';
+import RecoveryScore from '@/components/RecoveryScore';
+import WeeklyReflection from '@/components/WeeklyReflection';
 
 const moodEmojis = {
   'great': '😊', 'good': '🙂', 'okay': '😐', 'low': '😔', 'struggling': '😢'
@@ -199,23 +202,7 @@ export default function Feelings() {
           </Card>
         </motion.div>
 
-        {/* Sleep Tracker quick link - always visible under daily tracker */}
-        <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.15 }} className="mb-6">
-          <Link to="/SleepTracker">
-            <Card className="border-0 shadow-sm bg-gradient-to-r from-indigo-50 to-purple-50 cursor-pointer hover:shadow-md transition-all">
-              <CardContent className="p-4 flex items-center justify-between">
-                <div className="flex items-center gap-3">
-                  <span className="text-2xl">😴</span>
-                  <div>
-                    <p className="text-sm font-semibold text-indigo-800">Sleep Tracker</p>
-                    <p className="text-xs text-indigo-500">Log tonight's sleep & get AI tips</p>
-                  </div>
-                </div>
-                <ChevronRight className="w-5 h-5 text-indigo-300" />
-              </CardContent>
-            </Card>
-          </Link>
-        </motion.div>
+
 
         <AnimatePresence>
           {showDailyTracker && (
@@ -289,8 +276,11 @@ export default function Feelings() {
             )}
           </TabsContent>
 
-          {/* ANALYTICS TAB — numbers allowed here */}
+          {/* ANALYTICS TAB */}
           <TabsContent value="analytics" className="space-y-6">
+            <RecoveryScore trackers={averaged} />
+            <WeeklyReflection trackers={rawTrackers} journals={journals} />
+            <AcademicPressureMap trackers={rawTrackers} />
             <BurnoutAnalysis trackers={averaged} />
             <WellnessTrends trackers={averaged} />
             <PatternDetection trackers={averaged} />
