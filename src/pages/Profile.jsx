@@ -553,30 +553,37 @@ export default function Profile() {
           </motion.div>
         )}
 
-        {/* Badges — compact, not overwhelming */}
+        {/* Badges */}
         {(userProfile.badges?.length || 0) > 0 && (
           <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.35 }} className="mb-6">
-            <div className="flex items-center justify-between mb-2">
+            <div className="flex items-center justify-between mb-3">
               <h2 className="text-sm font-semibold text-slate-600 flex items-center gap-2">
-                <Trophy className="w-4 h-4" />
-                Earned Badges ({userProfile.badges?.length || 0})
+                <Trophy className="w-4 h-4 text-amber-500" />
+                Earned Badges
+                <span className="text-xs font-normal text-slate-400">({userProfile.badges?.length || 0})</span>
               </h2>
               <button
                 onClick={() => setBadgesExpanded(e => !e)}
-                className="text-xs text-slate-400 hover:text-slate-600 underline underline-offset-2"
+                className="text-xs text-slate-400 hover:text-slate-600 transition-colors"
               >
-                {badgesExpanded ? 'show less' : 'show all'}
+                {badgesExpanded ? 'show less ↑' : 'see all ↓'}
               </button>
             </div>
 
-            <div className={`grid grid-cols-5 gap-2 ${!badgesExpanded ? 'max-h-24 overflow-hidden' : ''}`}>
+            <div className={`grid grid-cols-4 gap-2.5 ${!badgesExpanded ? 'max-h-[152px] overflow-hidden' : ''}`}>
               {Object.entries(BADGES)
                 .filter(([key]) => userProfile.badges?.includes(key))
                 .map(([key, badge]) => (
-                  <div key={key} title={badge.description} className="flex flex-col items-center bg-slate-50 rounded-xl p-2 text-center border border-slate-100">
-                    <span className="text-xl">{badge.icon}</span>
-                    <p className="text-xs text-slate-500 mt-0.5 leading-tight line-clamp-1">{badge.name}</p>
-                  </div>
+                  <motion.div
+                    key={key}
+                    whileHover={{ scale: 1.05, y: -2 }}
+                    transition={{ type: 'spring', stiffness: 300 }}
+                    title={badge.description}
+                    className="flex flex-col items-center gap-1 bg-gradient-to-b from-amber-50 to-yellow-50 border border-amber-100 rounded-2xl p-3 text-center shadow-sm cursor-default"
+                  >
+                    <span className="text-2xl drop-shadow-sm">{badge.icon}</span>
+                    <p className="text-[10px] font-semibold text-amber-800 leading-tight line-clamp-2">{badge.name}</p>
+                  </motion.div>
                 ))}
             </div>
           </motion.div>
