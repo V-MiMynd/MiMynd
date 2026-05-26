@@ -13,20 +13,16 @@ const LOW_EFFORT_TOOLS = [
 ];
 
 function analyzeTrend(trackers) {
-  if (trackers.length < 3) return null;
-  const recent = [...trackers].sort((a, b) => new Date(b.date) - new Date(a.date)).slice(0, 5);
+  const sorted = [...trackers].sort((a, b) => new Date(b.date) - new Date(a.date));
+  if (sorted.length < 3) return null;
+  const recent = sorted.slice(0, 3);
 
   const avgPressure = recent.reduce((s, t) => s + (t.pressure_score || 5), 0) / recent.length;
   const avgMood = recent.reduce((s, t) => s + (t.mood_score || 5), 0) / recent.length;
   const avgSleep = recent.filter(t => t.sleep_hours).reduce((s, t) => s + t.sleep_hours, 0) / (recent.filter(t => t.sleep_hours).length || 1);
 
-  // Check for rising pressure trend
-  const pressureTrend = recent.length >= 3
-    ? (recent[0].pressure_score || 5) - (recent[recent.length - 1].pressure_score || 5)
-    : 0;
-  const moodTrend = recent.length >= 3
-    ? (recent[0].mood_score || 5) - (recent[recent.length - 1].mood_score || 5)
-    : 0;
+  const pressureTrend = (recent[0].pressure_score || 5) - (recent[recent.length - 1].pressure_score || 5);
+  const moodTrend = (recent[0].mood_score || 5) - (recent[recent.length - 1].mood_score || 5);
 
   const riskScore = (avgPressure / 10) * 0.5 + ((10 - avgMood) / 10) * 0.3 + (pressureTrend > 0 ? 0.2 : 0);
 
@@ -118,7 +114,7 @@ export default function BurnoutWarningCard({ trackers }) {
 
             <div className="mt-3 text-center text-xs text-muted-foreground">
               <TrendingUp className="w-3 h-3 inline mr-1" />
-              Based on your last {Math.min(trackers.length, 5)} check-ins
+              Based on your last 3 check-ins
             </div>
           </CardContent>
         </Card>

@@ -7,7 +7,8 @@ import { averageTrackersByDate, calcBurnoutScore, getBurnoutWeather } from '@/ut
 // Analytics page — numbers ARE allowed here
 export default function BurnoutAnalysis({ trackers = [] }) {
   const averaged = averageTrackersByDate(trackers);
-  const recent = averaged.slice(0, 7);
+  const sorted = [...averaged].sort((a, b) => b.date.localeCompare(a.date));
+  const recent = sorted.slice(0, 3);
 
   if (recent.length < 3) {
     return (
@@ -15,7 +16,7 @@ export default function BurnoutAnalysis({ trackers = [] }) {
         <CardContent className="p-6 text-center">
           <TrendingUp className="w-10 h-10 text-slate-300 mx-auto mb-3" />
           <p className="font-semibold text-slate-600">Burnout Analysis</p>
-          <p className="text-sm text-slate-400 mt-1">Track for at least 3 days to see your burnout assessment.</p>
+          <p className="text-sm text-slate-400 mt-1">Not enough data yet — log at least 3 days to see your burnout assessment.</p>
         </CardContent>
       </Card>
     );
@@ -48,7 +49,7 @@ export default function BurnoutAnalysis({ trackers = [] }) {
             <div className="text-5xl">{weather.emoji}</div>
             <div className="flex-1">
               <h3 className="text-xl font-bold text-slate-800">{weather.label}</h3>
-              <p className="text-sm text-slate-500 mt-0.5">Based on last {recent.length} entries</p>
+              <p className="text-sm text-slate-500 mt-0.5">Based on your last 3 entries</p>
               <p className="text-sm text-slate-600 mt-1">{weather.desc}</p>
               {/* Score shown only on Analytics */}
               <div className="mt-3">
@@ -70,7 +71,7 @@ export default function BurnoutAnalysis({ trackers = [] }) {
 
           {/* Daily breakdown */}
           <div className="mb-4">
-            <p className="text-xs font-semibold text-slate-500 mb-2">7-day trend</p>
+            <p className="text-xs font-semibold text-slate-500 mb-2">Last 3 entries</p>
             <div className="flex gap-1 items-end h-12">
               {[...recent].reverse().map((t, i) => {
                 const s = calcBurnoutScore(t);

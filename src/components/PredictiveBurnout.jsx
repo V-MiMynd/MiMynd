@@ -24,9 +24,9 @@ export default function PredictiveBurnout({ trackers = [] }) {
   );
 
   const analysis = useMemo(() => {
-    if (sorted.length < 5) return null;
+    if (sorted.length < 3) return null;
 
-    const recent = sorted.slice(0, 5);
+    const recent = sorted.slice(0, 3);
     const burnouts = recent.map(calcBurnout);
 
     const risingStreak = burnouts[0] > burnouts[1] && burnouts[1] > burnouts[2];
@@ -34,7 +34,8 @@ export default function PredictiveBurnout({ trackers = [] }) {
     const avgSleep = sleepEntries.length > 0
       ? sleepEntries.reduce((s, t) => s + t.sleep_hours, 0) / sleepEntries.length : 7;
     const avgPressure = recent.reduce((s, t) => s + (t.pressure_score || 5), 0) / recent.length;
-    const olderEntries = sorted.slice(5, 10);
+    // Compare against older entries if available, otherwise no spike
+    const olderEntries = sorted.slice(3, 6);
     const oldAvgPressure = olderEntries.length > 0
       ? olderEntries.reduce((s, t) => s + (t.pressure_score || 5), 0) / olderEntries.length : avgPressure;
     const pressureSpike = avgPressure - oldAvgPressure > 2;
@@ -42,9 +43,9 @@ export default function PredictiveBurnout({ trackers = [] }) {
 
     const riskScore = (risingStreak ? 2 : 0) + (lowSleepHighStress ? 2 : 0) + (pressureSpike ? 1 : 0);
 
-    // Pattern: stressed on specific days
+    // Pattern: stressed on specific days — use last 3 entries only
     const dayMap = {};
-    sorted.slice(0, 21).forEach(t => {
+    recent.forEach(t => {
       if (!t.date) return;
       try {
         const day = format(parseISO(t.date), 'EEEE');
@@ -53,14 +54,14 @@ export default function PredictiveBurnout({ trackers = [] }) {
       } catch {}
     });
     const stressyDays = Object.entries(dayMap)
-      .filter(([, vals]) => vals.length >= 2)
+      .filter(([, vals]) => vals.length >= 1)
       .map(([day, vals]) => ({ day, avg: vals.reduce((s, v) => s + v, 0) / vals.length }))
       .sort((a, b) => b.avg - a.avg)
       .slice(0, 2)
       .filter(d => d.avg > 5.5);
 
     const reasons = [];
-    if (risingStreak) reasons.push('Burnout rising 3 days in a row');
+    if (risingStreak) reasons.push('Burnout rising across last 3 entries');
     if (lowSleepHighStress) reasons.push('Low sleep + high pressure detected');
     if (pressureSpike) reasons.push('Academic pressure spiked recently');
 

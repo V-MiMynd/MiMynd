@@ -5,9 +5,11 @@ import { format, parseISO, differenceInDays } from 'date-fns';
 import { TrendingUp, TrendingDown, Minus, AlertCircle } from 'lucide-react';
 
 export default function PatternDetection({ trackers }) {
-  const sortedTrackers = [...trackers].sort((a, b) => 
-    new Date(a.date) - new Date(b.date)
-  ).slice(-14);
+  // Use only the last 3 logged entries
+  const sortedTrackers = [...trackers]
+    .sort((a, b) => new Date(b.date) - new Date(a.date))
+    .slice(0, 3)
+    .sort((a, b) => new Date(a.date) - new Date(b.date));
 
   // Mood vs Sleep
   const moodVsSleep = sortedTrackers.map(t => ({
@@ -100,7 +102,7 @@ export default function PatternDetection({ trackers }) {
       <Card className="border-0 shadow-sm bg-slate-50">
         <CardContent className="p-8 text-center">
           <AlertCircle className="w-12 h-12 text-slate-400 mx-auto mb-3" />
-          <p className="text-slate-600">Track for at least 3 days to see pattern analysis</p>
+          <p className="text-slate-600">Not enough data — log at least 3 entries to see pattern analysis.</p>
         </CardContent>
       </Card>
     );
