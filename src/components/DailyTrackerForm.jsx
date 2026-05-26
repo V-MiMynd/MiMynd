@@ -7,9 +7,36 @@ import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
 import { Badge } from "@/components/ui/badge";
 import { Slider } from "@/components/ui/slider";
-import { X, Plus, Trash2, Save } from 'lucide-react';
+import { X, Plus, Trash2, Save, Star, Moon } from 'lucide-react';
 import { base44 } from '@/api/base44Client';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
+
+const DISTURBANCE_OPTIONS = [
+  'Stress/anxiety', 'Screen time', 'Caffeine', 'Noise', 'Uncomfortable bed',
+  'Late studying', 'Too much light', 'Temperature', 'Ate late'
+];
+
+const QUALITY_LABELS = ['', 'Very Poor', 'Poor', 'Fair', 'Good', 'Excellent'];
+
+function calcHours(bed, wake) {
+  const [bH, bM] = bed.split(':').map(Number);
+  const [wH, wM] = wake.split(':').map(Number);
+  let b = bH * 60 + bM, w = wH * 60 + wM;
+  if (w <= b) w += 1440;
+  return Math.round((w - b) / 60 * 10) / 10;
+}
+
+function StarRating({ value, onChange }) {
+  return (
+    <div className="flex gap-2">
+      {[1, 2, 3, 4, 5].map(n => (
+        <button type="button" key={n} onClick={() => onChange(n)} className="focus:outline-none">
+          <Star className={`w-7 h-7 transition-colors ${n <= value ? 'fill-amber-400 text-amber-400' : 'text-slate-200'}`} />
+        </button>
+      ))}
+    </div>
+  );
+}
 
 const socialEnergyLevels = [
   { value: 'very_low', label: 'Very Low', color: 'bg-indigo-100 text-indigo-700' },
@@ -39,6 +66,17 @@ export default function DailyTrackerForm({ onClose, existingEntry, todayCount = 
     pressure_score: existingEntry?.pressure_score || 5,
     notes: existingEntry?.notes || '',
   });
+
+  // Sleep log fields
+  const [bedtime, setBedtime] = useState('23:00');
+  const [wakeTime, setWakeTime] = useState('07:00');
+  const [sleepQuality, setSleepQuality] = useState(0);
+  const [hadDreams, setHadDreams] = useState(null);
+  const [disturbances, setDisturbances] = useState([]);
+  const derivedSleepHours = calcHours(bedtime, wakeTime);
+
+  const toggleDisturbance = (d) =>
+    setDisturbances(prev => prev.includes(d) ? prev.filter(x => x !== d) : [...prev, d]);
 
   const [newDeadline, setNewDeadline] = useState('');
   const [deadlinesToAdd, setDeadlinesToAdd] = useState(new Set());
@@ -88,6 +126,23 @@ export default function DailyTrackerForm({ onClose, existingEntry, todayCount = 
         priority: 'high', source: 'deadline', deadline_ref: d, order: 999
       }));
 
+      // Check if sleep log already exists for today
+      const existingSleepLogs = await base44.entities.SleepLog.filter({ date: data.date });
+      const sleepLogOps = existingSleepLogs.length === 0 && sleepQuality > 0 ? [
+        base44.entities.SleepLog.create({
+          date: data.date,
+          sleep_hours: derivedSleepHours,
+          sleep_quality: sleepQuality,
+          bedtime,
+          wake_time: wakeTime,
+          disturbances,
+          recommendations: ''
+        })
+      ] : [];
+
+      // Also update sleep_hours on tracker data from derived hours
+      data.sleep_hours = derivedSleepHours;
+
       await Promise.all([
         base44.entities.DailyTracker.create(data),
         base44.entities.ActivityLog.create({
@@ -101,7 +156,8 @@ export default function DailyTrackerForm({ onClose, existingEntry, todayCount = 
           current_streak: streak,
           longest_streak: Math.max(profile.longest_streak || 0, streak)
         }),
-        ...deadlineItems
+        ...deadlineItems,
+        ...sleepLogOps
       ]);
     },
     onSuccess: () => {
@@ -109,6 +165,8 @@ export default function DailyTrackerForm({ onClose, existingEntry, todayCount = 
       queryClient.invalidateQueries({ queryKey: ['userProfile'] });
       queryClient.invalidateQueries({ queryKey: ['todoItems'] });
       queryClient.invalidateQueries({ queryKey: ['activityLogs'] });
+      queryClient.invalidateQueries({ queryKey: ['sleepLogs'] });
+      queryClient.invalidateQueries({ queryKey: ['todaySleep'] });
       onClose();
     },
   });
@@ -198,32 +256,90 @@ export default function DailyTrackerForm({ onClose, existingEntry, todayCount = 
             </div>
           </div>
 
-          {/* Sleep & Study Hours */}
-          <div className="grid grid-cols-2 gap-4">
-            <div>
-              <Label className="text-sm font-semibold">Sleep Hours</Label>
-              <Input
-                type="number"
-                step="0.5"
-                min="0"
-                max="24"
-                value={formData.sleep_hours}
-                onChange={(e) => setFormData(prev => ({ ...prev, sleep_hours: parseFloat(e.target.value) }))}
-                className="mt-1"
-              />
+          {/* Sleep Section */}
+          <div className="space-y-4 rounded-xl bg-indigo-50 p-4 border border-indigo-100">
+            <div className="flex items-center gap-2 mb-1">
+              <Moon className="w-4 h-4 text-indigo-500" />
+              <Label className="text-sm font-bold text-indigo-700">Last Night's Sleep</Label>
             </div>
-            <div>
-              <Label className="text-sm font-semibold">Study Hours</Label>
-              <Input
-                type="number"
-                step="0.5"
-                min="0"
-                max="24"
-                value={formData.study_hours}
-                onChange={(e) => setFormData(prev => ({ ...prev, study_hours: parseFloat(e.target.value) }))}
-                className="mt-1"
-              />
+
+            {/* Bedtime / Wake time */}
+            <div className="grid grid-cols-2 gap-3">
+              <div>
+                <Label className="text-xs text-indigo-500 mb-1 block">Bedtime</Label>
+                <input type="time" value={bedtime} onChange={e => setBedtime(e.target.value)}
+                  className="w-full bg-white border border-indigo-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-indigo-400" />
+              </div>
+              <div>
+                <Label className="text-xs text-indigo-500 mb-1 block">Wake time</Label>
+                <input type="time" value={wakeTime} onChange={e => setWakeTime(e.target.value)}
+                  className="w-full bg-white border border-indigo-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-indigo-400" />
+              </div>
             </div>
+            <div className="bg-indigo-100 rounded-lg px-4 py-2 text-center">
+              <span className="text-indigo-600 text-sm">That's </span>
+              <span className="text-indigo-800 font-bold text-lg">{derivedSleepHours}h</span>
+              <span className="text-indigo-600 text-sm"> of sleep</span>
+            </div>
+
+            {/* Quality */}
+            <div>
+              <Label className="text-xs text-indigo-500 mb-2 block">Sleep quality</Label>
+              <StarRating value={sleepQuality} onChange={setSleepQuality} />
+              {sleepQuality > 0 && <p className="text-xs text-amber-600 mt-1">{QUALITY_LABELS[sleepQuality]}</p>}
+            </div>
+
+            {/* Dreams */}
+            <div>
+              <Label className="text-xs text-indigo-500 mb-2 block">Dreams?</Label>
+              <div className="flex gap-2">
+                {[
+                  { label: '😴 None', value: null },
+                  { label: '✨ Pleasant', value: true },
+                  { label: '😰 Nightmares', value: false },
+                ].map(opt => (
+                  <button type="button" key={String(opt.value)} onClick={() => setHadDreams(opt.value)}
+                    className={`flex-1 px-2 py-1.5 rounded-lg text-xs font-medium border transition-all ${
+                      hadDreams === opt.value
+                        ? 'bg-indigo-500 border-indigo-500 text-white'
+                        : 'bg-white border-indigo-200 text-indigo-600'
+                    }`}>
+                    {opt.label}
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            {/* Disturbances */}
+            <div>
+              <Label className="text-xs text-indigo-500 mb-2 block">Disturbances? (optional)</Label>
+              <div className="flex flex-wrap gap-1.5">
+                {DISTURBANCE_OPTIONS.map(d => (
+                  <button type="button" key={d} onClick={() => toggleDisturbance(d)}
+                    className={`px-2.5 py-1 rounded-full text-xs font-medium transition-all border ${
+                      disturbances.includes(d)
+                        ? 'bg-indigo-500 border-indigo-500 text-white'
+                        : 'bg-white border-indigo-200 text-indigo-600'
+                    }`}>
+                    {d}
+                  </button>
+                ))}
+              </div>
+            </div>
+          </div>
+
+          {/* Study Hours */}
+          <div>
+            <Label className="text-sm font-semibold">Study Hours Today</Label>
+            <Input
+              type="number"
+              step="0.5"
+              min="0"
+              max="24"
+              value={formData.study_hours}
+              onChange={(e) => setFormData(prev => ({ ...prev, study_hours: parseFloat(e.target.value) }))}
+              className="mt-1"
+            />
           </div>
 
           {/* Deadlines */}
