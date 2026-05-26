@@ -9,7 +9,6 @@ import { base44 } from '@/api/base44Client';
 import { useQuery } from '@tanstack/react-query';
 import WeeklyChallenges from '@/components/WeeklyChallenges';
 import BurnoutWarningCard from '@/components/BurnoutWarningCard';
-import XPPopup from '@/components/XPPopup';
 import TinyWins from '@/components/TinyWins';
 import SchoolEventMode from '@/components/SchoolEventMode';
 import RecoveryScore from '@/components/RecoveryScore';
@@ -179,7 +178,6 @@ export default function Home() {
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-sky-50 via-slate-50 to-violet-50/20">
-      <XPPopup />
       <div className="max-w-2xl mx-auto px-4 py-8 pb-24">
 
         {/* Breathing Bird */}

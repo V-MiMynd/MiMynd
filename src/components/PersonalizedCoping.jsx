@@ -1,21 +1,28 @@
 import React, { useState, useEffect } from 'react';
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
-import { Badge } from "@/components/ui/badge";
-import { motion, AnimatePresence } from 'framer-motion';
+import { motion } from 'framer-motion';
 import { 
-  Lightbulb, 
-  Coffee, 
-  Moon, 
-  Heart,
-  Brain,
-  Timer,
-  Check,
-  AlertCircle
+  Lightbulb, Coffee, Moon, Heart, Brain, Timer, Check, AlertCircle
 } from 'lucide-react';
+import { Link } from 'react-router-dom';
+import { createPageUrl } from '@/utils';
 
-export default function PersonalizedCoping({ todayTracker }) {
+// Detect distress signals in recent journal entries (no AI — pure keyword analysis)
+function detectJournalThemes(journals = []) {
+  const recent = journals.slice(0, 5);
+  const text = recent.map(j => ((j.title || '') + ' ' + (j.content || '')).toLowerCase()).join(' ');
+  return {
+    overwhelmed: /overwhelm|too much|can't cope|falling apart|breaking down|drowning|exhausted/i.test(text),
+    anxious: /anxious|anxiety|worry|worried|scared|nervous|panic/i.test(text),
+    lonely: /alone|lonely|no one|isolated|friendless|left out/i.test(text),
+    struggling: /struggling|can't do this|giving up|hopeless|pointless|don't see the point/i.test(text),
+    helpNeeded: /need help|talk to someone|don't know what to do|please help/i.test(text),
+  };
+}
+
+export default function PersonalizedCoping({ todayTracker, journals = [] }) {
   const [brainDump, setBrainDump] = useState('');
   const [timerActive, setTimerActive] = useState(false);
   const [timeLeft, setTimeLeft] = useState(120);
@@ -31,6 +38,8 @@ export default function PersonalizedCoping({ todayTracker }) {
     }
   }, [timerActive, timeLeft]);
 
+  const journalThemes = detectJournalThemes(journals);
+
   const generateAdvice = () => {
     if (!todayTracker) {
       return [{
@@ -39,14 +48,12 @@ export default function PersonalizedCoping({ todayTracker }) {
         title: "Complete Your Daily Tracker",
         description: "Track your day to get personalized coping strategies tailored to your needs.",
         actions: [],
-        color: "from-slate-400 to-slate-500"
       }];
     }
 
     const advice = [];
     const { mood_score, pressure_score, sleep_hours, study_hours, social_energy, physical_symptoms } = todayTracker;
 
-    // High stress + Low sleep
     if (pressure_score >= 7 && sleep_hours < 6.5) {
       advice.push({
         id: 'stress-sleep',
@@ -59,11 +66,9 @@ export default function PersonalizedCoping({ todayTracker }) {
           "Aim for 8 hours sleep tonight",
           "No caffeine after 2pm"
         ],
-        color: "from-indigo-400 to-indigo-500"
       });
     }
 
-    // Emotional overload (low mood + high pressure)
     if (mood_score <= 4 && pressure_score >= 6) {
       advice.push({
         id: 'emotional-overload',
@@ -73,11 +78,9 @@ export default function PersonalizedCoping({ todayTracker }) {
         actions: [],
         hasGrounding: true,
         hasTimer: true,
-        color: "from-rose-400 to-rose-500"
       });
     }
 
-    // Physical symptoms present
     if (physical_symptoms && physical_symptoms.length >= 2) {
       advice.push({
         id: 'physical-symptoms',
@@ -90,11 +93,9 @@ export default function PersonalizedCoping({ todayTracker }) {
           "Take a 10-minute walk outside",
           "Drink water - dehydration worsens symptoms"
         ],
-        color: "from-red-400 to-red-500"
       });
     }
 
-    // Low social energy
     if (social_energy === 'very_low' || social_energy === 'low') {
       advice.push({
         id: 'low-energy',
@@ -107,11 +108,9 @@ export default function PersonalizedCoping({ todayTracker }) {
           "Do solo activities you enjoy",
           "Light stretch or gentle yoga instead of intense exercise"
         ],
-        color: "from-amber-400 to-amber-500"
       });
     }
 
-    // Overworking
     if (study_hours > 8) {
       advice.push({
         id: 'overworking',
@@ -124,11 +123,9 @@ export default function PersonalizedCoping({ todayTracker }) {
           "Return tomorrow with fresh perspective",
           "Quality > Quantity always"
         ],
-        color: "from-purple-400 to-purple-500"
       });
     }
 
-    // Generally doing okay
     if (advice.length === 0 && mood_score >= 6 && pressure_score <= 5) {
       advice.push({
         id: 'maintain',
@@ -141,14 +138,59 @@ export default function PersonalizedCoping({ todayTracker }) {
           "Check in with yourself regularly",
           "Help someone else today - it boosts mood"
         ],
-        color: "from-emerald-400 to-emerald-500"
       });
     }
 
     return advice;
   };
 
+  // Journal-based nudges
+  const journalNudges = [];
+  if (journalThemes.overwhelmed || journalThemes.struggling) {
+    journalNudges.push({
+      id: 'journal-overwhelmed',
+      icon: Heart,
+      title: "Your journal shows you're carrying a lot",
+      description: "You've been writing about feeling overwhelmed. That takes courage to put into words.",
+      actions: [
+        "Try writing one small thing you can control right now",
+        "Use the 5-4-3-2-1 grounding technique",
+        "Talk to someone you trust — even a short chat helps"
+      ],
+    });
+  }
+  if (journalThemes.anxious) {
+    journalNudges.push({
+      id: 'journal-anxious',
+      icon: Brain,
+      title: "Anxiety patterns in your writing",
+      description: "Your recent entries reflect worry or nervousness. Let's work with that.",
+      actions: [
+        "Try box breathing (4 counts in, hold, out, hold)",
+        "Write down the worry, then write the realistic outcome",
+        "Limit news/social media for the next hour"
+      ],
+    });
+  }
+  if (journalThemes.lonely) {
+    journalNudges.push({
+      id: 'journal-lonely',
+      icon: Coffee,
+      title: "Loneliness comes through in your journal",
+      description: "Feeling disconnected is hard. You don't have to fix it overnight.",
+      actions: [
+        "Send one message to someone you trust",
+        "Consider joining a club or study group",
+        "Peer support is available — see the Support tab"
+      ],
+    });
+  }
+
   const advice = generateAdvice();
+  const allAdvice = [...advice, ...journalNudges];
+
+  const showSupportNudge = journalThemes.helpNeeded || journalThemes.struggling ||
+    (todayTracker && todayTracker.mood_score <= 3 && (journalThemes.overwhelmed || journalThemes.anxious));
 
   const groundingPrompts = [
     "What am I feeling in my body right now?",
@@ -166,7 +208,27 @@ export default function PersonalizedCoping({ todayTracker }) {
 
   return (
     <div className="space-y-4">
-      {advice.map((item, index) => (
+      {showSupportNudge && (
+        <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }}>
+          <Card className="border-0 shadow-lg bg-gradient-to-br from-violet-50 to-indigo-50 overflow-hidden">
+            <div className="h-1.5 bg-violet-400" />
+            <CardContent className="p-5 flex items-start gap-3">
+              <AlertCircle className="w-5 h-5 text-violet-500 mt-0.5 flex-shrink-0" />
+              <div>
+                <p className="text-sm font-semibold text-violet-800 mb-1">It sounds like you might benefit from talking to someone</p>
+                <p className="text-xs text-violet-600 mb-3">Based on your recent journal and tracker — professional support or peer chat can make a big difference.</p>
+                <div className="flex gap-2 flex-wrap">
+                  <a href="sms:741741" className="text-xs bg-violet-100 text-violet-700 px-3 py-1.5 rounded-lg font-medium hover:bg-violet-200 transition-colors">Text 741741 (Crisis)</a>
+                  <a href="tel:988" className="text-xs bg-violet-100 text-violet-700 px-3 py-1.5 rounded-lg font-medium hover:bg-violet-200 transition-colors">Call 988</a>
+                  <Link to={createPageUrl('TextTherapist')} className="text-xs bg-violet-100 text-violet-700 px-3 py-1.5 rounded-lg font-medium hover:bg-violet-200 transition-colors">Support resources →</Link>
+                </div>
+              </div>
+            </CardContent>
+          </Card>
+        </motion.div>
+      )}
+
+      {allAdvice.map((item, index) => (
         <motion.div
           key={item.id}
           initial={{ opacity: 0, y: 20 }}
@@ -191,8 +253,8 @@ export default function PersonalizedCoping({ todayTracker }) {
                   {item.actions.map((action, i) => (
                     <div key={i} className="flex items-start gap-3 p-2 rounded-lg hover:bg-slate-50 transition-colors">
                       <button
-                        onClick={() => setCompletedAdvice(prev => 
-                          prev.includes(`${item.id}-${i}`) 
+                        onClick={() => setCompletedAdvice(prev =>
+                          prev.includes(`${item.id}-${i}`)
                             ? prev.filter(id => id !== `${item.id}-${i}`)
                             : [...prev, `${item.id}-${i}`]
                         )}
@@ -207,8 +269,8 @@ export default function PersonalizedCoping({ todayTracker }) {
                         )}
                       </button>
                       <span className={`text-sm ${
-                        completedAdvice.includes(`${item.id}-${i}`) 
-                          ? 'text-slate-400 line-through' 
+                        completedAdvice.includes(`${item.id}-${i}`)
+                          ? 'text-slate-400 line-through'
                           : 'text-slate-700'
                       }`}>
                         {action}
@@ -246,18 +308,12 @@ export default function PersonalizedCoping({ todayTracker }) {
                   </p>
                   <div className="flex items-center gap-3">
                     <div className="flex-1 text-center">
-                      <div className="text-3xl font-bold text-blue-600">
-                        {formatTime(timeLeft)}
-                      </div>
+                      <div className="text-3xl font-bold text-blue-600">{formatTime(timeLeft)}</div>
                     </div>
                     <Button
                       onClick={() => {
-                        if (timerActive) {
-                          setTimerActive(false);
-                          setTimeLeft(120);
-                        } else {
-                          setTimerActive(true);
-                        }
+                        if (timerActive) { setTimerActive(false); setTimeLeft(120); }
+                        else { setTimerActive(true); }
                       }}
                       className={timerActive ? "bg-red-500 hover:bg-red-600" : "bg-blue-500 hover:bg-blue-600"}
                     >

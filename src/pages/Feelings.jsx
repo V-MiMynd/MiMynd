@@ -27,8 +27,6 @@ import MoodPressureChart from '@/components/MoodPressureChart';
 import WellnessTrends from '@/components/WellnessTrends';
 import { averageTrackersByDate, getMoodEmoji } from '@/utils/trackerUtils';
 import EmotionDiscovery from './EmotionDiscovery';
-import HabitTree from '@/components/HabitTree';
-import AIJournalReports from '@/components/AIJournalReports';
 import usePullToRefresh from '@/hooks/usePullToRefresh';
 import AcademicPressureMap from '@/components/AcademicPressureMap';
 import RecoveryScore from '@/components/RecoveryScore';
@@ -92,13 +90,7 @@ export default function Feelings() {
     }
   });
 
-  const { data: activityLogs = [] } = useQuery({
-    queryKey: ['activityLogs'],
-    queryFn: async () => {
-      const user = await base44.auth.me();
-      return base44.entities.ActivityLog.filter({ created_by: user.email });
-    }
-  });
+
 
   const averaged = averageTrackersByDate(rawTrackers);
   const todayStr = format(new Date(), 'yyyy-MM-dd');
@@ -278,7 +270,7 @@ export default function Feelings() {
 
           {/* ANALYTICS TAB */}
           <TabsContent value="analytics" className="space-y-6">
-            <RecoveryScore trackers={averaged} />
+            <RecoveryScore trackers={averaged} journals={journals} />
             <WeeklyReflection trackers={rawTrackers} journals={journals} />
             <AcademicPressureMap trackers={rawTrackers} />
             <BurnoutAnalysis trackers={averaged} />
@@ -303,7 +295,7 @@ export default function Feelings() {
               <>
                 <BurnoutWeather trackers={averaged} showDetails={true} />
                 <BurnoutInsights trackers={rawTrackers} journals={journals} />
-                <PersonalizedCoping todayTracker={todayAvg} />
+                <PersonalizedCoping todayTracker={todayAvg} journals={journals} />
               </>
             )}
           </TabsContent>
@@ -428,11 +420,6 @@ export default function Feelings() {
 
           {/* DISCOVER TAB */}
           <TabsContent value="discover" className="space-y-4">
-            <HabitTree
-              streak={userProfileData?.current_streak || 0}
-              copingCount={activityLogs.filter(l => l.activity_type === 'coping_tool').length}
-            />
-            <AIJournalReports journals={journals} />
             <EmotionDiscovery />
           </TabsContent>
 

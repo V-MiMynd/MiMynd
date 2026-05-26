@@ -1,21 +1,18 @@
-import React, { useState, useEffect, useRef } from 'react';
-import confetti from 'canvas-confetti';
+import React, { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
-import { Badge } from "@/components/ui/badge";
 import { Switch } from "@/components/ui/switch";
 import { 
-  User, Award, Flame, TrendingDown, TrendingUp, LogOut,
-  Trophy, Sparkles, ChevronDown, Download, FlaskConical, HelpCircle, Trash2
+  Flame, TrendingDown, TrendingUp, LogOut,
+  Trophy, Download, FlaskConical, Trash2
 } from 'lucide-react';
 import { base44 } from '@/api/base44Client';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { createPageUrl } from '@/utils';
 import { Link } from 'react-router-dom';
 import { triggerBadge } from '@/components/BadgeUnlockToast';
-import XPPopup from '@/components/XPPopup';
 import UsernameEditor from '@/components/UsernameEditor';
 import ProgressOverTime from '@/components/ProgressOverTime';
 
@@ -92,33 +89,6 @@ const BADGES = {
   'power_poser': { name: 'Power Poser', icon: '💥', description: 'Power posing 5 times', requirement: 'tool_specific', toolId: 'power-posing', count: 5 },
   'strengths_finder': { name: 'Strengths Finder', icon: '🌟', description: 'Strengths reflection 5 times', requirement: 'tool_specific', toolId: 'strengths-reflection', count: 5 },
 };
-
-const LEVELS = [
-  { level: 1, minPoints: 0, name: 'Fledgling', emoji: '🐣' },
-  { level: 2, minPoints: 100, name: 'Nestling', emoji: '🐥' },
-  { level: 3, minPoints: 300, name: 'Sparrow', emoji: '🐦' },
-  { level: 4, minPoints: 600, name: 'Robin', emoji: '🐦' },
-  { level: 5, minPoints: 1000, name: 'Cardinal', emoji: '🦜' },
-  { level: 6, minPoints: 1500, name: 'Falcon', emoji: '🦅' },
-  { level: 7, minPoints: 2500, name: 'Hawk', emoji: '🦅' },
-  { level: 8, minPoints: 4000, name: 'Eagle', emoji: '🦅' },
-  { level: 9, minPoints: 6000, name: 'Phoenix', emoji: '🔥' },
-  { level: 10, minPoints: 10000, name: 'Legend', emoji: '👑' }
-];
-
-function getLevelInfo(points) {
-  for (let i = LEVELS.length - 1; i >= 0; i--) {
-    if (points >= LEVELS[i].minPoints) {
-      const nextLevel = LEVELS[i + 1];
-      return {
-        ...LEVELS[i],
-        nextLevel,
-        progress: nextLevel ? ((points - LEVELS[i].minPoints) / (nextLevel.minPoints - LEVELS[i].minPoints)) * 100 : 100
-      };
-    }
-  }
-  return { ...LEVELS[0], nextLevel: LEVELS[1], progress: 0 };
-}
 
 function getUserType(trackers) {
   if (trackers.length < 5) return null;
@@ -247,7 +217,6 @@ function exportJournalsAsHtml(journals) {
 
 export default function Profile() {
   const [badgesExpanded, setBadgesExpanded] = useState(false);
-  const [showCurrencyInfo, setShowCurrencyInfo] = useState(false);
   const [showDeleteDialog, setShowDeleteDialog] = useState(false);
 
   const queryClient = useQueryClient();
@@ -300,22 +269,10 @@ export default function Profile() {
     enabled: !!user
   });
 
-  const prevLevelRef = useRef(null);
-
   const updateProfile = useMutation({
     mutationFn: (data) => base44.entities.UserProfile.update(userProfile.id, data),
     onSuccess: () => queryClient.invalidateQueries({ queryKey: ['userProfile'] })
   });
-
-  // Confetti on level-up
-  useEffect(() => {
-    if (!userProfile) return;
-    const currentLevel = getLevelInfo(userProfile.points).level;
-    if (prevLevelRef.current !== null && currentLevel > prevLevelRef.current) {
-      confetti({ particleCount: 150, spread: 80, origin: { y: 0.5 }, colors: ['#818cf8', '#34d399', '#fbbf24', '#f472b6', '#60a5fa'] });
-    }
-    prevLevelRef.current = currentLevel;
-  }, [userProfile?.points]);
 
   // Auto-award badges
   React.useEffect(() => {
@@ -329,7 +286,7 @@ export default function Profile() {
 
       switch (badge.requirement) {
         case 'auto': shouldAward = true; break;
-        case 'points': shouldAward = userProfile.points >= badge.count; break;
+        case 'points': shouldAward = false; break; // XP points removed
         case 'streak': shouldAward = userProfile.current_streak >= badge.count; break;
         case 'study_read': shouldAward = activityLogs.filter(l => l.activity_type === 'study_read').length >= badge.count; break;
         case 'journal': shouldAward = activityLogs.filter(l => l.activity_type === 'journal').length >= badge.count; break;
@@ -379,7 +336,6 @@ export default function Profile() {
   };
 
   const burnoutTrend = calculateBurnoutTrend();
-  const levelInfo = userProfile ? getLevelInfo(userProfile.points) : null;
   const userType = getUserType(dailyTrackers);
 
   if (!user || !userProfile) {
@@ -392,7 +348,6 @@ export default function Profile() {
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-sky-50 via-sage-50/30 to-purple-50/20">
-      <XPPopup />
       <div className="max-w-2xl mx-auto px-4 py-8 pb-24">
         <motion.div initial={{ opacity: 0, y: -20 }} animate={{ opacity: 1, y: 0 }} className="mb-6">
           <h1 className="text-2xl font-bold text-slate-800">My Profile</h1>
@@ -406,10 +361,7 @@ export default function Profile() {
               <div className="flex items-center gap-4">
                 <div className="relative">
                   <div className="w-20 h-20 bg-white/20 backdrop-blur rounded-full flex items-center justify-center text-4xl">
-                    {userProfile.active_avatar || levelInfo?.emoji}
-                  </div>
-                  <div className="absolute -bottom-1 -right-1 bg-green-400 text-green-900 text-xs font-bold rounded-full w-7 h-7 flex items-center justify-center border-2 border-white">
-                    {levelInfo?.level}
+                    {userProfile.active_avatar || '🌱'}
                   </div>
                 </div>
                 <div className="flex-1">
@@ -424,74 +376,25 @@ export default function Profile() {
                       </span>
                     )}
                   </div>
-                  <div className="mt-2">
-                    <div className="flex items-center justify-between mb-1">
-                      <p className="text-primary-foreground/80 text-xs">{levelInfo?.name}</p>
-                      {levelInfo?.nextLevel && <p className="text-primary-foreground/80 text-xs">Level {levelInfo.nextLevel.level}</p>}
-                    </div>
-                    <div className="w-full bg-primary-foreground/20 rounded-full h-2">
-                      <motion.div
-                        initial={{ width: 0 }}
-                        animate={{ width: `${levelInfo?.progress || 0}%` }}
-                        transition={{ duration: 1 }}
-                        className="h-2 rounded-full bg-gradient-to-r from-green-400 to-emerald-500"
-                      />
-                    </div>
-                    {levelInfo?.nextLevel && (
-                      <p className="text-primary-foreground/70 text-xs mt-1">{levelInfo.nextLevel.minPoints - userProfile.points} points to next level</p>
-                    )}
-                  </div>
+                  <p className="text-primary-foreground/70 text-xs mt-2">🔥 {userProfile.current_streak}-day streak · Best: {userProfile.longest_streak}</p>
                 </div>
               </div>
             </CardContent>
           </Card>
         </motion.div>
 
-        {/* Stats */}
-        <div className="relative mb-1 flex justify-end">
-          <button
-            onClick={() => setShowCurrencyInfo(v => !v)}
-            className="flex items-center gap-1 text-xs text-slate-400 hover:text-slate-600 transition-colors"
-          >
-            <HelpCircle className="w-4 h-4" />
-            <span>What's the difference?</span>
-          </button>
-          {showCurrencyInfo && (
-            <>
-              <div className="fixed inset-0 z-10" onClick={() => setShowCurrencyInfo(false)} />
-              <div className="absolute right-0 top-6 z-20 w-72 bg-white rounded-xl shadow-xl border border-slate-100 p-4">
-              <p className="text-xs font-bold text-slate-700 mb-2">XP, Leaves & Badges</p>
-              <div className="space-y-2">
-                <p className="text-xs text-slate-600">⭐ <strong>XP Points</strong> — earned by doing activities (journaling, coping tools, studies). Used for leveling up. You can't spend them.</p>
-                <p className="text-xs text-slate-600">🍃 <strong>Leaves</strong> — earned by daily check-ins & streaks. Spend them in the Leaf Shop on avatars, themes & badges!</p>
-                <p className="text-xs text-slate-600">🏆 <strong>Badges</strong> — earned automatically as you hit milestones, OR bought with leaves in the shop.</p>
-              </div>
-            </div>
-            </>
-          )}
-        </div>
-        <div className="grid grid-cols-2 gap-4 mb-4">
-          <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.2 }}>
-            <Card className="border-0 shadow-md bg-secondary">
-              <CardContent className="p-4 text-center">
-                <Flame className="w-8 h-8 text-secondary-foreground mx-auto mb-2" />
+        {/* Streak Stats */}
+        <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.2 }} className="mb-4">
+          <Card className="border-0 shadow-md bg-secondary">
+            <CardContent className="p-4 flex items-center gap-4">
+              <Flame className="w-8 h-8 text-secondary-foreground" />
+              <div>
                 <p className="text-3xl font-bold text-secondary-foreground">{userProfile.current_streak}</p>
-                <p className="text-xs text-secondary-foreground/80">Day Streak</p>
-                <p className="text-xs text-secondary-foreground/60 mt-1">Best: {userProfile.longest_streak}</p>
-              </CardContent>
-            </Card>
-          </motion.div>
-          <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.25 }}>
-            <Card className="border-0 shadow-md bg-accent">
-              <CardContent className="p-4 text-center">
-                <Sparkles className="w-8 h-8 text-accent-foreground mx-auto mb-2" />
-                <p className="text-3xl font-bold text-accent-foreground">{userProfile.points}</p>
-                <p className="text-xs text-accent-foreground/80">XP Points</p>
-                <p className="text-xs text-accent-foreground/60 mt-1">{levelInfo?.name}</p>
-              </CardContent>
-            </Card>
-          </motion.div>
-        </div>
+                <p className="text-xs text-secondary-foreground/80">Day Streak · Best: {userProfile.longest_streak}</p>
+              </div>
+            </CardContent>
+          </Card>
+        </motion.div>
 
         {/* Leaves balance — small, low-key */}
         <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.27 }} className="mb-4">

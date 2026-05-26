@@ -11,7 +11,15 @@ function calcWellnessScore(tracker) {
   return Math.round((mood * 0.4 + sleep * 0.35 + pressure * 0.25) * 100);
 }
 
-export default function RecoveryScore({ trackers }) {
+function detectJournalSentiment(journals = []) {
+  const recent = journals.slice(0, 5);
+  const text = recent.map(j => ((j.content || '') + ' ' + (j.title || '')).toLowerCase()).join(' ');
+  const positive = /grateful|happy|proud|excited|good day|felt better|progress|calm|relaxed|hopeful/i.test(text);
+  const negative = /overwhelm|hopeless|struggling|exhausted|anxious|can't cope|too much/i.test(text);
+  return { positive, negative };
+}
+
+export default function RecoveryScore({ trackers, journals = [] }) {
   const { current, previous, trend, label, color, bg, icon: Icon, message } = useMemo(() => {
     const cutoff7 = subDays(new Date(), 7);
     cutoff7.setHours(0, 0, 0, 0);
@@ -49,6 +57,8 @@ export default function RecoveryScore({ trackers }) {
 
     return { current, previous, trend, label: getLabel(current), ...configs[trend] };
   }, [trackers]);
+
+  const journalSentiment = detectJournalSentiment(journals);
 
   if (!current) return null;
 
@@ -94,6 +104,8 @@ export default function RecoveryScore({ trackers }) {
         </div>
         <div className={`rounded-lg p-3 text-xs ${bg} ${color}`}>
           {message}
+          {journalSentiment.positive && <span className="block mt-1 opacity-80">📓 Your journal reflects positive moments this week — that's real progress.</span>}
+          {journalSentiment.negative && !journalSentiment.positive && <span className="block mt-1 opacity-80">📓 Your journal reflects some heavy feelings — the Support tab has people who can help.</span>}
         </div>
       </CardContent>
     </Card>
