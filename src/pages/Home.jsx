@@ -7,7 +7,6 @@ import { Card, CardContent } from "@/components/ui/card";
 import { MessageSquare, Heart, Brain, Edit3, AlertCircle, Phone } from 'lucide-react';
 import { base44 } from '@/api/base44Client';
 import { useQuery } from '@tanstack/react-query';
-import DailyQuests from '@/components/DailyQuests';
 import WeeklyChallenges from '@/components/WeeklyChallenges';
 import BurnoutWarningCard from '@/components/BurnoutWarningCard';
 import XPPopup from '@/components/XPPopup';
@@ -260,12 +259,6 @@ export default function Home() {
           </motion.div>
         )}
 
-        {/* Daily Quests */}
-        {user && (
-          <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.55 }} className="mb-4">
-            <DailyQuests activityLogs={activityLogs} />
-          </motion.div>
-        )}
 
         {/* Streak — minimal, supportive framing */}
         {userProfile && (userProfile.current_streak > 0) && (
