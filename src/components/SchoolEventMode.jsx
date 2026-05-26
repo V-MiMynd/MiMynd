@@ -57,6 +57,19 @@ const MODES = [
     reminder: 'Big project mode: one piece at a time 💪',
   },
   {
+    id: 'on_break',
+    label: 'On Break',
+    emoji: '🏖️',
+    color: 'bg-teal-50 border-teal-200',
+    textColor: 'text-teal-700',
+    tips: [
+      'Breaks are for recharging, not catching up on everything at once.',
+      'Do something you actually enjoy — not just what\'s productive.',
+      'Let yourself rest without guilt. You\'ve earned it.',
+    ],
+    reminder: 'On break: rest is the whole point 🌴',
+  },
+  {
     id: 'normal',
     label: 'Regular Week',
     emoji: '☀️',
