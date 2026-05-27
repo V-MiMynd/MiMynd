@@ -6,7 +6,7 @@ import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
 import { 
   Flame, TrendingDown, TrendingUp, LogOut,
-  Trophy, Download, FlaskConical, Trash2
+  Trophy, Trash2
 } from 'lucide-react';
 import { base44 } from '@/api/base44Client';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
@@ -370,11 +370,7 @@ export default function Profile() {
                       username={userProfile.username}
                       onSave={(newName) => updateProfile.mutate({ username: newName })}
                     />
-                    {userProfile.research_mode && (
-                      <span className="text-xs bg-white/20 text-white px-2 py-0.5 rounded-full flex items-center gap-1">
-                        <FlaskConical className="w-3 h-3" />Research
-                      </span>
-                    )}
+  
                   </div>
                   <p className="text-primary-foreground/70 text-xs mt-2">🔥 {userProfile.current_streak}-day streak · Best: {userProfile.longest_streak}</p>
                 </div>
@@ -533,70 +529,6 @@ export default function Profile() {
                   : <p className="text-xs text-slate-400">Reminders are off — toggle on to receive check-in emails.</p>
                 }
               </div>
-            </CardContent>
-          </Card>
-        </motion.div>
-
-        {/* Research Mode */}
-        <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.38 }} className="mb-6">
-          <Card className="border-0 shadow-md bg-white/80 backdrop-blur">
-            <CardContent className="p-5">
-              <div className="flex items-center justify-between mb-2">
-                <div className="flex items-center gap-2">
-                  <FlaskConical className="w-4 h-4 text-indigo-500" />
-                  <div>
-                    <Label className="text-sm font-semibold text-slate-800">Research Mode</Label>
-                    <p className="text-xs text-slate-500 mt-0.5">Treat all data as fully anonymized</p>
-                  </div>
-                </div>
-                <Switch checked={userProfile.research_mode || false} onCheckedChange={handleResearchMode} />
-              </div>
-              {userProfile.research_mode && (
-                <div className="bg-indigo-50 rounded-lg p-3 mt-2">
-                  <p className="text-xs text-indigo-700">
-                    ✅ Research Mode is active. No personal identifiers are linked to your data. All tracking is used in aggregated, anonymized form only.
-                  </p>
-                </div>
-              )}
-            </CardContent>
-          </Card>
-        </motion.div>
-
-        {/* Export Data */}
-        {dailyTrackers.length > 0 && (
-          <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.4 }} className="mb-4">
-            <Card className="border-0 shadow-md bg-white/80 backdrop-blur">
-              <CardContent className="p-5">
-                <div className="flex items-center justify-between">
-                  <div>
-                    <p className="text-sm font-semibold text-slate-800">Export My Wellness Data</p>
-                    <p className="text-xs text-slate-500 mt-0.5">Download {dailyTrackers.length} days as HTML report</p>
-                  </div>
-                  <Button size="sm" variant="outline" onClick={handleExport} className="flex items-center gap-1">
-                    <Download className="w-3 h-3" />Export
-                  </Button>
-                </div>
-              </CardContent>
-            </Card>
-          </motion.div>
-        )}
-
-        {/* Peer Volunteer */}
-        <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.42 }} className="mb-6">
-          <Card className="border-0 shadow-md bg-white/80 backdrop-blur">
-            <CardContent className="p-5">
-              <div className="flex items-center justify-between mb-2">
-                <div>
-                  <Label className="text-sm font-semibold text-slate-800">Become a Peer Volunteer</Label>
-                  <p className="text-xs text-slate-500 mt-1">Help support other students</p>
-                </div>
-                <Switch checked={userProfile.peer_volunteer_interested || false} onCheckedChange={handleVolunteerToggle} />
-              </div>
-              {userProfile.peer_volunteer_interested && (
-                <Link to={createPageUrl('VolunteerApplication')}>
-                  <Button size="sm" variant="outline" className="w-full mt-3">Start Application</Button>
-                </Link>
-              )}
             </CardContent>
           </Card>
         </motion.div>
