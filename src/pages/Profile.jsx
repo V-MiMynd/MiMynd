@@ -311,16 +311,6 @@ export default function Profile() {
     if (changed) updateProfile.mutate({ badges: earnedBadges });
   }, [userProfile, activityLogs, toolRatings, user]);
 
-  const handleVolunteerToggle = (checked) => updateProfile.mutate({ peer_volunteer_interested: checked });
-  const handleResearchMode = (checked) => updateProfile.mutate({ research_mode: checked });
-
-  const handleExport = () => {
-    exportHtmlChart(dailyTrackers);
-    if (userProfile && !userProfile.badges?.includes('data_exporter')) {
-      updateProfile.mutate({ badges: [...(userProfile.badges || []), 'data_exporter'] });
-    }
-  };
-
   const calculateBurnoutTrend = () => {
     if (dailyTrackers.length < 3) return null;
     const recent = dailyTrackers.slice(0, 3);
