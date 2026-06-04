@@ -17,9 +17,24 @@ const activities = [
   { id: 'creative', label: '🎨 Creative', icon: '🎨' },
 ];
 
+const stressors = [
+  { id: 'exams', label: '📝 Exams / Tests' },
+  { id: 'homework', label: '📖 Homework Overload' },
+  { id: 'social_pressure', label: '👥 Social Pressure' },
+  { id: 'friendship_conflict', label: '💔 Friend Drama' },
+  { id: 'family', label: '🏠 Family Stress' },
+  { id: 'future_anxiety', label: '🎓 Future / College' },
+  { id: 'self_image', label: '🪞 Self-Image' },
+  { id: 'extracurriculars', label: '🏅 Extracurriculars' },
+  { id: 'none', label: '✅ Nothing major' },
+];
+
+const STRESSED_MOODS = ['low', 'struggling', 'okay'];
+
 export default function QuickMoodCheckin({ onComplete }) {
   const [step, setStep] = useState(1);
   const [mood, setMood] = useState(null);
+  const [selectedStressors, setSelectedStressors] = useState([]);
   const [selectedActivities, setSelectedActivities] = useState([]);
   const [note, setNote] = useState('');
   const queryClient = useQueryClient();
@@ -34,17 +49,30 @@ export default function QuickMoodCheckin({ onComplete }) {
   });
 
   const toggleActivity = (id) => {
-    setSelectedActivities(prev => 
+    setSelectedActivities(prev =>
       prev.includes(id) ? prev.filter(a => a !== id) : [...prev, id]
     );
   };
 
+  const toggleStressor = (id) => {
+    setSelectedStressors(prev =>
+      prev.includes(id) ? prev.filter(s => s !== id) : [...prev, id]
+    );
+  };
+
   const handleSubmit = () => {
+    const allActivities = [...selectedActivities, ...selectedStressors.filter(s => s !== 'none')];
     saveMutation.mutate({
       mood,
-      activities: selectedActivities,
+      activities: allActivities,
       note: note || undefined,
     });
+  };
+
+  // After selecting mood, go to stressor step if stressed, else activities
+  const handleMoodSelect = (m) => {
+    setMood(m);
+    setStep(STRESSED_MOODS.includes(m) ? 1.5 : 2);
   };
 
   return (
@@ -63,7 +91,44 @@ export default function QuickMoodCheckin({ onComplete }) {
                 <h3 className="text-lg font-semibold text-slate-800">How are you feeling right now?</h3>
                 <p className="text-sm text-slate-500 mt-1">Take a moment to check in with yourself</p>
               </div>
-              <MoodSelector selected={mood} onSelect={(m) => { setMood(m); setStep(2); }} />
+              <MoodSelector selected={mood} onSelect={handleMoodSelect} />
+            </motion.div>
+          )}
+
+          {step === 1.5 && (
+            <motion.div
+              key="step1.5"
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -20 }}
+              className="space-y-4"
+            >
+              <div className="text-center">
+                <h3 className="text-lg font-semibold text-slate-800">What's weighing on you?</h3>
+                <p className="text-sm text-slate-500 mt-1">Select any stressors — this helps us suggest better coping tools</p>
+              </div>
+              <div className="flex flex-wrap gap-2 justify-center">
+                {stressors.map((s) => (
+                  <motion.button
+                    key={s.id}
+                    whileTap={{ scale: 0.97 }}
+                    onClick={() => toggleStressor(s.id)}
+                    className={`px-3 py-2 rounded-full text-sm font-medium transition-all ${
+                      selectedStressors.includes(s.id)
+                        ? 'bg-rose-500 text-white'
+                        : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
+                    }`}
+                  >
+                    {s.label}
+                  </motion.button>
+                ))}
+              </div>
+              <div className="flex justify-center gap-2 pt-2">
+                <Button variant="ghost" onClick={() => setStep(1)}>Back</Button>
+                <Button onClick={() => setStep(2)} className="bg-sage-600 hover:bg-sage-700">
+                  Continue
+                </Button>
+              </div>
             </motion.div>
           )}
 

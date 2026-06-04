@@ -1,0 +1,55 @@
+{
+  "name": "TherapistRating",
+  "type": "object",
+  "properties": {
+    "therapist_id": {
+      "type": "string",
+      "description": "ID of therapist or volunteer"
+    },
+    "therapist_type": {
+      "type": "string",
+      "enum": [
+        "licensed",
+        "volunteer"
+      ],
+      "description": "Type of therapist"
+    },
+    "rating": {
+      "type": "number",
+      "minimum": 1,
+      "maximum": 5,
+      "description": "Rating out of 5 stars"
+    },
+    "session_date": {
+      "type": "string",
+      "format": "date-time",
+      "description": "Date of the session"
+    },
+    "feedback": {
+      "type": "string",
+      "description": "Optional feedback"
+    }
+  },
+  "required": [
+    "therapist_id",
+    "therapist_type",
+    "rating"
+  ],
+  "rls": {
+    "create": {
+      "created_by": "{{user.email}}"
+    },
+    "read": {
+      "created_by": "{{user.email}}"
+    },
+    "update": {
+      "created_by": "{{user.email}}"
+    },
+    "delete": {
+      "created_by": "{{user.email}}"
+    },
+    "write": {
+      "created_by": "{{user.email}}"
+    }
+  }
+}

@@ -1,0 +1,85 @@
+{
+  "name": "ChatSession",
+  "type": "object",
+  "properties": {
+    "title": {
+      "type": "string",
+      "description": "Session title"
+    },
+    "user1_email": {
+      "type": "string",
+      "description": "First user's email"
+    },
+    "user2_email": {
+      "type": "string",
+      "description": "Second user's email"
+    },
+    "user1_alias": {
+      "type": "string",
+      "description": "Anonymous name for user 1"
+    },
+    "user2_alias": {
+      "type": "string",
+      "description": "Anonymous name for user 2"
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "waiting",
+        "active",
+        "ended"
+      ],
+      "default": "waiting",
+      "description": "Chat session status"
+    },
+    "messages": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "sender_email": {
+            "type": "string"
+          },
+          "content": {
+            "type": "string"
+          },
+          "timestamp": {
+            "type": "string"
+          }
+        }
+      },
+      "description": "Chat messages"
+    }
+  },
+  "required": [
+    "title"
+  ],
+  "rls": {
+    "create": {
+      "created_by": "{{user.email}}"
+    },
+    "read": {
+      "$or": [
+        {
+          "data.user1_email": "{{user.email}}"
+        },
+        {
+          "data.user2_email": "{{user.email}}"
+        }
+      ]
+    },
+    "update": {
+      "$or": [
+        {
+          "data.user1_email": "{{user.email}}"
+        },
+        {
+          "data.user2_email": "{{user.email}}"
+        }
+      ]
+    },
+    "delete": {
+      "created_by": "{{user.email}}"
+    }
+  }
+}

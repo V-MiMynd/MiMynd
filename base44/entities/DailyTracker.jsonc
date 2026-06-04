@@ -1,0 +1,81 @@
+{
+  "name": "DailyTracker",
+  "type": "object",
+  "properties": {
+    "date": {
+      "type": "string",
+      "format": "date",
+      "description": "The date of this tracker entry"
+    },
+    "mood_score": {
+      "type": "number",
+      "minimum": 1,
+      "maximum": 10,
+      "description": "Mood on a scale from 1-10"
+    },
+    "sleep_hours": {
+      "type": "number",
+      "description": "Hours of sleep"
+    },
+    "study_hours": {
+      "type": "number",
+      "description": "Hours spent studying"
+    },
+    "deadlines": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "Deadlines to accomplish this week"
+    },
+    "social_energy": {
+      "type": "string",
+      "enum": [
+        "very_low",
+        "low",
+        "moderate",
+        "high",
+        "very_high"
+      ],
+      "description": "Social energy level"
+    },
+    "physical_symptoms": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "Physical symptoms experienced"
+    },
+    "pressure_score": {
+      "type": "number",
+      "minimum": 1,
+      "maximum": 10,
+      "description": "Pressure level on a scale from 1-10"
+    },
+    "notes": {
+      "type": "string",
+      "description": "Additional notes"
+    }
+  },
+  "required": [
+    "date",
+    "mood_score"
+  ],
+  "rls": {
+    "create": {
+      "created_by": "{{user.email}}"
+    },
+    "read": {
+      "created_by": "{{user.email}}"
+    },
+    "update": {
+      "created_by": "{{user.email}}"
+    },
+    "delete": {
+      "created_by": "{{user.email}}"
+    },
+    "write": {
+      "created_by": "{{user.email}}"
+    }
+  }
+}

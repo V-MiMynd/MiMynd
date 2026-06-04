@@ -1,0 +1,53 @@
+{
+  "name": "ActivityLog",
+  "type": "object",
+  "properties": {
+    "activity_type": {
+      "type": "string",
+      "enum": [
+        "daily_tracker",
+        "journal",
+        "study_read",
+        "coping_tool",
+        "support_session",
+        "rating_given",
+        "streak_complete"
+      ],
+      "description": "Type of activity"
+    },
+    "points_earned": {
+      "type": "number",
+      "description": "Points earned for this activity"
+    },
+    "reference_id": {
+      "type": "string",
+      "description": "ID of related entity (e.g., journal ID, study ID)"
+    },
+    "activity_date": {
+      "type": "string",
+      "format": "date-time",
+      "description": "When activity occurred"
+    }
+  },
+  "required": [
+    "activity_type",
+    "points_earned"
+  ],
+  "rls": {
+    "create": {
+      "created_by": "{{user.email}}"
+    },
+    "read": {
+      "created_by": "{{user.email}}"
+    },
+    "update": {
+      "created_by": "{{user.email}}"
+    },
+    "delete": {
+      "created_by": "{{user.email}}"
+    },
+    "write": {
+      "created_by": "{{user.email}}"
+    }
+  }
+}

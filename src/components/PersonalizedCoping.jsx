@@ -22,6 +22,70 @@ function detectJournalThemes(journals = []) {
   };
 }
 
+const MOOD_TOOL_MAP = {
+  struggling: {
+    color: 'from-red-50 to-rose-50',
+    bar: 'bg-red-400',
+    label: '💔 Your last journal shows you\'re struggling',
+    tools: [
+      { emoji: '🌬️', name: 'Box Breathing', desc: 'Slow down your nervous system in 4 minutes', link: 'CopingMechanisms' },
+      { emoji: '✍️', name: 'Brain Dump', desc: 'Get the weight out of your head onto paper', link: 'CopingMechanisms' },
+      { emoji: '💬', name: 'Talk to Someone', desc: 'Peer support or crisis line — you don\'t have to do this alone', link: 'TextTherapist' },
+    ],
+  },
+  low: {
+    color: 'from-orange-50 to-amber-50',
+    bar: 'bg-orange-400',
+    label: '😔 Your last journal shows you\'re feeling low',
+    tools: [
+      { emoji: '🎵', name: 'Music Reset', desc: 'Play a song that matches or lifts your mood', link: 'CopingMechanisms' },
+      { emoji: '🚶', name: 'Movement Break', desc: 'Even 5 minutes outside changes your state', link: 'CopingMechanisms' },
+      { emoji: '📓', name: 'Gratitude Prompt', desc: 'Name one small thing that went okay today', link: 'CopingMechanisms' },
+    ],
+  },
+  okay: {
+    color: 'from-yellow-50 to-lime-50',
+    bar: 'bg-yellow-400',
+    label: '😐 Your last journal — you seem okay but unsettled',
+    tools: [
+      { emoji: '🧘', name: 'Mindful Pause', desc: '3-minute body scan to reconnect with yourself', link: 'CopingMechanisms' },
+      { emoji: '📋', name: 'Priority Reset', desc: 'Write your top 3 tasks to reduce mental clutter', link: 'CopingMechanisms' },
+    ],
+  },
+};
+
+function JournalMoodBanner({ journals }) {
+  const latest = journals?.[0];
+  if (!latest?.mood) return null;
+  const config = MOOD_TOOL_MAP[latest.mood];
+  if (!config) return null;
+
+  return (
+    <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }}>
+      <Card className={`border-0 shadow-lg bg-gradient-to-br ${config.color} overflow-hidden`}>
+        <div className={`h-1.5 ${config.bar}`} />
+        <CardContent className="p-4">
+          <p className="text-sm font-semibold text-slate-700 mb-3">{config.label}</p>
+          <div className="space-y-2">
+            {config.tools.map((tool) => (
+              <Link key={tool.name} to={createPageUrl(tool.link)}>
+                <div className="flex items-center gap-3 bg-white/70 rounded-xl px-3 py-2.5 hover:bg-white transition-colors">
+                  <span className="text-xl">{tool.emoji}</span>
+                  <div className="flex-1 min-w-0">
+                    <p className="text-sm font-semibold text-slate-800">{tool.name}</p>
+                    <p className="text-xs text-slate-500 truncate">{tool.desc}</p>
+                  </div>
+                  <span className="text-slate-300 text-xs">→</span>
+                </div>
+              </Link>
+            ))}
+          </div>
+        </CardContent>
+      </Card>
+    </motion.div>
+  );
+}
+
 export default function PersonalizedCoping({ todayTracker, journals = [] }) {
   const [brainDump, setBrainDump] = useState('');
   const [timerActive, setTimerActive] = useState(false);
@@ -188,6 +252,7 @@ export default function PersonalizedCoping({ todayTracker, journals = [] }) {
 
   const advice = generateAdvice();
   const allAdvice = [...advice, ...journalNudges];
+  const latestJournalMood = journals?.[0]?.mood;
 
   const showSupportNudge = journalThemes.helpNeeded || journalThemes.struggling ||
     (todayTracker && todayTracker.mood_score <= 3 && (journalThemes.overwhelmed || journalThemes.anxious));
@@ -208,6 +273,10 @@ export default function PersonalizedCoping({ todayTracker, journals = [] }) {
 
   return (
     <div className="space-y-4">
+      {['struggling', 'low', 'okay'].includes(latestJournalMood) && (
+        <JournalMoodBanner journals={journals} />
+      )}
+
       {showSupportNudge && (
         <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }}>
           <Card className="border-0 shadow-lg bg-gradient-to-br from-violet-50 to-indigo-50 overflow-hidden">
