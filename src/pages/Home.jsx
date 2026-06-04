@@ -12,6 +12,7 @@ import BurnoutWarningCard from '@/components/BurnoutWarningCard';
 import TinyWins from '@/components/TinyWins';
 import SchoolEventMode from '@/components/SchoolEventMode';
 import RecoveryScore from '@/components/RecoveryScore';
+import WeeklySummary from '@/components/WeeklySummary';
 
 const quotes = [
   "You are braver than you believe, stronger than you seem, and smarter than you think.",
@@ -154,6 +155,12 @@ export default function Home() {
     enabled: !!user
   });
 
+  const { data: moodEntries = [] } = useQuery({
+    queryKey: ['moodEntries'],
+    queryFn: () => base44.entities.MoodEntry.list('-created_date', 30),
+    enabled: !!user
+  });
+
   const { data: todayTracker } = useQuery({
     queryKey: ['todayTracker'],
     queryFn: async () => {
@@ -213,6 +220,11 @@ export default function Home() {
         {/* School Event Mode */}
         <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.2 }} className="mb-4">
           <SchoolEventMode />
+        </motion.div>
+
+        {/* Weekly Summary */}
+        <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.22 }} className="mb-4">
+          <WeeklySummary moodEntries={moodEntries} trackers={dailyTrackers} />
         </motion.div>
 
         {/* Recovery Score */}
