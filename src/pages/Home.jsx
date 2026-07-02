@@ -13,6 +13,7 @@ import TinyWins from '@/components/TinyWins';
 import SchoolEventMode from '@/components/SchoolEventMode';
 import RecoveryScore from '@/components/RecoveryScore';
 import WeeklySummary from '@/components/WeeklySummary';
+import StressedCopingHighlight from '@/components/StressedCopingHighlight';
 
 const quotes = [
   "You are braver than you believe, stronger than you seem, and smarter than you think.",
@@ -216,6 +217,13 @@ export default function Home() {
             </Card>
           </Link>
         </motion.div>
+
+        {/* Stressed Coping Highlight — shown when latest check-in is high-stress */}
+        {moodEntries.length > 0 && (
+          <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.18 }} className="mb-4">
+            <StressedCopingHighlight moodEntries={moodEntries} />
+          </motion.div>
+        )}
 
         {/* School Event Mode */}
         <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.2 }} className="mb-4">

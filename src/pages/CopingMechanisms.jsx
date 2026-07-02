@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect, useMemo } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -91,7 +91,7 @@ export default function CopingMechanisms() {
   const [activeTool, setActiveTool] = useState(null);
 
   // Auto-open tool from URL param (e.g. ?tool=box-breathing)
-  React.useEffect(() => {
+  useEffect(() => {
     const params = new URLSearchParams(window.location.search);
     const toolId = params.get('tool');
     if (toolId) {
@@ -99,6 +99,36 @@ export default function CopingMechanisms() {
       if (tool) setActiveTool(tool);
     }
   }, []);
+
+  // Stressor-matched tools from URL param (e.g. ?stressors=exams,homework)
+  const stressorToolIds = useMemo(() => {
+    const STRESSOR_TOOL_MAP = {
+      exams: ['4-7-8-breathing', 'worst-best-likely', 'pomodoro'],
+      homework: ['pomodoro', 'worry-time', 'box-breathing'],
+      social_pressure: ['self-compassion-break', 'name-it-tame-it', 'digital-detox'],
+      friendship_conflict: ['conflict-resolution', 'journaling', 'self-compassion-break'],
+      family: ['safe-place-imagery', 'progressive-relaxation', 'journaling'],
+      future_anxiety: ['worst-best-likely', 'strengths-reflection', 'worry-time'],
+      self_image: ['self-compassion-break', 'positive-affirmations', 'strengths-reflection'],
+      extracurriculars: ['pomodoro', 'movement-boost', 'digital-detox'],
+    };
+    const params = new URLSearchParams(window.location.search);
+    const raw = params.get('stressors');
+    if (!raw) return [];
+    const stressors = raw.split(',');
+    const seen = new Set();
+    const ids = [];
+    for (const s of stressors) {
+      for (const id of (STRESSOR_TOOL_MAP[s] || [])) {
+        if (!seen.has(id) && ids.length < 4) { seen.add(id); ids.push(id); }
+      }
+    }
+    return ids;
+  }, []);
+
+  const stressorHighlightedTools = stressorToolIds
+    .map(id => copingTools.find(t => t.id === id))
+    .filter(Boolean);
   const [rating, setRating] = useState(0);
   const [notes, setNotes] = useState('');
   const queryClient = useQueryClient();
@@ -331,6 +361,33 @@ export default function CopingMechanisms() {
             </CardContent>
           </Card>
         </motion.div>
+
+        {/* Stressor-Matched Tools (from check-in redirect) */}
+        {stressorHighlightedTools.length > 0 && (
+          <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.12 }} className="mb-6">
+            <div className="flex items-center gap-2 mb-3">
+              <span className="text-base">⚡</span>
+              <h2 className="text-sm font-semibold text-rose-700">For your stress right now</h2>
+            </div>
+            <div className="space-y-3">
+              {stressorHighlightedTools.map((tool, i) => (
+                <Card key={tool.id} className="border-0 shadow-md bg-gradient-to-r from-rose-50 to-orange-50 overflow-hidden">
+                  <div className="h-1 bg-gradient-to-r from-rose-400 to-orange-400" />
+                  <CardContent className="p-4">
+                    <div className="flex items-center justify-between mb-1">
+                      <h3 className="font-bold text-slate-800">{tool.title}</h3>
+                      <Badge className="bg-rose-100 text-rose-700 border-0 text-xs">Matched ⚡</Badge>
+                    </div>
+                    <p className="text-sm text-slate-600 mb-2">{tool.description}</p>
+                    <Button size="sm" onClick={() => handleTryIt(tool)} className="w-full bg-rose-500 hover:bg-rose-600 text-white text-xs">
+                      Try This Now
+                    </Button>
+                  </CardContent>
+                </Card>
+              ))}
+            </div>
+          </motion.div>
+        )}
 
         {/* Suggested Tools */}
         {burnoutLevel !== 'unknown' && suggestedTools.length > 0 &&

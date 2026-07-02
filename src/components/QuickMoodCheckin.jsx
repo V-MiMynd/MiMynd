@@ -41,10 +41,10 @@ export default function QuickMoodCheckin({ onComplete }) {
 
   const saveMutation = useMutation({
     mutationFn: (data) => base44.entities.MoodEntry.create(data),
-    onSuccess: () => {
+    onSuccess: (_, variables) => {
       queryClient.invalidateQueries({ queryKey: ['moodEntries'] });
       setStep(4);
-      setTimeout(() => onComplete?.(), 1500);
+      setTimeout(() => onComplete?.(variables), 1500);
     },
   });
 
