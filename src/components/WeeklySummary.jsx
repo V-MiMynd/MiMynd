@@ -1,7 +1,8 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { motion } from 'framer-motion';
 import { Card, CardContent } from "@/components/ui/card";
-import { TrendingUp, TrendingDown, Minus } from 'lucide-react';
+import { TrendingUp, TrendingDown, Minus, Mail, Loader2 } from 'lucide-react';
+import { base44 } from '@/api/base44Client';
 
 const MOOD_SCORE = { great: 5, good: 4, okay: 3, low: 2, struggling: 1 };
 const MOOD_LABEL = { 5: 'Great', 4: 'Good', 3: 'Okay', 2: 'Low', 1: 'Struggling' };
@@ -20,7 +21,9 @@ const STRESSOR_LABELS = {
 
 const ALL_STRESSOR_KEYS = Object.keys(STRESSOR_LABELS);
 
-export default function WeeklySummary({ moodEntries = [], trackers = [] }) {
+export default function WeeklySummary({ moodEntries = [], trackers = [], userEmail }) {
+  const [sending, setSending] = useState(false);
+  const [sent, setSent] = useState(false);
   const sevenDaysAgo = new Date();
   sevenDaysAgo.setDate(sevenDaysAgo.getDate() - 7);
   sevenDaysAgo.setHours(0, 0, 0, 0);
@@ -69,6 +72,50 @@ export default function WeeklySummary({ moodEntries = [], trackers = [] }) {
   // Don't render if not enough data
   if (recentMoods.length < 2 && recentTrackers.length < 2) return null;
 
+  const sendEmailReport = async () => {
+    if (!userEmail || sending) return;
+    setSending(true);
+    const stressorText = topStressors.length > 0
+      ? topStressors.map(([k, c]) => `${STRESSOR_LABELS[k]} (${c}×)`).join(', ')
+      : 'None logged — great week! 🌟';
+    const moodLabel = roundedAvg ? `${MOOD_EMOJI[roundedAvg]} ${MOOD_LABEL[roundedAvg]}` : 'Not enough data';
+    const subject = `Your FlockMind 7-Day Summary 🌱`;
+    const body = `
+<div style="font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;max-width:520px;margin:0 auto;background:#f5f3ff;padding:24px;border-radius:16px;">
+  <h1 style="font-size:22px;font-weight:900;color:#7c3aed;margin:0 0 4px;">🌿 Your 7-Day Wellness Summary</h1>
+  <p style="color:#94a3b8;font-size:13px;margin:0 0 20px;">Week of ${new Date(Date.now() - 7*86400000).toLocaleDateString('en-US',{month:'short',day:'numeric'})} – ${new Date().toLocaleDateString('en-US',{month:'short',day:'numeric'})}</p>
+
+  <div style="background:white;border-radius:12px;padding:16px;margin-bottom:12px;box-shadow:0 1px 4px rgba(0,0,0,.06)">
+    <p style="font-size:12px;color:#94a3b8;text-transform:uppercase;font-weight:700;margin:0 0 8px;">Average Mood</p>
+    <p style="font-size:28px;margin:0;font-weight:800;color:#1e293b;">${moodLabel}</p>
+  </div>
+
+  <div style="display:flex;gap:12px;margin-bottom:12px;">
+    <div style="flex:1;background:white;border-radius:12px;padding:16px;box-shadow:0 1px 4px rgba(0,0,0,.06)">
+      <p style="font-size:12px;color:#94a3b8;text-transform:uppercase;font-weight:700;margin:0 0 6px;">Check-ins</p>
+      <p style="font-size:26px;font-weight:800;color:#7c3aed;margin:0;">${recentMoods.length + recentTrackers.length}</p>
+    </div>
+    <div style="flex:1;background:white;border-radius:12px;padding:16px;box-shadow:0 1px 4px rgba(0,0,0,.06)">
+      <p style="font-size:12px;color:#94a3b8;text-transform:uppercase;font-weight:700;margin:0 0 6px;">Trend</p>
+      <p style="font-size:18px;font-weight:800;color:${trendDiff > 0.3 ? '#10b981' : trendDiff < -0.3 ? '#f43f5e' : '#64748b'};margin:0;">${trendText}</p>
+    </div>
+  </div>
+
+  <div style="background:white;border-radius:12px;padding:16px;margin-bottom:20px;box-shadow:0 1px 4px rgba(0,0,0,.06)">
+    <p style="font-size:12px;color:#94a3b8;text-transform:uppercase;font-weight:700;margin:0 0 8px;">Top Stressors This Week</p>
+    <p style="font-size:14px;color:#1e293b;margin:0;">${stressorText}</p>
+  </div>
+
+  <p style="font-size:12px;color:#94a3b8;text-align:center;">Sent with 💜 from FlockMind · Keep going, you're doing great!</p>
+</div>`;
+    try {
+      await base44.integrations.Core.SendEmail({ to: userEmail, subject, body });
+      setSent(true);
+      setTimeout(() => setSent(false), 4000);
+    } catch (_) {}
+    setSending(false);
+  };
+
   const TrendIcon = trendDiff === null ? Minus : trendDiff > 0.3 ? TrendingUp : trendDiff < -0.3 ? TrendingDown : Minus;
   const trendColor = trendDiff === null ? 'text-slate-400' : trendDiff > 0.3 ? 'text-emerald-500' : trendDiff < -0.3 ? 'text-rose-400' : 'text-slate-400';
   const trendText = trendDiff === null ? 'Not enough data' : trendDiff > 0.3 ? 'Improving' : trendDiff < -0.3 ? 'Needs care' : 'Steady';
@@ -78,7 +125,16 @@ export default function WeeklySummary({ moodEntries = [], trackers = [] }) {
       <Card className="border-0 shadow-md bg-white/80 backdrop-blur overflow-hidden">
         <div className="h-1 bg-gradient-to-r from-violet-400 via-sky-400 to-emerald-400" />
         <CardContent className="p-4">
-          <p className="text-xs font-semibold text-slate-500 uppercase tracking-wide mb-3">7-Day Summary</p>
+          <div className="flex items-center justify-between mb-3">
+            <p className="text-xs font-semibold text-slate-500 uppercase tracking-wide">7-Day Summary</p>
+            <button
+              onClick={sendEmailReport}
+              disabled={sending || !userEmail}
+              className="flex items-center gap-1.5 text-xs font-semibold px-3 py-1.5 rounded-full bg-primary text-primary-foreground disabled:opacity-50 transition-all hover:opacity-90"
+            >
+              {sending ? <Loader2 className="w-3 h-3 animate-spin" /> : sent ? '✓ Sent!' : <><Mail className="w-3 h-3" /> Email report</>}
+            </button>
+          </div>
 
           <div className="flex items-center gap-4 mb-4">
             {/* Average Mood */}
