@@ -40,9 +40,21 @@ export default function QuickMoodCheckin({ onComplete }) {
   const queryClient = useQueryClient();
 
   const saveMutation = useMutation({
-    mutationFn: (data) => base44.entities.MoodEntry.create(data),
+    mutationFn: async (data) => {
+      const entry = await base44.entities.MoodEntry.create(data);
+      // Award +5 leaves for logging mood
+      const user = await base44.auth.me();
+      const profiles = await base44.entities.UserProfile.filter({ created_by: user.email });
+      if (profiles[0]) {
+        await base44.entities.UserProfile.update(profiles[0].id, {
+          leaves: (profiles[0].leaves || 0) + 5,
+        });
+      }
+      return entry;
+    },
     onSuccess: (_, variables) => {
       queryClient.invalidateQueries({ queryKey: ['moodEntries'] });
+      queryClient.invalidateQueries({ queryKey: ['userProfile'] });
       setStep(4);
       setTimeout(() => onComplete?.(variables), 1500);
     },
@@ -218,6 +230,10 @@ export default function QuickMoodCheckin({ onComplete }) {
               </motion.div>
               <h3 className="text-lg font-semibold text-slate-800">Check-in Complete!</h3>
               <p className="text-sm text-slate-500 mt-1">Thank you for taking this moment for yourself</p>
+              <div className="mt-3 inline-flex items-center gap-1 bg-green-50 border border-green-200 rounded-full px-3 py-1">
+                <span className="text-sm">🍃</span>
+                <span className="text-xs font-semibold text-green-700">+5 leaves earned!</span>
+              </div>
             </motion.div>
           )}
         </AnimatePresence>

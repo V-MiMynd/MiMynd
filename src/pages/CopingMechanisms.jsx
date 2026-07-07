@@ -172,7 +172,7 @@ export default function CopingMechanisms() {
       }
       await Promise.all([
       base44.entities.ActivityLog.create({ activity_type: 'rating_given', points_earned: 5, reference_id: toolId }),
-      base44.entities.UserProfile.update(profile.id, { points: (profile.points || 0) + 5 })]
+      base44.entities.UserProfile.update(profile.id, { points: (profile.points || 0) + 5, leaves: (profile.leaves || 0) + 10 })]
       );
     },
     onSuccess: () => {
@@ -261,7 +261,7 @@ export default function CopingMechanisms() {
     const profile = profiles[0];
     await Promise.all([
     base44.entities.ActivityLog.create({ activity_type: 'coping_tool', points_earned: 15, reference_id: tool.id }),
-    base44.entities.UserProfile.update(profile.id, { points: (profile.points || 0) + 15 })]
+    base44.entities.UserProfile.update(profile.id, { points: (profile.points || 0) + 15, leaves: (profile.leaves || 0) + 10 })]
     );
     queryClient.invalidateQueries({ queryKey: ['userProfile'] });
     queryClient.invalidateQueries({ queryKey: ['activityLogs'] });
@@ -517,7 +517,7 @@ export default function CopingMechanisms() {
                 }
                   <button onClick={() => handleFinishTool(activeTool)} className="bg-primary text-primary-foreground my-6 pt-3 pr-12 pb-3 pl-12 text-sm font-bold rounded-xl w-full">
                   
-                    ✓ I Did It! (+15 pts)
+                    ✓ I Did It! (+15 pts · 🍃 +10)
                   </button>
                 </div>
               </motion.div>
@@ -546,7 +546,7 @@ export default function CopingMechanisms() {
                       <Button onClick={() => rateTool.mutate({ toolId: selectedTool.id, rating, notes })}
                     disabled={rating === 0 || rateTool.isPending}
                     className="flex-1 bg-primary text-primary-foreground">
-                        {rateTool.isPending ? 'Saving...' : 'Submit (+5 pts)'}
+                        {rateTool.isPending ? 'Saving...' : 'Submit (+5 pts · 🍃 +10)'}
                       </Button>
                     </div>
                   </CardContent>

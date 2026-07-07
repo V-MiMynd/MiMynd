@@ -42,7 +42,7 @@ export default function JournalEditor({ journal, onClose }) {
       const created = await base44.entities.JournalEntry.create(data);
       setCurrentJournalId(created.id);
       
-      // Award points for new journal
+      // Award points + leaves for new journal
       await Promise.all([
         base44.entities.ActivityLog.create({
           activity_type: 'journal',
@@ -50,7 +50,8 @@ export default function JournalEditor({ journal, onClose }) {
           reference_id: created.id
         }),
         base44.entities.UserProfile.update(profile.id, {
-          points: (profile.points || 0) + 10
+          points: (profile.points || 0) + 10,
+          leaves: (profile.leaves || 0) + 15,
         })
       ]);
       

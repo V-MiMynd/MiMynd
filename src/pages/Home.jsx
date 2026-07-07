@@ -4,7 +4,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { Link } from 'react-router-dom';
 import { createPageUrl } from '@/utils';
 import { Card, CardContent } from "@/components/ui/card";
-import { MessageSquare, Heart, Brain, Edit3, AlertCircle, Phone } from 'lucide-react';
+import { MessageSquare, Heart, Brain, Edit3, AlertCircle, Phone, Leaf } from 'lucide-react';
 import { base44 } from '@/api/base44Client';
 import { useQuery } from '@tanstack/react-query';
 import WeeklyChallenges from '@/components/WeeklyChallenges';
@@ -314,6 +314,45 @@ export default function Home() {
             </CardContent>
           </Card>
         </motion.div>
+
+        {/* Leaf Balance & Earn Ways */}
+        {userProfile !== undefined && (
+          <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.68 }} className="mb-4">
+            <Link to={createPageUrl('LeafShop')}>
+              <Card className="border-0 shadow-sm bg-gradient-to-r from-green-50 to-emerald-50 hover:shadow-md transition-all cursor-pointer">
+                <CardContent className="p-4">
+                  <div className="flex items-center justify-between mb-3">
+                    <div className="flex items-center gap-2">
+                      <Leaf className="w-5 h-5 text-green-600" />
+                      <span className="font-semibold text-green-800 text-sm">Your Leaf Balance</span>
+                    </div>
+                    <div className="flex items-center gap-1 bg-green-100 rounded-full px-3 py-1">
+                      <span className="text-base">🍃</span>
+                      <span className="font-bold text-green-700">{userProfile?.leaves ?? 0}</span>
+                    </div>
+                  </div>
+                  <p className="text-xs text-green-700 font-medium mb-2">Ways to earn leaves:</p>
+                  <div className="grid grid-cols-2 gap-1.5">
+                    {[
+                      { label: 'Daily check-in', reward: '+20 🍃' },
+                      { label: 'Write a journal', reward: '+15 🍃' },
+                      { label: 'Rate a coping tool', reward: '+10 🍃' },
+                      { label: 'Log your mood', reward: '+5 🍃' },
+                      { label: '7-day streak', reward: '+50 🍃' },
+                      { label: 'Complete a challenge', reward: '+30 🍃' },
+                    ].map(item => (
+                      <div key={item.label} className="flex items-center justify-between bg-white/70 rounded-lg px-2 py-1.5">
+                        <span className="text-xs text-slate-600">{item.label}</span>
+                        <span className="text-xs font-semibold text-green-600">{item.reward}</span>
+                      </div>
+                    ))}
+                  </div>
+                  <p className="text-xs text-green-600 mt-2 text-center">Tap to visit the shop →</p>
+                </CardContent>
+              </Card>
+            </Link>
+          </motion.div>
+        )}
 
         {/* Crisis Resources */}
         <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.7 }}>
