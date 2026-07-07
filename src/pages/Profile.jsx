@@ -346,7 +346,7 @@ export default function Profile() {
 
         {/* Profile Header */}
         <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.1 }} className="mb-6">
-          <Card className="border-0 shadow-xl bg-primary">
+          <Card className="border-0 shadow-xl overflow-hidden" style={{ background: 'linear-gradient(135deg, #7c3aed 0%, #a855f7 60%, #ec4899 100%)' }}>
             <CardContent className="p-6">
               <div className="flex items-center gap-4">
                 <div className="relative">
@@ -445,36 +445,60 @@ export default function Profile() {
         {/* Badges */}
         {(userProfile.badges?.length || 0) > 0 && (
           <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.35 }} className="mb-6">
-            <div className="flex items-center justify-between mb-3">
-              <h2 className="text-sm font-semibold text-slate-600 flex items-center gap-2">
-                <Trophy className="w-4 h-4 text-amber-500" />
-                Earned Badges
-                <span className="text-xs font-normal text-slate-400">({userProfile.badges?.length || 0})</span>
-              </h2>
-              <button
-                onClick={() => setBadgesExpanded(e => !e)}
-                className="text-xs text-slate-400 hover:text-slate-600 transition-colors"
-              >
-                {badgesExpanded ? 'show less ↑' : 'see all ↓'}
-              </button>
+            {/* Header banner */}
+            <div className="relative overflow-hidden rounded-3xl p-4 mb-3" style={{ background: 'linear-gradient(135deg, #f59e0b 0%, #f97316 50%, #ef4444 100%)' }}>
+              <div className="absolute top-0 right-0 w-24 h-24 rounded-full opacity-20" style={{ background: 'radial-gradient(circle, white 0%, transparent 70%)', transform: 'translate(30%,-30%)' }} />
+              <div className="flex items-center justify-between">
+                <div className="flex items-center gap-2">
+                  <span className="text-3xl">🏆</span>
+                  <div>
+                    <p className="text-white font-black text-lg leading-tight">My Badges</p>
+                    <p className="text-white/70 text-xs">{userProfile.badges?.length || 0} earned · keep going!</p>
+                  </div>
+                </div>
+                <button
+                  onClick={() => setBadgesExpanded(e => !e)}
+                  className="bg-white/20 backdrop-blur text-white text-xs font-bold px-3 py-1.5 rounded-full border border-white/30"
+                >
+                  {badgesExpanded ? 'Collapse ↑' : 'See all ↓'}
+                </button>
+              </div>
             </div>
 
-            <div className={`grid grid-cols-4 gap-2.5 ${!badgesExpanded ? 'max-h-[152px] overflow-hidden' : ''}`}>
+            <div className={`grid grid-cols-4 gap-2.5 ${!badgesExpanded ? 'max-h-[176px] overflow-hidden' : ''}`}>
               {Object.entries(BADGES)
                 .filter(([key]) => userProfile.badges?.includes(key))
-                .map(([key, badge]) => (
-                  <motion.div
-                    key={key}
-                    whileHover={{ scale: 1.05, y: -2 }}
-                    transition={{ type: 'spring', stiffness: 300 }}
-                    title={badge.description}
-                    className="flex flex-col items-center gap-1 bg-gradient-to-b from-amber-50 to-yellow-50 border border-amber-100 rounded-2xl p-3 text-center shadow-sm cursor-default"
-                  >
-                    <span className="text-2xl drop-shadow-sm">{badge.icon}</span>
-                    <p className="text-[10px] font-semibold text-amber-800 leading-tight line-clamp-2">{badge.name}</p>
-                  </motion.div>
-                ))}
+                .map(([key, badge], idx) => {
+                  const gradients = [
+                    'linear-gradient(135deg, #fde68a, #fbbf24)',
+                    'linear-gradient(135deg, #c4b5fd, #8b5cf6)',
+                    'linear-gradient(135deg, #a5f3fc, #06b6d4)',
+                    'linear-gradient(135deg, #bbf7d0, #22c55e)',
+                    'linear-gradient(135deg, #fecdd3, #f43f5e)',
+                    'linear-gradient(135deg, #fed7aa, #f97316)',
+                  ];
+                  return (
+                    <motion.div
+                      key={key}
+                      whileHover={{ scale: 1.08, y: -3 }}
+                      transition={{ type: 'spring', stiffness: 400 }}
+                      title={badge.description}
+                      className="flex flex-col items-center gap-1 rounded-2xl p-3 text-center shadow-md cursor-default"
+                      style={{ background: gradients[idx % gradients.length] }}
+                    >
+                      <span className="text-2xl drop-shadow">{badge.icon}</span>
+                      <p className="text-[10px] font-bold text-slate-800 leading-tight line-clamp-2">{badge.name}</p>
+                    </motion.div>
+                  );
+                })}
             </div>
+
+            {/* Locked badges teaser */}
+            {!badgesExpanded && (
+              <div className="mt-2 text-center">
+                <p className="text-xs text-slate-400">{Object.keys(BADGES).length - (userProfile.badges?.length || 0)} badges still to unlock 🔒</p>
+              </div>
+            )}
           </motion.div>
         )}
 
