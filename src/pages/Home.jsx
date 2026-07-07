@@ -4,7 +4,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { Link } from 'react-router-dom';
 import { createPageUrl } from '@/utils';
 import { Card, CardContent } from "@/components/ui/card";
-import { MessageSquare, Heart, Brain, Edit3, AlertCircle, Phone, Leaf } from 'lucide-react';
+import { MessageSquare, Heart, Brain, Edit3, AlertCircle, Phone, Leaf, Zap, Sparkles, ChevronRight, Star } from 'lucide-react';
 import { base44 } from '@/api/base44Client';
 import { useQuery } from '@tanstack/react-query';
 import WeeklyChallenges from '@/components/WeeklyChallenges';
@@ -16,101 +16,135 @@ import WeeklySummary from '@/components/WeeklySummary';
 import StressedCopingHighlight from '@/components/StressedCopingHighlight';
 
 const quotes = [
-  "You are braver than you believe, stronger than you seem, and smarter than you think.",
-  "Progress, not perfection.",
-  "It's okay to not be okay.",
+  "You are braver than you believe. 💪",
+  "Progress > perfection. Always.",
+  "It's okay to not be okay. 🤍",
   "Your mental health is a priority, not a luxury.",
   "Small steps forward are still steps forward.",
   "Healing is not linear.",
-  "Be patient with yourself. Nothing blooms all year.",
+  "Nothing blooms all year. Be patient with yourself. 🌱",
   "You are worthy of rest.",
   "One day at a time.",
-  "Asking for help is a sign of strength.",
-  "You've survived 100% of your bad days so far.",
+  "Asking for help is a sign of strength. 💬",
+  "You've survived 100% of your bad days so far. 🔥",
   "Feelings are visitors — let them come and go.",
   "You don't have to earn rest.",
-  "Breathe. You've got this.",
-  "Every storm runs out of rain.",
+  "Every storm runs out of rain. ⛅",
   "You are not your thoughts.",
-  "Rest is productive.",
-  "You are doing better than you think.",
-  "Your feelings are valid, always.",
-  "Growth often feels uncomfortable — that means it's working.",
+  "Rest IS productive.",
+  "You're doing better than you think.",
+  "Your feelings are valid. Always. ✨",
+  "Growth feels uncomfortable — that means it's working.",
   "You matter more than your productivity.",
-  "There is strength in vulnerability.",
-  "Take up space. You deserve to be here.",
-  "It's okay to set boundaries — that's self-respect.",
 ];
 
-const BreathingBird = () => {
-  const [phase, setPhase] = useState('inhale');
-  const [colors, setColors] = useState({ c1: '#7dd3fc', c2: '#93c5fd', c3: '#a78bfa' });
+const VIBES = [
+  { emoji: '😌', label: 'Calm' },
+  { emoji: '😤', label: 'Stressed' },
+  { emoji: '😔', label: 'Low' },
+  { emoji: '🔥', label: 'Motivated' },
+  { emoji: '😴', label: 'Tired' },
+  { emoji: '😊', label: 'Good' },
+];
 
-  useEffect(() => {
-    const updateColors = () => {
-      const style = getComputedStyle(document.documentElement);
-      const primary = style.getPropertyValue('--primary').trim();
-      const accent = style.getPropertyValue('--accent').trim();
-      const secondary = style.getPropertyValue('--secondary').trim();
-      if (primary) {
-        setColors({
-          c1: `hsl(${secondary || primary})`,
-          c2: `hsl(${primary})`,
-          c3: `hsl(${accent || primary})`,
-        });
-      }
-    };
-    updateColors();
-    const observer = new MutationObserver(updateColors);
-    observer.observe(document.documentElement, { attributes: true, attributeFilter: ['style'] });
-    return () => observer.disconnect();
-  }, []);
-
-  useEffect(() => {
-    const cycle = () => {
-      setPhase('inhale');
-      setTimeout(() => setPhase('hold'), 4000);
-      setTimeout(() => setPhase('exhale'), 11000);
-      setTimeout(() => setPhase('inhale'), 19000);
-    };
-    cycle();
-    const interval = setInterval(cycle, 19000);
-    return () => clearInterval(interval);
-  }, []);
-
-  const getScale = () => (phase === 'exhale' ? 0.8 : 1.3);
-  const getInstruction = () => phase === 'inhale' ? 'Breathe In' : phase === 'hold' ? 'Hold' : 'Breathe Out';
+function HeroSection({ user, userProfile, todayTracker }) {
+  const hour = new Date().getHours();
+  const greeting = hour < 12 ? 'Good morning' : hour < 17 ? 'Good afternoon' : 'Good evening';
+  const name = userProfile?.username || user?.full_name?.split(' ')[0] || 'there';
+  const streak = userProfile?.current_streak || 0;
+  const leaves = userProfile?.leaves || 0;
 
   return (
-    <div className="relative h-44 flex flex-col items-center justify-center">
-      <motion.div
-        animate={{ scale: getScale(), opacity: [0.6, 1, 0.6] }}
-        transition={{ duration: phase === 'inhale' ? 4 : phase === 'hold' ? 7 : 8, ease: "easeInOut" }}
-        className="relative"
-      >
-        <svg width="100" height="100" viewBox="0 0 100 100" className="filter drop-shadow-lg">
-          <path d="M50 20 Q30 35 30 50 Q30 70 50 85 Q70 70 70 50 Q70 35 50 20 Z" fill="url(#birdGradient)" opacity="0.9" />
-          <defs>
-            <linearGradient id="birdGradient" x1="0%" y1="0%" x2="100%" y2="100%">
-              <stop offset="0%" stopColor={colors.c1} />
-              <stop offset="50%" stopColor={colors.c2} />
-              <stop offset="100%" stopColor={colors.c3} />
-            </linearGradient>
-          </defs>
-        </svg>
-      </motion.div>
-      <motion.p key={phase} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} className="text-sm font-semibold text-slate-500 mt-3">
-        {getInstruction()}
-      </motion.p>
+    <div className="relative overflow-hidden rounded-3xl mb-5" style={{
+      background: 'linear-gradient(135deg, #7c3aed 0%, #a855f7 40%, #ec4899 80%, #f97316 100%)',
+    }}>
+      {/* Decorative blobs */}
+      <div className="absolute top-0 right-0 w-40 h-40 rounded-full opacity-20" style={{ background: 'radial-gradient(circle, white 0%, transparent 70%)', transform: 'translate(30%, -30%)' }} />
+      <div className="absolute bottom-0 left-0 w-32 h-32 rounded-full opacity-15" style={{ background: 'radial-gradient(circle, white 0%, transparent 70%)', transform: 'translate(-30%, 30%)' }} />
+
+      <div className="relative p-6 pb-5">
+        <div className="flex items-start justify-between mb-4">
+          <div>
+            <p className="text-white/70 text-sm font-medium">{greeting} 👋</p>
+            <h1 className="text-white text-3xl font-black mt-0.5 leading-tight">{name}</h1>
+          </div>
+          <div className="text-right">
+            <div className="flex items-center gap-1.5 bg-white/20 backdrop-blur rounded-2xl px-3 py-2">
+              <span className="text-lg">🍃</span>
+              <span className="text-white font-black text-lg">{leaves}</span>
+            </div>
+          </div>
+        </div>
+
+        <div className="flex gap-3">
+          {streak > 0 && (
+            <div className="flex items-center gap-1.5 bg-white/20 backdrop-blur rounded-2xl px-3 py-2">
+              <span className="text-base">🔥</span>
+              <span className="text-white font-bold text-sm">{streak} day streak</span>
+            </div>
+          )}
+          {todayTracker ? (
+            <div className="flex items-center gap-1.5 bg-white/20 backdrop-blur rounded-2xl px-3 py-2">
+              <span className="text-base">✅</span>
+              <span className="text-white font-bold text-sm">Checked in</span>
+            </div>
+          ) : (
+            <div className="flex items-center gap-1.5 bg-white/30 backdrop-blur rounded-2xl px-3 py-2 border border-white/40 animate-pulse">
+              <span className="text-base">⚡</span>
+              <span className="text-white font-bold text-sm">Check in today</span>
+            </div>
+          )}
+        </div>
+      </div>
     </div>
   );
-};
+}
+
+function QuickVibeCheck({ todayTracker }) {
+  const [selected, setSelected] = useState(null);
+  if (todayTracker && !selected) return null;
+
+  return (
+    <motion.div initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} className="mb-5">
+      <p className="text-sm font-bold text-slate-600 mb-3 flex items-center gap-1.5">
+        <Sparkles className="w-4 h-4 text-violet-500" />
+        What's your vibe right now?
+      </p>
+      <div className="flex gap-2 overflow-x-auto scrollbar-hide pb-1">
+        {VIBES.map((v) => (
+          <button
+            key={v.label}
+            onClick={() => setSelected(v.label)}
+            className={`flex-shrink-0 flex flex-col items-center gap-1 px-4 py-3 rounded-2xl font-semibold text-xs transition-all ${
+              selected === v.label
+                ? 'bg-violet-600 text-white scale-105 shadow-lg shadow-violet-300'
+                : 'bg-white text-slate-600 shadow-sm hover:shadow-md hover:scale-105'
+            }`}
+          >
+            <span className="text-2xl">{v.emoji}</span>
+            {v.label}
+          </button>
+        ))}
+      </div>
+      {selected && (
+        <motion.div initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} className="mt-3">
+          <Link to={createPageUrl('Feelings')}>
+            <div className="flex items-center justify-between bg-violet-50 border border-violet-200 rounded-2xl px-4 py-3">
+              <p className="text-sm font-semibold text-violet-700">Feeling <span className="font-black">{selected}</span> — track it properly →</p>
+              <ChevronRight className="w-4 h-4 text-violet-400" />
+            </div>
+          </Link>
+        </motion.div>
+      )}
+    </motion.div>
+  );
+}
 
 export default function Home() {
   const [quoteIdx, setQuoteIdx] = useState(() => Math.floor(Math.random() * quotes.length));
 
   useEffect(() => {
-    const t = setInterval(() => setQuoteIdx(i => (i + 1) % quotes.length), 12000);
+    const t = setInterval(() => setQuoteIdx(i => (i + 1) % quotes.length), 10000);
     return () => clearInterval(t);
   }, []);
 
@@ -176,13 +210,6 @@ export default function Home() {
   threeDaysAgo.setHours(0, 0, 0, 0);
   const recentTrackers = dailyTrackers.filter(t => t.date && new Date(t.date + 'T00:00:00') >= threeDaysAgo);
 
-  const quickButtons = [
-    { label: 'Daily Tracker', icon: Edit3, page: 'Feelings', colorClass: 'bg-primary text-primary-foreground' },
-    { label: 'Journal', icon: Edit3, page: 'Feelings', colorClass: 'bg-secondary text-secondary-foreground' },
-    { label: 'Coping Tools', icon: Brain, page: 'CopingMechanisms', colorClass: 'bg-accent text-accent-foreground' },
-    { label: 'Support', icon: MessageSquare, page: 'TextTherapist', colorClass: 'bg-secondary text-secondary-foreground' },
-  ];
-
   useDailyReminder({
     enabled: userProfile?.notification_consent !== false && !!user,
     notifHour: userProfile?.notification_hour ?? 20,
@@ -190,193 +217,180 @@ export default function Home() {
     userName: userProfile?.username || user?.full_name || 'there',
   });
 
+  const quickActions = [
+    { label: 'How I feel', emoji: '💭', page: 'Feelings', gradient: 'from-violet-500 to-purple-600', glow: 'shadow-violet-300' },
+    { label: 'Chill out', emoji: '🧘', page: 'CopingMechanisms', gradient: 'from-pink-500 to-rose-500', glow: 'shadow-pink-300' },
+    { label: 'Vent it', emoji: '✍️', page: 'Feelings', gradient: 'from-blue-500 to-indigo-600', glow: 'shadow-blue-300' },
+    { label: 'Get help', emoji: '💬', page: 'TextTherapist', gradient: 'from-emerald-500 to-teal-600', glow: 'shadow-emerald-300' },
+  ];
+
   return (
-    <div className="min-h-screen bg-gradient-to-br from-sky-50 via-slate-50 to-violet-50/20">
-      <div className="max-w-2xl mx-auto px-4 py-8 pb-24">
+    <div className="min-h-screen" style={{ background: 'linear-gradient(160deg, #f5f3ff 0%, #fdf4ff 40%, #fff0f9 70%, #f0fdf4 100%)' }}>
+      <div className="max-w-2xl mx-auto px-4 pt-6 pb-28">
 
-        {/* Breathing Bird */}
-        <motion.div initial={{ opacity: 0, scale: 0.9 }} animate={{ opacity: 1, scale: 1 }} transition={{ duration: 0.5 }} className="mb-6">
-          <Card className="border-0 shadow-md bg-gradient-to-br from-white/80 to-white/60 backdrop-blur">
-            <CardContent className="p-4"><BreathingBird /></CardContent>
-          </Card>
-        </motion.div>
+        {/* Hero */}
+        <HeroSection user={user} userProfile={userProfile} todayTracker={todayTracker} />
 
-        {/* Daily Check-in */}
-        <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.15 }} className="mb-4">
-          <Link to={createPageUrl('Feelings')}>
-            <Card className={`border-0 shadow-md cursor-pointer transition-all ${todayTracker ? 'bg-gradient-to-r from-emerald-50 to-teal-50 hover:shadow-lg' : 'bg-primary hover:shadow-xl'}`}>
-              <CardContent className="p-5">
-                <div className="flex items-center justify-between">
-                  <div className={todayTracker ? 'text-emerald-900' : 'text-white'}>
-                    <h3 className="font-bold text-lg mb-1">{todayTracker ? '✓ Today\'s Check-in Done' : '🌅 Daily Check-in'}</h3>
-                    <p className="text-sm opacity-90">{todayTracker ? 'Nice. View your insights →' : 'Mood, sleep & more — takes 2 mins'}</p>
-                  </div>
-                  <Heart className={`w-8 h-8 ${todayTracker ? 'text-emerald-600' : 'text-white'}`} />
+        {/* Quick Vibe Check */}
+        <QuickVibeCheck todayTracker={todayTracker} />
+
+        {/* Daily Check-in CTA */}
+        {!todayTracker && (
+          <motion.div initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.1 }} className="mb-5">
+            <Link to={createPageUrl('Feelings')}>
+              <div className="relative overflow-hidden rounded-3xl p-5 cursor-pointer glow-purple" style={{
+                background: 'linear-gradient(135deg, #7c3aed, #a855f7)',
+              }}>
+                <div className="absolute right-4 top-1/2 -translate-y-1/2 text-6xl opacity-20">⚡</div>
+                <p className="text-white/80 text-xs font-semibold uppercase tracking-widest mb-1">Daily Check-in</p>
+                <h2 className="text-white font-black text-xl mb-1">How are you really doing?</h2>
+                <p className="text-white/70 text-sm">Mood, sleep, stress — takes 2 mins</p>
+                <div className="mt-3 inline-flex items-center gap-1 bg-white/20 rounded-full px-3 py-1">
+                  <Zap className="w-3 h-3 text-yellow-300" />
+                  <span className="text-white text-xs font-bold">+20 🍃 when done</span>
                 </div>
-              </CardContent>
-            </Card>
-          </Link>
-        </motion.div>
+              </div>
+            </Link>
+          </motion.div>
+        )}
 
-        {/* Stressed Coping Highlight — shown when latest check-in is high-stress */}
+        {/* Stressed Coping Highlight */}
         {moodEntries.length > 0 && (
-          <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.18 }} className="mb-4">
+          <motion.div initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.12 }} className="mb-5">
             <StressedCopingHighlight moodEntries={moodEntries} />
           </motion.div>
         )}
 
+        {/* Quick Actions */}
+        <motion.div initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.15 }} className="mb-5">
+          <p className="text-xs font-bold text-slate-500 uppercase tracking-widest mb-3">Quick Actions</p>
+          <div className="grid grid-cols-4 gap-2.5">
+            {quickActions.map((action, i) => (
+              <motion.div key={action.label} initial={{ opacity: 0, scale: 0.8 }} animate={{ opacity: 1, scale: 1 }} transition={{ delay: 0.15 + i * 0.06 }}>
+                <Link to={createPageUrl(action.page)}>
+                  <div className={`rounded-2xl p-3 text-center cursor-pointer transition-all hover:scale-105 shadow-lg ${action.glow} bg-gradient-to-br ${action.gradient}`}>
+                    <span className="text-2xl block mb-1">{action.emoji}</span>
+                    <p className="text-white text-xs font-bold leading-tight">{action.label}</p>
+                  </div>
+                </Link>
+              </motion.div>
+            ))}
+          </div>
+        </motion.div>
+
         {/* School Event Mode */}
-        <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.2 }} className="mb-4">
+        <motion.div initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.2 }} className="mb-5">
           <SchoolEventMode />
         </motion.div>
 
         {/* Weekly Summary */}
-        <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.22 }} className="mb-4">
+        <motion.div initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.22 }} className="mb-5">
           <WeeklySummary moodEntries={moodEntries} trackers={dailyTrackers} />
         </motion.div>
 
         {/* Recovery Score */}
         {dailyTrackers.length >= 3 && (
-          <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.25 }} className="mb-4">
+          <motion.div initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.25 }} className="mb-5">
             <RecoveryScore trackers={dailyTrackers} journals={journals} />
           </motion.div>
         )}
 
         {/* Burnout Warning */}
         {recentTrackers.length >= 3 && (
-          <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.3 }} className="mb-4">
+          <motion.div initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.3 }} className="mb-5">
             <BurnoutWarningCard trackers={dailyTrackers} />
           </motion.div>
         )}
 
         {/* Tiny Wins */}
-        <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.35 }} className="mb-4">
+        <motion.div initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.35 }} className="mb-5">
           <TinyWins />
         </motion.div>
 
-        {/* Quick Actions */}
-        <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.4 }} className="mb-4">
-          <h2 className="text-xs font-semibold text-slate-500 uppercase tracking-wide mb-2">Quick Actions</h2>
-          <div className="grid grid-cols-2 gap-3">
-            {quickButtons.map((btn, index) => {
-              const BtnIcon = btn.icon;
-              return (
-                <motion.div key={btn.label} initial={{ opacity: 0, scale: 0.9 }} animate={{ opacity: 1, scale: 1 }} transition={{ delay: 0.42 + index * 0.05 }}>
-                  <Link to={createPageUrl(btn.page)}>
-                    <Card className={`border-0 shadow-sm hover:shadow-md transition-all cursor-pointer ${btn.colorClass} group`}>
-                      <CardContent className="p-4 text-center">
-                        <BtnIcon className="w-7 h-7 mx-auto mb-2 group-hover:scale-110 transition-transform opacity-80" />
-                        <p className="text-sm font-semibold">{btn.label}</p>
-                      </CardContent>
-                    </Card>
-                  </Link>
-                </motion.div>
-              );
-            })}
-          </div>
-        </motion.div>
-
-        {/* Weekly Challenges (minimal — kept as optional engagement) */}
+        {/* Weekly Challenges */}
         {user && (
-          <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.5 }} className="mb-4">
+          <motion.div initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.4 }} className="mb-5">
             <WeeklyChallenges activityLogs={activityLogs} toolRatings={toolRatings} sleepLogs={sleepLogs} />
           </motion.div>
         )}
 
-
-        {/* Streak — minimal, supportive framing */}
-        {userProfile && (userProfile.current_streak > 0) && (
-          <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.6 }} className="mb-4">
-            <Card className="border-0 shadow-sm bg-white/70 backdrop-blur">
-              <CardContent className="p-4 flex items-center gap-3">
-                <span className="text-2xl">🔥</span>
-                <div>
-                  <p className="font-semibold text-slate-800 text-sm">{userProfile.current_streak}-day streak</p>
-                  <p className="text-xs text-slate-400">You've been showing up. That's enough.</p>
-                </div>
-                <div className="ml-auto text-right">
-                  <p className="text-xs text-slate-400">Best: {userProfile.longest_streak}</p>
-                </div>
-              </CardContent>
-            </Card>
-          </motion.div>
-        )}
-
-        {/* Calming Quote */}
-        <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.65 }} className="mb-4">
-          <Card className="border-0 shadow-sm bg-gradient-to-r from-violet-50 to-sky-50">
-            <CardContent className="p-5">
-              <AnimatePresence mode="wait">
-                <motion.p key={quoteIdx} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -8 }} transition={{ duration: 0.4 }} className="text-center text-slate-600 italic text-sm leading-relaxed">
-                  "{quotes[quoteIdx]}"
-                </motion.p>
-              </AnimatePresence>
-            </CardContent>
-          </Card>
+        {/* Quote Card */}
+        <motion.div initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.45 }} className="mb-5">
+          <div className="relative overflow-hidden rounded-3xl p-5" style={{
+            background: 'linear-gradient(135deg, #1e1b4b 0%, #312e81 50%, #4c1d95 100%)',
+          }}>
+            <div className="absolute top-2 right-3 text-5xl opacity-10">✨</div>
+            <Star className="w-4 h-4 text-yellow-400 mb-2" />
+            <AnimatePresence mode="wait">
+              <motion.p
+                key={quoteIdx}
+                initial={{ opacity: 0, y: 10 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: -10 }}
+                transition={{ duration: 0.35 }}
+                className="text-white font-bold text-base leading-snug"
+              >
+                "{quotes[quoteIdx]}"
+              </motion.p>
+            </AnimatePresence>
+            <p className="text-white/40 text-xs mt-3">FlockMind daily reminder</p>
+          </div>
         </motion.div>
 
-        {/* Leaf Balance & Earn Ways */}
+        {/* Leaf Balance */}
         {userProfile !== undefined && (
-          <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.68 }} className="mb-4">
+          <motion.div initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.5 }} className="mb-5">
             <Link to={createPageUrl('LeafShop')}>
-              <Card className="border-0 shadow-sm bg-gradient-to-r from-green-50 to-emerald-50 hover:shadow-md transition-all cursor-pointer">
-                <CardContent className="p-4">
-                  <div className="flex items-center justify-between mb-3">
-                    <div className="flex items-center gap-2">
-                      <Leaf className="w-5 h-5 text-green-600" />
-                      <span className="font-semibold text-green-800 text-sm">Your Leaf Balance</span>
-                    </div>
-                    <div className="flex items-center gap-1 bg-green-100 rounded-full px-3 py-1">
-                      <span className="text-base">🍃</span>
-                      <span className="font-bold text-green-700">{userProfile?.leaves ?? 0}</span>
-                    </div>
+              <div className="relative overflow-hidden rounded-3xl p-5 cursor-pointer hover:scale-[1.01] transition-all glow-green" style={{
+                background: 'linear-gradient(135deg, #14532d, #166534, #15803d)',
+              }}>
+                <div className="absolute right-3 top-1/2 -translate-y-1/2 text-6xl opacity-10">🍃</div>
+                <div className="flex items-center justify-between mb-3">
+                  <p className="text-green-200 text-xs font-bold uppercase tracking-widest">Leaf Balance</p>
+                  <div className="flex items-center gap-1.5 bg-white/20 rounded-full px-3 py-1">
+                    <span>🍃</span>
+                    <span className="text-white font-black text-lg">{userProfile?.leaves ?? 0}</span>
                   </div>
-                  <p className="text-xs text-green-700 font-medium mb-2">Ways to earn leaves:</p>
-                  <div className="grid grid-cols-2 gap-1.5">
-                    {[
-                      { label: 'Daily check-in', reward: '+20 🍃' },
-                      { label: 'Write a journal', reward: '+15 🍃' },
-                      { label: 'Rate a coping tool', reward: '+10 🍃' },
-                      { label: 'Log your mood', reward: '+5 🍃' },
-                      { label: '7-day streak', reward: '+50 🍃' },
-                      { label: 'Complete a challenge', reward: '+30 🍃' },
-                    ].map(item => (
-                      <div key={item.label} className="flex items-center justify-between bg-white/70 rounded-lg px-2 py-1.5">
-                        <span className="text-xs text-slate-600">{item.label}</span>
-                        <span className="text-xs font-semibold text-green-600">{item.reward}</span>
-                      </div>
-                    ))}
-                  </div>
-                  <p className="text-xs text-green-600 mt-2 text-center">Tap to visit the shop →</p>
-                </CardContent>
-              </Card>
+                </div>
+                <div className="grid grid-cols-3 gap-2">
+                  {[
+                    { label: 'Check-in', reward: '+20' },
+                    { label: 'Journal', reward: '+15' },
+                    { label: 'Coping tool', reward: '+10' },
+                  ].map(item => (
+                    <div key={item.label} className="bg-white/10 rounded-xl px-2 py-2 text-center">
+                      <p className="text-green-200 font-black text-sm">{item.reward} 🍃</p>
+                      <p className="text-green-300/70 text-xs">{item.label}</p>
+                    </div>
+                  ))}
+                </div>
+                <p className="text-green-300/60 text-xs mt-3 text-right">Tap to visit shop →</p>
+              </div>
             </Link>
           </motion.div>
         )}
 
         {/* Crisis Resources */}
-        <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.7 }}>
-          <Card className="border-0 shadow-sm bg-primary">
-            <CardContent className="p-4">
-              <div className="flex items-start gap-2 mb-3">
-                <AlertCircle className="w-4 h-4 text-primary-foreground flex-shrink-0 mt-0.5" />
-                <div>
-                  <h3 className="font-semibold text-primary-foreground text-xs">Need urgent support?</h3>
-                  <p className="text-xs text-primary-foreground/80">You're not alone — reach out anytime</p>
-                </div>
+        <motion.div initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.55 }}>
+          <div className="rounded-3xl overflow-hidden" style={{ background: 'linear-gradient(135deg, #1e1b4b, #312e81)' }}>
+            <div className="p-4">
+              <div className="flex items-center gap-2 mb-3">
+                <AlertCircle className="w-4 h-4 text-violet-300 flex-shrink-0" />
+                <p className="text-white font-bold text-sm">Need urgent support?</p>
               </div>
+              <p className="text-white/60 text-xs mb-3">You're not alone — reach out anytime 💜</p>
               <div className="space-y-2">
-                <a href="tel:988" className="flex items-center justify-between p-2 bg-white/20 rounded-lg hover:bg-white/30 transition-all">
-                  <span className="text-xs font-medium text-primary-foreground">988 Suicide & Crisis Lifeline</span>
-                  <Phone className="w-3 h-3 text-primary-foreground" />
+                <a href="tel:988" className="flex items-center justify-between p-3 bg-white/10 rounded-2xl hover:bg-white/20 transition-all">
+                  <span className="text-white/90 font-semibold text-sm">988 Suicide & Crisis Lifeline</span>
+                  <Phone className="w-4 h-4 text-violet-300" />
                 </a>
-                <a href="sms:741741" className="flex items-center justify-between p-2 bg-white/20 rounded-lg hover:bg-white/30 transition-all">
-                  <span className="text-xs font-medium text-primary-foreground">Text HELLO to 741741</span>
-                  <MessageSquare className="w-3 h-3 text-primary-foreground" />
+                <a href="sms:741741" className="flex items-center justify-between p-3 bg-white/10 rounded-2xl hover:bg-white/20 transition-all">
+                  <span className="text-white/90 font-semibold text-sm">Text HELLO to 741741</span>
+                  <MessageSquare className="w-4 h-4 text-violet-300" />
                 </a>
               </div>
-            </CardContent>
-          </Card>
+            </div>
+          </div>
         </motion.div>
 
       </div>

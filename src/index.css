@@ -1,34 +1,39 @@
+@import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800;900&display=swap');
+
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
 
 @layer base {
   :root {
-    --background: 0 0% 100%;
-    --foreground: 0 0% 3.9%;
+    --background: 250 30% 97%;
+    --foreground: 240 20% 10%;
     --card: 0 0% 100%;
-    --card-foreground: 0 0% 3.9%;
+    --card-foreground: 240 20% 10%;
     --popover: 0 0% 100%;
-    --popover-foreground: 0 0% 3.9%;
-    --primary: 0 0% 9%;
-    --primary-foreground: 0 0% 98%;
-    --secondary: 0 0% 96.1%;
-    --secondary-foreground: 0 0% 9%;
-    --muted: 0 0% 96.1%;
-    --muted-foreground: 0 0% 45.1%;
-    --accent: 0 0% 96.1%;
-    --accent-foreground: 0 0% 9%;
+    --popover-foreground: 240 20% 10%;
+    --primary: 262 80% 62%;
+    --primary-foreground: 0 0% 100%;
+    --secondary: 220 60% 95%;
+    --secondary-foreground: 240 20% 20%;
+    --muted: 240 20% 94%;
+    --muted-foreground: 240 10% 50%;
+    --accent: 316 70% 60%;
+    --accent-foreground: 0 0% 100%;
     --destructive: 0 84.2% 60.2%;
     --destructive-foreground: 0 0% 98%;
-    --border: 0 0% 89.8%;
-    --input: 0 0% 89.8%;
-    --ring: 0 0% 3.9%;
-    --chart-1: 12 76% 61%;
-    --chart-2: 173 58% 39%;
-    --chart-3: 197 37% 24%;
-    --chart-4: 43 74% 66%;
-    --chart-5: 27 87% 67%;
-    --radius: 0.5rem;
+    --border: 240 15% 90%;
+    --input: 240 15% 90%;
+    --ring: 262 80% 62%;
+    --chart-1: 262 80% 62%;
+    --chart-2: 316 70% 60%;
+    --chart-3: 180 60% 50%;
+    --chart-4: 43 90% 60%;
+    --chart-5: 0 80% 65%;
+    --radius: 1rem;
+    --font-body: 'Plus Jakarta Sans', sans-serif;
+    --font-heading: 'Plus Jakarta Sans', sans-serif;
+
     --sidebar-background: 0 0% 98%;
     --sidebar-foreground: 240 5.3% 26.1%;
     --sidebar-primary: 240 5.9% 10%;
@@ -40,30 +45,25 @@
   }
 
   .dark {
-    --background: 0 0% 3.9%;
-    --foreground: 0 0% 98%;
-    --card: 0 0% 3.9%;
-    --card-foreground: 0 0% 98%;
-    --popover: 0 0% 3.9%;
-    --popover-foreground: 0 0% 98%;
-    --primary: 0 0% 98%;
-    --primary-foreground: 0 0% 9%;
-    --secondary: 0 0% 14.9%;
-    --secondary-foreground: 0 0% 98%;
-    --muted: 0 0% 14.9%;
-    --muted-foreground: 0 0% 63.9%;
-    --accent: 0 0% 14.9%;
-    --accent-foreground: 0 0% 98%;
-    --destructive: 0 62.8% 30.6%;
+    --background: 240 20% 8%;
+    --foreground: 240 10% 95%;
+    --card: 240 20% 12%;
+    --card-foreground: 240 10% 95%;
+    --popover: 240 20% 12%;
+    --popover-foreground: 240 10% 95%;
+    --primary: 262 80% 65%;
+    --primary-foreground: 0 0% 100%;
+    --secondary: 240 20% 18%;
+    --secondary-foreground: 240 10% 85%;
+    --muted: 240 20% 16%;
+    --muted-foreground: 240 10% 60%;
+    --accent: 316 70% 60%;
+    --accent-foreground: 0 0% 100%;
+    --destructive: 0 62.8% 40%;
     --destructive-foreground: 0 0% 98%;
-    --border: 0 0% 14.9%;
-    --input: 0 0% 14.9%;
-    --ring: 0 0% 83.1%;
-    --chart-1: 220 70% 50%;
-    --chart-2: 160 60% 45%;
-    --chart-3: 30 80% 55%;
-    --chart-4: 280 65% 60%;
-    --chart-5: 340 75% 55%;
+    --border: 240 15% 20%;
+    --input: 240 15% 20%;
+    --ring: 262 80% 65%;
     --sidebar-background: 240 5.9% 10%;
     --sidebar-foreground: 240 4.8% 95.9%;
     --sidebar-primary: 224.3 76.3% 48%;
@@ -73,35 +73,88 @@
     --sidebar-border: 240 3.7% 15.9%;
     --sidebar-ring: 217.2 91.2% 59.8%;
   }
-}
 
-
-
-@layer base {
-  :root {
-    --background: 220 30% 98%;
-    --foreground: 222 30% 15%;
-    --card: 0 0% 100%;
-    --card-foreground: 222 30% 15%;
-    --primary: 232 60% 60%;
-    --primary-foreground: 0 0% 100%;
-    --secondary: 215 40% 93%;
-    --secondary-foreground: 222 30% 25%;
-    --muted: 215 30% 94%;
-    --muted-foreground: 215 20% 55%;
-    --accent: 230 50% 93%;
-    --accent-foreground: 232 60% 40%;
-  }
   * {
     @apply border-border outline-ring/50;
   }
+
   body {
     @apply bg-background text-foreground;
+    font-family: 'Plus Jakarta Sans', sans-serif;
     overscroll-behavior-y: none;
     font-size: 14px;
   }
+
   button, [role="tab"], svg {
     user-select: none;
     -webkit-user-select: none;
   }
 }
+
+/* Sage utility classes (used in layout/checkin) */
+:root {
+  --sage-50: #f0f4f1;
+  --sage-100: #dce5de;
+  --sage-200: #b9cbbe;
+  --sage-300: #92ad97;
+  --sage-400: #6b9080;
+  --sage-500: #577a6a;
+  --sage-600: #456154;
+  --sage-700: #384e44;
+  --sage-800: #2e3f38;
+  --sage-900: #27352f;
+}
+
+.bg-sage-50 { background-color: var(--sage-50); }
+.bg-sage-100 { background-color: var(--sage-100); }
+.bg-sage-200 { background-color: var(--sage-200); }
+.bg-sage-400 { background-color: var(--sage-400); }
+.bg-sage-500 { background-color: var(--sage-500); }
+.bg-sage-600 { background-color: var(--sage-600); }
+.bg-sage-700 { background-color: var(--sage-700); }
+
+.text-sage-100 { color: var(--sage-100); }
+.text-sage-400 { color: var(--sage-400); }
+.text-sage-600 { color: var(--sage-600); }
+.text-sage-700 { color: var(--sage-700); }
+
+.border-sage-400 { border-color: var(--sage-400); }
+
+.from-sage-50 { --tw-gradient-from: var(--sage-50); }
+.from-sage-100 { --tw-gradient-from: var(--sage-100); }
+.from-sage-400 { --tw-gradient-from: var(--sage-400); }
+.from-sage-500 { --tw-gradient-from: var(--sage-500); }
+.from-sage-600 { --tw-gradient-from: var(--sage-600); }
+
+.to-sage-50 { --tw-gradient-to: var(--sage-50); }
+.to-sage-200 { --tw-gradient-to: var(--sage-200); }
+.to-sage-600 { --tw-gradient-to: var(--sage-600); }
+.to-sage-700 { --tw-gradient-to: var(--sage-700); }
+
+.via-sage-50\/30 { --tw-gradient-via: rgba(240, 244, 241, 0.3); }
+.shadow-sage-200\/50 { --tw-shadow-color: rgba(185, 203, 190, 0.5); }
+.ring-sage-400 { --tw-ring-color: var(--sage-400); }
+
+.hover\:bg-sage-700:hover { background-color: var(--sage-700); }
+.hover\:from-sage-600:hover { --tw-gradient-from: var(--sage-600); }
+.hover\:to-sage-700:hover { --tw-gradient-to: var(--sage-700); }
+.hover\:text-sage-700:hover { color: var(--sage-700); }
+.focus\:border-sage-400:focus { border-color: var(--sage-400); }
+
+/* Glow effects */
+.glow-purple {
+  box-shadow: 0 0 30px rgba(139, 92, 246, 0.3), 0 4px 20px rgba(139, 92, 246, 0.2);
+}
+.glow-pink {
+  box-shadow: 0 0 30px rgba(236, 72, 153, 0.3), 0 4px 20px rgba(236, 72, 153, 0.15);
+}
+.glow-blue {
+  box-shadow: 0 0 30px rgba(59, 130, 246, 0.3), 0 4px 20px rgba(59, 130, 246, 0.15);
+}
+.glow-green {
+  box-shadow: 0 0 20px rgba(34, 197, 94, 0.25), 0 4px 16px rgba(34, 197, 94, 0.15);
+}
+
+/* Scrollbar hide */
+.scrollbar-hide::-webkit-scrollbar { display: none; }
+.scrollbar-hide { -ms-overflow-style: none; scrollbar-width: none; }
