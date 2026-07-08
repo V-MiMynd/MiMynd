@@ -16,6 +16,7 @@ import { triggerBadge } from '@/components/BadgeUnlockToast';
 import UsernameEditor from '@/components/UsernameEditor';
 import ProgressOverTime from '@/components/ProgressOverTime';
 import BadgesSection from '@/components/BadgesSection';
+import WellnessReminders from '@/components/WellnessReminders';
 
 const BADGES = {
   'first_flight': { name: 'First Flight', icon: '🕊️', description: 'First login', requirement: 'auto' },
@@ -447,47 +448,15 @@ export default function Profile() {
           <BadgesSection earnedBadges={userProfile.badges || []} />
         </motion.div>
 
-        {/* Notification Consent */}
+        {/* Notification / Reminders */}
         <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.37 }} className="mb-6">
           <Card className="border-0 shadow-md bg-white/80 backdrop-blur">
             <CardContent className="p-5">
-              <div className="flex items-center justify-between">
-                <div className="flex items-center gap-2">
-                  <span className="text-lg">🔔</span>
-                  <div>
-                    <Label className="text-sm font-semibold text-slate-800">Wellness Reminders</Label>
-                    <p className="text-xs text-slate-500 mt-0.5">Get an email reminder if you haven't checked in</p>
-                  </div>
-                </div>
-                <Switch checked={userProfile.notification_consent ?? true}
-                  onCheckedChange={(checked) => updateProfile.mutate({ notification_consent: checked })} />
-              </div>
-              <div className="mt-3 space-y-2">
-                <Label className="text-xs text-slate-600">Reminder time</Label>
-                <div className="grid grid-cols-3 gap-2">
-                  {[14,15,16,17,18,19,20,21,22].map(h => {
-                    const label = `${h <= 12 ? h : h-12}:00 ${h < 12 ? 'AM' : 'PM'}`;
-                    const selected = (userProfile.notification_hour ?? 20) === h;
-                    return (
-                      <button
-                        key={h}
-                        onClick={() => updateProfile.mutate({ notification_hour: h })}
-                        className={`min-h-[44px] rounded-lg text-sm font-medium border transition-all ${
-                          selected
-                            ? 'bg-blue-500 text-white border-blue-500'
-                            : 'bg-white text-slate-600 border-slate-200 hover:border-blue-300'
-                        }`}
-                      >
-                        {label}
-                      </button>
-                    );
-                  })}
-                </div>
-                {(userProfile.notification_consent ?? true)
-                  ? <p className="text-xs text-blue-700">✅ You'll get an email if you haven't tracked by your chosen time.</p>
-                  : <p className="text-xs text-slate-400">Reminders are off — toggle on to receive check-in emails.</p>
-                }
-              </div>
+              <WellnessReminders
+                userProfile={userProfile}
+                userEmail={user?.email}
+                onSave={(updates) => updateProfile.mutateAsync(updates)}
+              />
             </CardContent>
           </Card>
         </motion.div>

@@ -209,10 +209,12 @@ export default function Home() {
   const recentTrackers = dailyTrackers.filter(t => t.date && new Date(t.date + 'T00:00:00') >= threeDaysAgo);
 
   useDailyReminder({
-    enabled: userProfile?.notification_consent !== false && !!user,
+    enabled: userProfile?.notification_consent === true,
     notifHour: userProfile?.notification_hour ?? 20,
+    notifType: userProfile?.notification_type ?? 'email',
     trackerDone: !!todayTracker,
     userName: userProfile?.username || user?.full_name || 'there',
+    userEmail: user?.email,
   });
 
   const quickActions = [

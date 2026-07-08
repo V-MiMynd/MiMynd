@@ -91,7 +91,30 @@
     "notification_hour": {
       "type": "number",
       "default": 20,
-      "description": "Hour (14-22) to send reminder email"
+      "description": "Hour (14-22) to send reminder"
+    },
+    "notification_type": {
+      "type": "string",
+      "enum": [
+        "email",
+        "push",
+        "both"
+      ],
+      "default": "email",
+      "description": "How the user wants to receive reminders"
+    },
+    "push_subscription": {
+      "type": "string",
+      "description": "JSON string of the browser push subscription object"
+    },
+    "user_email": {
+      "type": "string",
+      "description": "Stored email for scheduled automation use"
+    },
+    "user_timezone_offset": {
+      "type": "number",
+      "default": 0,
+      "description": "UTC offset in hours (e.g. -5 for EST)"
     }
   },
   "required": [],
