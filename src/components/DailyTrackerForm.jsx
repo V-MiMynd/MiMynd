@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useRef } from 'react';
 import { motion } from 'framer-motion';
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -9,6 +9,7 @@ import { Badge } from "@/components/ui/badge";
 import { Slider } from "@/components/ui/slider";
 import { X, Plus, Trash2, Save, Star, Moon } from 'lucide-react';
 import { base44 } from '@/api/base44Client';
+import { triggerLeafReward } from '@/components/LeafRewardToast';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 
 const DISTURBANCE_OPTIONS = [
@@ -54,6 +55,7 @@ const commonSymptoms = [
 export default function DailyTrackerForm({ onClose, existingEntry, todayCount = 0 }) {
   const today = new Date().toISOString().split('T')[0];
   const queryClient = useQueryClient();
+  const leafRewardRef = React.useRef({ amount: 20, prevLeaves: 0 });
 
   const [formData, setFormData] = useState({
     date: existingEntry?.date || '',
@@ -119,6 +121,7 @@ export default function DailyTrackerForm({ onClose, existingEntry, todayCount = 
       const totalPoints = 10 + streakBonus;
       // Leaf economy: 20 base + 5 per streak day bonus
       const totalLeaves = 20 + (streak > 1 ? (streak - 1) * 5 : 0);
+      leafRewardRef.current = { amount: totalLeaves, prevLeaves: profile?.leaves || 0 };
       
       // Award points for new daily tracker + streak bonus
       const deadlineItems = [...deadlinesToAdd].map(d => base44.entities.TodoItem.create({
@@ -160,13 +163,14 @@ export default function DailyTrackerForm({ onClose, existingEntry, todayCount = 
         ...sleepLogOps
       ]);
     },
-    onSuccess: () => {
+    onSuccess: (_, variables, context) => {
       queryClient.invalidateQueries({ queryKey: ['dailyTrackers'] });
       queryClient.invalidateQueries({ queryKey: ['userProfile'] });
       queryClient.invalidateQueries({ queryKey: ['todoItems'] });
       queryClient.invalidateQueries({ queryKey: ['activityLogs'] });
       queryClient.invalidateQueries({ queryKey: ['sleepLogs'] });
       queryClient.invalidateQueries({ queryKey: ['todaySleep'] });
+      if (!existingEntry) triggerLeafReward(leafRewardRef.current.amount, leafRewardRef.current.prevLeaves);
       onClose();
     },
   });

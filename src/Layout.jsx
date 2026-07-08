@@ -2,6 +2,7 @@ import React from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { createPageUrl } from '@/utils';
 import BadgeUnlockToast from '@/components/BadgeUnlockToast';
+import LeafRewardToast from '@/components/LeafRewardToast';
 import { motion } from 'framer-motion';
 import { Heart, Brain, Home, User, HeartHandshake, Leaf } from 'lucide-react';
 
@@ -47,6 +48,7 @@ export default function Layout({ children, currentPageName }) {
       )}
 
       <BadgeUnlockToast />
+      <LeafRewardToast />
       <div style={!isHome ? { marginTop: 'calc(48px + env(safe-area-inset-top))' } : {}}>
       {children}
       </div>

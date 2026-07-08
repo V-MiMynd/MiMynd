@@ -7,6 +7,7 @@ import { Label } from "@/components/ui/label";
 import { Badge } from "@/components/ui/badge";
 import { X, Save, Trash2, Plus, Download, Check, MessageCircle, PenLine, Loader2 } from 'lucide-react';
 import { base44 } from '@/api/base44Client';
+import { triggerLeafReward } from '@/components/LeafRewardToast';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { format } from 'date-fns';
 import AIJournalAssistant from './AIJournalAssistant';
@@ -29,6 +30,8 @@ export default function JournalEditor({ journal, onClose }) {
   const [polishing, setPolishing] = useState(false);
   const [currentJournalId, setCurrentJournalId] = useState(journal?.id);
 
+  const leafRewardRef = useRef({ amount: 15, prevLeaves: 0, isNew: false });
+
   const saveMutation = useMutation({
     mutationFn: async (data) => {
       if (currentJournalId) {
@@ -38,6 +41,7 @@ export default function JournalEditor({ journal, onClose }) {
       const user = await base44.auth.me();
       const profiles = await base44.entities.UserProfile.filter({ created_by: user.email });
       const profile = profiles[0];
+      leafRewardRef.current = { amount: 15, prevLeaves: profile?.leaves || 0, isNew: true };
       
       const created = await base44.entities.JournalEntry.create(data);
       setCurrentJournalId(created.id);
@@ -58,6 +62,10 @@ export default function JournalEditor({ journal, onClose }) {
       return created;
     },
     onSuccess: () => {
+      if (leafRewardRef.current.isNew) {
+        triggerLeafReward(leafRewardRef.current.amount, leafRewardRef.current.prevLeaves);
+        leafRewardRef.current.isNew = false;
+      }
       queryClient.invalidateQueries({ queryKey: ['journalEntries'] });
       queryClient.invalidateQueries({ queryKey: ['userProfile'] });
       setShowSaved(true);

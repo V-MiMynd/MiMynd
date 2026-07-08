@@ -9,6 +9,7 @@ import WritingPromptTool from '@/components/WritingPromptTool';
 import { base44 } from '@/api/base44Client';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import CopingAnimation from '@/components/CopingAnimation';
+import { triggerLeafReward } from '@/components/LeafRewardToast';
 
 const copingTools = [
 { id: '4-7-8-breathing', title: "4-7-8 Breathing", category: "Quick Relief", description: "Calm your nervous system in under 2 minutes", instructions: ["Breathe in through your nose for 4 counts", "Hold your breath for 7 counts", "Breathe out through your mouth for 8 counts", "Repeat 4 times"], evidence: "Reduces cortisol by 23% and calms anxiety within minutes", url: "https://health.clevelandclinic.org/4-7-8-breathing", source: "Cleveland Clinic", color: "from-sky-300 to-blue-400", burnoutTrigger: "high" },
@@ -164,6 +165,7 @@ export default function CopingMechanisms() {
       const user = await base44.auth.me();
       const profiles = await base44.entities.UserProfile.filter({ created_by: user.email });
       const profile = profiles[0];
+      const prevLeaves = profile?.leaves || 0;
       const existing = toolRatings.find((r) => r.tool_id === toolId);
       if (existing) {
         await base44.entities.CopingToolRating.update(existing.id, { rating, notes, tried_count: (existing.tried_count || 0) + 1 });
@@ -172,10 +174,12 @@ export default function CopingMechanisms() {
       }
       await Promise.all([
       base44.entities.ActivityLog.create({ activity_type: 'rating_given', points_earned: 5, reference_id: toolId }),
-      base44.entities.UserProfile.update(profile.id, { points: (profile.points || 0) + 5, leaves: (profile.leaves || 0) + 10 })]
+      base44.entities.UserProfile.update(profile.id, { points: (profile.points || 0) + 5, leaves: prevLeaves + 10 })]
       );
+      return prevLeaves;
     },
-    onSuccess: () => {
+    onSuccess: (prevLeaves) => {
+      triggerLeafReward(10, prevLeaves);
       queryClient.invalidateQueries({ queryKey: ['copingToolRatings'] });
       queryClient.invalidateQueries({ queryKey: ['userProfile'] });
       setShowRatingModal(false);
@@ -259,10 +263,12 @@ export default function CopingMechanisms() {
     const user = await base44.auth.me();
     const profiles = await base44.entities.UserProfile.filter({ created_by: user.email });
     const profile = profiles[0];
+    const prevLeaves = profile?.leaves || 0;
     await Promise.all([
     base44.entities.ActivityLog.create({ activity_type: 'coping_tool', points_earned: 15, reference_id: tool.id }),
-    base44.entities.UserProfile.update(profile.id, { points: (profile.points || 0) + 15, leaves: (profile.leaves || 0) + 10 })]
+    base44.entities.UserProfile.update(profile.id, { points: (profile.points || 0) + 15, leaves: prevLeaves + 10 })]
     );
+    triggerLeafReward(10, prevLeaves);
     queryClient.invalidateQueries({ queryKey: ['userProfile'] });
     queryClient.invalidateQueries({ queryKey: ['activityLogs'] });
     setSelectedTool(tool);
