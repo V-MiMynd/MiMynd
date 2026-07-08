@@ -346,7 +346,7 @@ export default function Profile() {
 
         {/* Profile Header */}
         <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.1 }} className="mb-6">
-          <Card className="border-0 shadow-xl overflow-hidden" style={{ background: 'linear-gradient(135deg, #7c3aed 0%, #a855f7 60%, #ec4899 100%)' }}>
+          <Card className="border-0 shadow-xl bg-primary">
             <CardContent className="p-6">
               <div className="flex items-center gap-4">
                 <div className="relative">

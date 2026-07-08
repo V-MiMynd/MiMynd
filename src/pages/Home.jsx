@@ -4,7 +4,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { Link } from 'react-router-dom';
 import { createPageUrl } from '@/utils';
 import { Card, CardContent } from "@/components/ui/card";
-import { MessageSquare, Heart, Brain, Edit3, AlertCircle, Phone, Leaf, Zap, Sparkles, ChevronRight, Star } from 'lucide-react';
+import { MessageSquare, Heart, Brain, Edit3, AlertCircle, Phone, Leaf, Zap, Sparkles, ChevronRight, Star, Trophy } from 'lucide-react';
 import { base44 } from '@/api/base44Client';
 import { useQuery } from '@tanstack/react-query';
 import WeeklyChallenges from '@/components/WeeklyChallenges';
@@ -55,7 +55,7 @@ function HeroSection({ user, userProfile, todayTracker }) {
   const leaves = userProfile?.leaves || 0;
 
   return (
-    <div className="relative overflow-hidden rounded-3xl mb-5" style={{ background: 'linear-gradient(135deg, #7c3aed 0%, #a855f7 50%, #ec4899 100%)' }}>
+    <div className="relative overflow-hidden rounded-3xl mb-5 bg-primary">
       {/* Decorative blobs */}
       <div className="absolute top-0 right-0 w-40 h-40 rounded-full opacity-20" style={{ background: 'radial-gradient(circle, white 0%, transparent 70%)', transform: 'translate(30%, -30%)' }} />
       <div className="absolute bottom-0 left-0 w-32 h-32 rounded-full opacity-15" style={{ background: 'radial-gradient(circle, white 0%, transparent 70%)', transform: 'translate(-30%, 30%)' }} />
@@ -226,7 +226,7 @@ export default function Home() {
     <div className="min-h-screen" style={{ background: 'linear-gradient(160deg, #f5f3ff 0%, #fdf4ff 40%, #fff0f9 70%, #f0fdf4 100%)' }}>
       <div className="max-w-2xl mx-auto px-4 pt-6 pb-28">
 
-        {/* Hero — gradient */}
+        {/* Hero */}
         <HeroSection user={user} userProfile={userProfile} todayTracker={todayTracker} />
 
         {/* Quick Vibe Check */}
@@ -236,7 +236,7 @@ export default function Home() {
         {!todayTracker && (
           <motion.div initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.1 }} className="mb-5">
             <Link to={createPageUrl('Feelings')}>
-              <div className="relative overflow-hidden rounded-3xl p-5 cursor-pointer" style={{ background: 'linear-gradient(135deg, #6366f1 0%, #8b5cf6 60%, #a855f7 100%)' }}>
+              <div className="relative overflow-hidden rounded-3xl p-5 cursor-pointer bg-primary">
                 <div className="absolute right-4 top-1/2 -translate-y-1/2 text-6xl opacity-20">⚡</div>
                 <p className="text-white/80 text-xs font-semibold uppercase tracking-widest mb-1">Daily Check-in</p>
                 <h2 className="text-white font-black text-xl mb-1">How are you really doing?</h2>
@@ -264,9 +264,9 @@ export default function Home() {
             {quickActions.map((action, i) => (
               <motion.div key={action.label} initial={{ opacity: 0, scale: 0.8 }} animate={{ opacity: 1, scale: 1 }} transition={{ delay: 0.15 + i * 0.06 }}>
                 <Link to={createPageUrl(action.page)}>
-                  <div className={`rounded-2xl p-3 text-center cursor-pointer transition-all hover:scale-105 shadow-lg bg-gradient-to-br ${action.gradient} ${action.glow}`}>
+                  <div className="rounded-2xl p-3 text-center cursor-pointer transition-all hover:scale-105 shadow-md bg-primary">
                     <span className="text-2xl block mb-1">{action.emoji}</span>
-                    <p className="text-white text-xs font-bold leading-tight">{action.label}</p>
+                    <p className="text-primary-foreground text-xs font-bold leading-tight">{action.label}</p>
                   </div>
                 </Link>
               </motion.div>
@@ -312,7 +312,7 @@ export default function Home() {
 
         {/* Quote Card */}
         <motion.div initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.45 }} className="mb-5">
-          <div className="relative overflow-hidden rounded-3xl p-5" style={{ background: 'linear-gradient(135deg, #7c3aed 0%, #a855f7 60%, #ec4899 100%)' }}>
+          <div className="relative overflow-hidden rounded-3xl p-5 bg-primary">
             <div className="absolute top-2 right-3 text-5xl opacity-10">✨</div>
             <Star className="w-4 h-4 text-yellow-400 mb-2" />
             <AnimatePresence mode="wait">
@@ -335,7 +335,7 @@ export default function Home() {
         {userProfile !== undefined && (
           <motion.div initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.5 }} className="mb-5">
             <Link to={createPageUrl('LeafShop')}>
-              <div className="relative overflow-hidden rounded-3xl p-5 cursor-pointer hover:scale-[1.01] transition-all" style={{ background: 'linear-gradient(135deg, #059669 0%, #10b981 60%, #34d399 100%)' }}>
+              <div className="relative overflow-hidden rounded-3xl p-5 cursor-pointer hover:scale-[1.01] transition-all bg-primary">
                 <div className="absolute right-3 top-1/2 -translate-y-1/2 text-6xl opacity-10">🍃</div>
                 <div className="flex items-center justify-between mb-3">
                   <p className="text-green-200 text-xs font-bold uppercase tracking-widest">Leaf Balance</p>
@@ -362,9 +362,55 @@ export default function Home() {
           </motion.div>
         )}
 
+        {/* Recent Badges */}
+        {userProfile && (userProfile.badges?.length || 0) > 0 && (
+          <motion.div initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.52 }} className="mb-5">
+            <div className="flex items-center justify-between mb-3">
+              <p className="text-xs font-bold text-muted-foreground uppercase tracking-widest flex items-center gap-1.5">
+                <Trophy className="w-3.5 h-3.5 text-amber-500" />
+                Your Badges
+              </p>
+              <Link to={createPageUrl('Profile')} className="text-xs text-primary font-semibold">See all →</Link>
+            </div>
+            <div className="flex gap-2.5 overflow-x-auto scrollbar-hide pb-1">
+              {(userProfile.badges || []).slice(-8).reverse().map((badgeKey) => {
+                const BADGE_MAP = {
+                  'first_flight': { name: 'First Flight', icon: '🕊️' },
+                  'first_track': { name: 'First Steps', icon: '👣' },
+                  'week_warrior': { name: 'Week Warrior', icon: '🗓️' },
+                  'steady_wings': { name: 'Steady Wings', icon: '🦅' },
+                  'calm_navigator': { name: 'Calm Navigator', icon: '🧘' },
+                  'first_coper': { name: 'First Coper', icon: '🌱' },
+                  'first_journal': { name: 'Dear Diary', icon: '📓' },
+                  'streak_3': { name: 'Hat Trick', icon: '🎩' },
+                  'golden_feather': { name: 'Golden Feather', icon: '✨' },
+                  'nest_builder': { name: 'Nest Builder', icon: '🏡' },
+                  'breath_master': { name: 'Breath Master', icon: '💨' },
+                  'grounded': { name: 'Grounded', icon: '🌍' },
+                  'wind_rider': { name: 'Wind Rider', icon: '🌬️' },
+                  'dedication_dove': { name: 'Dedication Dove', icon: '🕊️' },
+                  'streak_14': { name: 'Fortnight Force', icon: '🌙' },
+                  'streak_21': { name: 'Triple Week', icon: '🌟' },
+                  'tracker_champion': { name: 'Tracker Champion', icon: '📊' },
+                  'journal_master': { name: 'Journal Master', icon: '✍️' },
+                  'social_butterfly': { name: 'Social Butterfly', icon: '🦋' },
+                  'gratitude_guru': { name: 'Gratitude Guru', icon: '🙏' },
+                };
+                const badge = BADGE_MAP[badgeKey] || { name: badgeKey, icon: '🏅' };
+                return (
+                  <div key={badgeKey} className="flex-shrink-0 flex flex-col items-center gap-1 bg-card border border-border rounded-2xl p-3 w-16 text-center shadow-sm">
+                    <span className="text-2xl">{badge.icon}</span>
+                    <p className="text-[9px] font-semibold text-card-foreground leading-tight line-clamp-2">{badge.name}</p>
+                  </div>
+                );
+              })}
+            </div>
+          </motion.div>
+        )}
+
         {/* Crisis Resources */}
         <motion.div initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.55 }}>
-          <div className="rounded-3xl overflow-hidden" style={{ background: 'linear-gradient(135deg, #4f46e5 0%, #7c3aed 60%, #9333ea 100%)' }}>
+          <div className="rounded-3xl overflow-hidden bg-primary">
             <div className="p-4">
               <div className="flex items-center gap-2 mb-3">
                 <AlertCircle className="w-4 h-4 text-violet-300 flex-shrink-0" />
