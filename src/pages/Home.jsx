@@ -362,52 +362,6 @@ export default function Home() {
           </motion.div>
         )}
 
-        {/* Recent Badges */}
-        {userProfile && (userProfile.badges?.length || 0) > 0 && (
-          <motion.div initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.52 }} className="mb-5">
-            <div className="flex items-center justify-between mb-3">
-              <p className="text-xs font-bold text-muted-foreground uppercase tracking-widest flex items-center gap-1.5">
-                <Trophy className="w-3.5 h-3.5 text-amber-500" />
-                Your Badges
-              </p>
-              <Link to={createPageUrl('Profile')} className="text-xs text-primary font-semibold">See all →</Link>
-            </div>
-            <div className="flex gap-2.5 overflow-x-auto scrollbar-hide pb-1">
-              {(userProfile.badges || []).slice(-8).reverse().map((badgeKey) => {
-                const BADGE_MAP = {
-                  'first_flight': { name: 'First Flight', icon: '🕊️' },
-                  'first_track': { name: 'First Steps', icon: '👣' },
-                  'week_warrior': { name: 'Week Warrior', icon: '🗓️' },
-                  'steady_wings': { name: 'Steady Wings', icon: '🦅' },
-                  'calm_navigator': { name: 'Calm Navigator', icon: '🧘' },
-                  'first_coper': { name: 'First Coper', icon: '🌱' },
-                  'first_journal': { name: 'Dear Diary', icon: '📓' },
-                  'streak_3': { name: 'Hat Trick', icon: '🎩' },
-                  'golden_feather': { name: 'Golden Feather', icon: '✨' },
-                  'nest_builder': { name: 'Nest Builder', icon: '🏡' },
-                  'breath_master': { name: 'Breath Master', icon: '💨' },
-                  'grounded': { name: 'Grounded', icon: '🌍' },
-                  'wind_rider': { name: 'Wind Rider', icon: '🌬️' },
-                  'dedication_dove': { name: 'Dedication Dove', icon: '🕊️' },
-                  'streak_14': { name: 'Fortnight Force', icon: '🌙' },
-                  'streak_21': { name: 'Triple Week', icon: '🌟' },
-                  'tracker_champion': { name: 'Tracker Champion', icon: '📊' },
-                  'journal_master': { name: 'Journal Master', icon: '✍️' },
-                  'social_butterfly': { name: 'Social Butterfly', icon: '🦋' },
-                  'gratitude_guru': { name: 'Gratitude Guru', icon: '🙏' },
-                };
-                const badge = BADGE_MAP[badgeKey] || { name: badgeKey, icon: '🏅' };
-                return (
-                  <div key={badgeKey} className="flex-shrink-0 flex flex-col items-center gap-1 bg-card border border-border rounded-2xl p-3 w-16 text-center shadow-sm">
-                    <span className="text-2xl">{badge.icon}</span>
-                    <p className="text-[9px] font-semibold text-card-foreground leading-tight line-clamp-2">{badge.name}</p>
-                  </div>
-                );
-              })}
-            </div>
-          </motion.div>
-        )}
-
         {/* Crisis Resources */}
         <motion.div initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.55 }}>
           <div className="rounded-3xl overflow-hidden bg-primary">
