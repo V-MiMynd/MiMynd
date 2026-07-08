@@ -236,7 +236,12 @@ export default function Home() {
         {!todayTracker && (
           <motion.div initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.1 }} className="mb-5">
             <Link to={createPageUrl('Feelings')}>
-              <div className="relative overflow-hidden rounded-3xl p-5 cursor-pointer bg-primary">
+              <motion.div
+                whileHover={{ scale: 1.02, brightness: 1.05 }}
+                whileTap={{ scale: 0.98 }}
+                transition={{ type: 'spring', stiffness: 400, damping: 20 }}
+                className="relative overflow-hidden rounded-3xl p-5 cursor-pointer bg-primary shadow-lg hover:shadow-xl transition-shadow"
+              >
                 <div className="absolute right-4 top-1/2 -translate-y-1/2 text-6xl opacity-20">⚡</div>
                 <p className="text-white/80 text-xs font-semibold uppercase tracking-widest mb-1">Daily Check-in</p>
                 <h2 className="text-white font-black text-xl mb-1">How are you really doing?</h2>
@@ -245,7 +250,7 @@ export default function Home() {
                   <Zap className="w-3 h-3 text-yellow-300" />
                   <span className="text-white text-xs font-bold">+20 🍃 when done</span>
                 </div>
-              </div>
+              </motion.div>
             </Link>
           </motion.div>
         )}
@@ -264,10 +269,15 @@ export default function Home() {
             {quickActions.map((action, i) => (
               <motion.div key={action.label} initial={{ opacity: 0, scale: 0.8 }} animate={{ opacity: 1, scale: 1 }} transition={{ delay: 0.15 + i * 0.06 }}>
                 <Link to={createPageUrl(action.page)}>
-                  <div className="rounded-2xl p-3 text-center cursor-pointer transition-all hover:scale-105 shadow-md bg-primary">
+                  <motion.div
+                    whileHover={{ scale: 1.1, y: -3 }}
+                    whileTap={{ scale: 0.93 }}
+                    transition={{ type: 'spring', stiffness: 450, damping: 18 }}
+                    className="rounded-2xl p-3 text-center cursor-pointer shadow-md hover:shadow-lg bg-primary"
+                  >
                     <span className="text-2xl block mb-1">{action.emoji}</span>
                     <p className="text-primary-foreground text-xs font-bold leading-tight">{action.label}</p>
-                  </div>
+                  </motion.div>
                 </Link>
               </motion.div>
             ))}
@@ -312,7 +322,12 @@ export default function Home() {
 
         {/* Quote Card */}
         <motion.div initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.45 }} className="mb-5">
-          <div className="relative overflow-hidden rounded-3xl p-5 bg-primary">
+          <motion.div
+            whileHover={{ scale: 1.015 }}
+            whileTap={{ scale: 0.98 }}
+            transition={{ type: 'spring', stiffness: 300, damping: 22 }}
+            className="relative overflow-hidden rounded-3xl p-5 bg-primary shadow-md hover:shadow-lg transition-shadow"
+          >
             <div className="absolute top-2 right-3 text-5xl opacity-10">✨</div>
             <Star className="w-4 h-4 text-yellow-400 mb-2" />
             <AnimatePresence mode="wait">
@@ -328,14 +343,19 @@ export default function Home() {
               </motion.p>
             </AnimatePresence>
             <p className="text-white/40 text-xs mt-3">FlockMind daily reminder</p>
-          </div>
+          </motion.div>
         </motion.div>
 
         {/* Leaf Balance */}
         {userProfile !== undefined && (
           <motion.div initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.5 }} className="mb-5">
             <Link to={createPageUrl('LeafShop')}>
-              <div className="relative overflow-hidden rounded-3xl p-5 cursor-pointer hover:scale-[1.01] transition-all bg-primary">
+              <motion.div
+                whileHover={{ scale: 1.02, y: -2 }}
+                whileTap={{ scale: 0.98 }}
+                transition={{ type: 'spring', stiffness: 350, damping: 20 }}
+                className="relative overflow-hidden rounded-3xl p-5 cursor-pointer bg-primary shadow-md hover:shadow-xl transition-shadow"
+              >
                 <div className="absolute right-3 top-1/2 -translate-y-1/2 text-6xl opacity-10">🍃</div>
                 <div className="flex items-center justify-between mb-3">
                   <p className="text-green-200 text-xs font-bold uppercase tracking-widest">Leaf Balance</p>
@@ -357,7 +377,7 @@ export default function Home() {
                   ))}
                 </div>
                 <p className="text-green-300/60 text-xs mt-3 text-right">Tap to visit shop →</p>
-              </div>
+              </motion.div>
             </Link>
           </motion.div>
         )}
