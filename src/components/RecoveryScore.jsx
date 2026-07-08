@@ -1,8 +1,9 @@
 import React, { useMemo } from 'react';
 import { motion } from 'framer-motion';
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { subDays, format } from 'date-fns';
+import { subDays } from 'date-fns';
 import { TrendingUp, TrendingDown, Minus } from 'lucide-react';
+import { Link } from 'react-router-dom';
 
 function calcWellnessScore(tracker) {
   const mood = (tracker.mood_score || 5) / 10;
@@ -12,11 +13,14 @@ function calcWellnessScore(tracker) {
 }
 
 function detectJournalSentiment(journals = []) {
-  const recent = journals.slice(0, 5);
-  const text = recent.map(j => ((j.content || '') + ' ' + (j.title || '')).toLowerCase()).join(' ');
+  const cutoff = subDays(new Date(), 7);
+  cutoff.setHours(0, 0, 0, 0);
+  const thisWeek = journals.filter(j => j.created_date && new Date(j.created_date) >= cutoff);
+  if (thisWeek.length === 0) return { positive: false, negative: false, empty: true };
+  const text = thisWeek.map(j => ((j.content || '') + ' ' + (j.title || '')).toLowerCase()).join(' ');
   const positive = /grateful|happy|proud|excited|good day|felt better|progress|calm|relaxed|hopeful/i.test(text);
   const negative = /overwhelm|hopeless|struggling|exhausted|anxious|can't cope|too much/i.test(text);
-  return { positive, negative };
+  return { positive, negative, empty: false };
 }
 
 export default function RecoveryScore({ trackers, journals = [] }) {
@@ -104,8 +108,9 @@ export default function RecoveryScore({ trackers, journals = [] }) {
         </div>
         <div className={`rounded-lg p-3 text-xs ${bg} ${color}`}>
           {message}
-          {journalSentiment.positive && <span className="block mt-1 opacity-80">📓 Your journal reflects positive moments this week — that's real progress.</span>}
-          {journalSentiment.negative && !journalSentiment.positive && <span className="block mt-1 opacity-80">📓 Your journal reflects some heavy feelings — the Support tab has people who can help.</span>}
+          {journalSentiment.empty && <Link to="/Feelings" className="block mt-1 opacity-80 underline underline-offset-2">📓 No journal entries this week — add one to deepen your insights.</Link>}
+          {!journalSentiment.empty && journalSentiment.positive && <span className="block mt-1 opacity-80">📓 Your journal reflects positive moments this week — that's real progress.</span>}
+          {!journalSentiment.empty && journalSentiment.negative && !journalSentiment.positive && <span className="block mt-1 opacity-80">📓 Your journal reflects some heavy feelings — the Support tab has people who can help.</span>}
         </div>
       </CardContent>
     </Card>
