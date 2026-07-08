@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import useDailyReminder from '@/hooks/useDailyReminder';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Link } from 'react-router-dom';
@@ -38,6 +38,47 @@ const quotes = [
   "You matter more than your productivity.",
 ];
 
+// Floating particles that drift around the background
+const PARTICLES = ['🌿', '✨', '💜', '🌸', '⭐', '🍃', '💫', '🌟'];
+
+function FloatingParticles() {
+  const particles = Array.from({ length: 12 }, (_, i) => ({
+    id: i,
+    emoji: PARTICLES[i % PARTICLES.length],
+    x: Math.random() * 100,
+    y: Math.random() * 100,
+    duration: 6 + Math.random() * 8,
+    delay: Math.random() * 5,
+    size: 0.7 + Math.random() * 0.7,
+  }));
+
+  return (
+    <div className="fixed inset-0 pointer-events-none overflow-hidden z-0" aria-hidden>
+      {particles.map((p) => (
+        <motion.div
+          key={p.id}
+          className="absolute select-none"
+          style={{ left: `${p.x}%`, top: `${p.y}%`, fontSize: `${p.size}rem`, opacity: 0.18 }}
+          animate={{
+            y: [0, -22, 6, -14, 0],
+            x: [0, 8, -6, 10, 0],
+            rotate: [0, 15, -10, 20, 0],
+            opacity: [0.12, 0.25, 0.14, 0.22, 0.12],
+          }}
+          transition={{
+            duration: p.duration,
+            delay: p.delay,
+            repeat: Infinity,
+            ease: 'easeInOut',
+          }}
+        >
+          {p.emoji}
+        </motion.div>
+      ))}
+    </div>
+  );
+}
+
 const VIBES = [
   { emoji: '😌', label: 'Calm' },
   { emoji: '😤', label: 'Stressed' },
@@ -56,9 +97,19 @@ function HeroSection({ user, userProfile, todayTracker }) {
 
   return (
     <div className="relative overflow-hidden rounded-3xl mb-5 bg-primary">
-      {/* Decorative blobs */}
-      <div className="absolute top-0 right-0 w-40 h-40 rounded-full opacity-20" style={{ background: 'radial-gradient(circle, white 0%, transparent 70%)', transform: 'translate(30%, -30%)' }} />
-      <div className="absolute bottom-0 left-0 w-32 h-32 rounded-full opacity-15" style={{ background: 'radial-gradient(circle, white 0%, transparent 70%)', transform: 'translate(-30%, 30%)' }} />
+      {/* Animated blobs */}
+      <motion.div
+        className="absolute top-0 right-0 w-40 h-40 rounded-full"
+        style={{ background: 'radial-gradient(circle, white 0%, transparent 70%)', transform: 'translate(30%, -30%)' }}
+        animate={{ scale: [1, 1.15, 1], opacity: [0.18, 0.28, 0.18] }}
+        transition={{ duration: 4, repeat: Infinity, ease: 'easeInOut' }}
+      />
+      <motion.div
+        className="absolute bottom-0 left-0 w-32 h-32 rounded-full"
+        style={{ background: 'radial-gradient(circle, white 0%, transparent 70%)', transform: 'translate(-30%, 30%)' }}
+        animate={{ scale: [1, 1.2, 1], opacity: [0.12, 0.22, 0.12] }}
+        transition={{ duration: 5, repeat: Infinity, ease: 'easeInOut', delay: 1 }}
+      />
 
       <div className="relative p-6 pb-5">
         <div className="flex items-start justify-between mb-4">
@@ -225,8 +276,9 @@ export default function Home() {
   ];
 
   return (
-    <div className="min-h-screen" style={{ background: 'linear-gradient(160deg, #f5f3ff 0%, #fdf4ff 40%, #fff0f9 70%, #f0fdf4 100%)' }}>
-      <div className="max-w-2xl mx-auto px-4 pt-6 pb-28">
+    <div className="min-h-screen relative" style={{ background: 'linear-gradient(160deg, #f5f3ff 0%, #fdf4ff 40%, #fff0f9 70%, #f0fdf4 100%)' }}>
+      <FloatingParticles />
+      <div className="relative z-10 max-w-2xl mx-auto px-4 pt-6 pb-28">
 
         {/* Hero */}
         <HeroSection user={user} userProfile={userProfile} todayTracker={todayTracker} />
