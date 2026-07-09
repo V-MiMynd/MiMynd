@@ -23,15 +23,15 @@ export default function useDailyReminder({
 
     const register = async () => {
       try {
+        // Don't schedule if already checked in today
+        if (trackerDone) return;
+
         const swReg = await navigator.serviceWorker.register('/sw.js');
 
         const now = new Date();
         const target = new Date();
         target.setHours(notifHour, 0, 0, 0);
         if (now >= target) target.setDate(target.getDate() + 1);
-
-        // Skip if already done today and reminder hasn't fired yet
-        if (trackerDone && now < target) return;
 
         const delay = target - now;
         const today = now.toISOString().split('T')[0];
