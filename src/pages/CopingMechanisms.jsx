@@ -4,7 +4,7 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Textarea } from "@/components/ui/textarea";
-import { ExternalLink, Star, Phone, MessageSquare, Award, AlertCircle, Bookmark, BookmarkCheck, X } from 'lucide-react';
+import { Star, Phone, MessageSquare, AlertCircle, Bookmark, BookmarkCheck, X } from 'lucide-react';
 import WritingPromptTool from '@/components/WritingPromptTool';
 import { base44 } from '@/api/base44Client';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
@@ -277,62 +277,64 @@ export default function CopingMechanisms() {
     setShowRatingModal(true);
   };
 
-  const ToolCard = ({ tool, compact = false, colorIndex = 0 }) => {
+  const CATEGORY_EMOJI = {
+    'Quick Relief': '⚡',
+    'Physical': '🏃',
+    'Mindset': '🧠',
+    'Daily Habits': '🌿',
+    'Social': '💬',
+  };
+
+  const ToolCard = ({ tool, colorIndex = 0 }) => {
     const userRating = getUserRating(tool.id);
     const saved = isSaved(tool.id);
-    const tc = THEME_COLORS[colorIndex % THEME_COLORS.length];
+    const tried = isRatedAndTried(tool);
     return (
-      <Card className="border-0 shadow-md hover:shadow-lg transition-all bg-white/80 backdrop-blur">
-        <CardContent className={compact ? "p-4" : "p-5"}>
-          <div className="flex items-start justify-between mb-2">
-            <div className="flex-1 pr-2">
-              <h3 className="font-bold text-slate-800">{tool.title}</h3>
-              <div className="flex gap-1 flex-wrap mt-1">
-                <Badge variant="secondary" className={`text-xs ${tc.bg} ${tc.text} border-0`}>{tool.category}</Badge>
-                {isRatedAndTried(tool) && <Badge variant="secondary" className="text-xs bg-slate-100 text-slate-400">✓ Already tried</Badge>}
+      <motion.div
+        whileHover={{ scale: 1.02, y: -2 }}
+        whileTap={{ scale: 0.97 }}
+        transition={{ type: 'spring', stiffness: 400, damping: 22 }}
+        onClick={() => handleTryIt(tool)}
+        className="cursor-pointer"
+      >
+        <div className={`relative overflow-hidden rounded-2xl bg-gradient-to-br ${tool.color} shadow-md`}>
+          {/* Decorative blob */}
+          <div className="absolute top-0 right-0 w-24 h-24 rounded-full bg-white/10 -translate-y-8 translate-x-8" />
+
+          <div className="relative p-4">
+            <div className="flex items-start justify-between mb-2">
+              <div className="flex-1 min-w-0 pr-2">
+                <div className="flex items-center gap-1.5 mb-1">
+                  <span className="text-white/80 text-xs font-semibold">
+                    {CATEGORY_EMOJI[tool.category] || '✨'} {tool.category}
+                  </span>
+                  {tried && <span className="text-white/60 text-xs">· ✓ tried</span>}
+                </div>
+                <h3 className="font-black text-white text-base leading-tight">{tool.title}</h3>
+              </div>
+              <div className="flex items-center gap-1.5 flex-shrink-0">
+                {userRating?.tried_count >= 1 && <StarRating value={userRating.rating} size={3} readonly />}
+                <button
+                  onClick={(e) => { e.stopPropagation(); toggleSaved.mutate(tool.id); }}
+                  className={`transition-transform hover:scale-110 ${saved ? 'text-white' : 'text-white/40'}`}
+                >
+                  {saved ? <BookmarkCheck className="w-4 h-4" /> : <Bookmark className="w-4 h-4" />}
+                </button>
               </div>
             </div>
-            <div className="flex items-center gap-1">
-              {userRating?.tried_count >= 1 && <StarRating value={userRating.rating} size={4} readonly />}
-              <button onClick={(e) => {e.stopPropagation();toggleSaved.mutate(tool.id);}}
-              className={`ml-1 transition-transform hover:scale-110 ${saved ? 'text-blue-500' : 'text-slate-300'}`}>
-                {saved ? <BookmarkCheck className="w-5 h-5" /> : <Bookmark className="w-5 h-5" />}
-              </button>
+
+            <p className="text-white/80 text-sm mb-3 leading-snug">{tool.description}</p>
+
+            <div className="flex items-center justify-between">
+              <span className="text-white/60 text-xs">{tool.instructions.length} steps · tap to try</span>
+              <span className="bg-white/20 text-white text-xs font-bold px-3 py-1 rounded-full">
+                🍃 +10
+              </span>
             </div>
           </div>
-
-          <p className="text-sm text-slate-600 mb-3">{tool.description}</p>
-
-          {!compact &&
-          <div className="bg-slate-50 rounded-lg p-3 mb-3">
-              <p className="text-xs font-semibold text-slate-700 mb-2">How to do it:</p>
-              <ol className="space-y-1">
-                {tool.instructions.map((instr, i) =>
-              <li key={i} className="text-xs text-slate-600 flex gap-2">
-                    <span className="font-semibold" style={{color: `hsl(var(--primary))`}}>{i + 1}.</span>
-                    <span>{instr}</span>
-                  </li>
-              )}
-              </ol>
-            </div>
-          }
-
-          <div className={`${tc.bg} opacity-80 rounded-lg p-2 mb-3`}>
-            <p className={`text-xs ${tc.text}`}>{tool.evidence}</p>
-          </div>
-
-          <div className="flex items-center gap-2">
-            <Button size="sm" onClick={() => handleTryIt(tool)}
-            className="flex-1 bg-primary text-primary-foreground text-xs h-8">
-              <Award className="w-3 h-3 mr-1" />Try It (+10 🍃)
-            </Button>
-            <a href={tool.url} target="_blank" rel="noopener noreferrer" className="flex items-center gap-1 text-xs text-primary hover:opacity-80">
-              <ExternalLink className="w-3 h-3" />Source
-            </a>
-          </div>
-        </CardContent>
-      </Card>);
-
+        </div>
+      </motion.div>
+    );
   };
 
   return (
@@ -456,7 +458,7 @@ export default function CopingMechanisms() {
               <BookmarkCheck className="w-4 h-4 text-blue-500" /> Saved Mechanisms
             </h2>
             <div className="space-y-3">
-              {savedTools.map((tool, i) => <ToolCard key={tool.id} tool={tool} compact colorIndex={i} />)}
+              {savedTools.map((tool, i) => <ToolCard key={tool.id} tool={tool} colorIndex={i} />)}
             </div>
           </motion.div>
         }
@@ -475,7 +477,7 @@ export default function CopingMechanisms() {
         </div>
 
         {/* All Tools */}
-        <div className="space-y-4">
+        <div className="grid grid-cols-2 gap-3">
           {filteredTools.map((tool, index) =>
           <motion.div key={tool.id} initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.2 + index * 0.03 }}>
               <ToolCard tool={tool} colorIndex={index} />
