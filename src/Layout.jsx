@@ -75,7 +75,7 @@ export default function Layout({ children, currentPageName }) {
                     key={item.name}
                     to={createPageUrl(item.page)}
                     className="relative flex flex-col items-center py-1.5 px-3 rounded-2xl transition-all"
-                    onClick={e => { if (e.target instanceof SVGElement) e.target.blur(); }}
+                    onClick={e => { if (e.target instanceof SVGElement) e.target.blur(); window.scrollTo({ top: 0 }); }}
                   >
                     {isActive && (
                       <motion.div
