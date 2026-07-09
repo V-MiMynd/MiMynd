@@ -42,11 +42,11 @@ export default function UsernameEditor({ username, onSave }) {
     return (
       <button
         onClick={() => setEditing(true)}
-        className="flex items-center gap-1.5 group"
+        className="flex items-center gap-1.5 group min-w-0 max-w-full"
         title="Edit username"
       >
-        <span className="text-2xl font-bold text-primary-foreground">{username}</span>
-        <Pencil className="w-4 h-4 text-primary-foreground/60 group-hover:text-primary-foreground transition-colors" />
+        <span className="text-2xl font-bold text-primary-foreground truncate">{username}</span>
+        <Pencil className="w-4 h-4 text-primary-foreground/60 group-hover:text-primary-foreground transition-colors flex-shrink-0" />
       </button>
     );
   }

@@ -355,8 +355,8 @@ export default function Profile() {
                     {userProfile.active_avatar || '🌱'}
                   </div>
                 </div>
-                <div className="flex-1">
-                  <div className="flex items-center gap-2 flex-wrap">
+                <div className="flex-1 min-w-0">
+                  <div className="flex items-center gap-2 min-w-0">
                     <UsernameEditor
                       username={userProfile.username}
                       onSave={(newName) => updateProfile.mutate({ username: newName })}
