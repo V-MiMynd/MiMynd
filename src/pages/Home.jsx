@@ -124,16 +124,16 @@ function HeroSection({ user, userProfile, todayTracker, journals }) {
         transition={{ duration: 5, repeat: Infinity, ease: 'easeInOut', delay: 1 }}
       />
 
-      <div className="relative p-6 pb-5">
-        <div className="flex items-start justify-between mb-4">
-          <div>
+      <div className="relative p-5 pb-4">
+        <div className="flex items-start justify-between mb-3 gap-2">
+          <div className="min-w-0">
             <p className="text-white/70 text-sm font-medium">{greeting} 👋</p>
-            <h1 className="text-white text-3xl font-black mt-0.5 leading-tight">{name}</h1>
+            <h1 className="text-white text-2xl font-black mt-0.5 leading-tight truncate">{name}</h1>
           </div>
-          <div className="text-right">
-            <div className="flex items-center gap-1.5 bg-white/20 backdrop-blur rounded-2xl px-3 py-2">
-              <span className="text-lg">🍃</span>
-              <span className="text-white font-black text-lg">{leaves}</span>
+          <div className="flex-shrink-0">
+            <div className="flex items-center gap-1 bg-white/20 backdrop-blur rounded-2xl px-3 py-2">
+              <span className="text-base">🍃</span>
+              <span className="text-white font-black text-base">{leaves}</span>
             </div>
           </div>
         </div>

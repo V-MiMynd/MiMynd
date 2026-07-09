@@ -4,7 +4,7 @@ import { createPageUrl } from '@/utils';
 import BadgeUnlockToast from '@/components/BadgeUnlockToast';
 import LeafRewardToast from '@/components/LeafRewardToast';
 import { motion } from 'framer-motion';
-import { Heart, Brain, Home, User, HeartHandshake, Leaf } from 'lucide-react';
+import { Heart, Brain, Home, User, Leaf, ChevronLeft } from 'lucide-react';
 
 const navItems = [
   { name: 'Home', icon: Home, page: 'Home' },
@@ -42,8 +42,18 @@ export default function Layout({ children, currentPageName }) {
       
       {/* Top Bar */}
       {!isHome && (
-        <div className="fixed top-0 left-0 right-0 z-50 backdrop-blur-xl border-b border-white/40 flex items-center px-4 h-12" style={{ paddingTop: 'env(safe-area-inset-top)', height: 'calc(48px + env(safe-area-inset-top))', background: 'rgba(255,255,255,0.85)' }}>
+        <div className="fixed top-0 left-0 right-0 z-50 backdrop-blur-xl border-b border-white/40 flex items-center px-2 h-12" style={{ paddingTop: 'env(safe-area-inset-top)', height: 'calc(48px + env(safe-area-inset-top))', background: 'rgba(255,255,255,0.85)' }}>
+          <button
+            onClick={() => window.history.back()}
+            className="flex items-center gap-0.5 text-primary font-semibold text-sm px-2 py-1.5 rounded-xl hover:bg-primary/10 active:bg-primary/20 transition-colors min-w-[56px]"
+            aria-label="Go back"
+          >
+            <ChevronLeft className="w-5 h-5" />
+            Back
+          </button>
           <span className="font-black text-slate-800 flex-1 text-center text-base tracking-tight">{title}</span>
+          {/* Spacer to balance the back button */}
+          <div className="min-w-[56px]" />
         </div>
       )}
 

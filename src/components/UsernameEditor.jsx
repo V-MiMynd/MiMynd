@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { Button } from '@/components/ui/button';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Pencil, Check, X } from 'lucide-react';
 
 const ADJECTIVES = [
@@ -56,23 +57,29 @@ export default function UsernameEditor({ username, onSave }) {
       <div className="grid grid-cols-2 gap-2">
         <div>
           <p className="text-xs text-primary-foreground/60 mb-1">Adjective</p>
-          <select
-            value={adjective}
-            onChange={e => setAdjective(e.target.value)}
-            className="w-full rounded-lg bg-white/20 text-primary-foreground text-sm px-2 py-1.5 border border-white/30 outline-none"
-          >
-            {ADJECTIVES.map(a => <option key={a} value={a} className="text-slate-800">{a}</option>)}
-          </select>
+          <Select value={adjective} onValueChange={setAdjective}>
+            <SelectTrigger className="w-full bg-white/20 border-white/30 text-primary-foreground text-sm focus:ring-white/40">
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent className="max-h-56">
+              {ADJECTIVES.map(a => (
+                <SelectItem key={a} value={a}>{a}</SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
         </div>
         <div>
           <p className="text-xs text-primary-foreground/60 mb-1">Animal</p>
-          <select
-            value={animal}
-            onChange={e => setAnimal(e.target.value)}
-            className="w-full rounded-lg bg-white/20 text-primary-foreground text-sm px-2 py-1.5 border border-white/30 outline-none"
-          >
-            {ANIMALS.map(a => <option key={a} value={a} className="text-slate-800">{a}</option>)}
-          </select>
+          <Select value={animal} onValueChange={setAnimal}>
+            <SelectTrigger className="w-full bg-white/20 border-white/30 text-primary-foreground text-sm focus:ring-white/40">
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent className="max-h-56">
+              {ANIMALS.map(a => (
+                <SelectItem key={a} value={a}>{a}</SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
         </div>
       </div>
       <p className="text-xs text-primary-foreground/80">
