@@ -324,7 +324,7 @@ export default function CopingMechanisms() {
           <div className="flex items-center gap-2">
             <Button size="sm" onClick={() => handleTryIt(tool)}
             className="flex-1 bg-primary text-primary-foreground text-xs h-8">
-              <Award className="w-3 h-3 mr-1" />Try It (+15 pts)
+              <Award className="w-3 h-3 mr-1" />Try It (+10 🍃)
             </Button>
             <a href={tool.url} target="_blank" rel="noopener noreferrer" className="flex items-center gap-1 text-xs text-primary hover:opacity-80">
               <ExternalLink className="w-3 h-3" />Source
@@ -523,7 +523,7 @@ export default function CopingMechanisms() {
                 }
                   <button onClick={() => handleFinishTool(activeTool)} className="bg-primary text-primary-foreground my-6 pt-3 pr-12 pb-3 pl-12 text-sm font-bold rounded-xl w-full">
                   
-                    ✓ I Did It! (+15 pts · 🍃 +10)
+                    ✓ I Did It! (🍃 +10)
                   </button>
                 </div>
               </motion.div>
