@@ -265,7 +265,7 @@ export default function CopingMechanisms() {
     const profile = profiles[0];
     const prevLeaves = profile?.leaves || 0;
     await Promise.all([
-    base44.entities.ActivityLog.create({ activity_type: 'coping_tool', points_earned: 15, reference_id: tool.id }),
+    base44.entities.ActivityLog.create({ activity_type: 'coping_tool', points_earned: 10, reference_id: tool.id }),
     base44.entities.UserProfile.update(profile.id, { points: (profile.points || 0) + 15, leaves: prevLeaves + 10 })]
     );
     triggerLeafReward(10, prevLeaves);
