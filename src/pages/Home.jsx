@@ -6,7 +6,7 @@ import { createPageUrl } from '@/utils';
 import { Card, CardContent } from "@/components/ui/card";
 import { MessageSquare, Heart, Brain, Edit3, AlertCircle, Phone, Leaf, Zap, Sparkles, ChevronRight, Star, Trophy } from 'lucide-react';
 import { base44 } from '@/api/base44Client';
-import { useQuery } from '@tanstack/react-query';
+import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import WeeklyChallenges from '@/components/WeeklyChallenges';
 import BurnoutWarningCard from '@/components/BurnoutWarningCard';
 import TinyWins from '@/components/TinyWins';
@@ -75,12 +75,12 @@ function FloatingParticles() {
 }
 
 const VIBES = [
-  { emoji: '😌', label: 'Calm' },
-  { emoji: '😤', label: 'Stressed' },
-  { emoji: '😔', label: 'Low' },
-  { emoji: '🔥', label: 'Motivated' },
-  { emoji: '😴', label: 'Tired' },
-  { emoji: '😊', label: 'Good' },
+  { emoji: '😌', label: 'Calm', mood: 'okay' },
+  { emoji: '😤', label: 'Stressed', mood: 'low' },
+  { emoji: '😔', label: 'Low', mood: 'struggling' },
+  { emoji: '🔥', label: 'Motivated', mood: 'great' },
+  { emoji: '😴', label: 'Tired', mood: 'okay' },
+  { emoji: '😊', label: 'Good', mood: 'good' },
 ];
 
 function calcJournalStreak(journals) {
@@ -170,6 +170,23 @@ function HeroSection({ user, userProfile, todayTracker, journals }) {
 
 function QuickVibeCheck({ todayTracker }) {
   const [selected, setSelected] = useState(null);
+  const [saved, setSaved] = useState(false);
+  const queryClient = useQueryClient();
+
+  const saveMood = useMutation({
+    mutationFn: (vibe) => base44.entities.MoodEntry.create({ mood: vibe.mood, activities: [vibe.label.toLowerCase()] }),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['moodEntries'] });
+      setSaved(true);
+    },
+  });
+
+  const handleSelect = (vibe) => {
+    if (saved || saveMood.isPending) return;
+    setSelected(vibe.label);
+    saveMood.mutate(vibe);
+  };
+
   if (todayTracker && !selected) return null;
 
   return (
@@ -182,7 +199,7 @@ function QuickVibeCheck({ todayTracker }) {
         {VIBES.map((v) => (
           <button
             key={v.label}
-            onClick={() => setSelected(v.label)}
+            onClick={() => handleSelect(v)}
             className={`flex-shrink-0 flex flex-col items-center gap-1 px-4 py-3 rounded-2xl font-semibold text-xs transition-all ${
               selected === v.label
                 ? 'bg-violet-600 text-white scale-105 shadow-lg shadow-violet-300'
@@ -196,12 +213,18 @@ function QuickVibeCheck({ todayTracker }) {
       </div>
       {selected && (
         <motion.div initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} className="mt-3">
-          <Link to={createPageUrl('Feelings')}>
-            <div className="flex items-center justify-between bg-violet-50 border border-violet-200 rounded-2xl px-4 py-3">
-              <p className="text-sm font-semibold text-violet-700">Feeling <span className="font-black">{selected}</span> — track it properly →</p>
-              <ChevronRight className="w-4 h-4 text-violet-400" />
+          {saved ? (
+            <div className="flex items-center gap-2 bg-green-50 border border-green-200 rounded-2xl px-4 py-3">
+              <span className="text-green-600 text-sm font-semibold">✓ Saved!</span>
+              <Link to={createPageUrl('Feelings')} className="ml-auto text-xs text-violet-600 font-semibold flex items-center gap-1">
+                Track it fully <ChevronRight className="w-3 h-3" />
+              </Link>
             </div>
-          </Link>
+          ) : (
+            <div className="flex items-center justify-center bg-violet-50 border border-violet-200 rounded-2xl px-4 py-3">
+              <span className="text-xs text-violet-500">Saving…</span>
+            </div>
+          )}
         </motion.div>
       )}
     </motion.div>
