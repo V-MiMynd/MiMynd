@@ -57,7 +57,7 @@ export default function Layout({ children, currentPageName }) {
       {!hideNav && (
         <nav className="fixed bottom-0 left-0 right-0 z-50 px-4 pb-safe" style={{ paddingBottom: 'calc(12px + env(safe-area-inset-bottom))' }}>
           <div className="max-w-md mx-auto">
-            <div className="flex justify-around items-center rounded-3xl px-2 py-2 shadow-2xl border border-white/60" style={{ background: 'rgba(255,255,255,0.92)', backdropFilter: 'blur(20px)' }}>
+            <div className="flex justify-around items-center rounded-3xl px-2 py-2 shadow-2xl border border-primary/20" style={{ background: 'hsl(var(--primary) / 0.08)', backdropFilter: 'blur(20px)', WebkitBackdropFilter: 'blur(20px)' }}>
               {navItems.map((item) => {
                 const isActive = currentPageName === item.page;
                 return (
@@ -76,10 +76,10 @@ export default function Layout({ children, currentPageName }) {
                       />
                     )}
                     <item.icon className={`w-5 h-5 relative z-10 pointer-events-none ${
-                      isActive ? 'text-white' : 'text-slate-400'
+                      isActive ? 'text-white' : 'text-primary/50'
                     }`} />
                     <span className={`text-xs mt-0.5 relative z-10 pointer-events-none font-semibold ${
-                      isActive ? 'text-white' : 'text-slate-400'
+                      isActive ? 'text-white' : 'text-primary/50'
                     }`}>
                       {item.name}
                     </span>

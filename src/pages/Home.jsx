@@ -41,35 +41,30 @@ const quotes = [
 // Floating particles that drift around the background
 const PARTICLES = ['🌿', '✨', '💜', '🌸', '⭐', '🍃', '💫', '🌟'];
 
-function FloatingParticles() {
-  const particles = Array.from({ length: 12 }, (_, i) => ({
-    id: i,
-    emoji: PARTICLES[i % PARTICLES.length],
-    x: Math.random() * 100,
-    y: Math.random() * 100,
-    duration: 6 + Math.random() * 8,
-    delay: Math.random() * 5,
-    size: 0.7 + Math.random() * 0.7,
-  }));
+const SLIDE_PARTICLES = Array.from({ length: 14 }, (_, i) => ({
+  id: i,
+  emoji: PARTICLES[i % PARTICLES.length],
+  top: 4 + (i * 7) % 92,           // spread vertically 4–96%
+  duration: 18 + (i * 3.7) % 22,   // 18–40s
+  delay: -(i * 4.1) % 38,          // stagger so they don't all start together
+  size: 0.65 + (i % 3) * 0.2,
+}));
 
+function FloatingParticles() {
   return (
     <div className="fixed inset-0 pointer-events-none overflow-hidden z-0" aria-hidden>
-      {particles.map((p) => (
+      {SLIDE_PARTICLES.map((p) => (
         <motion.div
           key={p.id}
           className="absolute select-none"
-          style={{ left: `${p.x}%`, top: `${p.y}%`, fontSize: `${p.size}rem`, opacity: 0.18 }}
-          animate={{
-            y: [0, -22, 6, -14, 0],
-            x: [0, 8, -6, 10, 0],
-            rotate: [0, 15, -10, 20, 0],
-            opacity: [0.12, 0.25, 0.14, 0.22, 0.12],
-          }}
+          style={{ top: `${p.top}%`, fontSize: `${p.size}rem`, opacity: 0.15 }}
+          initial={{ x: '-8vw' }}
+          animate={{ x: '108vw' }}
           transition={{
             duration: p.duration,
             delay: p.delay,
             repeat: Infinity,
-            ease: 'easeInOut',
+            ease: 'linear',
           }}
         >
           {p.emoji}
@@ -88,12 +83,30 @@ const VIBES = [
   { emoji: '😊', label: 'Good' },
 ];
 
-function HeroSection({ user, userProfile, todayTracker }) {
+function calcJournalStreak(journals) {
+  if (!journals || journals.length === 0) return 0;
+  const days = new Set(journals.map(j => j.created_date ? new Date(j.created_date).toLocaleDateString('en-CA') : null).filter(Boolean));
+  let streak = 0;
+  const today = new Date();
+  for (let i = 0; i <= 365; i++) {
+    const d = new Date(today);
+    d.setDate(today.getDate() - i);
+    if (days.has(d.toLocaleDateString('en-CA'))) {
+      streak++;
+    } else if (i > 0) {
+      break;
+    }
+  }
+  return streak;
+}
+
+function HeroSection({ user, userProfile, todayTracker, journals }) {
   const hour = new Date().getHours();
   const greeting = hour < 12 ? 'Good morning' : hour < 17 ? 'Good afternoon' : 'Good evening';
   const name = userProfile?.username || user?.full_name?.split(' ')[0] || 'there';
   const streak = userProfile?.current_streak || 0;
   const leaves = userProfile?.leaves || 0;
+  const journalStreak = calcJournalStreak(journals);
 
   return (
     <div className="relative overflow-hidden rounded-3xl mb-5 bg-primary">
@@ -125,11 +138,17 @@ function HeroSection({ user, userProfile, todayTracker }) {
           </div>
         </div>
 
-        <div className="flex gap-3">
+        <div className="flex gap-2 flex-wrap">
           {streak > 0 && (
             <div className="flex items-center gap-1.5 bg-white/20 backdrop-blur rounded-2xl px-3 py-2">
               <span className="text-base">🔥</span>
-              <span className="text-white font-bold text-sm">{streak} day streak</span>
+              <span className="text-white font-bold text-sm">{streak}d streak</span>
+            </div>
+          )}
+          {journalStreak > 0 && (
+            <div className="flex items-center gap-1.5 bg-white/20 backdrop-blur rounded-2xl px-3 py-2">
+              <span className="text-base">✍️</span>
+              <span className="text-white font-bold text-sm">{journalStreak}d journaling</span>
             </div>
           )}
           {todayTracker ? (
@@ -235,7 +254,7 @@ export default function Home() {
 
   const { data: journals = [] } = useQuery({
     queryKey: ['journalEntries'],
-    queryFn: () => base44.entities.JournalEntry.list('-created_date', 10),
+    queryFn: () => base44.entities.JournalEntry.list('-created_date', 100),
     enabled: !!user
   });
 
@@ -281,7 +300,7 @@ export default function Home() {
       <div className="relative z-10 max-w-2xl mx-auto px-4 pt-6 pb-28">
 
         {/* Hero */}
-        <HeroSection user={user} userProfile={userProfile} todayTracker={todayTracker} />
+        <HeroSection user={user} userProfile={userProfile} todayTracker={todayTracker} journals={journals} />
 
         {/* Quick Vibe Check */}
         <QuickVibeCheck todayTracker={todayTracker} />
