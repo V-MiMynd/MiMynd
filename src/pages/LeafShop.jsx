@@ -50,10 +50,10 @@ export const SHOP_BADGES = [
   { key: 'rainbow_heart', name: 'Rainbow Heart', emoji: '🌈', cost: 550, description: 'Love and colour in everything' },
   { key: 'anchor', name: 'Anchored', emoji: '⚓', cost: 320, description: 'Steady no matter the waves' },
   { key: 'seed_to_tree', name: 'Seed to Tree', emoji: '🌳', cost: 750, description: 'Look how far you have grown' },
-  { key: 'break_champion', name: 'Break Champion', emoji: '🏖️', cost: 0, description: '🏆 Earned by completing the Summer Break Challenge' },
-  { key: 'winter_warrior', name: 'Winter Warrior', emoji: '❄️', cost: 0, description: '🏆 Earned by completing the Winter Break Challenge' },
-  { key: 'fall_explorer', name: 'Fall Explorer', emoji: '🍂', cost: 0, description: '🏆 Earned by completing the Fall Break Challenge' },
-  { key: 'spring_bloomer', name: 'Spring Bloomer', emoji: '🌸', cost: 0, description: '🏆 Earned by completing the Spring Break Challenge' },
+  { key: 'break_champion', name: 'Break Champion', emoji: '🏖️', cost: 0, challengeOnly: true, description: '🏆 Earned by completing the Summer Break Challenge' },
+  { key: 'winter_warrior', name: 'Winter Warrior', emoji: '❄️', cost: 0, challengeOnly: true, description: '🏆 Earned by completing the Winter Break Challenge' },
+  { key: 'fall_explorer', name: 'Fall Explorer', emoji: '🍂', cost: 0, challengeOnly: true, description: '🏆 Earned by completing the Fall Break Challenge' },
+  { key: 'spring_bloomer', name: 'Spring Bloomer', emoji: '🌸', cost: 0, challengeOnly: true, description: '🏆 Earned by completing the Spring Break Challenge' },
 ];
 
 export const AVATARS = [
@@ -99,10 +99,10 @@ export const AVATARS = [
   { key: '🌋', name: 'Volcano', cost: 550, description: 'Powerful energy within' },
   { key: '🐉', name: 'Dragon', cost: 700, description: 'Fierce and unstoppable' },
   { key: '🦄', name: 'Unicorn', cost: 800, description: 'One of a kind' },
-  { key: '🏖️', name: 'Break Champion', cost: 0, description: '🏆 Earned by completing the Summer Break Challenge' },
-  { key: '⛄', name: 'Winter Warrior', cost: 0, description: '🏆 Earned by completing the Winter Break Challenge' },
-  { key: '🍂', name: 'Fall Explorer', cost: 0, description: '🏆 Earned by completing the Fall Break Challenge' },
-  { key: '🌸', name: 'Spring Bloomer', cost: 0, description: '🏆 Earned by completing the Spring Break Challenge' },
+  { key: '🏖️', name: 'Break Champion', cost: 0, challengeOnly: true, description: '🏆 Earned by completing the Summer Break Challenge' },
+  { key: '⛄', name: 'Winter Warrior', cost: 0, challengeOnly: true, description: '🏆 Earned by completing the Winter Break Challenge' },
+  { key: '🍂', name: 'Fall Explorer', cost: 0, challengeOnly: true, description: '🏆 Earned by completing the Fall Break Challenge' },
+  { key: '🌸', name: 'Spring Bloomer', cost: 0, challengeOnly: true, description: '🏆 Earned by completing the Spring Break Challenge' },
 ];
 
 function LeafBalance({ leaves }) {
@@ -239,8 +239,8 @@ export default function LeafShop() {
               const active = activeAvatar === av.key;
               const canAfford = leaves >= av.cost;
               return (
-                <motion.div key={av.key} initial={{ opacity: 0, scale: 0.9 }} animate={{ opacity: 1, scale: 1 }}>
-                  <Card className={`border-2 transition-all text-center ${active ? 'border-green-400 shadow-lg' : 'border-transparent shadow-sm'}`}>
+                <motion.div key={av.key + av.name} initial={{ opacity: 0, scale: 0.9 }} animate={{ opacity: 1, scale: 1 }}>
+                  <Card className={`border-2 transition-all text-center ${active ? 'border-green-400 shadow-lg' : 'border-transparent shadow-sm'} ${!owned && av.challengeOnly ? 'opacity-60' : ''}`}>
                     <CardContent className="p-4">
                       <div className="text-5xl mb-2">{av.key}</div>
                       <p className="font-semibold text-slate-800 text-sm">{av.name}</p>
@@ -249,6 +249,10 @@ export default function LeafShop() {
                         active ? <Badge className="bg-green-100 text-green-700 w-full justify-center">Active ✓</Badge>
                         : <Button size="sm" variant="outline" className="w-full text-green-700 border-green-300 text-xs"
                             onClick={() => activateAvatar.mutate(av.key)}>Set Active</Button>
+                      ) : av.challengeOnly ? (
+                        <div className="flex items-center justify-center gap-1 text-xs text-slate-400 font-medium">
+                          <Lock className="w-3 h-3" /> Challenge only
+                        </div>
                       ) : (
                         <Button size="sm" disabled={!canAfford || purchaseMutation.isPending}
                           className="w-full bg-green-500 hover:bg-green-600 text-white text-xs"
@@ -315,13 +319,17 @@ export default function LeafShop() {
               const canAfford = leaves >= badge.cost;
               return (
                 <motion.div key={badge.key} initial={{ opacity: 0, scale: 0.95 }} animate={{ opacity: 1, scale: 1 }}>
-                  <Card className={`border-2 transition-all ${owned ? 'border-green-300 bg-green-50' : 'border-transparent'} shadow-md`}>
+                  <Card className={`border-2 transition-all ${owned ? 'border-green-300 bg-green-50' : 'border-transparent'} shadow-md ${!owned && badge.challengeOnly ? 'opacity-60' : ''}`}>
                     <CardContent className="p-4 text-center">
                       <div className="text-4xl mb-2">{badge.emoji}</div>
                       <p className="font-semibold text-slate-800 text-sm">{badge.name}</p>
                       <p className="text-xs text-slate-500 mt-1 mb-3">{badge.description}</p>
                       {owned ? (
                         <Badge className="bg-green-100 text-green-700">Owned ✓</Badge>
+                      ) : badge.challengeOnly ? (
+                        <div className="flex items-center justify-center gap-1 text-xs text-slate-400 font-medium">
+                          <Lock className="w-3 h-3" /> Challenge only
+                        </div>
                       ) : (
                         <Button size="sm" disabled={!canAfford || purchaseMutation.isPending}
                           className="bg-green-500 hover:bg-green-600 text-white w-full text-xs"
