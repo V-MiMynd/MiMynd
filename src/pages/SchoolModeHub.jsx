@@ -6,6 +6,43 @@ import { base44 } from '@/api/base44Client';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { MODES, STORAGE_KEY as SCHOOL_STORAGE_KEY } from '@/components/SchoolEventMode';
 
+// ─── CONFIRM DIALOG ───────────────────────────────────────────────────────────
+function ConfirmDoneDialog({ item, onConfirm, onCancel }) {
+  return (
+    <motion.div
+      initial={{ opacity: 0 }}
+      animate={{ opacity: 1 }}
+      exit={{ opacity: 0 }}
+      className="fixed inset-0 z-50 flex items-end justify-center bg-black/50 backdrop-blur-sm px-4 pb-8"
+      onClick={onCancel}
+    >
+      <motion.div
+        initial={{ y: 60, opacity: 0 }}
+        animate={{ y: 0, opacity: 1 }}
+        exit={{ y: 60, opacity: 0 }}
+        transition={{ type: 'spring', bounce: 0.2, duration: 0.4 }}
+        className="w-full max-w-sm bg-card border border-border rounded-3xl p-6 shadow-2xl"
+        onClick={e => e.stopPropagation()}
+      >
+        <p className="text-2xl text-center mb-3">✅</p>
+        <p className="font-black text-foreground text-base text-center mb-1">Did you actually do this?</p>
+        <p className="text-muted-foreground text-xs text-center mb-5">
+          <span className="font-semibold text-foreground">"{item}"</span>
+          <br/>Leaves are only meaningful if you really did the work 🌱
+        </p>
+        <div className="flex gap-3">
+          <button onClick={onCancel} className="flex-1 py-3 rounded-2xl border border-border text-sm font-bold text-muted-foreground hover:bg-muted transition-colors">
+            Not yet
+          </button>
+          <button onClick={onConfirm} className="flex-1 py-3 rounded-2xl bg-primary text-primary-foreground text-sm font-bold shadow hover:opacity-90 transition-opacity">
+            Yes, I did it! 🍃
+          </button>
+        </div>
+      </motion.div>
+    </motion.div>
+  );
+}
+
 const STORAGE_KEY = 'school_event_mode';
 
 // ─── MEMES / ENCOURAGEMENT ───────────────────────────────────────────────────
@@ -188,6 +225,7 @@ function DeStressTab() {
     } catch { return []; }
   });
   const [leafToast, setLeafToast] = useState(null);
+  const [pendingConfirm, setPendingConfirm] = useState(null); // { id, label }
 
   const { data: user } = useQuery({ queryKey: ['currentUser'], queryFn: () => base44.auth.me(), retry: false });
   const { data: profile } = useQuery({
@@ -211,71 +249,89 @@ function DeStressTab() {
     }
   });
 
-  const toggle = (id) => {
-    const alreadyDone = done.includes(id);
-    const updated = alreadyDone ? done.filter(d => d !== id) : [...done, id];
+  const handleTap = (id, label) => {
+    if (done.includes(id)) {
+      // Allow unchecking without confirm
+      const updated = done.filter(d => d !== id);
+      setDone(updated);
+      localStorage.setItem(DESTRESS_STORAGE_KEY, JSON.stringify({ date: today, ids: updated }));
+    } else {
+      setPendingConfirm({ id, label });
+    }
+  };
+
+  const confirmDone = () => {
+    const { id } = pendingConfirm;
+    setPendingConfirm(null);
+    const updated = [...done, id];
     setDone(updated);
     localStorage.setItem(DESTRESS_STORAGE_KEY, JSON.stringify({ date: today, ids: updated }));
-
-    if (!alreadyDone) {
-      const claimedDate = localStorage.getItem(DESTRESS_LEAF_KEY);
-      const newCount = updated.length;
-      // Award 5 leaves per completed tool (first time each)
-      if (claimedDate !== today + '_' + id) {
-        localStorage.setItem(DESTRESS_LEAF_KEY, today + '_' + id);
-        awardLeaves.mutate(5);
-      }
+    const claimedDate = localStorage.getItem(DESTRESS_LEAF_KEY);
+    if (claimedDate !== today + '_' + id) {
+      localStorage.setItem(DESTRESS_LEAF_KEY, today + '_' + id);
+      awardLeaves.mutate(5);
     }
   };
 
   const completedCount = done.length;
 
   return (
-    <div className="space-y-4">
-      {/* Progress bar */}
-      <div className="bg-primary/5 border border-primary/20 rounded-2xl px-4 py-3 flex items-center gap-3">
-        <Leaf className="w-5 h-5 text-primary flex-shrink-0" />
-        <div className="flex-1">
-          <p className="text-xs font-bold text-primary/80">Tap tools you've done today — earn 5 🍃 each</p>
-          <div className="mt-1.5 h-1.5 bg-primary/10 rounded-full overflow-hidden">
-            <motion.div className="h-full bg-primary rounded-full" animate={{ width: `${(completedCount / tools.length) * 100}%` }} transition={{ duration: 0.4 }} />
+    <>
+      <AnimatePresence>
+        {pendingConfirm && (
+          <ConfirmDoneDialog
+            item={pendingConfirm.label}
+            onConfirm={confirmDone}
+            onCancel={() => setPendingConfirm(null)}
+          />
+        )}
+      </AnimatePresence>
+      <div className="space-y-4">
+        {/* Progress bar */}
+        <div className="bg-primary/5 border border-primary/20 rounded-2xl px-4 py-3 flex items-center gap-3">
+          <Leaf className="w-5 h-5 text-primary flex-shrink-0" />
+          <div className="flex-1">
+            <p className="text-xs font-bold text-primary/80">Mark tools you've actually done — earn 5 🍃 each</p>
+            <div className="mt-1.5 h-1.5 bg-primary/10 rounded-full overflow-hidden">
+              <motion.div className="h-full bg-primary rounded-full" animate={{ width: `${(completedCount / tools.length) * 100}%` }} transition={{ duration: 0.4 }} />
+            </div>
           </div>
+          <span className="text-sm font-black text-primary">{completedCount}/{tools.length}</span>
         </div>
-        <span className="text-sm font-black text-primary">{completedCount}/{tools.length}</span>
-      </div>
 
-      {leafToast && (
-        <motion.div initial={{ opacity: 0, y: -10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }}
-          className="text-center text-sm font-bold text-primary bg-primary/10 rounded-xl py-2">
-          {leafToast}
-        </motion.div>
-      )}
+        {leafToast && (
+          <motion.div initial={{ opacity: 0, y: -10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }}
+            className="text-center text-sm font-bold text-primary bg-primary/10 rounded-xl py-2">
+            {leafToast}
+          </motion.div>
+        )}
 
-      <div className="grid grid-cols-2 gap-3">
-        {tools.map((t, i) => {
-          const isDone = done.includes(t.id);
-          return (
-            <motion.button key={t.id} onClick={() => toggle(t.id)} whileTap={{ scale: 0.95 }}
-              initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: i * 0.05 }}
-              className={`relative text-left rounded-2xl p-4 border-2 transition-all ${
-                isDone
-                  ? 'bg-primary/10 border-primary/40 shadow-sm'
-                  : 'bg-card border-border shadow-sm hover:border-primary/30'
-              }`}>
-              {isDone && (
-                <div className="absolute top-2 right-2 w-5 h-5 rounded-full bg-primary flex items-center justify-center">
-                  <CheckCircle2 className="w-3.5 h-3.5 text-white" />
-                </div>
-              )}
-              <span className="text-2xl block mb-2">{t.emoji}</span>
-              <p className={`font-bold text-xs mb-1 ${isDone ? 'text-primary' : 'text-foreground'}`}>{t.title}</p>
-              <p className="text-xs leading-snug text-muted-foreground">{t.desc}</p>
-              {isDone && <p className="text-xs font-bold text-primary mt-2">✓ Done · 5 🍃</p>}
-            </motion.button>
-          );
-        })}
+        <div className="grid grid-cols-2 gap-3">
+          {tools.map((t, i) => {
+            const isDone = done.includes(t.id);
+            return (
+              <motion.button key={t.id} onClick={() => handleTap(t.id, t.title)} whileTap={{ scale: 0.95 }}
+                initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: i * 0.05 }}
+                className={`relative text-left rounded-2xl p-4 border-2 transition-all ${
+                  isDone
+                    ? 'bg-primary/10 border-primary/40 shadow-sm'
+                    : 'bg-card border-border shadow-sm hover:border-primary/30'
+                }`}>
+                {isDone && (
+                  <div className="absolute top-2 right-2 w-5 h-5 rounded-full bg-primary flex items-center justify-center">
+                    <CheckCircle2 className="w-3.5 h-3.5 text-white" />
+                  </div>
+                )}
+                <span className="text-2xl block mb-2">{t.emoji}</span>
+                <p className={`font-bold text-xs mb-1 ${isDone ? 'text-primary' : 'text-foreground'}`}>{t.title}</p>
+                <p className="text-xs leading-snug text-muted-foreground">{t.desc}</p>
+                {isDone && <p className="text-xs font-bold text-primary mt-2">✓ Done · 5 🍃</p>}
+              </motion.button>
+            );
+          })}
+        </div>
       </div>
-    </div>
+    </>
   );
 }
 
@@ -419,14 +475,28 @@ function BreakChallengesTab({ onChallengeComplete }) {
     try { return JSON.parse(localStorage.getItem(BREAK_STORAGE_KEY) || '[]'); } catch { return []; }
   });
   const [rewardClaimed, setRewardClaimed] = useState(() => localStorage.getItem('break_challenge_reward_claimed') === 'true');
+  const [pendingConfirm, setPendingConfirm] = useState(null); // { id, label }
 
   const target = 4;
   const completed = done.length;
   const justCompleted = completed >= target;
 
-  const toggle = (id) => {
+  const handleTap = (id, label) => {
+    if (done.includes(id)) {
+      // Allow unchecking without confirm
+      const updated = done.filter(d => d !== id);
+      setDone(updated);
+      localStorage.setItem(BREAK_STORAGE_KEY, JSON.stringify(updated));
+    } else {
+      setPendingConfirm({ id, label });
+    }
+  };
+
+  const confirmDone = () => {
+    const { id } = pendingConfirm;
+    setPendingConfirm(null);
     const wasComplete = done.length >= target;
-    const updated = done.includes(id) ? done.filter(d => d !== id) : [...done, id];
+    const updated = [...done, id];
     setDone(updated);
     localStorage.setItem(BREAK_STORAGE_KEY, JSON.stringify(updated));
     if (!wasComplete && updated.length >= target && !rewardClaimed) {
@@ -437,51 +507,61 @@ function BreakChallengesTab({ onChallengeComplete }) {
   };
 
   return (
-    <div className="space-y-4">
-      {/* Header */}
-      <div className="bg-gradient-to-br from-teal-500 to-emerald-500 rounded-2xl p-4 text-white">
-        <div className="flex items-center justify-between mb-1">
-          <p className="font-black text-lg">7-Day Break Challenge</p>
-          <span className={`text-sm font-bold px-3 py-1 rounded-full ${justCompleted ? 'bg-white text-emerald-600' : 'bg-white/20 text-white'}`}>
-            {completed}/{target} ✓
-          </span>
-        </div>
-        <p className="text-white/80 text-xs">Complete <strong>4 of 7</strong> to earn a seasonal reward 🏆</p>
-        {justCompleted && (
-          <motion.div initial={{ opacity: 0, scale: 0.9 }} animate={{ opacity: 1, scale: 1 }}
-            className="mt-3 bg-white/20 border border-white/40 rounded-xl px-4 py-2 text-center font-bold text-sm">
-            🌟 Challenge complete! Reward unlocked — check your Leaf Shop!
-          </motion.div>
+    <>
+      <AnimatePresence>
+        {pendingConfirm && (
+          <ConfirmDoneDialog
+            item={pendingConfirm.label}
+            onConfirm={confirmDone}
+            onCancel={() => setPendingConfirm(null)}
+          />
         )}
-      </div>
+      </AnimatePresence>
+      <div className="space-y-4">
+        {/* Header */}
+        <div className="bg-primary rounded-2xl p-4 text-primary-foreground">
+          <div className="flex items-center justify-between mb-1">
+            <p className="font-black text-lg">7-Day Break Challenge</p>
+            <span className={`text-sm font-bold px-3 py-1 rounded-full ${justCompleted ? 'bg-primary-foreground text-primary' : 'bg-primary-foreground/20 text-primary-foreground'}`}>
+              {completed}/{target} ✓
+            </span>
+          </div>
+          <p className="text-primary-foreground/80 text-xs">Complete <strong>4 of 7</strong> to earn a seasonal reward 🏆</p>
+          {justCompleted && (
+            <motion.div initial={{ opacity: 0, scale: 0.9 }} animate={{ opacity: 1, scale: 1 }}
+              className="mt-3 bg-primary-foreground/20 border border-primary-foreground/40 rounded-xl px-4 py-2 text-center font-bold text-sm">
+              🌟 Challenge complete! Reward unlocked — check your Leaf Shop!
+            </motion.div>
+          )}
+        </div>
 
-      {/* Challenges grid */}
-      <div className="grid grid-cols-2 gap-3">
-        {challenges.map((c, i) => {
-          const isDone = done.includes(c.id);
-          // split emoji from text
-          const parts = c.text.match(/^(\S+)\s(.+)$/);
-          const emoji = parts ? parts[1] : '✨';
-          const label = parts ? parts[2] : c.text;
-          return (
-            <motion.button key={c.id} onClick={() => toggle(c.id)} whileTap={{ scale: 0.95 }}
-              initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: i * 0.04 }}
-              className={`relative text-left rounded-2xl p-4 border-2 transition-all ${
-                isDone ? 'bg-primary/10 border-primary/40' : 'bg-card border-border shadow-sm hover:border-primary/30'
-              }`}>
-              {isDone && (
-                <div className="absolute top-2 right-2 w-5 h-5 rounded-full bg-primary flex items-center justify-center">
-                  <CheckCircle2 className="w-3.5 h-3.5 text-white" />
-                </div>
-              )}
-              <span className="text-2xl block mb-2">{emoji}</span>
-              <p className={`text-xs font-bold leading-snug ${isDone ? 'text-primary line-through' : 'text-foreground'}`}>{label}</p>
-              {isDone && <p className="text-xs font-bold text-primary mt-2">✓ Done!</p>}
-            </motion.button>
-          );
-        })}
+        {/* Challenges grid */}
+        <div className="grid grid-cols-2 gap-3">
+          {challenges.map((c, i) => {
+            const isDone = done.includes(c.id);
+            const parts = c.text.match(/^(\S+)\s(.+)$/);
+            const emoji = parts ? parts[1] : '✨';
+            const label = parts ? parts[2] : c.text;
+            return (
+              <motion.button key={c.id} onClick={() => handleTap(c.id, label)} whileTap={{ scale: 0.95 }}
+                initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: i * 0.04 }}
+                className={`relative text-left rounded-2xl p-4 border-2 transition-all ${
+                  isDone ? 'bg-primary/10 border-primary/40' : 'bg-card border-border shadow-sm hover:border-primary/30'
+                }`}>
+                {isDone && (
+                  <div className="absolute top-2 right-2 w-5 h-5 rounded-full bg-primary flex items-center justify-center">
+                    <CheckCircle2 className="w-3.5 h-3.5 text-white" />
+                  </div>
+                )}
+                <span className="text-2xl block mb-2">{emoji}</span>
+                <p className={`text-xs font-bold leading-snug ${isDone ? 'text-primary line-through' : 'text-foreground'}`}>{label}</p>
+                {isDone && <p className="text-xs font-bold text-primary mt-2">✓ Done!</p>}
+              </motion.button>
+            );
+          })}
+        </div>
       </div>
-    </div>
+    </>
   );
 }
 
@@ -606,20 +686,20 @@ export default function SchoolModeHub() {
       <AnimatePresence>
         {rewardToast && (
           <motion.div initial={{ opacity: 0, y: -30 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -30 }}
-            className="fixed top-16 left-1/2 -translate-x-1/2 z-50 bg-emerald-500 text-white rounded-full px-5 py-3 shadow-xl font-bold text-sm flex items-center gap-2">
+            className="fixed top-16 left-1/2 -translate-x-1/2 z-50 bg-primary text-primary-foreground rounded-full px-5 py-3 shadow-xl font-bold text-sm flex items-center gap-2">
             <Trophy className="w-4 h-4" /> {BREAK_REWARD.label} Avatar + Badge unlocked! +50 🍃
           </motion.div>
         )}
       </AnimatePresence>
 
       {/* Header with mode switcher */}
-      <div className={`bg-gradient-to-r ${meta.color} px-5 pt-5 pb-8`}>
-        <p className="text-white/70 text-xs font-semibold uppercase tracking-widest mb-1">School Mode</p>
+      <div className="bg-primary px-5 pt-5 pb-8">
+        <p className="text-primary-foreground/70 text-xs font-semibold uppercase tracking-widest mb-1">School Mode</p>
         <button onClick={() => setModePicker(o => !o)} className="flex items-center gap-2 group">
-          <h1 className="text-white font-black text-2xl">{meta.emoji} {meta.label}</h1>
-          <ChevronDown className={`w-5 h-5 text-white/70 mt-1 transition-transform ${modePicker ? 'rotate-180' : ''}`} />
+          <h1 className="text-primary-foreground font-black text-2xl">{meta.emoji} {meta.label}</h1>
+          <ChevronDown className={`w-5 h-5 text-primary-foreground/70 mt-1 transition-transform ${modePicker ? 'rotate-180' : ''}`} />
         </button>
-        <p className="text-white/60 text-xs mt-1">Tap to change mode</p>
+        <p className="text-primary-foreground/60 text-xs mt-1">Tap to change mode</p>
 
         <AnimatePresence>
           {modePicker && (
