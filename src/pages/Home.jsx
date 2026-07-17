@@ -10,7 +10,6 @@ import { base44 } from '@/api/base44Client';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import WeeklyChallenges from '@/components/WeeklyChallenges';
 import BurnoutWarningCard from '@/components/BurnoutWarningCard';
-import TinyWins from '@/components/TinyWins';
 import RecoveryScore from '@/components/RecoveryScore';
 import WeeklySummary from '@/components/WeeklySummary';
 import StressedCopingHighlight from '@/components/StressedCopingHighlight';
@@ -325,8 +324,7 @@ export default function Home() {
         {/* Hero */}
         <HeroSection user={user} userProfile={userProfile} todayTracker={todayTracker} journals={journals} />
 
-        {/* Quick Vibe Check */}
-        <QuickVibeCheck todayTracker={todayTracker} />
+
 
         {/* Daily Check-in CTA */}
         {!todayTracker && (
@@ -404,11 +402,6 @@ export default function Home() {
           </motion.div>
         )}
 
-        {/* Tiny Wins */}
-        <motion.div initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.35 }} className="mb-5">
-          <TinyWins />
-        </motion.div>
-
         {/* Weekly Challenges */}
         {user && (
           <motion.div initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.4 }} className="mb-5">
@@ -442,41 +435,7 @@ export default function Home() {
           </motion.div>
         </motion.div>
 
-        {/* Leaf Balance */}
-        {userProfile !== undefined && (
-          <motion.div initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.5 }} className="mb-5">
-            <Link to={createPageUrl('LeafShop')}>
-              <motion.div
-                whileHover={{ scale: 1.02, y: -2 }}
-                whileTap={{ scale: 0.98 }}
-                transition={{ type: 'spring', stiffness: 350, damping: 20 }}
-                className="relative overflow-hidden rounded-3xl p-5 cursor-pointer bg-primary shadow-md hover:shadow-xl transition-shadow"
-              >
-                <div className="absolute right-3 top-1/2 -translate-y-1/2 text-6xl opacity-10">🍃</div>
-                <div className="flex items-center justify-between mb-3">
-                  <p className="text-green-200 text-xs font-bold uppercase tracking-widest">Leaf Balance</p>
-                  <div className="flex items-center gap-1.5 bg-white/20 rounded-full px-3 py-1">
-                    <span>🍃</span>
-                    <span className="text-white font-black text-lg">{userProfile?.leaves ?? 0}</span>
-                  </div>
-                </div>
-                <div className="grid grid-cols-3 gap-2">
-                  {[
-                    { label: 'Check-in', reward: '+20' },
-                    { label: 'Journal', reward: '+15' },
-                    { label: 'Coping tool', reward: '+10' },
-                  ].map(item => (
-                    <div key={item.label} className="bg-white/10 rounded-xl px-2 py-2 text-center">
-                      <p className="text-green-200 font-black text-sm">{item.reward} 🍃</p>
-                      <p className="text-green-300/70 text-xs">{item.label}</p>
-                    </div>
-                  ))}
-                </div>
-                <p className="text-green-300/60 text-xs mt-3 text-right">Tap to visit shop →</p>
-              </motion.div>
-            </Link>
-          </motion.div>
-        )}
+
 
         {/* Crisis Resources */}
         <motion.div initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.55 }}>
