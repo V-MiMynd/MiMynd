@@ -310,10 +310,10 @@ export default function Home() {
   });
 
   const quickActions = [
-    { label: 'How I feel', emoji: '💭', page: 'Feelings', gradient: 'from-violet-500 to-purple-600', glow: 'shadow-violet-300' },
-    { label: 'Chill out', emoji: '🧘', page: 'CopingMechanisms', gradient: 'from-pink-500 to-rose-500', glow: 'shadow-pink-300' },
-    { label: 'Vent it', emoji: '✍️', page: 'Feelings', gradient: 'from-blue-500 to-indigo-600', glow: 'shadow-blue-300' },
-    { label: 'Get help', emoji: '💬', page: 'TextTherapist', gradient: 'from-emerald-500 to-teal-600', glow: 'shadow-emerald-300' },
+    { label: 'How I feel', emoji: '💭', page: 'Feelings', color: 'bg-primary', textColor: 'text-primary-foreground' },
+    { label: 'Chill out', emoji: '🧘', page: 'CopingMechanisms', color: 'bg-accent', textColor: 'text-accent-foreground' },
+    { label: 'Vent it', emoji: '✍️', page: 'Feelings', color: 'bg-primary', textColor: 'text-primary-foreground' },
+    { label: 'Get help', emoji: '💬', page: 'TextTherapist', color: 'bg-accent', textColor: 'text-accent-foreground' },
   ];
 
   return (
@@ -334,16 +334,15 @@ export default function Home() {
                 whileHover={{ scale: 1.02 }}
                 whileTap={{ scale: 0.98 }}
                 transition={{ type: 'spring', stiffness: 400, damping: 20 }}
-                className="relative overflow-hidden rounded-3xl p-5 cursor-pointer shadow-lg hover:shadow-xl transition-shadow"
-                style={{ background: 'linear-gradient(135deg, #f59e0b 0%, #ef4444 50%, #ec4899 100%)' }}
+                className="relative overflow-hidden rounded-3xl p-5 cursor-pointer bg-accent shadow-lg hover:shadow-xl transition-shadow"
               >
                 <div className="absolute right-4 top-1/2 -translate-y-1/2 text-6xl opacity-20">⚡</div>
-                <p className="text-white/80 text-xs font-semibold uppercase tracking-widest mb-1">Daily Check-in</p>
-                <h2 className="text-white font-black text-xl mb-1">How are you really doing?</h2>
-                <p className="text-white/70 text-sm">Mood, sleep, stress — takes 2 mins</p>
-                <div className="mt-3 inline-flex items-center gap-1 bg-white/20 rounded-full px-3 py-1">
-                  <Zap className="w-3 h-3 text-yellow-300" />
-                  <span className="text-white text-xs font-bold">+20 🍃 when done</span>
+                <p className="text-accent-foreground/80 text-xs font-semibold uppercase tracking-widest mb-1">Daily Check-in</p>
+                <h2 className="text-accent-foreground font-black text-xl mb-1">How are you really doing?</h2>
+                <p className="text-accent-foreground/70 text-sm">Mood, sleep, stress — takes 2 mins</p>
+                <div className="mt-3 inline-flex items-center gap-1 bg-black/10 rounded-full px-3 py-1">
+                  <Zap className="w-3 h-3 text-accent-foreground" />
+                  <span className="text-accent-foreground text-xs font-bold">+20 🍃 when done</span>
                 </div>
               </motion.div>
             </Link>
@@ -361,10 +360,10 @@ export default function Home() {
                     whileHover={{ scale: 1.1, y: -3 }}
                     whileTap={{ scale: 0.93 }}
                     transition={{ type: 'spring', stiffness: 450, damping: 18 }}
-                    className="rounded-2xl p-3 text-center cursor-pointer shadow-md hover:shadow-lg bg-primary"
+                    className={`rounded-2xl p-3 text-center cursor-pointer shadow-md hover:shadow-lg ${action.color}`}
                   >
                     <span className="text-2xl block mb-1">{action.emoji}</span>
-                    <p className="text-primary-foreground text-xs font-bold leading-tight">{action.label}</p>
+                    <p className={`text-xs font-bold leading-tight ${action.textColor}`}>{action.label}</p>
                   </motion.div>
                 </Link>
               </motion.div>
@@ -416,10 +415,10 @@ export default function Home() {
             whileHover={{ scale: 1.015 }}
             whileTap={{ scale: 0.98 }}
             transition={{ type: 'spring', stiffness: 300, damping: 22 }}
-            className="relative overflow-hidden rounded-3xl p-5 bg-primary shadow-md hover:shadow-lg transition-shadow"
+            className="relative overflow-hidden rounded-3xl p-5 bg-accent shadow-md hover:shadow-lg transition-shadow"
           >
             <div className="absolute top-2 right-3 text-5xl opacity-10">✨</div>
-            <Star className="w-4 h-4 text-yellow-400 mb-2" />
+            <Star className="w-4 h-4 text-accent-foreground/60 mb-2" />
             <AnimatePresence mode="wait">
               <motion.p
                 key={quoteIdx}
@@ -427,12 +426,12 @@ export default function Home() {
                 animate={{ opacity: 1, y: 0 }}
                 exit={{ opacity: 0, y: -10 }}
                 transition={{ duration: 0.35 }}
-                className="text-white font-bold text-base leading-snug"
+                className="text-accent-foreground font-bold text-base leading-snug"
               >
                 "{quotes[quoteIdx]}"
               </motion.p>
             </AnimatePresence>
-            <p className="text-white/40 text-xs mt-3">FlockMind daily reminder</p>
+            <p className="text-accent-foreground/40 text-xs mt-3">FlockMind daily reminder</p>
           </motion.div>
         </motion.div>
 
