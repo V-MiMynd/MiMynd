@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { ChevronRight, ChevronDown } from 'lucide-react';
 
 export const MODES = [
@@ -17,6 +17,7 @@ export const STORAGE_KEY = 'school_event_mode';
 export default function SchoolEventMode() {
   const [activeMode, setActiveMode] = useState(() => localStorage.getItem(STORAGE_KEY) || null);
   const [open, setOpen] = useState(false);
+  const navigate = useNavigate();
 
   useEffect(() => {
     if (activeMode) localStorage.setItem(STORAGE_KEY, activeMode);
@@ -25,21 +26,38 @@ export default function SchoolEventMode() {
 
   const current = MODES.find(m => m.id === activeMode);
 
+  const handleMainTap = () => {
+    if (current && !open) {
+      navigate('/SchoolModeHub');
+    } else {
+      setOpen(o => !o);
+    }
+  };
+
   return (
     <div className="space-y-2">
       {/* Main button */}
       <motion.button
         whileTap={{ scale: 0.97 }}
-        onClick={() => setOpen(o => !o)}
-        className={`w-full rounded-2xl p-4 flex items-center justify-between shadow-md text-left bg-gradient-to-r ${current ? current.gradient : 'from-slate-400 to-slate-500'}`}
+        onClick={handleMainTap}
+        className="w-full rounded-2xl p-4 flex items-center justify-between shadow-md text-left bg-primary"
       >
         <div>
-          <p className="text-white/70 text-xs font-bold uppercase tracking-widest">School Mode</p>
-          <p className="text-white font-black text-base mt-0.5">
+          <p className="text-primary-foreground/70 text-xs font-bold uppercase tracking-widest">School Mode</p>
+          <p className="text-primary-foreground font-black text-base mt-0.5">
             {current ? `${current.emoji} ${current.label}` : '📅 Tap to set your week'}
           </p>
+          {current && !open && (
+            <p className="text-primary-foreground/60 text-xs mt-1">Tap to open tools →</p>
+          )}
+          {!current && (
+            <p className="text-primary-foreground/50 text-xs mt-1">Set your current week type</p>
+          )}
         </div>
-        <ChevronDown className={`w-5 h-5 text-white/80 transition-transform ${open ? 'rotate-180' : ''}`} />
+        {current && !open
+          ? <ChevronRight className="w-5 h-5 text-primary-foreground/80 flex-shrink-0" />
+          : <ChevronDown className={`w-5 h-5 text-primary-foreground/80 transition-transform flex-shrink-0 ${open ? 'rotate-180' : ''}`} />
+        }
       </motion.button>
 
       {/* Mode picker */}
@@ -57,31 +75,28 @@ export default function SchoolEventMode() {
                   key={mode.id}
                   whileTap={{ scale: 0.96 }}
                   onClick={() => { setActiveMode(mode.id); setOpen(false); }}
-                  className={`bg-gradient-to-br ${mode.gradient} rounded-2xl px-4 py-3 text-left shadow-sm flex items-center gap-2 ${activeMode === mode.id ? 'ring-2 ring-white/60' : 'opacity-80'}`}
+                  className={`bg-primary/80 rounded-2xl px-4 py-3 text-left shadow-sm flex items-center gap-2 ${activeMode === mode.id ? 'ring-2 ring-primary-foreground/40 bg-primary' : 'opacity-75'}`}
                 >
                   <span className="text-xl">{mode.emoji}</span>
-                  <span className="text-white font-bold text-sm">{mode.label}</span>
-                  {activeMode === mode.id && <span className="ml-auto text-white text-xs">✓</span>}
+                  <span className="text-primary-foreground font-bold text-sm">{mode.label}</span>
+                  {activeMode === mode.id && <span className="ml-auto text-primary-foreground text-xs">✓</span>}
                 </motion.button>
               ))}
             </div>
+            {current && (
+              <Link to="/SchoolModeHub" onClick={() => setOpen(false)}>
+                <motion.div whileTap={{ scale: 0.98 }}
+                  className="mt-2 w-full rounded-2xl px-4 py-3 bg-primary flex items-center justify-between shadow-sm">
+                  <p className="text-primary-foreground font-bold text-sm">Open {current.label} tools</p>
+                  <ChevronRight className="w-4 h-4 text-primary-foreground/80" />
+                </motion.div>
+              </Link>
+            )}
           </motion.div>
         )}
       </AnimatePresence>
 
-      {/* Hub link */}
-      {current && !open && (
-        <Link to="/SchoolModeHub">
-          <motion.div
-            whileHover={{ scale: 1.01 }}
-            whileTap={{ scale: 0.98 }}
-            className={`w-full rounded-2xl px-4 py-3 bg-gradient-to-r ${current.gradient} opacity-80 flex items-center justify-between shadow-sm`}
-          >
-            <p className="text-white font-bold text-sm">Open {current.label} tools</p>
-            <ChevronRight className="w-4 h-4 text-white/80" />
-          </motion.div>
-        </Link>
-      )}
+
     </div>
   );
 }
