@@ -59,13 +59,13 @@ export default function DailyTrackerForm({ onClose, existingEntry, todayCount = 
 
   const [formData, setFormData] = useState({
     date: existingEntry?.date || '',
-    mood_score: existingEntry?.mood_score || 5,
+    mood_score: existingEntry?.mood_score ?? null,
     sleep_hours: existingEntry?.sleep_hours || 7,
     study_hours: existingEntry?.study_hours || 0,
     deadlines: existingEntry?.deadlines || [],
     social_energy: existingEntry?.social_energy || 'moderate',
     physical_symptoms: existingEntry?.physical_symptoms || [],
-    pressure_score: existingEntry?.pressure_score || 5,
+    pressure_score: existingEntry?.pressure_score ?? null,
     notes: existingEntry?.notes || '',
   });
 
@@ -244,12 +244,12 @@ export default function DailyTrackerForm({ onClose, existingEntry, todayCount = 
           {/* Mood Score */}
           <div>
             <Label className="text-sm font-semibold mb-3 block">
-              Mood Score: {formData.mood_score}/10
+              Mood Score: {formData.mood_score !== null ? `${formData.mood_score}/10` : 'tap to set'}
             </Label>
             <Slider
-              value={[formData.mood_score]}
-              onValueChange={([value]) => setFormData(prev => ({ ...prev, mood_score: value }))}
-              min={1}
+              value={formData.mood_score !== null ? [formData.mood_score] : [0]}
+              onValueChange={([value]) => setFormData(prev => ({ ...prev, mood_score: value === 0 ? 1 : value }))}
+              min={0}
               max={10}
               step={1}
               className="mb-2"
@@ -421,12 +421,12 @@ export default function DailyTrackerForm({ onClose, existingEntry, todayCount = 
           {/* Pressure Score */}
           <div>
             <Label className="text-sm font-semibold mb-3 block">
-              Pressure Level: {formData.pressure_score}/10
+              Pressure Level: {formData.pressure_score !== null ? `${formData.pressure_score}/10` : 'tap to set'}
             </Label>
             <Slider
-              value={[formData.pressure_score]}
-              onValueChange={([value]) => setFormData(prev => ({ ...prev, pressure_score: value }))}
-              min={1}
+              value={formData.pressure_score !== null ? [formData.pressure_score] : [0]}
+              onValueChange={([value]) => setFormData(prev => ({ ...prev, pressure_score: value === 0 ? 1 : value }))}
+              min={0}
               max={10}
               step={1}
               className="mb-2"
