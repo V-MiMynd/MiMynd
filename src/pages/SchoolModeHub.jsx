@@ -278,7 +278,7 @@ function DeStressTab() {
     }
   };
 
-  const confirmDone = () => {
+  const confirmDone = (reflection) => {
     const { id } = pendingConfirm;
     setPendingConfirm(null);
     const updated = [...done, id];
@@ -501,7 +501,6 @@ function BreakChallengesTab({ onChallengeComplete }) {
 
   const handleTap = (id, label) => {
     if (done.includes(id)) {
-      // Allow unchecking without confirm
       const updated = done.filter(d => d !== id);
       setDone(updated);
       localStorage.setItem(BREAK_STORAGE_KEY, JSON.stringify(updated));
@@ -510,13 +509,14 @@ function BreakChallengesTab({ onChallengeComplete }) {
     }
   };
 
-  const confirmDone = () => {
+  const confirmDone = (reflection) => {
     const { id } = pendingConfirm;
     setPendingConfirm(null);
     const wasComplete = done.length >= target;
     const updated = [...done, id];
     setDone(updated);
     localStorage.setItem(BREAK_STORAGE_KEY, JSON.stringify(updated));
+    // Only award the badge/reward after the reflection is confirmed AND target is reached
     if (!wasComplete && updated.length >= target && !rewardClaimed) {
       onChallengeComplete?.();
       setRewardClaimed(true);
