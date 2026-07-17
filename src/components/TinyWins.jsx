@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { base44 } from '@/api/base44Client';
@@ -24,17 +24,58 @@ export default function TinyWins() {
     try { return JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]'); } catch { return []; }
   });
   const [celebrate, setCelebrate] = useState(null);
+  const [leafToast, setLeafToast] = useState(null);
+  const rewardedRef = useRef(() => {
+    try { return JSON.parse(localStorage.getItem(STORAGE_KEY + '_rewarded') || 'null'); } catch { return null; }
+  });
+  const [rewarded, setRewarded] = useState(rewardedRef.current);
 
   useEffect(() => {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(checked));
   }, [checked]);
 
+  const grantLeaves = async (leaves, milestone) => {
+    const user = await base44.auth.me();
+    const profiles = await base44.entities.UserProfile.filter({ created_by: user.email });
+    if (profiles[0]) {
+      await base44.entities.UserProfile.update(profiles[0].id, { leaves: (profiles[0].leaves || 0) + leaves });
+    }
+    setLeafToast(`+${leaves} 🍃 for ${milestone}!`);
+    setTimeout(() => setLeafToast(null), 3000);
+  };
+
   const toggle = (id) => {
     setChecked(prev => {
-      if (prev.includes(id)) return prev.filter(x => x !== id);
-      setCelebrate(id);
-      setTimeout(() => setCelebrate(null), 1000);
-      return [...prev, id];
+      const isRemoving = prev.includes(id);
+      const next = isRemoving ? prev.filter(x => x !== id) : [...prev, id];
+
+      if (!isRemoving) {
+        setCelebrate(id);
+        setTimeout(() => setCelebrate(null), 1000);
+
+        // Check reward thresholds — only grant once per threshold per day
+        const currentRewarded = JSON.parse(localStorage.getItem(STORAGE_KEY + '_rewarded') || 'null');
+        const newCount = next.length;
+        let newThreshold = currentRewarded;
+
+        if (newCount >= WINS.length && currentRewarded !== 'all') {
+          newThreshold = 'all';
+          grantLeaves(50, 'all wins!');
+        } else if (newCount >= 5 && currentRewarded !== 'all' && currentRewarded !== '5') {
+          newThreshold = '5';
+          grantLeaves(30, '5+ wins');
+        } else if (newCount >= 3 && !currentRewarded) {
+          newThreshold = '3';
+          grantLeaves(20, '3+ wins');
+        }
+
+        if (newThreshold !== currentRewarded) {
+          localStorage.setItem(STORAGE_KEY + '_rewarded', JSON.stringify(newThreshold));
+          setRewarded(newThreshold);
+        }
+      }
+
+      return next;
     });
   };
 
@@ -93,7 +134,20 @@ export default function TinyWins() {
             );
           })}
         </div>
-        {count >= 5 && (
+        <AnimatePresence>
+          {leafToast && (
+            <motion.div
+              key="leaf-toast"
+              initial={{ opacity: 0, y: 8, scale: 0.95 }}
+              animate={{ opacity: 1, y: 0, scale: 1 }}
+              exit={{ opacity: 0, y: -8 }}
+              className="mt-3 bg-emerald-500 text-white rounded-xl p-3 text-xs font-bold text-center"
+            >
+              {leafToast}
+            </motion.div>
+          )}
+        </AnimatePresence>
+        {!leafToast && count >= 5 && (
           <motion.div
             initial={{ opacity: 0, y: 8 }}
             animate={{ opacity: 1, y: 0 }}
