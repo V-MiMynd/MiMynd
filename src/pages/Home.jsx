@@ -326,12 +326,12 @@ export default function Home() {
 
 
 
-        {/* Daily Check-in CTA */}
+        {/* Daily Check-in CTA — most important, show first if not done */}
         {!todayTracker && (
           <motion.div initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.1 }} className="mb-5">
             <Link to={createPageUrl('Feelings')}>
               <motion.div
-                whileHover={{ scale: 1.02, brightness: 1.05 }}
+                whileHover={{ scale: 1.02 }}
                 whileTap={{ scale: 0.98 }}
                 transition={{ type: 'spring', stiffness: 400, damping: 20 }}
                 className="relative overflow-hidden rounded-3xl p-5 cursor-pointer bg-primary shadow-lg hover:shadow-xl transition-shadow"
@@ -346,13 +346,6 @@ export default function Home() {
                 </div>
               </motion.div>
             </Link>
-          </motion.div>
-        )}
-
-        {/* Stressed Coping Highlight */}
-        {moodEntries.length > 0 && (
-          <motion.div initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.12 }} className="mb-5">
-            <StressedCopingHighlight moodEntries={moodEntries} />
           </motion.div>
         )}
 
@@ -383,29 +376,36 @@ export default function Home() {
           <SchoolEventMode />
         </motion.div>
 
+        {/* Stressed Coping Highlight — contextual, show when relevant */}
+        {moodEntries.length > 0 && (
+          <motion.div initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.22 }} className="mb-5">
+            <StressedCopingHighlight moodEntries={moodEntries} />
+          </motion.div>
+        )}
+
+        {/* Burnout Warning — urgent, show before general stats */}
+        {recentTrackers.length >= 3 && (
+          <motion.div initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.25 }} className="mb-5">
+            <BurnoutWarningCard trackers={dailyTrackers} />
+          </motion.div>
+        )}
+
+        {/* Weekly Challenges + Tiny Wins */}
+        {user && (
+          <motion.div initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.3 }} className="mb-5">
+            <WeeklyChallenges activityLogs={activityLogs} toolRatings={toolRatings} sleepLogs={sleepLogs} />
+          </motion.div>
+        )}
+
         {/* Weekly Summary */}
-        <motion.div initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.22 }} className="mb-5">
+        <motion.div initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.35 }} className="mb-5">
           <WeeklySummary moodEntries={moodEntries} trackers={dailyTrackers} userEmail={user?.email} />
         </motion.div>
 
         {/* Recovery Score */}
         {dailyTrackers.length >= 3 && (
-          <motion.div initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.25 }} className="mb-5">
-            <RecoveryScore trackers={dailyTrackers} journals={journals} />
-          </motion.div>
-        )}
-
-        {/* Burnout Warning */}
-        {recentTrackers.length >= 3 && (
-          <motion.div initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.3 }} className="mb-5">
-            <BurnoutWarningCard trackers={dailyTrackers} />
-          </motion.div>
-        )}
-
-        {/* Weekly Challenges */}
-        {user && (
           <motion.div initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.4 }} className="mb-5">
-            <WeeklyChallenges activityLogs={activityLogs} toolRatings={toolRatings} sleepLogs={sleepLogs} />
+            <RecoveryScore trackers={dailyTrackers} journals={journals} />
           </motion.div>
         )}
 

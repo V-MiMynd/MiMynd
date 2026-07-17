@@ -8,12 +8,22 @@ const WINS = [
   { id: 'took_break', label: 'Took a real break', emoji: '☕' },
   { id: 'drank_water', label: 'Drank enough water', emoji: '💧' },
   { id: 'asked_help', label: 'Asked for help', emoji: '🙋' },
-  { id: 'no_screens', label: 'Phone-free time before bed', emoji: '📵' },
+  { id: 'no_screens', label: 'Phone-free before bed', emoji: '📵' },
   { id: 'went_outside', label: 'Got some fresh air', emoji: '🌿' },
   { id: 'ate_properly', label: 'Ate a proper meal', emoji: '🥗' },
   { id: 'deep_breath', label: 'Took a deep breath', emoji: '🌬️' },
   { id: 'said_no', label: 'Said no to something', emoji: '✋' },
   { id: 'journaled', label: 'Wrote how I felt', emoji: '📓' },
+  { id: 'moved_body', label: 'Moved my body', emoji: '🏃' },
+  { id: 'talked_someone', label: 'Talked to someone', emoji: '💬' },
+  { id: 'finished_task', label: 'Finished a task', emoji: '✅' },
+  { id: 'took_meds', label: 'Took my meds / vitamins', emoji: '💊' },
+  { id: 'showed_up', label: 'Showed up even when hard', emoji: '💪' },
+  { id: 'did_homework', label: 'Did some homework', emoji: '📚' },
+  { id: 'texted_back', label: 'Texted someone back', emoji: '📱' },
+  { id: 'cleaned_space', label: 'Tidied my space', emoji: '🧹' },
+  { id: 'laughed', label: 'Laughed today', emoji: '😄' },
+  { id: 'set_boundary', label: 'Set a healthy boundary', emoji: '🛑' },
 ];
 
 const TODAY = new Date().toISOString().split('T')[0];
