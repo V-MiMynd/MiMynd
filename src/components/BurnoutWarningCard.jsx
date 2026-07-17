@@ -12,42 +12,58 @@ const LOW_EFFORT_TOOLS = [
   { id: 'sleep-hygiene', label: 'Sleep Hygiene Tip', desc: '1 min · Tonight habit', icon: Moon, color: 'from-indigo-400 to-purple-500' },
 ];
 
+// Same wellness score formula as RecoveryScore
+function calcWellnessScore(t) {
+  const mood = (t.mood_score || 5) / 10;
+  const sleep = Math.min((t.sleep_hours || 6) / 9, 1);
+  const pressure = 1 - (t.pressure_score || 5) / 10;
+  return Math.round((mood * 0.4 + sleep * 0.35 + pressure * 0.25) * 100);
+}
+
 function analyzeTrend(trackers) {
-  const threeDaysAgo = new Date();
-  threeDaysAgo.setDate(threeDaysAgo.getDate() - 3);
-  threeDaysAgo.setHours(0, 0, 0, 0);
-  const recent = [...trackers]
-    .filter(t => new Date(t.date + 'T00:00:00') >= threeDaysAgo)
-    .sort((a, b) => new Date(b.date) - new Date(a.date));
-  if (recent.length < 3) return null;
+  const now = new Date();
+  const cutoff7 = new Date(now); cutoff7.setDate(now.getDate() - 7); cutoff7.setHours(0, 0, 0, 0);
+  const cutoff14 = new Date(now); cutoff14.setDate(now.getDate() - 14); cutoff14.setHours(0, 0, 0, 0);
 
-  const avgPressure = recent.reduce((s, t) => s + (t.pressure_score || 5), 0) / recent.length;
-  const avgMood = recent.reduce((s, t) => s + (t.mood_score || 5), 0) / recent.length;
-  const avgSleep = recent.filter(t => t.sleep_hours).reduce((s, t) => s + t.sleep_hours, 0) / (recent.filter(t => t.sleep_hours).length || 1);
+  const thisWeek = trackers.filter(t => t.date && new Date(t.date + 'T00:00:00') >= cutoff7);
+  const lastWeek = trackers.filter(t => {
+    const d = new Date(t.date + 'T00:00:00');
+    return t.date && d >= cutoff14 && d < cutoff7;
+  });
 
-  const pressureTrend = (recent[0].pressure_score || 5) - (recent[recent.length - 1].pressure_score || 5);
-  const moodTrend = (recent[0].mood_score || 5) - (recent[recent.length - 1].mood_score || 5);
+  if (thisWeek.length === 0) return null;
 
-  const riskScore = (avgPressure / 10) * 0.5 + ((10 - avgMood) / 10) * 0.3 + (pressureTrend > 0 ? 0.2 : 0);
+  const avgScore = Math.round(thisWeek.reduce((s, t) => s + calcWellnessScore(t), 0) / thisWeek.length);
+  const prevScore = lastWeek.length > 0
+    ? Math.round(lastWeek.reduce((s, t) => s + calcWellnessScore(t), 0) / lastWeek.length)
+    : null;
+  const diff = prevScore !== null ? avgScore - prevScore : 0;
 
-  if (riskScore < 0.45) return null; // No warning needed
+  // Only show warning if wellness score is low or getting worse
+  const isLowScore = avgScore < 55;
+  const isGettingWorse = prevScore !== null && diff < -5;
+  if (!isLowScore && !isGettingWorse) return null;
+
+  const avgPressure = thisWeek.reduce((s, t) => s + (t.pressure_score || 5), 0) / thisWeek.length;
+  const avgMood = thisWeek.reduce((s, t) => s + (t.mood_score || 5), 0) / thisWeek.length;
+  const avgSleep = thisWeek.filter(t => t.sleep_hours).reduce((s, t) => s + t.sleep_hours, 0) / (thisWeek.filter(t => t.sleep_hours).length || 1);
 
   const triggers = [];
   if (avgPressure >= 7) triggers.push(`Pressure averaging ${avgPressure.toFixed(1)}/10`);
-  if (pressureTrend > 1.5) triggers.push('Pressure rising over past days');
-  if (moodTrend < -1.5) triggers.push('Mood dipping recently');
+  if (isGettingWorse) triggers.push(`Score down ${Math.abs(diff)} pts from last week`);
+  if (avgMood < 5) triggers.push('Mood below baseline this week');
   if (avgSleep < 6.5) triggers.push(`Low sleep avg (${avgSleep.toFixed(1)}h)`);
 
-  const level = riskScore >= 0.65 ? 'high' : 'moderate';
+  // level aligns with RecoveryScore: score < 35 = high, 35–55 = moderate
+  const level = avgScore < 35 ? 'high' : 'moderate';
 
-  // Pick 2 relevant tools
   const suggestedTools = avgSleep < 6.5
     ? [LOW_EFFORT_TOOLS[0], LOW_EFFORT_TOOLS[3]]
     : avgPressure >= 7
     ? [LOW_EFFORT_TOOLS[0], LOW_EFFORT_TOOLS[2]]
     : [LOW_EFFORT_TOOLS[1], LOW_EFFORT_TOOLS[0]];
 
-  return { level, triggers, suggestedTools, avgPressure, avgMood };
+  return { level, triggers, suggestedTools, avgScore, diff };
 }
 
 export default function BurnoutWarningCard({ trackers }) {
@@ -73,10 +89,12 @@ export default function BurnoutWarningCard({ trackers }) {
                 <AlertTriangle className="w-5 h-5 flex-shrink-0 mt-0.5 text-primary" />
                 <div>
                   <h3 className="font-bold text-sm text-foreground">
-                    {isHigh ? '⚠️ Burnout Risk Detected' : '📈 Pressure Building Up'}
+                    {isHigh ? '⚠️ Struggling — Support Needed' : '📈 Getting Worse — Catch It Early'}
                   </h3>
                   <p className="text-xs mt-0.5 text-muted-foreground">
-                    {isHigh ? 'Your trends suggest you may be approaching burnout.' : 'Catching this early — here\'s what can help.'}
+                    {isHigh
+                      ? `Wellness score is ${warning.avgScore}/100 — your lowest range. Small steps matter.`
+                      : `Score dropped ${Math.abs(warning.diff > 0 ? 0 : warning.diff)} pts — here's what can help before it compounds.`}
                   </p>
                 </div>
               </div>
@@ -118,7 +136,7 @@ export default function BurnoutWarningCard({ trackers }) {
 
             <div className="mt-3 text-center text-xs text-muted-foreground">
               <TrendingUp className="w-3 h-3 inline mr-1" />
-              Based on the past 3 days
+              Based on your past 7 days · same scale as Recovery Score
             </div>
           </CardContent>
         </Card>
