@@ -4,14 +4,14 @@ import { createPageUrl } from '@/utils';
 import BadgeUnlockToast from '@/components/BadgeUnlockToast';
 import LeafRewardToast from '@/components/LeafRewardToast';
 import { motion } from 'framer-motion';
-import { Heart, Brain, Home, User, Leaf, ChevronLeft } from 'lucide-react';
+import { Heart, Brain, Home, User, Leaf, ChevronLeft, BookOpen } from 'lucide-react';
 
 const navItems = [
-  { name: 'Home', icon: Home, page: 'Home' },
-  { name: 'Coping', icon: Brain, page: 'CopingMechanisms' },
-  { name: 'Feelings', icon: Heart, page: 'Feelings' },
-  { name: 'Shop', icon: Leaf, page: 'LeafShop' },
-  { name: 'Profile', icon: User, page: 'Profile' },
+  { name: 'Home', icon: Home, page: 'Home', path: '/' },
+  { name: 'Coping', icon: Brain, page: 'CopingMechanisms', path: '/CopingMechanisms' },
+  { name: 'Break', icon: BookOpen, page: 'SchoolModeHub', path: '/SchoolModeHub' },
+  { name: 'Shop', icon: Leaf, page: 'LeafShop', path: '/LeafShop' },
+  { name: 'Profile', icon: User, page: 'Profile', path: '/Profile' },
 ];
 
 const PAGE_TITLES = {
@@ -74,7 +74,7 @@ export default function Layout({ children, currentPageName }) {
                 return (
                   <Link
                     key={item.name}
-                    to={createPageUrl(item.page)}
+                    to={item.path || createPageUrl(item.page)}
                     className="relative flex flex-col items-center py-1.5 px-3 rounded-2xl transition-all"
                     onClick={e => { if (e.target instanceof SVGElement) e.target.blur(); window.scrollTo({ top: 0 }); }}
                   >
