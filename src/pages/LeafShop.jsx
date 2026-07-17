@@ -50,6 +50,7 @@ export const SHOP_BADGES = [
   { key: 'rainbow_heart', name: 'Rainbow Heart', emoji: '🌈', cost: 550, description: 'Love and colour in everything' },
   { key: 'anchor', name: 'Anchored', emoji: '⚓', cost: 320, description: 'Steady no matter the waves' },
   { key: 'seed_to_tree', name: 'Seed to Tree', emoji: '🌳', cost: 750, description: 'Look how far you have grown' },
+  { key: 'break_champion', name: 'Break Champion', emoji: '🏖️', cost: 0, description: '🏆 Earned by completing the Break Challenge' },
 ];
 
 export const AVATARS = [
@@ -95,6 +96,7 @@ export const AVATARS = [
   { key: '🌋', name: 'Volcano', cost: 550, description: 'Powerful energy within' },
   { key: '🐉', name: 'Dragon', cost: 700, description: 'Fierce and unstoppable' },
   { key: '🦄', name: 'Unicorn', cost: 800, description: 'One of a kind' },
+  { key: '🏖️', name: 'Break Champion', cost: 0, description: 'Earned by completing the Break Challenge 🏆' },
 ];
 
 function LeafBalance({ leaves }) {

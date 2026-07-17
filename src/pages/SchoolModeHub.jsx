@@ -1,7 +1,10 @@
 import React, { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { ExternalLink, RefreshCw, CheckCircle2, Circle, Sparkles, Clock, BookOpen, Zap, Heart } from 'lucide-react';
+import { ExternalLink, RefreshCw, CheckCircle2, Circle, Sparkles, ChevronDown, Trophy } from 'lucide-react';
 import { Button } from '@/components/ui/button';
+import { base44 } from '@/api/base44Client';
+import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
+import { MODES, STORAGE_KEY as SCHOOL_STORAGE_KEY } from '@/components/SchoolEventMode';
 
 const STORAGE_KEY = 'school_event_mode';
 
@@ -322,54 +325,69 @@ function ProjectPlanTab() {
   );
 }
 
-function BreakChallengesTab() {
+function BreakChallengesTab({ onChallengeComplete }) {
   const challenges = getBreakChallenges();
   const [done, setDone] = useState(() => {
     try { return JSON.parse(localStorage.getItem(BREAK_STORAGE_KEY) || '[]'); } catch { return []; }
   });
+  const [rewardClaimed, setRewardClaimed] = useState(() => localStorage.getItem('break_challenge_reward_claimed') === 'true');
+
+  const target = 4;
+  const completed = done.length;
+  const justCompleted = completed >= target;
 
   const toggle = (id) => {
+    const wasComplete = done.length >= target;
     const updated = done.includes(id) ? done.filter(d => d !== id) : [...done, id];
     setDone(updated);
     localStorage.setItem(BREAK_STORAGE_KEY, JSON.stringify(updated));
+    if (!wasComplete && updated.length >= target && !rewardClaimed) {
+      onChallengeComplete?.();
+      setRewardClaimed(true);
+      localStorage.setItem('break_challenge_reward_claimed', 'true');
+    }
   };
-
-  const completed = done.length;
-  const target = 4;
 
   return (
     <div className="space-y-4">
-      <div className="bg-teal-50 border border-teal-200 rounded-2xl p-4">
-        <div className="flex items-center justify-between mb-2">
-          <p className="font-black text-teal-800">7-Day Break Challenge</p>
-          <span className={`text-sm font-bold px-3 py-1 rounded-full ${completed >= target ? 'bg-emerald-500 text-white' : 'bg-teal-100 text-teal-700'}`}>
-            {completed}/{target} done {completed >= target ? '🎉' : ''}
+      {/* Header */}
+      <div className="bg-gradient-to-br from-teal-500 to-emerald-500 rounded-2xl p-4 text-white">
+        <div className="flex items-center justify-between mb-1">
+          <p className="font-black text-lg">7-Day Break Challenge</p>
+          <span className={`text-sm font-bold px-3 py-1 rounded-full ${justCompleted ? 'bg-white text-emerald-600' : 'bg-white/20 text-white'}`}>
+            {completed}/{target} ✓
           </span>
         </div>
-        <p className="text-teal-700 text-xs">Complete at least <strong>4 of 7</strong> challenges this break. These are about real life, not screens!</p>
-        {completed >= target && (
-          <motion.div initial={{ opacity: 0, y: 4 }} animate={{ opacity: 1, y: 0 }}
-            className="mt-3 bg-emerald-500 text-white rounded-xl px-4 py-2 text-center font-bold text-sm">
-            🌟 Challenge complete! You earned your rest.
+        <p className="text-white/80 text-xs">Complete <strong>4 of 7</strong> to earn a special reward 🏆</p>
+        {justCompleted && (
+          <motion.div initial={{ opacity: 0, scale: 0.9 }} animate={{ opacity: 1, scale: 1 }}
+            className="mt-3 bg-white/20 border border-white/40 rounded-xl px-4 py-2 text-center font-bold text-sm">
+            🌟 Challenge complete! Reward unlocked — check your Leaf Shop!
           </motion.div>
         )}
       </div>
-      <div className="space-y-2">
-        {challenges.map((c) => (
-          <motion.button key={c.id} onClick={() => toggle(c.id)} whileTap={{ scale: 0.98 }}
-            className={`w-full flex items-center gap-3 text-left px-4 py-3 rounded-2xl border transition-all ${
-              done.includes(c.id)
-                ? 'bg-emerald-50 border-emerald-300'
-                : 'bg-white border-slate-200 hover:border-teal-300'
-            }`}>
-            {done.includes(c.id)
-              ? <CheckCircle2 className="w-5 h-5 text-emerald-500 flex-shrink-0" />
-              : <Circle className="w-5 h-5 text-slate-300 flex-shrink-0" />}
-            <span className={`text-sm font-medium ${done.includes(c.id) ? 'text-emerald-700 line-through' : 'text-slate-700'}`}>
-              {c.text}
-            </span>
-          </motion.button>
-        ))}
+
+      {/* Challenges grid */}
+      <div className="grid grid-cols-1 gap-2">
+        {challenges.map((c, i) => {
+          const isDone = done.includes(c.id);
+          return (
+            <motion.button key={c.id} onClick={() => toggle(c.id)} whileTap={{ scale: 0.97 }}
+              initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: i * 0.04 }}
+              className={`w-full flex items-center gap-3 text-left px-4 py-4 rounded-2xl border-2 transition-all ${
+                isDone ? 'bg-emerald-50 border-emerald-300' : 'bg-white border-slate-100 hover:border-teal-200 shadow-sm'
+              }`}>
+              <div className={`w-8 h-8 rounded-full flex items-center justify-center flex-shrink-0 ${isDone ? 'bg-emerald-500' : 'bg-slate-100'}`}>
+                {isDone
+                  ? <CheckCircle2 className="w-5 h-5 text-white" />
+                  : <span className="text-slate-400 font-bold text-xs">{i + 1}</span>}
+              </div>
+              <span className={`text-sm font-semibold ${isDone ? 'text-emerald-700 line-through' : 'text-slate-700'}`}>
+                {c.text}
+              </span>
+            </motion.button>
+          );
+        })}
       </div>
     </div>
   );
@@ -412,11 +430,62 @@ const MODE_META = {
   normal: { label: 'Regular Week', emoji: '☀️', color: 'from-emerald-500 to-teal-500' },
 };
 
+// Special reward for completing the break challenge
+const BREAK_REWARD_AVATAR = '🏖️';
+const BREAK_REWARD_BADGE = 'break_champion';
+
 export default function SchoolModeHub() {
-  const [mode] = useState(() => localStorage.getItem(STORAGE_KEY) || 'normal');
+  const queryClient = useQueryClient();
+  const [mode, setMode] = useState(() => localStorage.getItem(SCHOOL_STORAGE_KEY) || 'normal');
+  const [modePicker, setModePicker] = useState(false);
+  const [rewardToast, setRewardToast] = useState(false);
+
   const tabs = TABS[mode] || TABS.normal;
   const [activeTab, setActiveTab] = useState(tabs[0]);
   const meta = MODE_META[mode] || MODE_META.normal;
+
+  // Switch mode and persist
+  const switchMode = (newMode) => {
+    setMode(newMode);
+    localStorage.setItem(SCHOOL_STORAGE_KEY, newMode);
+    setModePicker(false);
+    setActiveTab((TABS[newMode] || TABS.normal)[0]);
+  };
+
+  // When mode changes externally, sync tabs
+  useEffect(() => {
+    setActiveTab((TABS[mode] || TABS.normal)[0]);
+  }, [mode]);
+
+  const { data: user } = useQuery({ queryKey: ['currentUser'], queryFn: () => base44.auth.me(), retry: false });
+  const { data: profile } = useQuery({
+    queryKey: ['userProfile'],
+    queryFn: async () => {
+      const profiles = await base44.entities.UserProfile.filter({ created_by: user.email });
+      return profiles[0] || null;
+    },
+    enabled: !!user
+  });
+
+  const claimReward = useMutation({
+    mutationFn: async () => {
+      if (!profile) return;
+      const unlocked_avatars = [...(profile.unlocked_avatars || ['🌱'])];
+      if (!unlocked_avatars.includes(BREAK_REWARD_AVATAR)) unlocked_avatars.push(BREAK_REWARD_AVATAR);
+      const unlocked_badges = [...(profile.unlocked_badges || [])];
+      if (!unlocked_badges.includes(BREAK_REWARD_BADGE)) unlocked_badges.push(BREAK_REWARD_BADGE);
+      await base44.entities.UserProfile.update(profile.id, { unlocked_avatars, unlocked_badges, leaves: (profile.leaves || 0) + 50 });
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['userProfile'] });
+      setRewardToast(true);
+      setTimeout(() => setRewardToast(false), 4000);
+    }
+  });
+
+  const handleChallengeComplete = () => {
+    if (profile) claimReward.mutate();
+  };
 
   const renderTab = () => {
     switch (activeTab) {
@@ -427,7 +496,7 @@ export default function SchoolModeHub() {
       case 'resources': return <ResourcesTab />;
       case 'tonight': return <TonightTab />;
       case 'plan': return <ProjectPlanTab />;
-      case 'challenges': return <BreakChallengesTab />;
+      case 'challenges': return <BreakChallengesTab onChallengeComplete={handleChallengeComplete} />;
       case 'habits': return <HabitsTab />;
       default: return null;
     }
@@ -435,11 +504,41 @@ export default function SchoolModeHub() {
 
   return (
     <div className="min-h-screen bg-gradient-to-b from-slate-50 to-white pb-28">
-      {/* Header */}
+      {/* Reward toast */}
+      <AnimatePresence>
+        {rewardToast && (
+          <motion.div initial={{ opacity: 0, y: -30 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -30 }}
+            className="fixed top-16 left-1/2 -translate-x-1/2 z-50 bg-emerald-500 text-white rounded-full px-5 py-3 shadow-xl font-bold text-sm flex items-center gap-2">
+            <Trophy className="w-4 h-4" /> 🏖️ Avatar + Badge unlocked! +50 🍃
+          </motion.div>
+        )}
+      </AnimatePresence>
+
+      {/* Header with mode switcher */}
       <div className={`bg-gradient-to-r ${meta.color} px-5 pt-5 pb-8`}>
         <p className="text-white/70 text-xs font-semibold uppercase tracking-widest mb-1">School Mode</p>
-        <h1 className="text-white font-black text-2xl">{meta.emoji} {meta.label}</h1>
-        <p className="text-white/70 text-sm mt-1">Tools tailored to where you're at right now</p>
+        <button onClick={() => setModePicker(o => !o)} className="flex items-center gap-2 group">
+          <h1 className="text-white font-black text-2xl">{meta.emoji} {meta.label}</h1>
+          <ChevronDown className={`w-5 h-5 text-white/70 mt-1 transition-transform ${modePicker ? 'rotate-180' : ''}`} />
+        </button>
+        <p className="text-white/60 text-xs mt-1">Tap to change mode</p>
+
+        <AnimatePresence>
+          {modePicker && (
+            <motion.div initial={{ opacity: 0, height: 0 }} animate={{ opacity: 1, height: 'auto' }} exit={{ opacity: 0, height: 0 }}
+              style={{ overflow: 'hidden' }} className="mt-3">
+              <div className="grid grid-cols-2 gap-2">
+                {MODES.map(m => (
+                  <button key={m.id} onClick={() => switchMode(m.id)}
+                    className={`flex items-center gap-2 px-3 py-2.5 rounded-xl bg-white/20 text-white text-sm font-bold text-left hover:bg-white/30 transition-all ${mode === m.id ? 'ring-2 ring-white/60' : ''}`}>
+                    <span>{m.emoji}</span><span>{m.label}</span>
+                    {mode === m.id && <span className="ml-auto">✓</span>}
+                  </button>
+                ))}
+              </div>
+            </motion.div>
+          )}
+        </AnimatePresence>
       </div>
 
       {/* Tabs */}
@@ -448,9 +547,7 @@ export default function SchoolModeHub() {
           {tabs.map(tab => (
             <button key={tab} onClick={() => setActiveTab(tab)}
               className={`flex-shrink-0 px-4 py-2 rounded-full text-xs font-bold transition-all ${
-                activeTab === tab
-                  ? 'bg-primary text-white shadow-sm'
-                  : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
+                activeTab === tab ? 'bg-primary text-white shadow-sm' : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
               }`}>
               {TAB_LABELS[tab]}
             </button>

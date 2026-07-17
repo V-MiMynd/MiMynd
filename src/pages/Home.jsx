@@ -4,7 +4,8 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { Link } from 'react-router-dom';
 import { createPageUrl } from '@/utils';
 import { Card, CardContent } from "@/components/ui/card";
-import { MessageSquare, Heart, Brain, Edit3, AlertCircle, Phone, Leaf, Zap, Sparkles, ChevronRight, Star, Trophy, BookOpen } from 'lucide-react';
+import { MessageSquare, Brain, AlertCircle, Phone, Zap, Sparkles, ChevronRight, Star } from 'lucide-react';
+import SchoolEventMode from '@/components/SchoolEventMode';
 import { base44 } from '@/api/base44Client';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import WeeklyChallenges from '@/components/WeeklyChallenges';
@@ -230,64 +231,6 @@ function QuickVibeCheck({ todayTracker }) {
   );
 }
 
-const SCHOOL_MODE_STORAGE_KEY = 'school_event_mode';
-
-const SCHOOL_MODE_META = {
-  finals:       { label: 'Finals Week',    emoji: '📝', color: 'from-rose-500 to-pink-500',     tip: 'Encouragement & study tools →' },
-  ap_season:    { label: 'AP Season',      emoji: '🎓', color: 'from-violet-500 to-purple-600', tip: 'Study tips & AP resources →' },
-  test_tomorrow:{ label: 'Test Tomorrow',  emoji: '😬', color: 'from-sky-500 to-blue-500',      tip: 'Your game plan for tonight →' },
-  project_week: { label: 'Big Project',    emoji: '📋', color: 'from-amber-500 to-orange-500',  tip: 'Time management tools →' },
-  on_break:     { label: 'On Break',       emoji: '🏖️', color: 'from-teal-500 to-emerald-500',  tip: '7-day break challenge →' },
-  normal:       { label: 'Regular Week',   emoji: '☀️', color: 'from-emerald-500 to-teal-500',  tip: 'Productivity & habits →' },
-};
-
-function SchoolModePair() {
-  const [mode] = React.useState(() => localStorage.getItem(SCHOOL_MODE_STORAGE_KEY) || null);
-  const meta = mode ? SCHOOL_MODE_META[mode] : null;
-
-  return (
-    <div className="grid grid-cols-2 gap-3">
-      {/* Feelings card */}
-      <Link to={createPageUrl('Feelings')}>
-        <motion.div
-          whileHover={{ scale: 1.03, y: -2 }}
-          whileTap={{ scale: 0.97 }}
-          transition={{ type: 'spring', stiffness: 400, damping: 20 }}
-          className="rounded-2xl p-4 h-full bg-gradient-to-br from-violet-500 to-purple-600 shadow-md cursor-pointer"
-        >
-          <Heart className="w-6 h-6 text-white/80 mb-2" />
-          <p className="text-white font-black text-sm leading-tight">My Feelings</p>
-          <p className="text-white/60 text-xs mt-1">Track mood & journal</p>
-          <p className="text-white/80 text-xs mt-3 font-semibold">Open →</p>
-        </motion.div>
-      </Link>
-
-      {/* School Mode card */}
-      <Link to="/SchoolModeHub">
-        <motion.div
-          whileHover={{ scale: 1.03, y: -2 }}
-          whileTap={{ scale: 0.97 }}
-          transition={{ type: 'spring', stiffness: 400, damping: 20 }}
-          className={`rounded-2xl p-4 h-full bg-gradient-to-br ${meta ? meta.color : 'from-slate-400 to-slate-500'} shadow-md cursor-pointer`}
-        >
-          <BookOpen className="w-6 h-6 text-white/80 mb-2" />
-          {meta ? (
-            <>
-              <p className="text-white font-black text-sm leading-tight">{meta.emoji} {meta.label}</p>
-              <p className="text-white/70 text-xs mt-1">{meta.tip}</p>
-            </>
-          ) : (
-            <>
-              <p className="text-white font-black text-sm leading-tight">School Mode</p>
-              <p className="text-white/70 text-xs mt-1">Set your current mode →</p>
-            </>
-          )}
-        </motion.div>
-      </Link>
-    </div>
-  );
-}
-
 export default function Home() {
   const [quoteIdx, setQuoteIdx] = useState(() => Math.floor(Math.random() * quotes.length));
 
@@ -437,9 +380,9 @@ export default function Home() {
           </div>
         </motion.div>
 
-        {/* Feelings + School Mode side by side */}
+        {/* School Mode */}
         <motion.div initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.2 }} className="mb-5">
-          <SchoolModePair />
+          <SchoolEventMode />
         </motion.div>
 
         {/* Weekly Summary */}

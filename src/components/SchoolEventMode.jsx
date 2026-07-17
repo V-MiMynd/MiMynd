@@ -1,96 +1,22 @@
 import React, { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Card, CardContent } from "@/components/ui/card";
-import { Button } from "@/components/ui/button";
 import { Link } from 'react-router-dom';
-import { ChevronRight } from 'lucide-react';
+import { ChevronRight, ChevronDown } from 'lucide-react';
 
-const MODES = [
-  {
-    id: 'finals',
-    label: 'Finals Week',
-    emoji: '📝',
-    color: 'bg-rose-50 border-rose-200',
-    textColor: 'text-rose-700',
-    tips: [
-      'Study in 25-min blocks — your brain needs rest to retain info.',
-      'Sleep matters more than cramming the night before.',
-      'You\'ve prepared. Trust what you know.',
-    ],
-    reminder: 'Finals mode: go easy on yourself today 🌿',
-  },
-  {
-    id: 'ap_season',
-    label: 'AP Season',
-    emoji: '🎓',
-    color: 'bg-violet-50 border-violet-200',
-    textColor: 'text-violet-700',
-    tips: [
-      'AP exams test skills, not just memory — stay calm.',
-      'Practice active recall over re-reading notes.',
-      'Take short walks between subjects.',
-    ],
-    reminder: 'AP season: pace yourself, not just the material 📚',
-  },
-  {
-    id: 'test_tomorrow',
-    label: 'Test Tomorrow',
-    emoji: '😬',
-    color: 'bg-sky-50 border-sky-200',
-    textColor: 'text-sky-700',
-    tips: [
-      'Review key concepts, then put the notes down by 10pm.',
-      'Sleep beats an all-nighter — your brain consolidates while you rest.',
-      'You know more than you think. Trust yourself.',
-    ],
-    reminder: 'Test tomorrow: rest is part of studying 😴',
-  },
-  {
-    id: 'project_week',
-    label: 'Big Project',
-    emoji: '📋',
-    color: 'bg-amber-50 border-amber-200',
-    textColor: 'text-amber-700',
-    tips: [
-      'Start with the easiest part to build momentum.',
-      'Avoid perfectionism on the first draft.',
-      'Tell someone what you\'re working on — it helps.',
-    ],
-    reminder: 'Big project mode: one piece at a time 💪',
-  },
-  {
-    id: 'on_break',
-    label: 'On Break',
-    emoji: '🏖️',
-    color: 'bg-teal-50 border-teal-200',
-    textColor: 'text-teal-700',
-    tips: [
-      'Breaks are for recharging, not catching up on everything at once.',
-      'Do something you actually enjoy — not just what\'s productive.',
-      'Let yourself rest without guilt. You\'ve earned it.',
-    ],
-    reminder: 'On break: rest is the whole point 🌴',
-  },
-  {
-    id: 'normal',
-    label: 'Regular Week',
-    emoji: '☀️',
-    color: 'bg-emerald-50 border-emerald-200',
-    textColor: 'text-emerald-700',
-    tips: [
-      'Use lighter weeks to build healthy habits.',
-      'Check in with yourself daily, even briefly.',
-      'Rest is not a reward — it\'s part of the process.',
-    ],
-    reminder: 'Regular week: good time to recharge 🌿',
-  },
+export const MODES = [
+  { id: 'finals',        label: 'Finals Week',   emoji: '📝', gradient: 'from-rose-500 to-pink-600' },
+  { id: 'ap_season',     label: 'AP Season',     emoji: '🎓', gradient: 'from-violet-500 to-purple-600' },
+  { id: 'test_tomorrow', label: 'Test Tomorrow', emoji: '😬', gradient: 'from-sky-500 to-blue-500' },
+  { id: 'project_week',  label: 'Big Project',   emoji: '📋', gradient: 'from-amber-500 to-orange-500' },
+  { id: 'on_break',      label: 'On Break',      emoji: '🏖️', gradient: 'from-teal-500 to-emerald-500' },
+  { id: 'normal',        label: 'Regular Week',  emoji: '☀️', gradient: 'from-emerald-500 to-teal-500' },
 ];
 
-const STORAGE_KEY = 'school_event_mode';
+export const STORAGE_KEY = 'school_event_mode';
 
 export default function SchoolEventMode() {
   const [activeMode, setActiveMode] = useState(() => localStorage.getItem(STORAGE_KEY) || null);
-  const [expanded, setExpanded] = useState(false);
+  const [open, setOpen] = useState(false);
 
   useEffect(() => {
     if (activeMode) localStorage.setItem(STORAGE_KEY, activeMode);
@@ -100,61 +26,62 @@ export default function SchoolEventMode() {
   const current = MODES.find(m => m.id === activeMode);
 
   return (
-    <Card className={`border shadow-md ${current ? current.color : 'bg-white/80 border-slate-100'}`}>
-      <CardContent className="p-4">
-        <div className="flex items-center justify-between mb-2">
-          <div>
-            <p className="text-xs font-semibold text-slate-500 mb-0.5">School Mode</p>
-            <p className={`font-bold text-sm ${current ? current.textColor : 'text-slate-700'}`}>
-              {current ? `${current.emoji} ${current.label}` : '📅 What\'s your week like?'}
-            </p>
-          </div>
-          <button
-            onClick={() => setExpanded(e => !e)}
-            className="text-xs text-slate-400 hover:text-slate-600 underline underline-offset-2"
-          >
-            {expanded ? 'close' : 'change'}
-          </button>
+    <div className="space-y-2">
+      {/* Main button */}
+      <motion.button
+        whileTap={{ scale: 0.97 }}
+        onClick={() => setOpen(o => !o)}
+        className={`w-full rounded-2xl p-4 flex items-center justify-between shadow-md text-left bg-gradient-to-r ${current ? current.gradient : 'from-slate-400 to-slate-500'}`}
+      >
+        <div>
+          <p className="text-white/70 text-xs font-bold uppercase tracking-widest">School Mode</p>
+          <p className="text-white font-black text-base mt-0.5">
+            {current ? `${current.emoji} ${current.label}` : '📅 Tap to set your week'}
+          </p>
         </div>
+        <ChevronDown className={`w-5 h-5 text-white/80 transition-transform ${open ? 'rotate-180' : ''}`} />
+      </motion.button>
 
-        {current && !expanded && (
-          <p className="text-xs text-slate-500 italic mb-2">{current.tips[Math.floor(Date.now() / 86400000) % current.tips.length]}</p>
+      {/* Mode picker */}
+      <AnimatePresence>
+        {open && (
+          <motion.div
+            initial={{ opacity: 0, height: 0 }}
+            animate={{ opacity: 1, height: 'auto' }}
+            exit={{ opacity: 0, height: 0 }}
+            style={{ overflow: 'hidden' }}
+          >
+            <div className="grid grid-cols-2 gap-2 pt-1">
+              {MODES.map(mode => (
+                <motion.button
+                  key={mode.id}
+                  whileTap={{ scale: 0.96 }}
+                  onClick={() => { setActiveMode(mode.id); setOpen(false); }}
+                  className={`bg-gradient-to-br ${mode.gradient} rounded-2xl px-4 py-3 text-left shadow-sm flex items-center gap-2 ${activeMode === mode.id ? 'ring-2 ring-white/60' : 'opacity-80'}`}
+                >
+                  <span className="text-xl">{mode.emoji}</span>
+                  <span className="text-white font-bold text-sm">{mode.label}</span>
+                  {activeMode === mode.id && <span className="ml-auto text-white text-xs">✓</span>}
+                </motion.button>
+              ))}
+            </div>
+          </motion.div>
         )}
-        {current && !expanded && (
-          <Link to="/SchoolModeHub" className={`inline-flex items-center gap-1 text-xs font-bold ${current.textColor} hover:underline`}>
-            Explore tools for this mode <ChevronRight className="w-3 h-3" />
-          </Link>
-        )}
+      </AnimatePresence>
 
-        <AnimatePresence>
-          {expanded && (
-            <motion.div
-              initial={{ opacity: 0, height: 0 }}
-              animate={{ opacity: 1, height: 'auto' }}
-              exit={{ opacity: 0, height: 0 }}
-              style={{ overflow: 'hidden' }}
-              className="mt-3"
-            >
-              <div className="grid grid-cols-2 gap-2">
-                {MODES.map(mode => (
-                  <button
-                    key={mode.id}
-                    onClick={() => { setActiveMode(mode.id); setExpanded(false); }}
-                    className={`flex items-center gap-2 px-3 py-2 rounded-xl text-xs font-medium border transition-all text-left ${
-                      activeMode === mode.id
-                        ? `${mode.color} ${mode.textColor} border-current`
-                        : 'bg-slate-50 border-slate-100 text-slate-600 hover:bg-slate-100'
-                    }`}
-                  >
-                    <span>{mode.emoji}</span>
-                    <span>{mode.label}</span>
-                  </button>
-                ))}
-              </div>
-            </motion.div>
-          )}
-        </AnimatePresence>
-      </CardContent>
-    </Card>
+      {/* Hub link */}
+      {current && !open && (
+        <Link to="/SchoolModeHub">
+          <motion.div
+            whileHover={{ scale: 1.01 }}
+            whileTap={{ scale: 0.98 }}
+            className={`w-full rounded-2xl px-4 py-3 bg-gradient-to-r ${current.gradient} opacity-80 flex items-center justify-between shadow-sm`}
+          >
+            <p className="text-white font-bold text-sm">Open {current.label} tools</p>
+            <ChevronRight className="w-4 h-4 text-white/80" />
+          </motion.div>
+        </Link>
+      )}
+    </div>
   );
 }
