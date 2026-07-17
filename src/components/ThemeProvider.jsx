@@ -423,12 +423,17 @@ export default function ThemeProvider({ themeKey, children }) {
         const root = document.documentElement;
         Object.entries(vars).forEach(([k, v]) => root.style.setProperty(k, v));
 
-        // Darken surfaces
-        root.style.setProperty('--background', '222 25% 10%');
-        root.style.setProperty('--card', '222 25% 14%');
-        root.style.setProperty('--popover', '222 25% 14%');
-        root.style.setProperty('--muted', '222 20% 18%');
-        root.style.setProperty('--secondary', '222 20% 18%');
+        // Extract primary hue to tint the dark background
+        const primaryHsl = vars['--primary'] || '262 80% 62%';
+        const hueMatch = primaryHsl.match(/^(\d+)/);
+        const hue = hueMatch ? hueMatch[1] : '222';
+
+        // Darken surfaces with primary hue tint
+        root.style.setProperty('--background', `${hue} 20% 9%`);
+        root.style.setProperty('--card', `${hue} 18% 13%`);
+        root.style.setProperty('--popover', `${hue} 18% 13%`);
+        root.style.setProperty('--muted', `${hue} 15% 17%`);
+        root.style.setProperty('--secondary', `${hue} 15% 17%`);
 
         // Make text white / near-white
         root.style.setProperty('--foreground', '0 0% 95%');
@@ -438,8 +443,8 @@ export default function ThemeProvider({ themeKey, children }) {
         root.style.setProperty('--muted-foreground', '215 15% 60%');
 
         // Borders
-        root.style.setProperty('--border', '222 20% 22%');
-        root.style.setProperty('--input', '222 20% 22%');
+        root.style.setProperty('--border', `${hue} 15% 21%`);
+        root.style.setProperty('--input', `${hue} 15% 21%`);
 
         // Inject override stylesheet
         let styleEl = document.getElementById('flockmind-theme-override');

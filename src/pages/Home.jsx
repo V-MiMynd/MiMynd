@@ -317,7 +317,7 @@ export default function Home() {
   ];
 
   return (
-    <div className="min-h-screen relative" style={{ background: 'linear-gradient(160deg, #f5f3ff 0%, #fdf4ff 40%, #fff0f9 70%, #f0fdf4 100%)' }}>
+    <div className="min-h-screen relative bg-background">
       <FloatingParticles />
       <div className="relative z-10 max-w-2xl mx-auto px-4 pt-6 pb-28">
 
