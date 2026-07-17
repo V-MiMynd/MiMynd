@@ -50,7 +50,10 @@ export const SHOP_BADGES = [
   { key: 'rainbow_heart', name: 'Rainbow Heart', emoji: '🌈', cost: 550, description: 'Love and colour in everything' },
   { key: 'anchor', name: 'Anchored', emoji: '⚓', cost: 320, description: 'Steady no matter the waves' },
   { key: 'seed_to_tree', name: 'Seed to Tree', emoji: '🌳', cost: 750, description: 'Look how far you have grown' },
-  { key: 'break_champion', name: 'Break Champion', emoji: '🏖️', cost: 0, description: '🏆 Earned by completing the Break Challenge' },
+  { key: 'break_champion', name: 'Break Champion', emoji: '🏖️', cost: 0, description: '🏆 Earned by completing the Summer Break Challenge' },
+  { key: 'winter_warrior', name: 'Winter Warrior', emoji: '❄️', cost: 0, description: '🏆 Earned by completing the Winter Break Challenge' },
+  { key: 'fall_explorer', name: 'Fall Explorer', emoji: '🍂', cost: 0, description: '🏆 Earned by completing the Fall Break Challenge' },
+  { key: 'spring_bloomer', name: 'Spring Bloomer', emoji: '🌸', cost: 0, description: '🏆 Earned by completing the Spring Break Challenge' },
 ];
 
 export const AVATARS = [
@@ -96,7 +99,10 @@ export const AVATARS = [
   { key: '🌋', name: 'Volcano', cost: 550, description: 'Powerful energy within' },
   { key: '🐉', name: 'Dragon', cost: 700, description: 'Fierce and unstoppable' },
   { key: '🦄', name: 'Unicorn', cost: 800, description: 'One of a kind' },
-  { key: '🏖️', name: 'Break Champion', cost: 0, description: 'Earned by completing the Break Challenge 🏆' },
+  { key: '🏖️', name: 'Break Champion', cost: 0, description: '🏆 Earned by completing the Summer Break Challenge' },
+  { key: '⛄', name: 'Winter Warrior', cost: 0, description: '🏆 Earned by completing the Winter Break Challenge' },
+  { key: '🍂', name: 'Fall Explorer', cost: 0, description: '🏆 Earned by completing the Fall Break Challenge' },
+  { key: '🌸', name: 'Spring Bloomer', cost: 0, description: '🏆 Earned by completing the Spring Break Challenge' },
 ];
 
 function LeafBalance({ leaves }) {

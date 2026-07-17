@@ -358,7 +358,7 @@ function BreakChallengesTab({ onChallengeComplete }) {
             {completed}/{target} ✓
           </span>
         </div>
-        <p className="text-white/80 text-xs">Complete <strong>4 of 7</strong> to earn a special reward 🏆</p>
+        <p className="text-white/80 text-xs">Complete <strong>4 of 7</strong> to earn a seasonal reward 🏆</p>
         {justCompleted && (
           <motion.div initial={{ opacity: 0, scale: 0.9 }} animate={{ opacity: 1, scale: 1 }}
             className="mt-3 bg-white/20 border border-white/40 rounded-xl px-4 py-2 text-center font-bold text-sm">
@@ -430,9 +430,15 @@ const MODE_META = {
   normal: { label: 'Regular Week', emoji: '☀️', color: 'from-emerald-500 to-teal-500' },
 };
 
-// Special reward for completing the break challenge
-const BREAK_REWARD_AVATAR = '🏖️';
-const BREAK_REWARD_BADGE = 'break_champion';
+// Seasonal reward based on current month
+function getBreakReward() {
+  const month = new Date().getMonth();
+  if (month === 11 || month === 0) return { avatar: '⛄', badge: 'winter_warrior', label: '⛄ Winter Warrior' };
+  if (month === 9 || month === 10) return { avatar: '🍂', badge: 'fall_explorer', label: '🍂 Fall Explorer' };
+  if (month >= 5 && month <= 7) return { avatar: '🏖️', badge: 'break_champion', label: '🏖️ Break Champion' };
+  return { avatar: '🌸', badge: 'spring_bloomer', label: '🌸 Spring Bloomer' };
+}
+const BREAK_REWARD = getBreakReward();
 
 export default function SchoolModeHub() {
   const queryClient = useQueryClient();
@@ -471,9 +477,9 @@ export default function SchoolModeHub() {
     mutationFn: async () => {
       if (!profile) return;
       const unlocked_avatars = [...(profile.unlocked_avatars || ['🌱'])];
-      if (!unlocked_avatars.includes(BREAK_REWARD_AVATAR)) unlocked_avatars.push(BREAK_REWARD_AVATAR);
+      if (!unlocked_avatars.includes(BREAK_REWARD.avatar)) unlocked_avatars.push(BREAK_REWARD.avatar);
       const unlocked_badges = [...(profile.unlocked_badges || [])];
-      if (!unlocked_badges.includes(BREAK_REWARD_BADGE)) unlocked_badges.push(BREAK_REWARD_BADGE);
+      if (!unlocked_badges.includes(BREAK_REWARD.badge)) unlocked_badges.push(BREAK_REWARD.badge);
       await base44.entities.UserProfile.update(profile.id, { unlocked_avatars, unlocked_badges, leaves: (profile.leaves || 0) + 50 });
     },
     onSuccess: () => {
@@ -509,7 +515,7 @@ export default function SchoolModeHub() {
         {rewardToast && (
           <motion.div initial={{ opacity: 0, y: -30 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -30 }}
             className="fixed top-16 left-1/2 -translate-x-1/2 z-50 bg-emerald-500 text-white rounded-full px-5 py-3 shadow-xl font-bold text-sm flex items-center gap-2">
-            <Trophy className="w-4 h-4" /> 🏖️ Avatar + Badge unlocked! +50 🍃
+            <Trophy className="w-4 h-4" /> {BREAK_REWARD.label} Avatar + Badge unlocked! +50 🍃
           </motion.div>
         )}
       </AnimatePresence>
