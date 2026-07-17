@@ -289,12 +289,14 @@ export default function CopingMechanisms() {
     { bg: 'bg-primary', text: 'text-primary-foreground' },
     { bg: 'bg-accent', text: 'text-accent-foreground' },
   ];
+  // Scattered pattern — not a simple alternation, feels more random
+  const COLOR_SCATTER = [0, 0, 1, 0, 1, 1, 0, 1, 0, 0, 1, 0, 1, 0, 1, 1, 0, 0, 1, 0, 1, 1, 0, 1, 0, 0, 1, 1, 0, 1, 0, 1, 1, 0, 0, 1];
 
   const ToolCard = ({ tool, colorIndex = 0 }) => {
     const userRating = getUserRating(tool.id);
     const saved = isSaved(tool.id);
     const tried = isRatedAndTried(tool);
-    const cc = CARD_COLORS[colorIndex % CARD_COLORS.length];
+    const cc = CARD_COLORS[COLOR_SCATTER[colorIndex % COLOR_SCATTER.length]];
     return (
       <motion.div
         whileHover={{ scale: 1.02, y: -2 }}
