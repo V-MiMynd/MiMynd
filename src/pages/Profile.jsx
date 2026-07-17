@@ -219,6 +219,7 @@ function exportJournalsAsHtml(journals) {
 
 export default function Profile() {
   const [showDeleteDialog, setShowDeleteDialog] = useState(false);
+  const [darkMode, setDarkMode] = useState(() => localStorage.getItem('flockmind-dark-mode') === 'true');
 
   const queryClient = useQueryClient();
 
@@ -274,6 +275,13 @@ export default function Profile() {
     mutationFn: (data) => base44.entities.UserProfile.update(userProfile.id, data),
     onSuccess: () => queryClient.invalidateQueries({ queryKey: ['userProfile'] })
   });
+
+  const handleDarkModeToggle = (val) => {
+    setDarkMode(val);
+    localStorage.setItem('flockmind-dark-mode', val ? 'true' : 'false');
+    // Dispatch a custom event so ThemeProvider can react immediately
+    window.dispatchEvent(new CustomEvent('flockmind-dark-mode-change', { detail: { dark: val } }));
+  };
 
   // Auto-award badges
   React.useEffect(() => {
@@ -521,6 +529,19 @@ export default function Profile() {
                 userEmail={user?.email}
                 onSave={(updates) => updateProfile.mutateAsync(updates)}
               />
+            </CardContent>
+          </Card>
+        </motion.div>
+
+        {/* Dark Mode Toggle */}
+        <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.43 }} className="mb-4">
+          <Card className="border-0 shadow-md bg-card">
+            <CardContent className="p-4 flex items-center justify-between">
+              <div>
+                <p className="font-semibold text-foreground text-sm">Dark Mode</p>
+                <p className="text-xs text-muted-foreground">Override system setting</p>
+              </div>
+              <Switch checked={darkMode} onCheckedChange={handleDarkModeToggle} />
             </CardContent>
           </Card>
         </motion.div>

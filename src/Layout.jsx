@@ -88,10 +88,10 @@ export default function Layout({ children, currentPageName }) {
                       />
                     )}
                     <item.icon className={`w-5 h-5 relative z-10 pointer-events-none ${
-                      isActive ? 'text-white' : 'text-primary/50'
+                      isActive ? 'text-white' : 'text-foreground/60'
                     }`} />
                     <span className={`text-xs mt-0.5 relative z-10 pointer-events-none font-semibold ${
-                      isActive ? 'text-white' : 'text-primary/50'
+                      isActive ? 'text-white' : 'text-foreground/60'
                     }`}>
                       {item.name}
                     </span>

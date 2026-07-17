@@ -401,6 +401,13 @@ export default function ThemeProvider({ themeKey, children }) {
   useEffect(() => {
     const mq = window.matchMedia('(prefers-color-scheme: dark)');
 
+    const resolveIsDark = () => {
+      const stored = localStorage.getItem('flockmind-dark-mode');
+      if (stored === 'true') return true;
+      if (stored === 'false') return false;
+      return mq.matches; // fall back to system
+    };
+
     const applyWithDarkAdjust = (isDark) => {
       const key = themeKey || 'default';
       const vars = THEME_VARS[key] || THEME_VARS.default;
@@ -450,10 +457,14 @@ export default function ThemeProvider({ themeKey, children }) {
       }
     };
 
-    const handler = (e) => applyWithDarkAdjust(e.matches);
-    applyWithDarkAdjust(mq.matches);
+    const handler = () => applyWithDarkAdjust(resolveIsDark());
+    applyWithDarkAdjust(resolveIsDark());
     mq.addEventListener('change', handler);
-    return () => mq.removeEventListener('change', handler);
+    window.addEventListener('flockmind-dark-mode-change', handler);
+    return () => {
+      mq.removeEventListener('change', handler);
+      window.removeEventListener('flockmind-dark-mode-change', handler);
+    };
   }, [themeKey]);
 
   return children;
