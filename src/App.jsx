@@ -8,6 +8,7 @@ import { BrowserRouter as Router, Route, Routes, useLocation } from 'react-route
 import { AnimatePresence, motion } from 'framer-motion';
 import PageNotFound from './lib/PageNotFound';
 import LeafShop from './pages/LeafShop';
+import SchoolModeHub from './pages/SchoolModeHub';
 import ThemeProvider from './components/ThemeProvider';
 import { base44 } from '@/api/base44Client';
 import { useQuery } from '@tanstack/react-query';
@@ -86,6 +87,11 @@ const AuthenticatedApp = () => {
           }
         />
       ))}
+      <Route path="/SchoolModeHub" element={
+        <motion.div initial={{ opacity: 0, x: 20 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -20 }} transition={{ duration: 0.2 }}>
+          <LayoutWrapper currentPageName="SchoolModeHub"><SchoolModeHub /></LayoutWrapper>
+        </motion.div>
+      } />
       <Route path="/LeafShop" element={
         <motion.div initial={{ opacity: 0, x: 20 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -20 }} transition={{ duration: 0.2 }}>
           <LayoutWrapper currentPageName="LeafShop"><LeafShop /></LayoutWrapper>

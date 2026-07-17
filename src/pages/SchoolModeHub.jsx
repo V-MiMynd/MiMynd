@@ -1,0 +1,471 @@
+import React, { useState, useEffect } from 'react';
+import { motion, AnimatePresence } from 'framer-motion';
+import { ExternalLink, RefreshCw, CheckCircle2, Circle, Sparkles, Clock, BookOpen, Zap, Heart } from 'lucide-react';
+import { Button } from '@/components/ui/button';
+
+const STORAGE_KEY = 'school_event_mode';
+
+// ─── MEMES / ENCOURAGEMENT ───────────────────────────────────────────────────
+const FINALS_MEMES = [
+  { emoji: '😤', text: '"I will not fail. I refuse." — you, probably' },
+  { emoji: '🧠', text: 'Your brain is literally a supercomputer. You got this.' },
+  { emoji: '☕', text: 'Every cup of coffee is a battle cry.' },
+  { emoji: '🔥', text: 'The person who finishes finals is the strongest person alive.' },
+  { emoji: '😅', text: '"Sleep? In this economy?" — finals week mood' },
+  { emoji: '💪', text: 'You have survived every difficult thing so far. This is next.' },
+];
+
+// ─── BREAK CHALLENGES (date-aware) ───────────────────────────────────────────
+function getBreakChallenges() {
+  const month = new Date().getMonth(); // 0-indexed
+  if (month === 11 || month === 0) {
+    // December / January — Winter / Christmas
+    return [
+      { id: 'c1', text: '❄️ Build a snowman (or snowflake art if no snow!)' },
+      { id: 'c2', text: '🍫 Make hot chocolate from scratch and enjoy it slowly' },
+      { id: 'c3', text: '🎄 Decorate a small space in your room for the season' },
+      { id: 'c4', text: '🎁 Write a heartfelt note to someone you appreciate' },
+      { id: 'c5', text: '🕯️ Have a cozy movie night with blankets & snacks' },
+      { id: 'c6', text: '🍪 Bake holiday cookies with someone at home' },
+      { id: 'c7', text: '🌟 Go for a night walk and look for holiday lights' },
+    ];
+  } else if (month === 9 || month === 10) {
+    // October / November — Fall / Thanksgiving
+    return [
+      { id: 'c1', text: '🍂 Go on a walk and collect 5 different colored leaves' },
+      { id: 'c2', text: '🦃 Help your family prepare a meal from scratch' },
+      { id: 'c3', text: '🎃 Carve or decorate a pumpkin' },
+      { id: 'c4', text: '✍️ Write down 10 things you are genuinely thankful for' },
+      { id: 'c5', text: '🍎 Visit a local farm, orchard, or farmer\'s market' },
+      { id: 'c6', text: '🕹️ Play a board game with family or friends' },
+      { id: 'c7', text: '☕ Try a seasonal drink at a coffee shop you\'ve never been to' },
+    ];
+  } else if (month >= 5 && month <= 7) {
+    // June / July / August — Summer Break
+    return [
+      { id: 'c1', text: '🌊 Go swimming or have a water fight outside' },
+      { id: 'c2', text: '🏞️ Visit your nearest park and have a picnic' },
+      { id: 'c3', text: '🐦 If you hear a bird, go outside and try to find it' },
+      { id: 'c4', text: '🍦 Get ice cream with a friend you haven\'t seen in a while' },
+      { id: 'c5', text: '🌅 Wake up early one day just to watch the sunrise' },
+      { id: 'c6', text: '🚴 Go for a bike ride or long walk somewhere new' },
+      { id: 'c7', text: '🌿 Spend 30 uninterrupted minutes outside with no phone' },
+    ];
+  } else {
+    // Spring / generic break
+    return [
+      { id: 'c1', text: '🌸 Find and photograph 3 flowers or plants you\'ve never noticed' },
+      { id: 'c2', text: '📖 Read 20 pages of a book purely for fun' },
+      { id: 'c3', text: '🎨 Draw or paint something — doesn\'t have to be good!' },
+      { id: 'c4', text: '🚶 Take a 20-minute walk with no destination in mind' },
+      { id: 'c5', text: '💌 Text someone you miss and make plans to meet up' },
+      { id: 'c6', text: '🍳 Cook yourself a full meal from scratch' },
+      { id: 'c7', text: '🌙 Have a screen-free evening starting at 7pm' },
+    ];
+  }
+}
+
+const BREAK_STORAGE_KEY = 'break_challenges_done';
+
+// ─── TAB CONFIGS ──────────────────────────────────────────────────────────────
+const TABS = {
+  finals: ['encourage', 'productivity', 'destress'],
+  ap_season: ['study', 'destress', 'resources'],
+  test_tomorrow: ['tonight', 'destress'],
+  project_week: ['plan', 'destress'],
+  on_break: ['challenges', 'destress'],
+  normal: ['productivity', 'destress', 'habits'],
+};
+
+const TAB_LABELS = {
+  encourage: '💪 Encouragement',
+  productivity: '⚡ Productivity',
+  destress: '🧘 De-Stress',
+  study: '📚 Study Tips',
+  resources: '🔗 Resources',
+  tonight: '🌙 Tonight',
+  plan: '📋 Project Plan',
+  challenges: '🎯 7-Day Challenge',
+  habits: '🌱 Habits',
+};
+
+// ─── TAB CONTENT ──────────────────────────────────────────────────────────────
+
+function EncouragementTab() {
+  const [memeIdx, setMemeIdx] = useState(0);
+  const meme = FINALS_MEMES[memeIdx];
+  return (
+    <div className="space-y-4">
+      <motion.div
+        key={memeIdx}
+        initial={{ opacity: 0, scale: 0.95 }}
+        animate={{ opacity: 1, scale: 1 }}
+        className="bg-gradient-to-br from-rose-50 to-pink-50 border border-rose-200 rounded-2xl p-5 text-center"
+      >
+        <div className="text-5xl mb-3">{meme.emoji}</div>
+        <p className="text-rose-800 font-bold text-base leading-snug">{meme.text}</p>
+      </motion.div>
+      <Button
+        onClick={() => setMemeIdx(i => (i + 1) % FINALS_MEMES.length)}
+        variant="outline"
+        className="w-full border-rose-200 text-rose-600 hover:bg-rose-50"
+      >
+        <RefreshCw className="w-4 h-4 mr-2" /> Next one
+      </Button>
+      <div className="space-y-2">
+        {[
+          'Remember: one exam does not define your future.',
+          'Your effort matters more than the grade.',
+          'You\'ve made it through every hard thing so far.',
+          'Take it one question, one hour, one day at a time.',
+        ].map((tip, i) => (
+          <div key={i} className="flex items-start gap-2 bg-rose-50 rounded-xl px-4 py-3">
+            <Sparkles className="w-4 h-4 text-rose-400 flex-shrink-0 mt-0.5" />
+            <p className="text-sm text-rose-700 font-medium">{tip}</p>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+function ProductivityTab({ context = 'normal' }) {
+  const tips = context === 'finals' ? [
+    { icon: '⏱️', title: 'Pomodoro Method', desc: 'Study 25 mins → 5 min break. After 4 rounds, take a 20 min break.' },
+    { icon: '📝', title: 'Brain Dump First', desc: 'Write everything you remember about the topic without looking at notes.' },
+    { icon: '🔇', title: 'Phone in Another Room', desc: 'Even having it face-down reduces focus. Put it away completely.' },
+    { icon: '🌅', title: 'Study in the Morning', desc: 'Your brain consolidates memory overnight — mornings are peak retention time.' },
+  ] : [
+    { icon: '📋', title: 'Weekly Brain Dump', desc: 'Every Sunday, write ALL tasks for the week then prioritize top 3.' },
+    { icon: '⏱️', title: 'Time Blocking', desc: 'Assign specific hours to specific subjects. Unscheduled time gets wasted.' },
+    { icon: '🔇', title: 'Deep Work Hours', desc: 'Pick 2 hours each day where you go fully offline and just work.' },
+    { icon: '✅', title: 'Two-Minute Rule', desc: 'If something takes less than 2 minutes, do it immediately.' },
+  ];
+
+  return (
+    <div className="space-y-3">
+      {tips.map((tip, i) => (
+        <motion.div
+          key={i}
+          initial={{ opacity: 0, y: 10 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ delay: i * 0.07 }}
+          className="bg-amber-50 border border-amber-100 rounded-2xl p-4 flex gap-3 items-start"
+        >
+          <span className="text-2xl">{tip.icon}</span>
+          <div>
+            <p className="font-bold text-amber-800 text-sm">{tip.title}</p>
+            <p className="text-amber-700 text-xs mt-0.5">{tip.desc}</p>
+          </div>
+        </motion.div>
+      ))}
+    </div>
+  );
+}
+
+function DeStressTab() {
+  const tools = [
+    { emoji: '🌬️', title: 'Box Breathing', desc: 'Inhale 4s → Hold 4s → Exhale 4s → Hold 4s. Repeat 4x.', color: 'bg-sky-50 border-sky-200 text-sky-800' },
+    { emoji: '🖐️', title: '5-4-3-2-1 Grounding', desc: '5 things you see, 4 you hear, 3 you can touch, 2 you smell, 1 you taste.', color: 'bg-violet-50 border-violet-200 text-violet-800' },
+    { emoji: '🚶', title: '10-Minute Walk', desc: 'Step outside. No phone. Let your mind wander. It works.', color: 'bg-emerald-50 border-emerald-200 text-emerald-800' },
+    { emoji: '💧', title: 'Cold Water Reset', desc: 'Splash cold water on your face or wrists. Instantly lowers heart rate.', color: 'bg-blue-50 border-blue-200 text-blue-800' },
+    { emoji: '🎵', title: 'Music Mood Shift', desc: 'Put on one song you love loudly and just... feel it.', color: 'bg-pink-50 border-pink-200 text-pink-800' },
+    { emoji: '✍️', title: 'Worry Dump', desc: 'Write every worry down. Getting it out of your head reduces anxiety instantly.', color: 'bg-teal-50 border-teal-200 text-teal-800' },
+  ];
+  return (
+    <div className="space-y-3">
+      {tools.map((t, i) => (
+        <motion.div key={i} initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: i * 0.06 }}
+          className={`border rounded-2xl p-4 flex gap-3 items-start ${t.color}`}>
+          <span className="text-2xl">{t.emoji}</span>
+          <div>
+            <p className="font-bold text-sm">{t.title}</p>
+            <p className="text-xs mt-0.5 opacity-80">{t.desc}</p>
+          </div>
+        </motion.div>
+      ))}
+    </div>
+  );
+}
+
+function StudyTipsTab() {
+  return (
+    <div className="space-y-3">
+      {[
+        { icon: '🔁', title: 'Active Recall', desc: 'Close your notes and try to recall everything. Then check. This beats re-reading 5x.' },
+        { icon: '📆', title: 'Spaced Repetition', desc: 'Review material after 1 day, 3 days, 1 week. Each gap strengthens memory.' },
+        { icon: '📖', title: 'Past FRQs', desc: 'For AP exams, practicing old free response questions is the single best prep.' },
+        { icon: '👥', title: 'Teach Someone', desc: 'Explain a concept to a friend or even to yourself out loud. Gaps show fast.' },
+        { icon: '🧠', title: 'Mix Subjects', desc: 'Interleaving (switching subjects) feels harder but builds deeper understanding.' },
+      ].map((t, i) => (
+        <motion.div key={i} initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: i * 0.07 }}
+          className="bg-violet-50 border border-violet-100 rounded-2xl p-4 flex gap-3 items-start">
+          <span className="text-2xl">{t.icon}</span>
+          <div>
+            <p className="font-bold text-violet-800 text-sm">{t.title}</p>
+            <p className="text-violet-700 text-xs mt-0.5">{t.desc}</p>
+          </div>
+        </motion.div>
+      ))}
+    </div>
+  );
+}
+
+function ResourcesTab() {
+  const links = [
+    { name: 'Khan Academy AP', url: 'https://www.khanacademy.org/test-prep/ap', desc: 'Free practice for every AP subject', emoji: '📚' },
+    { name: 'AP Classroom', url: 'https://myap.collegeboard.org', desc: 'College Board\'s official AP resources', emoji: '🎓' },
+    { name: 'Albert.io AP Practice', url: 'https://www.albert.io/ap', desc: 'Thousands of AP practice questions', emoji: '🧪' },
+    { name: 'Quizlet AP Sets', url: 'https://quizlet.com/subject/ap-exams/', desc: 'Community flashcard sets for every exam', emoji: '🗂️' },
+    { name: 'Fiveable', url: 'https://fiveable.me', desc: 'AP study guides, live streams & cram sessions', emoji: '⚡' },
+    { name: 'Headspace (Student)', url: 'https://www.headspace.com/studentplan', desc: 'Free meditation to manage exam stress', emoji: '🧘' },
+  ];
+  return (
+    <div className="space-y-3">
+      {links.map((l, i) => (
+        <motion.a key={i} href={l.url} target="_blank" rel="noopener noreferrer"
+          initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: i * 0.07 }}
+          className="flex items-center gap-3 bg-white border border-slate-200 rounded-2xl p-4 hover:shadow-md transition-all active:scale-98 group">
+          <span className="text-2xl">{l.emoji}</span>
+          <div className="flex-1 min-w-0">
+            <p className="font-bold text-slate-800 text-sm">{l.name}</p>
+            <p className="text-slate-500 text-xs">{l.desc}</p>
+          </div>
+          <ExternalLink className="w-4 h-4 text-slate-400 group-hover:text-violet-500 flex-shrink-0" />
+        </motion.a>
+      ))}
+    </div>
+  );
+}
+
+function TonightTab() {
+  return (
+    <div className="space-y-3">
+      <div className="bg-sky-50 border border-sky-200 rounded-2xl p-4">
+        <p className="font-black text-sky-800 text-base mb-2">Your game plan for tonight:</p>
+        {[
+          { time: 'Now → 9pm', task: 'Review key concepts only — no new material.' },
+          { time: '9pm → 10pm', task: 'Light practice problems or flashcards.' },
+          { time: '10pm', task: 'Close everything. Prep your bag, set your alarm.' },
+          { time: '10:30pm', task: 'In bed. Phone in another room. You\'re done for the night.' },
+        ].map((item, i) => (
+          <div key={i} className="flex gap-3 items-start py-2 border-t border-sky-100 first:border-0">
+            <span className="text-xs font-bold text-sky-500 w-24 flex-shrink-0">{item.time}</span>
+            <span className="text-sm text-sky-800">{item.task}</span>
+          </div>
+        ))}
+      </div>
+      <div className="bg-indigo-50 border border-indigo-200 rounded-2xl p-4">
+        <p className="font-bold text-indigo-800 text-sm mb-2">🌙 Sleep is your secret weapon:</p>
+        <p className="text-indigo-700 text-xs">Your brain consolidates everything you studied while you sleep. An all-nighter erases much of what you learned. 7-8 hours tonight is part of studying.</p>
+      </div>
+    </div>
+  );
+}
+
+function ProjectPlanTab() {
+  const [steps, setSteps] = useState(() => {
+    try { return JSON.parse(localStorage.getItem('project_steps') || '[]'); } catch { return []; }
+  });
+  const [input, setInput] = useState('');
+
+  const addStep = () => {
+    if (!input.trim()) return;
+    const updated = [...steps, { id: Date.now(), text: input.trim(), done: false }];
+    setSteps(updated);
+    localStorage.setItem('project_steps', JSON.stringify(updated));
+    setInput('');
+  };
+
+  const toggleStep = (id) => {
+    const updated = steps.map(s => s.id === id ? { ...s, done: !s.done } : s);
+    setSteps(updated);
+    localStorage.setItem('project_steps', JSON.stringify(updated));
+  };
+
+  return (
+    <div className="space-y-4">
+      <div className="space-y-2">
+        {[
+          { icon: '🧩', tip: 'Break your project into the smallest possible pieces.' },
+          { icon: '1️⃣', tip: 'Start with the very first step — not the hardest one.' },
+          { icon: '🕐', tip: 'Time-box: spend no more than 90 min on any one piece before a break.' },
+          { icon: '🚫', tip: 'Avoid perfectionism on drafts. Done is better than perfect.' },
+        ].map((t, i) => (
+          <div key={i} className="bg-amber-50 border border-amber-100 rounded-xl px-4 py-3 flex gap-2 items-center">
+            <span className="text-lg">{t.icon}</span>
+            <p className="text-amber-800 text-xs font-medium">{t.tip}</p>
+          </div>
+        ))}
+      </div>
+      <div className="bg-white border border-slate-200 rounded-2xl p-4">
+        <p className="font-bold text-slate-700 text-sm mb-3">📋 My project steps</p>
+        <div className="space-y-2 mb-3">
+          {steps.length === 0 && <p className="text-xs text-slate-400 text-center py-2">Add your project steps below</p>}
+          {steps.map(s => (
+            <button key={s.id} onClick={() => toggleStep(s.id)}
+              className="w-full flex items-center gap-2 text-left px-3 py-2 rounded-xl hover:bg-slate-50 transition-colors">
+              {s.done
+                ? <CheckCircle2 className="w-4 h-4 text-emerald-500 flex-shrink-0" />
+                : <Circle className="w-4 h-4 text-slate-300 flex-shrink-0" />}
+              <span className={`text-sm ${s.done ? 'line-through text-slate-400' : 'text-slate-700'}`}>{s.text}</span>
+            </button>
+          ))}
+        </div>
+        <div className="flex gap-2">
+          <input value={input} onChange={e => setInput(e.target.value)} onKeyDown={e => e.key === 'Enter' && addStep()}
+            placeholder="Add a step..." className="flex-1 border border-slate-200 rounded-xl px-3 py-2 text-sm focus:outline-none focus:border-violet-400" />
+          <Button size="sm" onClick={addStep} className="rounded-xl">Add</Button>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function BreakChallengesTab() {
+  const challenges = getBreakChallenges();
+  const [done, setDone] = useState(() => {
+    try { return JSON.parse(localStorage.getItem(BREAK_STORAGE_KEY) || '[]'); } catch { return []; }
+  });
+
+  const toggle = (id) => {
+    const updated = done.includes(id) ? done.filter(d => d !== id) : [...done, id];
+    setDone(updated);
+    localStorage.setItem(BREAK_STORAGE_KEY, JSON.stringify(updated));
+  };
+
+  const completed = done.length;
+  const target = 4;
+
+  return (
+    <div className="space-y-4">
+      <div className="bg-teal-50 border border-teal-200 rounded-2xl p-4">
+        <div className="flex items-center justify-between mb-2">
+          <p className="font-black text-teal-800">7-Day Break Challenge</p>
+          <span className={`text-sm font-bold px-3 py-1 rounded-full ${completed >= target ? 'bg-emerald-500 text-white' : 'bg-teal-100 text-teal-700'}`}>
+            {completed}/{target} done {completed >= target ? '🎉' : ''}
+          </span>
+        </div>
+        <p className="text-teal-700 text-xs">Complete at least <strong>4 of 7</strong> challenges this break. These are about real life, not screens!</p>
+        {completed >= target && (
+          <motion.div initial={{ opacity: 0, y: 4 }} animate={{ opacity: 1, y: 0 }}
+            className="mt-3 bg-emerald-500 text-white rounded-xl px-4 py-2 text-center font-bold text-sm">
+            🌟 Challenge complete! You earned your rest.
+          </motion.div>
+        )}
+      </div>
+      <div className="space-y-2">
+        {challenges.map((c) => (
+          <motion.button key={c.id} onClick={() => toggle(c.id)} whileTap={{ scale: 0.98 }}
+            className={`w-full flex items-center gap-3 text-left px-4 py-3 rounded-2xl border transition-all ${
+              done.includes(c.id)
+                ? 'bg-emerald-50 border-emerald-300'
+                : 'bg-white border-slate-200 hover:border-teal-300'
+            }`}>
+            {done.includes(c.id)
+              ? <CheckCircle2 className="w-5 h-5 text-emerald-500 flex-shrink-0" />
+              : <Circle className="w-5 h-5 text-slate-300 flex-shrink-0" />}
+            <span className={`text-sm font-medium ${done.includes(c.id) ? 'text-emerald-700 line-through' : 'text-slate-700'}`}>
+              {c.text}
+            </span>
+          </motion.button>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+function HabitsTab() {
+  const habits = [
+    { emoji: '💧', title: 'Drink water first thing', desc: 'Before your phone, before coffee — just water.' },
+    { emoji: '🌅', title: 'No phone for 30 mins after waking', desc: 'Start your day with your thoughts, not other people\'s.' },
+    { emoji: '📓', title: 'Daily journaling', desc: 'Even 3 sentences. Get your mind out of your head.' },
+    { emoji: '🚶', title: 'Move for 20 mins', desc: 'A walk counts. This isn\'t about fitness — it\'s about your brain.' },
+    { emoji: '🌙', title: 'Set a bedtime alarm', desc: 'Not a wake alarm. An alarm that says "start winding down now."' },
+    { emoji: '📵', title: 'Phone-free meals', desc: 'Eat without scrolling at least once a day.' },
+  ];
+  return (
+    <div className="space-y-3">
+      <p className="text-xs text-slate-500 font-semibold">Pick 1-2 habits to build this week:</p>
+      {habits.map((h, i) => (
+        <motion.div key={i} initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: i * 0.06 }}
+          className="bg-emerald-50 border border-emerald-100 rounded-2xl p-4 flex gap-3 items-start">
+          <span className="text-2xl">{h.emoji}</span>
+          <div>
+            <p className="font-bold text-emerald-800 text-sm">{h.title}</p>
+            <p className="text-emerald-700 text-xs mt-0.5">{h.desc}</p>
+          </div>
+        </motion.div>
+      ))}
+    </div>
+  );
+}
+
+// ─── MAIN PAGE ────────────────────────────────────────────────────────────────
+
+const MODE_META = {
+  finals: { label: 'Finals Week', emoji: '📝', color: 'from-rose-500 to-pink-600' },
+  ap_season: { label: 'AP Season', emoji: '🎓', color: 'from-violet-500 to-purple-600' },
+  test_tomorrow: { label: 'Test Tomorrow', emoji: '😬', color: 'from-sky-500 to-blue-600' },
+  project_week: { label: 'Big Project', emoji: '📋', color: 'from-amber-500 to-orange-500' },
+  on_break: { label: 'On Break', emoji: '🏖️', color: 'from-teal-500 to-emerald-500' },
+  normal: { label: 'Regular Week', emoji: '☀️', color: 'from-emerald-500 to-teal-500' },
+};
+
+export default function SchoolModeHub() {
+  const [mode] = useState(() => localStorage.getItem(STORAGE_KEY) || 'normal');
+  const tabs = TABS[mode] || TABS.normal;
+  const [activeTab, setActiveTab] = useState(tabs[0]);
+  const meta = MODE_META[mode] || MODE_META.normal;
+
+  const renderTab = () => {
+    switch (activeTab) {
+      case 'encourage': return <EncouragementTab />;
+      case 'productivity': return <ProductivityTab context={mode} />;
+      case 'destress': return <DeStressTab />;
+      case 'study': return <StudyTipsTab />;
+      case 'resources': return <ResourcesTab />;
+      case 'tonight': return <TonightTab />;
+      case 'plan': return <ProjectPlanTab />;
+      case 'challenges': return <BreakChallengesTab />;
+      case 'habits': return <HabitsTab />;
+      default: return null;
+    }
+  };
+
+  return (
+    <div className="min-h-screen bg-gradient-to-b from-slate-50 to-white pb-28">
+      {/* Header */}
+      <div className={`bg-gradient-to-r ${meta.color} px-5 pt-5 pb-8`}>
+        <p className="text-white/70 text-xs font-semibold uppercase tracking-widest mb-1">School Mode</p>
+        <h1 className="text-white font-black text-2xl">{meta.emoji} {meta.label}</h1>
+        <p className="text-white/70 text-sm mt-1">Tools tailored to where you're at right now</p>
+      </div>
+
+      {/* Tabs */}
+      <div className="sticky top-12 z-20 bg-white/95 backdrop-blur border-b border-slate-100 px-4 py-2.5 -mt-4 rounded-t-3xl">
+        <div className="flex gap-2 overflow-x-auto scrollbar-hide">
+          {tabs.map(tab => (
+            <button key={tab} onClick={() => setActiveTab(tab)}
+              className={`flex-shrink-0 px-4 py-2 rounded-full text-xs font-bold transition-all ${
+                activeTab === tab
+                  ? 'bg-primary text-white shadow-sm'
+                  : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
+              }`}>
+              {TAB_LABELS[tab]}
+            </button>
+          ))}
+        </div>
+      </div>
+
+      {/* Content */}
+      <div className="px-4 pt-5">
+        <AnimatePresence mode="wait">
+          <motion.div key={activeTab} initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -10 }} transition={{ duration: 0.18 }}>
+            {renderTab()}
+          </motion.div>
+        </AnimatePresence>
+      </div>
+    </div>
+  );
+}

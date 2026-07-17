@@ -23,6 +23,7 @@ const PAGE_TITLES = {
   SleepTracker: 'Sleep Tracker',
   LeafShop: '🍃 Leaf Shop',
   HabitTracker: 'Habit Tracker',
+  SchoolModeHub: 'School Mode Hub',
   MindChat: 'MindChat',
   PeerVolunteer: 'Peer Volunteers',
   LicensedTherapist: 'Licensed Therapists',

@@ -2,6 +2,8 @@ import React, { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
+import { Link } from 'react-router-dom';
+import { ChevronRight } from 'lucide-react';
 
 const MODES = [
   {
@@ -116,7 +118,12 @@ export default function SchoolEventMode() {
         </div>
 
         {current && !expanded && (
-          <p className="text-xs text-slate-500 italic">{current.tips[Math.floor(Date.now() / 86400000) % current.tips.length]}</p>
+          <p className="text-xs text-slate-500 italic mb-2">{current.tips[Math.floor(Date.now() / 86400000) % current.tips.length]}</p>
+        )}
+        {current && !expanded && (
+          <Link to="/SchoolModeHub" className={`inline-flex items-center gap-1 text-xs font-bold ${current.textColor} hover:underline`}>
+            Explore tools for this mode <ChevronRight className="w-3 h-3" />
+          </Link>
         )}
 
         <AnimatePresence>
