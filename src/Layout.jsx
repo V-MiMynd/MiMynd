@@ -9,6 +9,7 @@ import { Heart, Brain, Home, User, Leaf, ChevronLeft, BookOpen } from 'lucide-re
 const navItems = [
   { name: 'Home', icon: Home, page: 'Home', path: '/' },
   { name: 'Coping', icon: Brain, page: 'CopingMechanisms', path: '/CopingMechanisms' },
+  { name: 'Feelings', icon: Heart, page: 'Feelings', path: '/Feelings' },
   { name: 'Break', icon: BookOpen, page: 'SchoolModeHub', path: '/SchoolModeHub' },
   { name: 'Shop', icon: Leaf, page: 'LeafShop', path: '/LeafShop' },
   { name: 'Profile', icon: User, page: 'Profile', path: '/Profile' },
