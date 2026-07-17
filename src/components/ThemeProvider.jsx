@@ -397,19 +397,61 @@ export default function ThemeProvider({ themeKey, children }) {
     applyTheme(themeKey || 'default');
   }, [themeKey]);
 
-  // Sync with Android/system dark mode when on the default theme
+  // Sync with system dark mode — darken light themes when device is in dark mode
   useEffect(() => {
-    if (themeKey && themeKey !== 'default') return;
     const mq = window.matchMedia('(prefers-color-scheme: dark)');
-    const handler = (e) => {
-      if (e.matches) {
-        applyTheme('midnight');
+
+    const applyWithDarkAdjust = (isDark) => {
+      const key = themeKey || 'default';
+      const vars = THEME_VARS[key] || THEME_VARS.default;
+
+      // Detect if this theme is already a dark theme (background lightness < 30%)
+      const bgHsl = vars['--background'] || '';
+      const lMatch = bgHsl.match(/(\d+(?:\.\d+)?)%\s*$/);
+      const bgLightness = lMatch ? parseFloat(lMatch[1]) : 100;
+      const isAlreadyDark = bgLightness < 30;
+
+      if (isDark && !isAlreadyDark) {
+        // Darken a light theme: override just the key surface/text vars
+        const root = document.documentElement;
+        Object.entries(vars).forEach(([k, v]) => root.style.setProperty(k, v));
+
+        // Darken surfaces
+        root.style.setProperty('--background', '222 25% 10%');
+        root.style.setProperty('--card', '222 25% 14%');
+        root.style.setProperty('--popover', '222 25% 14%');
+        root.style.setProperty('--muted', '222 20% 18%');
+        root.style.setProperty('--secondary', '222 20% 18%');
+
+        // Make text white / near-white
+        root.style.setProperty('--foreground', '0 0% 95%');
+        root.style.setProperty('--card-foreground', '0 0% 95%');
+        root.style.setProperty('--popover-foreground', '0 0% 95%');
+        root.style.setProperty('--secondary-foreground', '0 0% 90%');
+        root.style.setProperty('--muted-foreground', '215 15% 60%');
+
+        // Borders
+        root.style.setProperty('--border', '222 20% 22%');
+        root.style.setProperty('--input', '222 20% 22%');
+
+        // Inject override stylesheet
+        let styleEl = document.getElementById('flockmind-theme-override');
+        if (!styleEl) {
+          styleEl = document.createElement('style');
+          styleEl.id = 'flockmind-theme-override';
+          document.head.appendChild(styleEl);
+        }
+        styleEl.textContent = `
+          html, body { background: hsl(var(--background)) !important; }
+          .min-h-screen:not([data-preserve-bg]) { background: hsl(var(--background)) !important; }
+        `;
       } else {
-        applyTheme('default');
+        applyTheme(key);
       }
     };
-    // Apply on mount
-    if (mq.matches) applyTheme('midnight');
+
+    const handler = (e) => applyWithDarkAdjust(e.matches);
+    applyWithDarkAdjust(mq.matches);
     mq.addEventListener('change', handler);
     return () => mq.removeEventListener('change', handler);
   }, [themeKey]);
