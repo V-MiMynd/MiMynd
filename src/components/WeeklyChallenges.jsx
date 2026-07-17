@@ -7,7 +7,6 @@ import { base44 } from '@/api/base44Client';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { format, startOfWeek, addDays } from 'date-fns';
 import { triggerBadge } from '@/components/BadgeUnlockToast';
-import TinyWins from '@/components/TinyWins';
 
 // Challenge templates — new set each week based on week number
 export const CHALLENGES = [
@@ -217,10 +216,6 @@ export default function WeeklyChallenges({ activityLogs = [], toolRatings = [], 
           </span>
         </div>
         <p className="text-primary-foreground/70 text-xs mt-1">Earn exclusive badges + 🍃 leaves</p>
-      </div>
-
-      <div className="p-3 pb-0">
-        <TinyWins />
       </div>
 
       <div className="p-3 space-y-3">
