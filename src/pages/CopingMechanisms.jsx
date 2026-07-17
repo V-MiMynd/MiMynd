@@ -297,7 +297,7 @@ export default function CopingMechanisms() {
         onClick={() => handleTryIt(tool)}
         className="cursor-pointer"
       >
-        <div className={`relative overflow-hidden rounded-2xl bg-gradient-to-br ${tool.color} shadow-md`}>
+        <div className="relative overflow-hidden rounded-2xl bg-primary shadow-md">
           {/* Decorative blob */}
           <div className="absolute top-0 right-0 w-24 h-24 rounded-full bg-white/10 -translate-y-8 translate-x-8" />
 
@@ -305,29 +305,29 @@ export default function CopingMechanisms() {
             <div className="flex items-start justify-between mb-2">
               <div className="flex-1 min-w-0 pr-2">
                 <div className="flex items-center gap-1.5 mb-1">
-                  <span className="text-white/80 text-xs font-semibold">
+                  <span className="text-primary-foreground/80 text-xs font-semibold">
                     {CATEGORY_EMOJI[tool.category] || '✨'} {tool.category}
                   </span>
-                  {tried && <span className="text-white/60 text-xs">· ✓ tried</span>}
+                  {tried && <span className="text-primary-foreground/60 text-xs">· ✓ tried</span>}
                 </div>
-                <h3 className="font-black text-white text-base leading-tight">{tool.title}</h3>
+                <h3 className="font-black text-primary-foreground text-base leading-tight">{tool.title}</h3>
               </div>
               <div className="flex items-center gap-1.5 flex-shrink-0">
                 {userRating?.tried_count >= 1 && <StarRating value={userRating.rating} size={3} readonly />}
                 <button
                   onClick={(e) => { e.stopPropagation(); toggleSaved.mutate(tool.id); }}
-                  className={`transition-transform hover:scale-110 ${saved ? 'text-white' : 'text-white/40'}`}
+                  className={`transition-transform hover:scale-110 ${saved ? 'text-primary-foreground' : 'text-primary-foreground/40'}`}
                 >
                   {saved ? <BookmarkCheck className="w-4 h-4" /> : <Bookmark className="w-4 h-4" />}
                 </button>
               </div>
             </div>
 
-            <p className="text-white/80 text-sm mb-3 leading-snug">{tool.description}</p>
+            <p className="text-primary-foreground/80 text-sm mb-3 leading-snug">{tool.description}</p>
 
             <div className="flex items-center justify-between">
-              <span className="text-white/60 text-xs">{tool.instructions.length} steps · tap to try</span>
-              <span className="bg-white/20 text-white text-xs font-bold px-3 py-1 rounded-full">
+              <span className="text-primary-foreground/60 text-xs">{tool.instructions.length} steps · tap to try</span>
+              <span className="bg-white/20 text-primary-foreground text-xs font-bold px-3 py-1 rounded-full">
                 🍃 +10
               </span>
             </div>
@@ -338,11 +338,11 @@ export default function CopingMechanisms() {
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-slate-50 via-blue-50/30 to-violet-50/20">
+    <div className="min-h-screen bg-background">
       <div className="max-w-2xl mx-auto px-4 py-8 pb-24">
         <motion.div initial={{ opacity: 0, y: -20 }} animate={{ opacity: 1, y: 0 }} className="mb-6">
-          <h1 className="text-2xl font-bold text-slate-800">Coping Tools</h1>
-          <p className="text-slate-500 mt-1">Evidence-based techniques that work</p>
+          <h1 className="text-2xl font-bold text-foreground">Coping Tools</h1>
+          <p className="text-muted-foreground mt-1">Evidence-based techniques that work</p>
         </motion.div>
 
         {/* Crisis Resources */}
@@ -400,7 +400,7 @@ export default function CopingMechanisms() {
         {/* Suggested Tools */}
         {burnoutLevel !== 'unknown' && suggestedTools.length > 0 &&
         <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.15 }} className="mb-6">
-            <h2 className="text-sm font-semibold text-slate-700 mb-3">💡 Suggested For You</h2>
+            <h2 className="text-sm font-semibold text-foreground mb-3">💡 Suggested For You</h2>
             <div className="space-y-3">
               {suggestedTools.map((tool, i) => {
                 const tc = THEME_COLORS[i % THEME_COLORS.length];
@@ -426,7 +426,7 @@ export default function CopingMechanisms() {
         {/* Go-To Tools */}
         {goToTools.length > 0 &&
         <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} className="mb-6">
-            <h2 className="text-sm font-semibold text-slate-700 mb-3 flex items-center gap-1">
+            <h2 className="text-sm font-semibold text-foreground mb-3 flex items-center gap-1">
               ⭐ Your Go-To Tools
             </h2>
             <div className="space-y-3">
@@ -455,7 +455,7 @@ export default function CopingMechanisms() {
         {savedTools.length > 0 &&
         <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} className="mb-6">
             <h2 className="text-sm font-semibold text-slate-700 mb-3 flex items-center gap-1">
-              <BookmarkCheck className="w-4 h-4 text-blue-500" /> Saved Mechanisms
+              <BookmarkCheck className="w-4 h-4 text-primary" /> Saved Mechanisms
             </h2>
             <div className="space-y-3">
               {savedTools.map((tool, i) => <ToolCard key={tool.id} tool={tool} colorIndex={i} />)}
@@ -494,9 +494,9 @@ export default function CopingMechanisms() {
               <motion.div initial={{ y: '100%' }} animate={{ y: 0 }} exit={{ y: '100%' }}
             transition={{ type: 'spring', bounce: 0.15 }}
             onClick={(e) => e.stopPropagation()}
-            className="w-full max-w-md bg-white rounded-t-3xl shadow-2xl pb-8"
+            className="w-full max-w-md bg-card rounded-t-3xl shadow-2xl pb-8"
             style={{ maxHeight: '90vh', overflowY: 'auto' }}>
-                <div className={`bg-gradient-to-r ${activeTool.color} p-5 rounded-t-3xl`}>
+                <div className="bg-primary p-5 rounded-t-3xl">
                   <div className="flex items-start justify-between">
                     <div>
                       <h2 className="text-white font-bold text-lg">{activeTool.title}</h2>
@@ -511,12 +511,12 @@ export default function CopingMechanisms() {
                    <CopingAnimation toolId={activeTool.id} />
                    <WritingPromptTool toolId={activeTool.id} />
                    {!['box-breathing', '4-7-8-breathing', 'bhf-breathing'].includes(activeTool.id) &&
-                <div className="bg-slate-50 rounded-lg p-3 mb-3">
-                      <p className="text-xs font-semibold text-slate-700 mb-2">How to do it:</p>
-                      <ol className="space-y-1">
-                        {activeTool.instructions.map((instr, i) =>
-                    <li key={i} className="text-xs text-slate-600 flex gap-2">
-                            <span className="font-semibold text-indigo-400">{i + 1}.</span>
+                <div className="bg-muted rounded-lg p-3 mb-3">
+                     <p className="text-xs font-semibold text-foreground mb-2">How to do it:</p>
+                     <ol className="space-y-1">
+                       {activeTool.instructions.map((instr, i) =>
+                   <li key={i} className="text-xs text-muted-foreground flex gap-2">
+                           <span className="font-semibold text-primary">{i + 1}.</span>
                             <span>{instr}</span>
                           </li>
                     )}
@@ -541,10 +541,10 @@ export default function CopingMechanisms() {
           onClick={() => setShowRatingModal(false)}>
               <motion.div initial={{ scale: 0.9 }} animate={{ scale: 1 }} exit={{ scale: 0.9 }}
             onClick={(e) => e.stopPropagation()} className="w-full max-w-md">
-                <Card className="border-0 shadow-xl bg-white">
+                <Card className="border-0 shadow-xl bg-card">
                   <CardContent className="p-6">
-                    <h3 className="font-bold text-slate-800 text-lg mb-1">How did it work for you?</h3>
-                    <p className="text-sm text-slate-500 mb-5">Rate: {selectedTool.title}</p>
+                    <h3 className="font-bold text-foreground text-lg mb-1">How did it work for you?</h3>
+                    <p className="text-sm text-muted-foreground mb-5">Rate: {selectedTool.title}</p>
                     <div className="flex justify-center mb-5">
                       <StarRating value={rating} onChange={setRating} size={9} />
                     </div>
