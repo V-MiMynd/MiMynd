@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { ExternalLink, RefreshCw, CheckCircle2, Circle, Sparkles, ChevronDown, Trophy } from 'lucide-react';
+import { ExternalLink, RefreshCw, CheckCircle2, Circle, Sparkles, ChevronDown, Trophy, Leaf } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { base44 } from '@/api/base44Client';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
@@ -166,27 +166,115 @@ function ProductivityTab({ context = 'normal' }) {
   );
 }
 
+const DESTRESS_STORAGE_KEY = 'destress_done_today';
+const DESTRESS_LEAF_KEY = 'destress_leaves_claimed_date';
+
 function DeStressTab() {
+  const queryClient = useQueryClient();
   const tools = [
-    { emoji: '🌬️', title: 'Box Breathing', desc: 'Inhale 4s → Hold 4s → Exhale 4s → Hold 4s. Repeat 4x.', color: 'bg-sky-50 border-sky-200 text-sky-800' },
-    { emoji: '🖐️', title: '5-4-3-2-1 Grounding', desc: '5 things you see, 4 you hear, 3 you can touch, 2 you smell, 1 you taste.', color: 'bg-violet-50 border-violet-200 text-violet-800' },
-    { emoji: '🚶', title: '10-Minute Walk', desc: 'Step outside. No phone. Let your mind wander. It works.', color: 'bg-emerald-50 border-emerald-200 text-emerald-800' },
-    { emoji: '💧', title: 'Cold Water Reset', desc: 'Splash cold water on your face or wrists. Instantly lowers heart rate.', color: 'bg-blue-50 border-blue-200 text-blue-800' },
-    { emoji: '🎵', title: 'Music Mood Shift', desc: 'Put on one song you love loudly and just... feel it.', color: 'bg-pink-50 border-pink-200 text-pink-800' },
-    { emoji: '✍️', title: 'Worry Dump', desc: 'Write every worry down. Getting it out of your head reduces anxiety instantly.', color: 'bg-teal-50 border-teal-200 text-teal-800' },
+    { id: 'box_breathing', emoji: '🌬️', title: 'Box Breathing', desc: 'Inhale 4s → Hold 4s → Exhale 4s → Hold 4s. Repeat 4x.' },
+    { id: 'grounding', emoji: '🖐️', title: '5-4-3-2-1 Grounding', desc: '5 things you see, 4 you hear, 3 you can touch, 2 you smell, 1 you taste.' },
+    { id: 'walk', emoji: '🚶', title: '10-Minute Walk', desc: 'Step outside. No phone. Let your mind wander. It works.' },
+    { id: 'cold_water', emoji: '💧', title: 'Cold Water Reset', desc: 'Splash cold water on your face or wrists. Instantly lowers heart rate.' },
+    { id: 'music', emoji: '🎵', title: 'Music Mood Shift', desc: 'Put on one song you love loudly and just... feel it.' },
+    { id: 'worry_dump', emoji: '✍️', title: 'Worry Dump', desc: 'Write every worry down. Getting it out of your head reduces anxiety instantly.' },
   ];
+
+  const today = new Date().toDateString();
+  const [done, setDone] = useState(() => {
+    try {
+      const saved = JSON.parse(localStorage.getItem(DESTRESS_STORAGE_KEY) || '{}');
+      return saved.date === today ? (saved.ids || []) : [];
+    } catch { return []; }
+  });
+  const [leafToast, setLeafToast] = useState(null);
+
+  const { data: user } = useQuery({ queryKey: ['currentUser'], queryFn: () => base44.auth.me(), retry: false });
+  const { data: profile } = useQuery({
+    queryKey: ['userProfile'],
+    queryFn: async () => {
+      const profiles = await base44.entities.UserProfile.filter({ created_by: user.email });
+      return profiles[0] || null;
+    },
+    enabled: !!user
+  });
+
+  const awardLeaves = useMutation({
+    mutationFn: async (amount) => {
+      if (!profile) return;
+      await base44.entities.UserProfile.update(profile.id, { leaves: (profile.leaves || 0) + amount });
+    },
+    onSuccess: (_, amount) => {
+      queryClient.invalidateQueries({ queryKey: ['userProfile'] });
+      setLeafToast(`+${amount} 🍃 earned!`);
+      setTimeout(() => setLeafToast(null), 2500);
+    }
+  });
+
+  const toggle = (id) => {
+    const alreadyDone = done.includes(id);
+    const updated = alreadyDone ? done.filter(d => d !== id) : [...done, id];
+    setDone(updated);
+    localStorage.setItem(DESTRESS_STORAGE_KEY, JSON.stringify({ date: today, ids: updated }));
+
+    if (!alreadyDone) {
+      const claimedDate = localStorage.getItem(DESTRESS_LEAF_KEY);
+      const newCount = updated.length;
+      // Award 5 leaves per completed tool (first time each)
+      if (claimedDate !== today + '_' + id) {
+        localStorage.setItem(DESTRESS_LEAF_KEY, today + '_' + id);
+        awardLeaves.mutate(5);
+      }
+    }
+  };
+
+  const completedCount = done.length;
+
   return (
-    <div className="space-y-3">
-      {tools.map((t, i) => (
-        <motion.div key={i} initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: i * 0.06 }}
-          className={`border rounded-2xl p-4 flex gap-3 items-start ${t.color}`}>
-          <span className="text-2xl">{t.emoji}</span>
-          <div>
-            <p className="font-bold text-sm">{t.title}</p>
-            <p className="text-xs mt-0.5 opacity-80">{t.desc}</p>
+    <div className="space-y-4">
+      {/* Progress bar */}
+      <div className="bg-primary/5 border border-primary/20 rounded-2xl px-4 py-3 flex items-center gap-3">
+        <Leaf className="w-5 h-5 text-primary flex-shrink-0" />
+        <div className="flex-1">
+          <p className="text-xs font-bold text-primary/80">Tap tools you've done today — earn 5 🍃 each</p>
+          <div className="mt-1.5 h-1.5 bg-primary/10 rounded-full overflow-hidden">
+            <motion.div className="h-full bg-primary rounded-full" animate={{ width: `${(completedCount / tools.length) * 100}%` }} transition={{ duration: 0.4 }} />
           </div>
+        </div>
+        <span className="text-sm font-black text-primary">{completedCount}/{tools.length}</span>
+      </div>
+
+      {leafToast && (
+        <motion.div initial={{ opacity: 0, y: -10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }}
+          className="text-center text-sm font-bold text-primary bg-primary/10 rounded-xl py-2">
+          {leafToast}
         </motion.div>
-      ))}
+      )}
+
+      <div className="grid grid-cols-2 gap-3">
+        {tools.map((t, i) => {
+          const isDone = done.includes(t.id);
+          return (
+            <motion.button key={t.id} onClick={() => toggle(t.id)} whileTap={{ scale: 0.95 }}
+              initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: i * 0.05 }}
+              className={`relative text-left rounded-2xl p-4 border-2 transition-all ${
+                isDone
+                  ? 'bg-primary/10 border-primary/40 shadow-sm'
+                  : 'bg-white border-slate-100 shadow-sm hover:border-primary/30'
+              }`}>
+              {isDone && (
+                <div className="absolute top-2 right-2 w-5 h-5 rounded-full bg-primary flex items-center justify-center">
+                  <CheckCircle2 className="w-3.5 h-3.5 text-white" />
+                </div>
+              )}
+              <span className="text-2xl block mb-2">{t.emoji}</span>
+              <p className={`font-bold text-xs mb-1 ${isDone ? 'text-primary' : 'text-slate-800'}`}>{t.title}</p>
+              <p className="text-xs opacity-60 leading-snug text-slate-600">{t.desc}</p>
+              {isDone && <p className="text-xs font-bold text-primary mt-2">✓ Done · 5 🍃</p>}
+            </motion.button>
+          );
+        })}
+      </div>
     </div>
   );
 }
@@ -227,8 +315,8 @@ function ResourcesTab() {
     <div className="space-y-3">
       {links.map((l, i) => (
         <motion.a key={i} href={l.url} target="_blank" rel="noopener noreferrer"
-          initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: i * 0.07 }}
-          className="flex items-center gap-3 bg-white border border-slate-200 rounded-2xl p-4 hover:shadow-md transition-all active:scale-98 group">
+        initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: i * 0.07 }}
+        className="flex items-center gap-3 bg-card border border-border rounded-2xl p-4 hover:shadow-md hover:border-primary/30 transition-all active:scale-98 group">
           <span className="text-2xl">{l.emoji}</span>
           <div className="flex-1 min-w-0">
             <p className="font-bold text-slate-800 text-sm">{l.name}</p>
@@ -368,23 +456,27 @@ function BreakChallengesTab({ onChallengeComplete }) {
       </div>
 
       {/* Challenges grid */}
-      <div className="grid grid-cols-1 gap-2">
+      <div className="grid grid-cols-2 gap-3">
         {challenges.map((c, i) => {
           const isDone = done.includes(c.id);
+          // split emoji from text
+          const parts = c.text.match(/^(\S+)\s(.+)$/);
+          const emoji = parts ? parts[1] : '✨';
+          const label = parts ? parts[2] : c.text;
           return (
-            <motion.button key={c.id} onClick={() => toggle(c.id)} whileTap={{ scale: 0.97 }}
+            <motion.button key={c.id} onClick={() => toggle(c.id)} whileTap={{ scale: 0.95 }}
               initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: i * 0.04 }}
-              className={`w-full flex items-center gap-3 text-left px-4 py-4 rounded-2xl border-2 transition-all ${
-                isDone ? 'bg-emerald-50 border-emerald-300' : 'bg-white border-slate-100 hover:border-teal-200 shadow-sm'
+              className={`relative text-left rounded-2xl p-4 border-2 transition-all ${
+                isDone ? 'bg-primary/10 border-primary/40' : 'bg-white border-slate-100 shadow-sm hover:border-primary/30'
               }`}>
-              <div className={`w-8 h-8 rounded-full flex items-center justify-center flex-shrink-0 ${isDone ? 'bg-emerald-500' : 'bg-slate-100'}`}>
-                {isDone
-                  ? <CheckCircle2 className="w-5 h-5 text-white" />
-                  : <span className="text-slate-400 font-bold text-xs">{i + 1}</span>}
-              </div>
-              <span className={`text-sm font-semibold ${isDone ? 'text-emerald-700 line-through' : 'text-slate-700'}`}>
-                {c.text}
-              </span>
+              {isDone && (
+                <div className="absolute top-2 right-2 w-5 h-5 rounded-full bg-primary flex items-center justify-center">
+                  <CheckCircle2 className="w-3.5 h-3.5 text-white" />
+                </div>
+              )}
+              <span className="text-2xl block mb-2">{emoji}</span>
+              <p className={`text-xs font-bold leading-snug ${isDone ? 'text-primary line-through' : 'text-slate-700'}`}>{label}</p>
+              {isDone && <p className="text-xs font-bold text-primary mt-2">✓ Done!</p>}
             </motion.button>
           );
         })}
@@ -509,7 +601,7 @@ export default function SchoolModeHub() {
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-b from-slate-50 to-white pb-28">
+    <div className="min-h-screen bg-gradient-to-b from-primary/5 to-background pb-28">
       {/* Reward toast */}
       <AnimatePresence>
         {rewardToast && (
@@ -548,7 +640,7 @@ export default function SchoolModeHub() {
       </div>
 
       {/* Tabs */}
-      <div className="sticky top-12 z-20 bg-white/95 backdrop-blur border-b border-slate-100 px-4 py-2.5 -mt-4 rounded-t-3xl">
+      <div className="sticky top-12 z-20 bg-background/95 backdrop-blur border-b border-primary/10 px-4 py-2.5 -mt-4 rounded-t-3xl">
         <div className="flex gap-2 overflow-x-auto scrollbar-hide">
           {tabs.map(tab => (
             <button key={tab} onClick={() => setActiveTab(tab)}
