@@ -285,10 +285,16 @@ export default function CopingMechanisms() {
     'Social': '💬',
   };
 
+  const CARD_COLORS = [
+    { bg: 'bg-primary', text: 'text-primary-foreground' },
+    { bg: 'bg-accent', text: 'text-accent-foreground' },
+  ];
+
   const ToolCard = ({ tool, colorIndex = 0 }) => {
     const userRating = getUserRating(tool.id);
     const saved = isSaved(tool.id);
     const tried = isRatedAndTried(tool);
+    const cc = CARD_COLORS[colorIndex % CARD_COLORS.length];
     return (
       <motion.div
         whileHover={{ scale: 1.02, y: -2 }}
@@ -297,7 +303,7 @@ export default function CopingMechanisms() {
         onClick={() => handleTryIt(tool)}
         className="cursor-pointer"
       >
-        <div className="relative overflow-hidden rounded-2xl bg-primary shadow-md">
+        <div className={`relative overflow-hidden rounded-2xl ${cc.bg} shadow-md`}>
           {/* Decorative blob */}
           <div className="absolute top-0 right-0 w-24 h-24 rounded-full bg-white/10 -translate-y-8 translate-x-8" />
 
@@ -305,28 +311,28 @@ export default function CopingMechanisms() {
             <div className="flex items-start justify-between mb-2">
               <div className="flex-1 min-w-0 pr-2">
                 <div className="flex items-center gap-1.5 mb-1">
-                  <span className="text-primary-foreground/80 text-xs font-semibold">
+                  <span className={`${cc.text} opacity-80 text-xs font-semibold`}>
                     {CATEGORY_EMOJI[tool.category] || '✨'} {tool.category}
                   </span>
-                  {tried && <span className="text-primary-foreground/60 text-xs">· ✓ tried</span>}
+                  {tried && <span className={`${cc.text} opacity-60 text-xs`}>· ✓ tried</span>}
                 </div>
-                <h3 className="font-black text-primary-foreground text-base leading-tight">{tool.title}</h3>
+                <h3 className={`font-black ${cc.text} text-base leading-tight`}>{tool.title}</h3>
               </div>
               <div className="flex items-center gap-1.5 flex-shrink-0">
                 {userRating?.tried_count >= 1 && <StarRating value={userRating.rating} size={3} readonly />}
                 <button
                   onClick={(e) => { e.stopPropagation(); toggleSaved.mutate(tool.id); }}
-                  className={`transition-transform hover:scale-110 ${saved ? 'text-primary-foreground' : 'text-primary-foreground/40'}`}
+                  className={`transition-transform hover:scale-110 ${saved ? cc.text : `${cc.text} opacity-40`}`}
                 >
                   {saved ? <BookmarkCheck className="w-4 h-4" /> : <Bookmark className="w-4 h-4" />}
                 </button>
               </div>
             </div>
 
-            <p className="text-primary-foreground/80 text-sm mb-3 leading-snug">{tool.description}</p>
+            <p className={`${cc.text} opacity-80 text-sm mb-3 leading-snug`}>{tool.description}</p>
 
             <div className="flex items-center justify-between">
-              <span className="text-primary-foreground/60 text-xs">{tool.instructions.length} steps · tap to try</span>
+              <span className={`${cc.text} opacity-60 text-xs`}>{tool.instructions.length} steps · tap to try</span>
               <span className="bg-white/20 text-primary-foreground text-xs font-bold px-3 py-1 rounded-full">
                 🍃 +10
               </span>
