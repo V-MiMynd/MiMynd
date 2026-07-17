@@ -8,6 +8,9 @@ import { MODES, STORAGE_KEY as SCHOOL_STORAGE_KEY } from '@/components/SchoolEve
 
 // ─── CONFIRM DIALOG ───────────────────────────────────────────────────────────
 function ConfirmDoneDialog({ item, onConfirm, onCancel }) {
+  const [reflection, setReflection] = useState('');
+  const canSubmit = reflection.trim().length >= 5;
+
   return (
     <motion.div
       initial={{ opacity: 0 }}
@@ -24,18 +27,33 @@ function ConfirmDoneDialog({ item, onConfirm, onCancel }) {
         className="w-full max-w-sm bg-card border border-border rounded-3xl p-6 shadow-2xl"
         onClick={e => e.stopPropagation()}
       >
-        <p className="text-2xl text-center mb-3">✅</p>
-        <p className="font-black text-foreground text-base text-center mb-1">Did you actually do this?</p>
-        <p className="text-muted-foreground text-xs text-center mb-5">
+        <p className="text-2xl text-center mb-3">🌱</p>
+        <p className="font-black text-foreground text-base text-center mb-1">Quick reflection</p>
+        <p className="text-muted-foreground text-xs text-center mb-4">
           <span className="font-semibold text-foreground">"{item}"</span>
-          <br/>Leaves are only meaningful if you really did the work 🌱
+          <br/>Write one sentence about what you felt or learned.
         </p>
+        <textarea
+          value={reflection}
+          onChange={e => setReflection(e.target.value)}
+          placeholder="e.g. I felt calmer after the walk..."
+          rows={2}
+          className="w-full border border-input bg-background rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:border-primary resize-none mb-4"
+          autoFocus
+        />
         <div className="flex gap-3">
           <button onClick={onCancel} className="flex-1 py-3 rounded-2xl border border-border text-sm font-bold text-muted-foreground hover:bg-muted transition-colors">
-            Not yet
+            Cancel
           </button>
-          <button onClick={onConfirm} className="flex-1 py-3 rounded-2xl bg-primary text-primary-foreground text-sm font-bold shadow hover:opacity-90 transition-opacity">
-            Yes, I did it! 🍃
+          <button
+            onClick={() => canSubmit && onConfirm(reflection.trim())}
+            className={`flex-1 py-3 rounded-2xl text-sm font-bold shadow transition-all ${
+              canSubmit
+                ? 'bg-primary text-primary-foreground hover:opacity-90'
+                : 'bg-muted text-muted-foreground cursor-not-allowed'
+            }`}
+          >
+            Claim 🍃
           </button>
         </div>
       </motion.div>

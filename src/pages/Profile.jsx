@@ -448,6 +448,70 @@ export default function Profile() {
           <BadgesSection earnedBadges={userProfile.badges || []} />
         </motion.div>
 
+        {/* Achievements */}
+        <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.38 }} className="mb-6">
+          <Card className="border-0 shadow-md bg-white/80 backdrop-blur">
+            <CardContent className="p-5">
+              <div className="flex items-center gap-2 mb-4">
+                <Trophy className="w-5 h-5 text-primary" />
+                <h2 className="font-black text-foreground text-base">Achievements</h2>
+                <span className="ml-auto text-xs text-muted-foreground font-semibold">
+                  {(userProfile.unlocked_badges || []).length + (userProfile.unlocked_avatars || ['🌱']).length - 1} unlocked
+                </span>
+              </div>
+
+              {/* Avatars */}
+              {(userProfile.unlocked_avatars || ['🌱']).length > 0 && (
+                <div className="mb-4">
+                  <p className="text-xs font-bold text-muted-foreground uppercase tracking-wide mb-2">Avatars</p>
+                  <div className="grid grid-cols-5 gap-2">
+                    {(userProfile.unlocked_avatars || ['🌱']).map((avatar, i) => (
+                      <div key={i} className={`flex flex-col items-center justify-center rounded-2xl p-2 border-2 transition-all ${
+                        userProfile.active_avatar === avatar
+                          ? 'border-primary bg-primary/10'
+                          : 'border-border bg-muted/40'
+                      }`}>
+                        <span className="text-2xl">{avatar}</span>
+                        {userProfile.active_avatar === avatar && (
+                          <span className="text-[9px] font-bold text-primary mt-0.5">Active</span>
+                        )}
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
+
+              {/* Unlocked badges from Leaf Shop */}
+              {(userProfile.unlocked_badges || []).length > 0 && (
+                <div>
+                  <p className="text-xs font-bold text-muted-foreground uppercase tracking-wide mb-2">Special Badges</p>
+                  <div className="grid grid-cols-4 gap-2">
+                    {(userProfile.unlocked_badges || []).map((badgeKey, i) => {
+                      const labels = {
+                        winter_warrior: { label: 'Winter Warrior', emoji: '⛄' },
+                        fall_explorer: { label: 'Fall Explorer', emoji: '🍂' },
+                        break_champion: { label: 'Break Champ', emoji: '🏖️' },
+                        spring_bloomer: { label: 'Spring Bloomer', emoji: '🌸' },
+                      };
+                      const badge = labels[badgeKey] || { label: badgeKey.replace(/_/g, ' '), emoji: '🏅' };
+                      return (
+                        <div key={i} className="flex flex-col items-center justify-center rounded-2xl p-2 border-2 border-primary/30 bg-primary/5 text-center">
+                          <span className="text-2xl">{badge.emoji}</span>
+                          <span className="text-[9px] font-bold text-primary mt-1 leading-tight">{badge.label}</span>
+                        </div>
+                      );
+                    })}
+                  </div>
+                </div>
+              )}
+
+              {(userProfile.unlocked_badges || []).length === 0 && (userProfile.unlocked_avatars || ['🌱']).length <= 1 && (
+                <p className="text-xs text-muted-foreground text-center py-3">Complete challenges and visit the Leaf Shop to unlock avatars and badges! 🏆</p>
+              )}
+            </CardContent>
+          </Card>
+        </motion.div>
+
         {/* Notification / Reminders */}
         <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.37 }} className="mb-6">
           <Card className="border-0 shadow-md bg-white/80 backdrop-blur">
