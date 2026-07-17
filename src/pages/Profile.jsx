@@ -6,7 +6,7 @@ import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
 import { 
   Flame, TrendingDown, TrendingUp, LogOut,
-  Trophy, Trash2
+  Trophy, Trash2, Moon, Sun
 } from 'lucide-react';
 import { base44 } from '@/api/base44Client';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
@@ -219,6 +219,17 @@ function exportJournalsAsHtml(journals) {
 
 export default function Profile() {
   const [showDeleteDialog, setShowDeleteDialog] = useState(false);
+  const [isDark, setIsDark] = useState(() => {
+    const stored = localStorage.getItem('flockmind-dark-mode');
+    if (stored !== null) return stored === 'true';
+    return window.matchMedia('(prefers-color-scheme: dark)').matches;
+  });
+
+  const toggleDarkMode = (val) => {
+    setIsDark(val);
+    localStorage.setItem('flockmind-dark-mode', String(val));
+    window.dispatchEvent(new Event('flockmind-dark-mode-change'));
+  };
 
 
   const queryClient = useQueryClient();
@@ -528,6 +539,24 @@ export default function Profile() {
           </Card>
         </motion.div>
 
+
+        {/* Appearance */}
+        <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.42 }} className="mb-6">
+          <Card className="border-0 shadow-md bg-card">
+            <CardContent className="p-5">
+              <div className="flex items-center justify-between">
+                <div className="flex items-center gap-3">
+                  {isDark ? <Moon className="w-5 h-5 text-primary" /> : <Sun className="w-5 h-5 text-primary" />}
+                  <div>
+                    <p className="font-semibold text-foreground text-sm">Appearance</p>
+                    <p className="text-xs text-muted-foreground">{isDark ? 'Dark mode on' : 'Light mode on'}</p>
+                  </div>
+                </div>
+                <Switch checked={isDark} onCheckedChange={toggleDarkMode} />
+              </div>
+            </CardContent>
+          </Card>
+        </motion.div>
 
         {/* Logout */}
         <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.45 }} className="space-y-3">
