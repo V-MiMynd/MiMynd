@@ -103,15 +103,15 @@ function EncouragementTab() {
         key={memeIdx}
         initial={{ opacity: 0, scale: 0.95 }}
         animate={{ opacity: 1, scale: 1 }}
-        className="bg-gradient-to-br from-rose-50 to-pink-50 border border-rose-200 rounded-2xl p-5 text-center"
+        className="bg-primary/10 border border-primary/20 rounded-2xl p-5 text-center"
       >
         <div className="text-5xl mb-3">{meme.emoji}</div>
-        <p className="text-rose-800 font-bold text-base leading-snug">{meme.text}</p>
+        <p className="text-primary font-bold text-base leading-snug">{meme.text}</p>
       </motion.div>
       <Button
         onClick={() => setMemeIdx(i => (i + 1) % FINALS_MEMES.length)}
         variant="outline"
-        className="w-full border-rose-200 text-rose-600 hover:bg-rose-50"
+        className="w-full"
       >
         <RefreshCw className="w-4 h-4 mr-2" /> Next one
       </Button>
@@ -122,9 +122,9 @@ function EncouragementTab() {
           'You\'ve made it through every hard thing so far.',
           'Take it one question, one hour, one day at a time.',
         ].map((tip, i) => (
-          <div key={i} className="flex items-start gap-2 bg-rose-50 rounded-xl px-4 py-3">
-            <Sparkles className="w-4 h-4 text-rose-400 flex-shrink-0 mt-0.5" />
-            <p className="text-sm text-rose-700 font-medium">{tip}</p>
+          <div key={i} className="flex items-start gap-2 bg-primary/5 rounded-xl px-4 py-3">
+            <Sparkles className="w-4 h-4 text-primary/60 flex-shrink-0 mt-0.5" />
+            <p className="text-sm text-foreground/80 font-medium">{tip}</p>
           </div>
         ))}
       </div>
@@ -153,12 +153,12 @@ function ProductivityTab({ context = 'normal' }) {
           initial={{ opacity: 0, y: 10 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ delay: i * 0.07 }}
-          className="bg-amber-50 border border-amber-100 rounded-2xl p-4 flex gap-3 items-start"
+          className="bg-card border border-border rounded-2xl p-4 flex gap-3 items-start"
         >
           <span className="text-2xl">{tip.icon}</span>
           <div>
-            <p className="font-bold text-amber-800 text-sm">{tip.title}</p>
-            <p className="text-amber-700 text-xs mt-0.5">{tip.desc}</p>
+            <p className="font-bold text-foreground text-sm">{tip.title}</p>
+            <p className="text-muted-foreground text-xs mt-0.5">{tip.desc}</p>
           </div>
         </motion.div>
       ))}
@@ -260,7 +260,7 @@ function DeStressTab() {
               className={`relative text-left rounded-2xl p-4 border-2 transition-all ${
                 isDone
                   ? 'bg-primary/10 border-primary/40 shadow-sm'
-                  : 'bg-white border-slate-100 shadow-sm hover:border-primary/30'
+                  : 'bg-card border-border shadow-sm hover:border-primary/30'
               }`}>
               {isDone && (
                 <div className="absolute top-2 right-2 w-5 h-5 rounded-full bg-primary flex items-center justify-center">
@@ -268,8 +268,8 @@ function DeStressTab() {
                 </div>
               )}
               <span className="text-2xl block mb-2">{t.emoji}</span>
-              <p className={`font-bold text-xs mb-1 ${isDone ? 'text-primary' : 'text-slate-800'}`}>{t.title}</p>
-              <p className="text-xs opacity-60 leading-snug text-slate-600">{t.desc}</p>
+              <p className={`font-bold text-xs mb-1 ${isDone ? 'text-primary' : 'text-foreground'}`}>{t.title}</p>
+              <p className="text-xs leading-snug text-muted-foreground">{t.desc}</p>
               {isDone && <p className="text-xs font-bold text-primary mt-2">✓ Done · 5 🍃</p>}
             </motion.button>
           );
@@ -290,11 +290,11 @@ function StudyTipsTab() {
         { icon: '🧠', title: 'Mix Subjects', desc: 'Interleaving (switching subjects) feels harder but builds deeper understanding.' },
       ].map((t, i) => (
         <motion.div key={i} initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: i * 0.07 }}
-          className="bg-violet-50 border border-violet-100 rounded-2xl p-4 flex gap-3 items-start">
+          className="bg-card border border-border rounded-2xl p-4 flex gap-3 items-start">
           <span className="text-2xl">{t.icon}</span>
           <div>
-            <p className="font-bold text-violet-800 text-sm">{t.title}</p>
-            <p className="text-violet-700 text-xs mt-0.5">{t.desc}</p>
+            <p className="font-bold text-foreground text-sm">{t.title}</p>
+            <p className="text-muted-foreground text-xs mt-0.5">{t.desc}</p>
           </div>
         </motion.div>
       ))}
@@ -319,10 +319,10 @@ function ResourcesTab() {
         className="flex items-center gap-3 bg-card border border-border rounded-2xl p-4 hover:shadow-md hover:border-primary/30 transition-all active:scale-98 group">
           <span className="text-2xl">{l.emoji}</span>
           <div className="flex-1 min-w-0">
-            <p className="font-bold text-slate-800 text-sm">{l.name}</p>
-            <p className="text-slate-500 text-xs">{l.desc}</p>
+            <p className="font-bold text-foreground text-sm">{l.name}</p>
+            <p className="text-muted-foreground text-xs">{l.desc}</p>
           </div>
-          <ExternalLink className="w-4 h-4 text-slate-400 group-hover:text-violet-500 flex-shrink-0" />
+          <ExternalLink className="w-4 h-4 text-muted-foreground group-hover:text-primary flex-shrink-0" />
         </motion.a>
       ))}
     </div>
@@ -332,23 +332,23 @@ function ResourcesTab() {
 function TonightTab() {
   return (
     <div className="space-y-3">
-      <div className="bg-sky-50 border border-sky-200 rounded-2xl p-4">
-        <p className="font-black text-sky-800 text-base mb-2">Your game plan for tonight:</p>
+      <div className="bg-card border border-border rounded-2xl p-4">
+        <p className="font-black text-foreground text-base mb-2">Your game plan for tonight:</p>
         {[
           { time: 'Now → 9pm', task: 'Review key concepts only — no new material.' },
           { time: '9pm → 10pm', task: 'Light practice problems or flashcards.' },
           { time: '10pm', task: 'Close everything. Prep your bag, set your alarm.' },
           { time: '10:30pm', task: 'In bed. Phone in another room. You\'re done for the night.' },
         ].map((item, i) => (
-          <div key={i} className="flex gap-3 items-start py-2 border-t border-sky-100 first:border-0">
-            <span className="text-xs font-bold text-sky-500 w-24 flex-shrink-0">{item.time}</span>
-            <span className="text-sm text-sky-800">{item.task}</span>
+          <div key={i} className="flex gap-3 items-start py-2 border-t border-border first:border-0">
+            <span className="text-xs font-bold text-primary w-24 flex-shrink-0">{item.time}</span>
+            <span className="text-sm text-foreground/80">{item.task}</span>
           </div>
         ))}
       </div>
-      <div className="bg-indigo-50 border border-indigo-200 rounded-2xl p-4">
-        <p className="font-bold text-indigo-800 text-sm mb-2">🌙 Sleep is your secret weapon:</p>
-        <p className="text-indigo-700 text-xs">Your brain consolidates everything you studied while you sleep. An all-nighter erases much of what you learned. 7-8 hours tonight is part of studying.</p>
+      <div className="bg-primary/5 border border-primary/20 rounded-2xl p-4">
+        <p className="font-bold text-foreground text-sm mb-2">🌙 Sleep is your secret weapon:</p>
+        <p className="text-muted-foreground text-xs">Your brain consolidates everything you studied while you sleep. An all-nighter erases much of what you learned. 7-8 hours tonight is part of studying.</p>
       </div>
     </div>
   );
@@ -383,29 +383,29 @@ function ProjectPlanTab() {
           { icon: '🕐', tip: 'Time-box: spend no more than 90 min on any one piece before a break.' },
           { icon: '🚫', tip: 'Avoid perfectionism on drafts. Done is better than perfect.' },
         ].map((t, i) => (
-          <div key={i} className="bg-amber-50 border border-amber-100 rounded-xl px-4 py-3 flex gap-2 items-center">
+          <div key={i} className="bg-primary/5 border border-primary/10 rounded-xl px-4 py-3 flex gap-2 items-center">
             <span className="text-lg">{t.icon}</span>
-            <p className="text-amber-800 text-xs font-medium">{t.tip}</p>
+            <p className="text-foreground/80 text-xs font-medium">{t.tip}</p>
           </div>
         ))}
       </div>
-      <div className="bg-white border border-slate-200 rounded-2xl p-4">
-        <p className="font-bold text-slate-700 text-sm mb-3">📋 My project steps</p>
+      <div className="bg-card border border-border rounded-2xl p-4">
+        <p className="font-bold text-foreground text-sm mb-3">📋 My project steps</p>
         <div className="space-y-2 mb-3">
-          {steps.length === 0 && <p className="text-xs text-slate-400 text-center py-2">Add your project steps below</p>}
+          {steps.length === 0 && <p className="text-xs text-muted-foreground text-center py-2">Add your project steps below</p>}
           {steps.map(s => (
             <button key={s.id} onClick={() => toggleStep(s.id)}
-              className="w-full flex items-center gap-2 text-left px-3 py-2 rounded-xl hover:bg-slate-50 transition-colors">
+              className="w-full flex items-center gap-2 text-left px-3 py-2 rounded-xl hover:bg-muted transition-colors">
               {s.done
-                ? <CheckCircle2 className="w-4 h-4 text-emerald-500 flex-shrink-0" />
-                : <Circle className="w-4 h-4 text-slate-300 flex-shrink-0" />}
-              <span className={`text-sm ${s.done ? 'line-through text-slate-400' : 'text-slate-700'}`}>{s.text}</span>
+                ? <CheckCircle2 className="w-4 h-4 text-primary flex-shrink-0" />
+                : <Circle className="w-4 h-4 text-muted-foreground flex-shrink-0" />}
+              <span className={`text-sm ${s.done ? 'line-through text-muted-foreground' : 'text-foreground'}`}>{s.text}</span>
             </button>
           ))}
         </div>
         <div className="flex gap-2">
           <input value={input} onChange={e => setInput(e.target.value)} onKeyDown={e => e.key === 'Enter' && addStep()}
-            placeholder="Add a step..." className="flex-1 border border-slate-200 rounded-xl px-3 py-2 text-sm focus:outline-none focus:border-violet-400" />
+            placeholder="Add a step..." className="flex-1 border border-input bg-background rounded-xl px-3 py-2 text-sm focus:outline-none focus:border-primary" />
           <Button size="sm" onClick={addStep} className="rounded-xl">Add</Button>
         </div>
       </div>
@@ -467,7 +467,7 @@ function BreakChallengesTab({ onChallengeComplete }) {
             <motion.button key={c.id} onClick={() => toggle(c.id)} whileTap={{ scale: 0.95 }}
               initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: i * 0.04 }}
               className={`relative text-left rounded-2xl p-4 border-2 transition-all ${
-                isDone ? 'bg-primary/10 border-primary/40' : 'bg-white border-slate-100 shadow-sm hover:border-primary/30'
+                isDone ? 'bg-primary/10 border-primary/40' : 'bg-card border-border shadow-sm hover:border-primary/30'
               }`}>
               {isDone && (
                 <div className="absolute top-2 right-2 w-5 h-5 rounded-full bg-primary flex items-center justify-center">
@@ -475,7 +475,7 @@ function BreakChallengesTab({ onChallengeComplete }) {
                 </div>
               )}
               <span className="text-2xl block mb-2">{emoji}</span>
-              <p className={`text-xs font-bold leading-snug ${isDone ? 'text-primary line-through' : 'text-slate-700'}`}>{label}</p>
+              <p className={`text-xs font-bold leading-snug ${isDone ? 'text-primary line-through' : 'text-foreground'}`}>{label}</p>
               {isDone && <p className="text-xs font-bold text-primary mt-2">✓ Done!</p>}
             </motion.button>
           );
@@ -496,14 +496,14 @@ function HabitsTab() {
   ];
   return (
     <div className="space-y-3">
-      <p className="text-xs text-slate-500 font-semibold">Pick 1-2 habits to build this week:</p>
+      <p className="text-xs text-muted-foreground font-semibold">Pick 1-2 habits to build this week:</p>
       {habits.map((h, i) => (
         <motion.div key={i} initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: i * 0.06 }}
-          className="bg-emerald-50 border border-emerald-100 rounded-2xl p-4 flex gap-3 items-start">
+          className="bg-card border border-border rounded-2xl p-4 flex gap-3 items-start">
           <span className="text-2xl">{h.emoji}</span>
           <div>
-            <p className="font-bold text-emerald-800 text-sm">{h.title}</p>
-            <p className="text-emerald-700 text-xs mt-0.5">{h.desc}</p>
+            <p className="font-bold text-foreground text-sm">{h.title}</p>
+            <p className="text-muted-foreground text-xs mt-0.5">{h.desc}</p>
           </div>
         </motion.div>
       ))}
@@ -645,7 +645,7 @@ export default function SchoolModeHub() {
           {tabs.map(tab => (
             <button key={tab} onClick={() => setActiveTab(tab)}
               className={`flex-shrink-0 px-4 py-2 rounded-full text-xs font-bold transition-all ${
-                activeTab === tab ? 'bg-primary text-white shadow-sm' : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
+                activeTab === tab ? 'bg-primary text-primary-foreground shadow-sm' : 'bg-muted text-muted-foreground hover:bg-muted/80'
               }`}>
               {TAB_LABELS[tab]}
             </button>
