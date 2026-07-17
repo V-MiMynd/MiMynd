@@ -334,7 +334,8 @@ export default function Home() {
                 whileHover={{ scale: 1.02 }}
                 whileTap={{ scale: 0.98 }}
                 transition={{ type: 'spring', stiffness: 400, damping: 20 }}
-                className="relative overflow-hidden rounded-3xl p-5 cursor-pointer bg-primary shadow-lg hover:shadow-xl transition-shadow"
+                className="relative overflow-hidden rounded-3xl p-5 cursor-pointer shadow-lg hover:shadow-xl transition-shadow"
+                style={{ background: 'linear-gradient(135deg, #f59e0b 0%, #ef4444 50%, #ec4899 100%)' }}
               >
                 <div className="absolute right-4 top-1/2 -translate-y-1/2 text-6xl opacity-20">⚡</div>
                 <p className="text-white/80 text-xs font-semibold uppercase tracking-widest mb-1">Daily Check-in</p>
