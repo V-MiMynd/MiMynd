@@ -18,12 +18,12 @@ export default function FloatingParticles({ theme }) {
     size: 22 + (i % 3) * 8,           // 22/30/38 px
   }));
   return (
-    <div className="fixed inset-0 pointer-events-none overflow-hidden z-20" aria-hidden>
+    <div className="fixed inset-0 pointer-events-none overflow-hidden z-0" aria-hidden>
       {particles.map((p) => (
         <motion.div
           key={p.id}
           className="absolute select-none"
-          style={{ top: `${p.top}%`, opacity: 0.14 }}
+          style={{ top: `${p.top}%`, opacity: 0.16 }}
           initial={{ x: '-8vw' }}
           animate={{ x: '108vw' }}
           transition={{

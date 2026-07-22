@@ -628,7 +628,7 @@ export default function Studies() {
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-slate-50 via-sky-50/30 to-indigo-50/20">
+    <div className="min-h-screen">
       <div className="max-w-2xl mx-auto px-4 py-8 pb-24">
         {/* Header */}
         <motion.div initial={{ opacity: 0, y: -20 }} animate={{ opacity: 1, y: 0 }} className="mb-6">

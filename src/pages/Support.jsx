@@ -1,7 +1,7 @@
 import React from 'react';
 import { motion } from 'framer-motion';
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { ExternalLink, Phone, MessageSquare, Heart, BookOpen, Users } from 'lucide-react';
+import { Card, CardContent } from "@/components/ui/card";
+import { ExternalLink, Phone, Heart, BookOpen, Users } from 'lucide-react';
 import WinEmoji from '@/components/WinEmoji';
 
 const CRISIS_RESOURCES = [
@@ -25,9 +25,9 @@ const SELF_HELP = [
   { emoji: '📊', title: "Track what's going on", detail: 'Logging mood and stress over time helps you understand your own patterns.', tab: 'tracker' },
 ];
 
-export default function TextTherapist() {
+export default function Support() {
   return (
-    <div className="min-h-screen bg-gradient-to-br from-slate-50 via-violet-50/30 to-rose-50/20">
+    <div className="min-h-screen">
       <div className="max-w-2xl mx-auto px-4 py-8 pb-24">
 
         <motion.div initial={{ opacity: 0, y: -20 }} animate={{ opacity: 1, y: 0 }} className="mb-6">

@@ -4,22 +4,28 @@ import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { motion } from 'framer-motion';
 import { 
-  Lightbulb, Coffee, Moon, Heart, Brain, Timer, Check, AlertCircle
+  Lightbulb, Coffee, Moon, Heart, Brain, Timer, Check, AlertCircle, Phone, MessageSquare
 } from 'lucide-react';
 import WinEmoji from '@/components/WinEmoji';
 import { Link } from 'react-router-dom';
 import { createPageUrl } from '@/utils';
 
 // Detect distress signals in recent journal entries (no AI — pure keyword analysis)
+const CRISIS_RE = /suicid|kill myself|end my life|want to die|self[- ]?harm|hurt myself|cutting myself|overdose|better off dead|no reason to live|give up on life|end it all|depress|anxiety|panic attack|can't go on|hopeless|worthless/i;
+const NEGATIVE_RE = /overwhelm|too much|can't cope|falling apart|breaking down|drowning|exhausted|anxious|anxiety|worry|worried|scared|nervous|panic|alone|lonely|no one|isolated|struggling|can't do this|giving up|hopeless|pointless|don't see the point|need help|talk to someone|please help/i;
+
 function detectJournalThemes(journals = []) {
   const recent = journals.slice(0, 5);
-  const text = recent.map(j => ((j.title || '') + ' ' + (j.content || '')).toLowerCase()).join(' ');
+  const texts = recent.map(j => ((j.title || '') + ' ' + (j.content || '')).toLowerCase());
+  const text = texts.join(' ');
   return {
     overwhelmed: /overwhelm|too much|can't cope|falling apart|breaking down|drowning|exhausted/i.test(text),
     anxious: /anxious|anxiety|worry|worried|scared|nervous|panic/i.test(text),
     lonely: /alone|lonely|no one|isolated|friendless|left out/i.test(text),
     struggling: /struggling|can't do this|giving up|hopeless|pointless|don't see the point/i.test(text),
     helpNeeded: /need help|talk to someone|don't know what to do|please help/i.test(text),
+    crisis: CRISIS_RE.test(text),
+    negativeCount: texts.filter(t => NEGATIVE_RE.test(t)).length,
   };
 }
 
@@ -31,7 +37,7 @@ const MOOD_TOOL_MAP = {
     tools: [
       { emoji: '🌬️', name: 'Box Breathing', desc: 'Slow down your nervous system in 4 minutes', link: 'CopingMechanisms' },
       { emoji: '✍️', name: 'Brain Dump', desc: 'Get the weight out of your head onto paper', link: 'CopingMechanisms' },
-      { emoji: '💬', name: 'Talk to Someone', desc: 'Peer support or crisis line — you don\'t have to do this alone', link: 'TextTherapist' },
+      { emoji: '💬', name: 'Talk to Someone', desc: 'Peer support or crisis line — you don\'t have to do this alone', link: 'Support' },
     ],
   },
   low: {
@@ -255,8 +261,11 @@ export default function PersonalizedCoping({ todayTracker, journals = [] }) {
   const allAdvice = [...advice, ...journalNudges];
   const latestJournalMood = journals?.[0]?.mood;
 
-  const showSupportNudge = journalThemes.helpNeeded || journalThemes.struggling ||
-    (todayTracker && todayTracker.mood_score <= 3 && (journalThemes.overwhelmed || journalThemes.anxious));
+  const crisisInTracker = !!(todayTracker?.notes && CRISIS_RE.test(String(todayTracker.notes).toLowerCase()));
+  const crisisDetected = journalThemes.crisis || crisisInTracker;
+  // Only gently suggest talking to someone when tough feelings show up repeatedly
+  // across multiple recent journal entries — not on a single heavy entry.
+  const showSupportNudge = !crisisDetected && journalThemes.negativeCount >= 3;
 
   const groundingPrompts = [
     "What am I feeling in my body right now?",
@@ -278,6 +287,28 @@ export default function PersonalizedCoping({ todayTracker, journals = [] }) {
         <JournalMoodBanner journals={journals} />
       )}
 
+      {crisisDetected && (
+        <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }}>
+          <Card className="border-2 border-red-300 bg-red-50 shadow-lg overflow-hidden">
+            <div className="h-1.5 bg-red-500" />
+            <CardContent className="p-5">
+              <div className="flex items-center gap-2 mb-2">
+                <AlertCircle className="w-5 h-5 text-red-600 flex-shrink-0" />
+                <h3 className="font-bold text-red-800">You deserve support right now</h3>
+              </div>
+              <p className="text-sm text-red-700 mb-3">Something you wrote sounds really heavy. Please reach out to someone trained — you matter, and free, confidential help is available 24/7.</p>
+              <div className="grid gap-2">
+                <a href="tel:988" className="flex items-center gap-2 p-2.5 bg-white rounded-xl text-sm font-semibold text-red-700 hover:bg-red-100 transition-colors"><Phone className="w-4 h-4" /> Call 988 — Suicide & Crisis Lifeline</a>
+                <a href="sms:988" className="flex items-center gap-2 p-2.5 bg-white rounded-xl text-sm font-semibold text-red-700 hover:bg-red-100 transition-colors"><MessageSquare className="w-4 h-4" /> Text 988</a>
+                <a href="sms:741741?body=HELLO" className="flex items-center gap-2 p-2.5 bg-white rounded-xl text-sm font-semibold text-red-700 hover:bg-red-100 transition-colors"><MessageSquare className="w-4 h-4" /> Text 741741 — Crisis Text Line</a>
+                <a href="tel:18002738255" className="flex items-center gap-2 p-2.5 bg-white rounded-xl text-sm font-semibold text-red-700 hover:bg-red-100 transition-colors"><Phone className="w-4 h-4" /> Trevor Project (LGBTQ+) — 1-866-488-7386</a>
+              </div>
+              <p className="text-xs text-red-600 mt-3">If you're in immediate danger, call 911. You don't have to go through this alone.</p>
+            </CardContent>
+          </Card>
+        </motion.div>
+      )}
+
       {showSupportNudge && (
         <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }}>
           <Card className="border-0 shadow-lg bg-gradient-to-br from-violet-50 to-indigo-50 overflow-hidden">
@@ -285,12 +316,10 @@ export default function PersonalizedCoping({ todayTracker, journals = [] }) {
             <CardContent className="p-5 flex items-start gap-3">
               <AlertCircle className="w-5 h-5 text-violet-500 mt-0.5 flex-shrink-0" />
               <div>
-                <p className="text-sm font-semibold text-violet-800 mb-1">It sounds like you might benefit from talking to someone</p>
-                <p className="text-xs text-violet-600 mb-3">Based on your recent journal and tracker — professional support or peer chat can make a big difference.</p>
+                <p className="text-sm font-semibold text-violet-800 mb-1">It sounds like a lot has been weighing on you lately</p>
+                <p className="text-xs text-violet-600 mb-3">Your recent entries show a recurring pattern of tough feelings. Talking to someone you trust can really help.</p>
                 <div className="flex gap-2 flex-wrap">
-                  <a href="sms:741741" className="text-xs bg-violet-100 text-violet-700 px-3 py-1.5 rounded-lg font-medium hover:bg-violet-200 transition-colors">Text 741741 (Crisis)</a>
-                  <a href="tel:988" className="text-xs bg-violet-100 text-violet-700 px-3 py-1.5 rounded-lg font-medium hover:bg-violet-200 transition-colors">Call 988</a>
-                  <Link to={createPageUrl('TextTherapist')} className="text-xs bg-violet-100 text-violet-700 px-3 py-1.5 rounded-lg font-medium hover:bg-violet-200 transition-colors">Support resources →</Link>
+                  <Link to={createPageUrl('Support')} className="text-xs bg-violet-100 text-violet-700 px-3 py-1.5 rounded-lg font-medium hover:bg-violet-200 transition-colors">Find someone to talk to →</Link>
                 </div>
               </div>
             </CardContent>

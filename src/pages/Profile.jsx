@@ -355,7 +355,7 @@ export default function Profile() {
   }
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-sky-50 via-sage-50/30 to-purple-50/20">
+    <div className="min-h-screen">
       <div className="max-w-2xl mx-auto px-4 py-8 pb-24">
         <motion.div initial={{ opacity: 0, y: -20 }} animate={{ opacity: 1, y: 0 }} className="mb-6">
           <h1 className="text-2xl font-bold text-slate-800">My Profile</h1>

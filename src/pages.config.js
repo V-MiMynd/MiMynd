@@ -47,29 +47,19 @@
  *
  * The mainPage value must match a key in the PAGES object exactly.
  */
-import CallTherapist from './pages/CallTherapist';
 import CopingMechanisms from './pages/CopingMechanisms';
 import Feelings from './pages/Feelings';
 import Home from './pages/Home';
-import LicensedTherapist from './pages/LicensedTherapist';
-import PeerVolunteer from './pages/PeerVolunteer';
 import Profile from './pages/Profile';
-import TextTherapist from './pages/TextTherapist';
-import VolunteerApplication from './pages/VolunteerApplication';
 import SleepTracker from './pages/SleepTracker';
 import __Layout from './Layout.jsx';
 
 
 export const PAGES = {
-    "CallTherapist": CallTherapist,
     "CopingMechanisms": CopingMechanisms,
     "Feelings": Feelings,
     "Home": Home,
-    "LicensedTherapist": LicensedTherapist,
-    "PeerVolunteer": PeerVolunteer,
     "Profile": Profile,
-    "TextTherapist": TextTherapist,
-    "VolunteerApplication": VolunteerApplication,
     "SleepTracker": SleepTracker,
 }
 

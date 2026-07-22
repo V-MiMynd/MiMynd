@@ -249,7 +249,7 @@ export default function HabitTracker() {
   }, [logs, freezes]);
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-orange-50 via-amber-50/30 to-yellow-50/20">
+    <div className="min-h-screen">
       <div className="max-w-2xl mx-auto px-4 py-8 pb-28">
 
         {/* Header */}

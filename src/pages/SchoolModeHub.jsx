@@ -765,7 +765,7 @@ export default function SchoolModeHub() {
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-b from-primary/5 to-background pb-28">
+    <div className="min-h-screen pb-28">
       {/* Reward toast */}
       <AnimatePresence>
         {rewardToast && (

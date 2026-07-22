@@ -187,7 +187,7 @@ export default function LeafShop() {
   const extraOwned = unlockedAvatars.filter(a => !biomeAvatars.find(b => b.key === a)).filter(a => a !== '🌱' || true);
 
   return (
-    <div className="min-h-screen bg-background pb-24">
+    <div className="min-h-screen pb-24">
       <AnimatePresence>
         {toast && (
           <motion.div initial={{ opacity: 0, y: -20 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -20 }}

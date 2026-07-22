@@ -138,7 +138,7 @@ export default function Feelings() {
   })();
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-slate-50 via-blue-50/30 to-violet-50/20">
+    <div className="min-h-screen">
       {/* Pull-to-refresh indicator */}
       {isPulling && (
         <div className="fixed top-12 left-0 right-0 z-40 flex justify-center pointer-events-none">

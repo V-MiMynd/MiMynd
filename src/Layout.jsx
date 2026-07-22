@@ -23,17 +23,13 @@ const PAGE_TITLES = {
   Home: 'FlockMind',
   CopingMechanisms: 'Coping Tools',
   Feelings: 'My Feelings',
-  TextTherapist: 'Support',
+  Support: 'Support',
   Profile: 'Profile',
   SleepTracker: 'Sleep Tracker',
   LeafShop: 'Shop',
   HabitTracker: 'Habit Tracker',
   SchoolModeHub: 'School Mode Hub',
   MindChat: 'MindChat',
-  PeerVolunteer: 'Peer Volunteers',
-  LicensedTherapist: 'Licensed Therapists',
-  CallTherapist: 'Call a Therapist',
-  VolunteerApplication: 'Volunteer Application',
   EmotionDiscovery: 'Emotion Discovery',
 };
 
@@ -57,7 +53,7 @@ export default function Layout({ children, currentPageName }) {
   const title = PAGE_TITLES[currentPageName] || currentPageName;
 
   return (
-    <div className="min-h-screen" style={{ paddingTop: 'env(safe-area-inset-top)' }}>
+    <div className="min-h-screen bg-background" style={{ paddingTop: 'env(safe-area-inset-top)' }}>
       <FloatingParticles theme={profile?.active_theme || 'default'} />
 
       {/* Top Bar */}
@@ -79,7 +75,7 @@ export default function Layout({ children, currentPageName }) {
 
       <BadgeUnlockToast />
       <LeafRewardToast />
-      <div style={!isHome ? { marginTop: 'calc(48px + env(safe-area-inset-top))' } : {}}>
+      <div className="relative z-10" style={!isHome ? { marginTop: 'calc(48px + env(safe-area-inset-top))' } : {}}>
       {children}
       </div>
       

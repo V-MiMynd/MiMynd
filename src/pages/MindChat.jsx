@@ -155,7 +155,7 @@ export default function MindChat() {
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-slate-50 via-blue-50/40 to-violet-50/30">
+    <div className="min-h-screen">
       <div className="max-w-2xl mx-auto px-4 pt-8 pb-32">
         {/* Header */}
         <motion.div initial={{ opacity: 0, y: -20 }} animate={{ opacity: 1, y: 0 }} className="mb-4">

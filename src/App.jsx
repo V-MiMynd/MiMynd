@@ -4,11 +4,12 @@ import { QueryClientProvider } from '@tanstack/react-query'
 import { queryClientInstance } from '@/lib/query-client'
 import NavigationTracker from '@/lib/NavigationTracker'
 import { pagesConfig } from './pages.config'
-import { BrowserRouter as Router, Route, Routes, useLocation } from 'react-router-dom';
+import { BrowserRouter as Router, Route, Routes, Navigate, useLocation } from 'react-router-dom';
 import { AnimatePresence, motion } from 'framer-motion';
 import PageNotFound from './lib/PageNotFound';
 import LeafShop from './pages/LeafShop';
 import SchoolModeHub from './pages/SchoolModeHub';
+import Support from './pages/Support';
 import ThemeProvider from './components/ThemeProvider';
 import BiomeTransitionOverlay from '@/components/BiomeTransitionOverlay';
 import { base44 } from '@/api/base44Client';
@@ -99,6 +100,12 @@ const AuthenticatedApp = () => {
           <LayoutWrapper currentPageName="LeafShop"><LeafShop /></LayoutWrapper>
         </motion.div>
       } />
+      <Route path="/Support" element={
+        <motion.div initial={{ opacity: 0, x: 20 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -20 }} transition={{ duration: 0.2 }}>
+          <LayoutWrapper currentPageName="Support"><Support /></LayoutWrapper>
+        </motion.div>
+      } />
+      <Route path="/TextTherapist" element={<Navigate to="/Support" replace />} />
       <Route path="*" element={<PageNotFound />} />
     </Routes>
     </AnimatePresence>

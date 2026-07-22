@@ -289,11 +289,11 @@ export default function Home() {
     { label: 'How I feel', emoji: '💭', page: 'Feelings', color: 'bg-primary', textColor: 'text-primary-foreground' },
     { label: 'Chill out', emoji: '🧘', page: 'CopingMechanisms', color: 'bg-accent', textColor: 'text-accent-foreground' },
     { label: 'Vent it', emoji: '✍️', page: 'Feelings', color: 'bg-primary', textColor: 'text-primary-foreground' },
-    { label: 'Get help', emoji: '💬', page: 'TextTherapist', color: 'bg-accent', textColor: 'text-accent-foreground' },
+    { label: 'Get help', emoji: '💬', page: 'Support', color: 'bg-accent', textColor: 'text-accent-foreground' },
   ];
 
   return (
-    <div className="min-h-screen relative bg-background">
+    <div className="min-h-screen relative">
       <div className="relative z-10 max-w-2xl mx-auto px-4 pt-6 pb-28">
 
         {/* Hero */}
