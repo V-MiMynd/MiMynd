@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Link, useNavigate } from 'react-router-dom';
-import { ChevronRight, ChevronDown, FileText, GraduationCap, AlertTriangle, ClipboardList, Palmtree, Sun, Calendar } from 'lucide-react';
+import { ChevronRight, ChevronDown, FileText, GraduationCap, AlertTriangle, ClipboardList, Palmtree, Sun, Calendar, Trophy, Drama } from 'lucide-react';
 
 export const MODES = [
   { id: 'finals',        label: 'Finals Week',   icon: FileText,      gradient: 'from-rose-500 to-pink-600' },
@@ -9,6 +9,8 @@ export const MODES = [
   { id: 'test_tomorrow', label: 'Test Tomorrow', icon: AlertTriangle,gradient: 'from-sky-500 to-blue-500' },
   { id: 'project_week',  label: 'Big Project',   icon: ClipboardList, gradient: 'from-amber-500 to-orange-500' },
   { id: 'on_break',      label: 'On Break',      icon: Palmtree,      gradient: 'from-teal-500 to-emerald-500' },
+  { id: 'game_tomorrow', label: 'Big Game Day Tomorrow', icon: Trophy, gradient: 'from-orange-500 to-red-500' },
+  { id: 'audition_tomorrow', label: 'Audition Tomorrow', icon: Drama,  gradient: 'from-fuchsia-500 to-pink-600' },
   { id: 'normal',        label: 'Regular Week',  icon: Sun,           gradient: 'from-emerald-500 to-teal-500' },
 ];
 
