@@ -1,15 +1,10 @@
 import React from 'react';
 import { motion } from 'framer-motion';
+import { Link } from 'react-router-dom';
+import { createPageUrl } from '@/utils';
 import { Card, CardContent } from "@/components/ui/card";
-import { ExternalLink, Phone, Heart, BookOpen, Users } from 'lucide-react';
+import { ExternalLink, Heart, BookOpen, Users, LifeBuoy, ArrowRight } from 'lucide-react';
 import WinEmoji from '@/components/WinEmoji';
-
-const CRISIS_RESOURCES = [
-  { name: '988 Suicide & Crisis Lifeline', detail: 'Call or text 988 — 24/7', action: 'tel:988', emoji: '📞' },
-  { name: 'Crisis Text Line', detail: 'Text HELLO to 741741', action: 'sms:741741', emoji: '💬' },
-  { name: 'Teen Line', detail: 'Text TEEN to 839863 (6–9pm PT)', action: 'sms:839863', emoji: '🌙' },
-  { name: 'Trevor Project (LGBTQ+)', detail: 'Text START to 678-678', action: 'sms:678-678', emoji: '🌈' },
-];
 
 const EXTERNAL_RESOURCES = [
   { name: 'School Counselor', detail: 'Your first stop for in-person support. Free, confidential, and familiar with your situation.', emoji: '🏫' },
@@ -35,28 +30,22 @@ export default function Support() {
           <p className="text-slate-500 mt-1 text-sm">You don't have to figure this out alone.</p>
         </motion.div>
 
-        {/* Crisis Resources */}
+        {/* Crisis Dashboard link */}
         <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.1 }} className="mb-6">
-          <Card className="border-0 shadow-md bg-primary">
-            <CardContent className="p-5">
-              <div className="flex items-center gap-2 mb-4">
-                <Phone className="w-4 h-4 text-primary-foreground" />
-                <h2 className="text-sm font-bold text-primary-foreground">In crisis or need urgent help?</h2>
-              </div>
-              <div className="space-y-2">
-                {CRISIS_RESOURCES.map(r => (
-                  <a key={r.name} href={r.action} className="flex items-center gap-3 bg-white/15 hover:bg-white/25 rounded-xl p-3 transition-all">
-                    <WinEmoji emoji={r.emoji} size={20} className="inline-block align-middle flex-shrink-0" />
-                    <div>
-                      <p className="text-sm font-semibold text-white">{r.name}</p>
-                      <p className="text-xs text-white/80">{r.detail}</p>
-                    </div>
-                  </a>
-                ))}
-              </div>
-              <p className="text-xs text-white/60 mt-3 text-center">These are free, confidential, and available 24/7</p>
-            </CardContent>
-          </Card>
+          <Link to={createPageUrl('CrisisSupport')}>
+            <Card className="border-2 border-red-300 bg-red-50 shadow-md cursor-pointer hover:bg-red-100 transition-colors">
+              <CardContent className="p-5 flex items-center justify-between">
+                <div className="flex items-center gap-3">
+                  <LifeBuoy className="w-6 h-6 text-red-600 flex-shrink-0" />
+                  <div>
+                    <p className="text-sm font-bold text-red-800">In crisis? Open the Crisis Dashboard</p>
+                    <p className="text-xs text-red-700">All hotlines & emergency contacts in one place.</p>
+                  </div>
+                </div>
+                <ArrowRight className="w-5 h-5 text-red-500 flex-shrink-0" />
+              </CardContent>
+            </Card>
+          </Link>
         </motion.div>
 
         {/* Self-help inside the app */}

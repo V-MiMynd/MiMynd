@@ -42,7 +42,7 @@ export default function CrisisAlertCard({ onDismiss, animate = true }) {
           </a>
         </div>
 
-        <Link to={createPageUrl('Support')} className="flex items-center gap-1.5 px-3 py-2 rounded-xl bg-red-600 text-white text-sm font-semibold hover:bg-red-700 transition-colors w-fit">
+        <Link to={createPageUrl('CrisisSupport')} className="flex items-center gap-1.5 px-3 py-2 rounded-xl bg-red-600 text-white text-sm font-semibold hover:bg-red-700 transition-colors w-fit">
           <Heart className="w-4 h-4" /> Talk to someone
         </Link>
 

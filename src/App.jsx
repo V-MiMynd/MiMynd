@@ -10,6 +10,7 @@ import PageNotFound from './lib/PageNotFound';
 import LeafShop from './pages/LeafShop';
 import SchoolModeHub from './pages/SchoolModeHub';
 import Support from './pages/Support';
+import CrisisSupport from './pages/CrisisSupport';
 import ThemeProvider from './components/ThemeProvider';
 import BiomeTransitionOverlay from '@/components/BiomeTransitionOverlay';
 import { base44 } from '@/api/base44Client';
@@ -103,6 +104,11 @@ const AuthenticatedApp = () => {
       <Route path="/Support" element={
         <motion.div initial={{ opacity: 0, x: 20 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -20 }} transition={{ duration: 0.2 }}>
           <LayoutWrapper currentPageName="Support"><Support /></LayoutWrapper>
+        </motion.div>
+      } />
+      <Route path="/CrisisSupport" element={
+        <motion.div initial={{ opacity: 0, x: 20 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -20 }} transition={{ duration: 0.2 }}>
+          <LayoutWrapper currentPageName="CrisisSupport"><CrisisSupport /></LayoutWrapper>
         </motion.div>
       } />
       <Route path="/TextTherapist" element={<Navigate to="/Support" replace />} />

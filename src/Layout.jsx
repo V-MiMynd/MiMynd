@@ -4,7 +4,7 @@ import { createPageUrl } from '@/utils';
 import BadgeUnlockToast from '@/components/BadgeUnlockToast';
 import LeafRewardToast from '@/components/LeafRewardToast';
 import { motion } from 'framer-motion';
-import { Heart, Brain, Home, User, Leaf, ChevronLeft, BookOpen } from 'lucide-react';
+import { Heart, Brain, Home, User, Leaf, ChevronLeft, BookOpen, LifeBuoy } from 'lucide-react';
 import { useQuery } from '@tanstack/react-query';
 import { base44 } from '@/api/base44Client';
 import { getBiome, ICON_MAP } from '@/lib/biomeCurrency';
@@ -16,6 +16,7 @@ const navItems = [
   { name: 'Feelings', icon: Heart, page: 'Feelings', path: '/Feelings' },
   { name: 'School', icon: BookOpen, page: 'SchoolModeHub', path: '/SchoolModeHub' },
   { name: 'Shop', icon: Leaf, page: 'LeafShop', path: '/LeafShop' },
+  { name: 'Crisis', icon: LifeBuoy, page: 'CrisisSupport', path: '/CrisisSupport' },
   { name: 'Profile', icon: User, page: 'Profile', path: '/Profile' },
 ];
 
@@ -24,6 +25,7 @@ const PAGE_TITLES = {
   CopingMechanisms: 'Coping Tools',
   Feelings: 'My Feelings',
   Support: 'Support',
+  CrisisSupport: 'Crisis Support',
   Profile: 'Profile',
   SleepTracker: 'Sleep Tracker',
   LeafShop: 'Shop',

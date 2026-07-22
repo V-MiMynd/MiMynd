@@ -9,6 +9,8 @@ import MoodSelector from './MoodSelector';
 import { Sparkles, Check, Leaf } from 'lucide-react';
 import { addBiomeCurrency } from '@/lib/biomeCurrency';
 import WinEmoji from '@/components/WinEmoji';
+import { detectCrisis } from '@/lib/crisisKeywords';
+import CrisisAlertCard from '@/components/CrisisAlertCard';
 
 const activities = [
   { id: 'studying', label: 'Studying', icon: '📚' },
@@ -39,6 +41,7 @@ export default function QuickMoodCheckin({ onComplete }) {
   const [selectedStressors, setSelectedStressors] = useState([]);
   const [selectedActivities, setSelectedActivities] = useState([]);
   const [note, setNote] = useState('');
+  const [showCrisis, setShowCrisis] = useState(false);
   const queryClient = useQueryClient();
 
   const saveMutation = useMutation({
@@ -57,8 +60,10 @@ export default function QuickMoodCheckin({ onComplete }) {
     onSuccess: (_, variables) => {
       queryClient.invalidateQueries({ queryKey: ['moodEntries'] });
       queryClient.invalidateQueries({ queryKey: ['userProfile'] });
+      const crisis = detectCrisis(variables?.note || '');
+      setShowCrisis(crisis);
       setStep(4);
-      setTimeout(() => onComplete?.(variables), 1500);
+      if (!crisis) setTimeout(() => onComplete?.(variables), 1500);
     },
   });
 
@@ -220,22 +225,37 @@ export default function QuickMoodCheckin({ onComplete }) {
               key="step4"
               initial={{ opacity: 0, scale: 0.9 }}
               animate={{ opacity: 1, scale: 1 }}
-              className="text-center py-8"
+              className={showCrisis ? "py-2" : "text-center py-8"}
             >
-              <motion.div
-                initial={{ scale: 0 }}
-                animate={{ scale: 1 }}
-                transition={{ type: "spring", delay: 0.1 }}
-                className="w-16 h-16 bg-emerald-100 rounded-full flex items-center justify-center mx-auto mb-4"
-              >
-                <Check className="w-8 h-8 text-emerald-600" />
-              </motion.div>
-              <h3 className="text-lg font-semibold text-slate-800">Check-in Complete!</h3>
-              <p className="text-sm text-slate-500 mt-1">Thank you for taking this moment for yourself</p>
-              <div className="mt-3 inline-flex items-center gap-1 bg-green-50 border border-green-200 rounded-full px-3 py-1">
-                <Leaf className="w-4 h-4 text-green-600" />
-                <span className="text-xs font-semibold text-green-700">+5 earned!</span>
-              </div>
+              {showCrisis ? (
+                <>
+                  <div className="text-center mb-3">
+                    <h3 className="text-lg font-semibold text-slate-800">Check-in saved — you matter</h3>
+                    <p className="text-sm text-slate-500 mt-1">Something you wrote sounds really heavy.</p>
+                  </div>
+                  <CrisisAlertCard animate={false} />
+                  <div className="flex justify-center mt-2">
+                    <Button variant="outline" onClick={() => onComplete?.({ mood, note })}>Close</Button>
+                  </div>
+                </>
+              ) : (
+                <>
+                  <motion.div
+                    initial={{ scale: 0 }}
+                    animate={{ scale: 1 }}
+                    transition={{ type: "spring", delay: 0.1 }}
+                    className="w-16 h-16 bg-emerald-100 rounded-full flex items-center justify-center mx-auto mb-4"
+                  >
+                    <Check className="w-8 h-8 text-emerald-600" />
+                  </motion.div>
+                  <h3 className="text-lg font-semibold text-slate-800">Check-in Complete!</h3>
+                  <p className="text-sm text-slate-500 mt-1">Thank you for taking this moment for yourself</p>
+                  <div className="mt-3 inline-flex items-center gap-1 bg-green-50 border border-green-200 rounded-full px-3 py-1">
+                    <Leaf className="w-4 h-4 text-green-600" />
+                    <span className="text-xs font-semibold text-green-700">+5 earned!</span>
+                  </div>
+                </>
+              )}
             </motion.div>
           )}
         </AnimatePresence>
