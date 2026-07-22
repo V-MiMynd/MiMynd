@@ -128,7 +128,7 @@ function HeroSection({ user, userProfile, todayTracker, journals }) {
       <div className="relative p-5 pb-4">
         <div className="flex items-start justify-between mb-3 gap-2">
           <div className="min-w-0">
-            <p className="text-white/70 text-sm font-medium">{greeting} 👋</p>
+            <p className="text-white/70 text-sm font-medium flex items-center gap-1">{greeting} <WinEmoji emoji="👋" size={14} className="inline-block align-middle" /></p>
             <h1 className="text-white text-2xl font-black mt-0.5 leading-tight truncate">{name}</h1>
           </div>
           <div className="flex-shrink-0">
@@ -152,24 +152,24 @@ function HeroSection({ user, userProfile, todayTracker, journals }) {
           })()}
           {streak > 0 && (
             <div className="flex items-center gap-1.5 bg-white/20 backdrop-blur rounded-2xl px-3 py-2">
-              <span className="text-base">🔥</span>
+              <WinEmoji emoji="🔥" size={16} className="inline-block align-middle" />
               <span className="text-white font-bold text-sm">{streak}d streak</span>
             </div>
           )}
           {journalStreak > 0 && (
             <div className="flex items-center gap-1.5 bg-white/20 backdrop-blur rounded-2xl px-3 py-2">
-              <span className="text-base">✍️</span>
+              <WinEmoji emoji="✍️" size={16} className="inline-block align-middle" />
               <span className="text-white font-bold text-sm">{journalStreak}d journaling</span>
             </div>
           )}
           {todayTracker ? (
             <div className="flex items-center gap-1.5 bg-white/20 backdrop-blur rounded-2xl px-3 py-2">
-              <span className="text-base">✅</span>
+              <WinEmoji emoji="✅" size={16} className="inline-block align-middle" />
               <span className="text-white font-bold text-sm">Checked in</span>
             </div>
           ) : (
             <div className="flex items-center gap-1.5 bg-white/30 backdrop-blur rounded-2xl px-3 py-2 border border-white/40 animate-pulse">
-              <span className="text-base">⚡</span>
+              <WinEmoji emoji="⚡" size={16} className="inline-block align-middle" />
               <span className="text-white font-bold text-sm">Check in today</span>
             </div>
           )}
@@ -217,7 +217,7 @@ function QuickVibeCheck({ todayTracker }) {
                 : 'bg-white text-slate-600 shadow-sm hover:shadow-md hover:scale-105'
             }`}
           >
-            <span className="text-2xl">{v.emoji}</span>
+            <WinEmoji emoji={v.emoji} size={28} />
             {v.label}
           </button>
         ))}
@@ -331,7 +331,7 @@ export default function Home() {
   return (
     <div className="min-h-screen relative bg-background">
       <FloatingParticles theme={userProfile?.active_theme} />
-      <div className="relative z-10 max-w-2xl mx-auto px-4 pt-6 pb-28">
+      <div className="relative z-10 max-w-md mx-auto px-4 pt-5 pb-28">
 
         {/* Hero */}
         <HeroSection user={user} userProfile={userProfile} todayTracker={todayTracker} journals={journals} />
@@ -348,7 +348,7 @@ export default function Home() {
                 transition={{ type: 'spring', stiffness: 400, damping: 20 }}
                 className="relative overflow-hidden rounded-3xl p-5 cursor-pointer bg-accent shadow-lg hover:shadow-xl transition-shadow"
               >
-                <div className="absolute right-4 top-1/2 -translate-y-1/2 text-6xl opacity-20">⚡</div>
+                <div className="absolute right-4 top-1/2 -translate-y-1/2 opacity-20"><WinEmoji emoji="⚡" size={56} /></div>
                 <p className="text-accent-foreground/80 text-xs font-semibold uppercase tracking-widest mb-1">Daily Check-in</p>
                 <h2 className="text-accent-foreground font-black text-xl mb-1">How are you really doing?</h2>
                 <p className="text-accent-foreground/70 text-sm">Mood, sleep, stress — takes 2 mins</p>
@@ -376,7 +376,7 @@ export default function Home() {
                     transition={{ type: 'spring', stiffness: 450, damping: 18 }}
                     className={`rounded-2xl p-3 text-center cursor-pointer shadow-md hover:shadow-lg ${action.color}`}
                   >
-                    <span className="text-2xl block mb-1">{action.emoji}</span>
+                    <WinEmoji emoji={action.emoji} size={28} className="block mb-1 mx-auto" />
                     <p className={`text-xs font-bold leading-tight ${action.textColor}`}>{action.label}</p>
                   </motion.div>
                 </Link>
@@ -431,7 +431,7 @@ export default function Home() {
             transition={{ type: 'spring', stiffness: 300, damping: 22 }}
             className="relative overflow-hidden rounded-3xl p-5 bg-accent shadow-md hover:shadow-lg transition-shadow"
           >
-            <div className="absolute top-2 right-3 text-5xl opacity-10">✨</div>
+            <div className="absolute top-2 right-3 opacity-10"><WinEmoji emoji="✨" size={44} /></div>
             <Star className="w-4 h-4 text-accent-foreground/60 mb-2" />
             <AnimatePresence mode="wait">
               <motion.p
@@ -459,7 +459,7 @@ export default function Home() {
                 <AlertCircle className="w-4 h-4 text-violet-300 flex-shrink-0" />
                 <p className="text-white font-bold text-sm">Need urgent support?</p>
               </div>
-              <p className="text-white/60 text-xs mb-3">You're not alone — reach out anytime 💜</p>
+              <p className="text-white/60 text-xs mb-3 flex items-center gap-1">You're not alone — reach out anytime <WinEmoji emoji="💜" size={14} className="inline-block align-middle" /></p>
               <div className="space-y-2">
                 <a href="tel:988" className="flex items-center justify-between p-3 bg-white/10 rounded-2xl hover:bg-white/20 transition-all">
                   <span className="text-white/90 font-semibold text-sm">988 Suicide & Crisis Lifeline</span>

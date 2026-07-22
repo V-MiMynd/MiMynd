@@ -18,6 +18,7 @@ import ProgressOverTime from '@/components/ProgressOverTime';
 import BadgesSection from '@/components/BadgesSection';
 import WellnessReminders from '@/components/WellnessReminders';
 import { BiomeAvatar, CurrencyIcon, getBiome, getBiomeBalance, getAvatarEmoji, ICON_EMOJI } from '@/lib/biomeCurrency';
+import PrivacySecurity from '@/components/PrivacySecurity';
 import WinEmoji from '@/components/WinEmoji';
 
 const BADGES = {
@@ -379,7 +380,7 @@ export default function Profile() {
                     />
   
                   </div>
-                  <p className="text-primary-foreground/70 text-xs mt-2">🔥 {userProfile.current_streak}-day streak · Best: {userProfile.longest_streak}</p>
+                  <p className="text-primary-foreground/70 text-xs mt-2 flex items-center gap-1"><WinEmoji emoji="🔥" size={12} className="inline-block align-middle" /> {userProfile.current_streak}-day streak · Best: {userProfile.longest_streak}</p>
                   <div className="mt-2 inline-flex items-center gap-1.5 bg-white/25 backdrop-blur rounded-full px-3 py-1.5">
                     <WinEmoji emoji={ICON_EMOJI[getBiome(userProfile.active_theme || 'default').icon] || '✨'} size={14} />
                     <span className="text-primary-foreground font-bold text-xs">{getBiome(userProfile.active_theme || 'default').biomeName} Biome</span>
@@ -427,7 +428,7 @@ export default function Profile() {
             <Card className="border-0 shadow-md bg-white/80 backdrop-blur">
               <CardContent className="p-4">
                 <div className="flex items-center gap-3">
-                  <span className="text-3xl">{userType.emoji}</span>
+                  <WinEmoji emoji={userType.emoji} size={28} className="inline-block align-middle" />
                   <div>
                     <p className="text-xs font-semibold text-slate-500">Your Wellness Profile</p>
                     <p className="font-bold text-slate-800">{userType.type}</p>
@@ -516,7 +517,7 @@ export default function Profile() {
                       const badge = labels[badgeKey] || { label: badgeKey.replace(/_/g, ' '), emoji: '🏅' };
                       return (
                         <div key={i} className="flex flex-col items-center justify-center rounded-2xl p-2 border-2 border-primary/30 bg-primary/5 text-center">
-                          <span className="text-2xl">{badge.emoji}</span>
+                          <WinEmoji emoji={badge.emoji} size={28} />
                           <span className="text-[9px] font-bold text-primary mt-1 leading-tight">{badge.label}</span>
                         </div>
                       );
@@ -526,7 +527,7 @@ export default function Profile() {
               )}
 
               {(userProfile.unlocked_badges || []).length === 0 && (userProfile.unlocked_avatars || ['🌱']).length <= 1 && (
-                <p className="text-xs text-muted-foreground text-center py-3">Complete challenges and visit the Leaf Shop to unlock avatars and badges! 🏆</p>
+                <p className="text-xs text-muted-foreground text-center py-3 flex items-center justify-center gap-1">Complete challenges and visit the Leaf Shop to unlock avatars and badges! <WinEmoji emoji="🏆" size={14} className="inline-block align-middle" /></p>
               )}
             </CardContent>
           </Card>
@@ -545,6 +546,9 @@ export default function Profile() {
           </Card>
         </motion.div>
 
+
+        {/* Privacy & Security */}
+        <PrivacySecurity user={user} />
 
         {/* Appearance */}
         <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.42 }} className="mb-6">
