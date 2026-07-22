@@ -1,11 +1,20 @@
 import React, { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Trophy, Lock, ChevronDown, ChevronUp } from 'lucide-react';
+import { Trophy, Lock, ChevronDown, ChevronUp, Sparkles, Cloud, TreePine, Waves, Flower, Flower2, Sun, Moon, Leaf, Snowflake, Trees, Gem, CloudRain, Droplet } from 'lucide-react';
 
 const BADGE_CATEGORIES = [
   {
+    id: 'biomes',
+    label: 'Biomes',
+    color: 'from-sky-500 to-indigo-500',
+    bg: 'from-sky-50 to-indigo-50',
+    border: 'border-sky-200',
+    textColor: 'text-sky-700',
+    badges: ['biome_default','biome_forest','biome_ocean','biome_lavender','biome_sunrise','biome_midnight','biome_cherry','biome_mint','biome_desert','biome_arctic','biome_sakura','biome_jungle','biome_aurora','biome_rose_gold','biome_storm','biome_autumn','biome_neon','biome_glacier'],
+  },
+  {
     id: 'starter',
-    label: '🚀 Getting Started',
+    label: 'Getting Started',
     color: 'from-violet-500 to-purple-600',
     bg: 'from-violet-50 to-purple-50',
     border: 'border-violet-200',
@@ -14,7 +23,7 @@ const BADGE_CATEGORIES = [
   },
   {
     id: 'streaks',
-    label: '🔥 Streaks',
+    label: 'Streaks',
     color: 'from-orange-400 to-red-500',
     bg: 'from-orange-50 to-red-50',
     border: 'border-orange-200',
@@ -23,7 +32,7 @@ const BADGE_CATEGORIES = [
   },
   {
     id: 'tracking',
-    label: '📊 Daily Tracking',
+    label: 'Daily Tracking',
     color: 'from-blue-500 to-cyan-500',
     bg: 'from-blue-50 to-cyan-50',
     border: 'border-blue-200',
@@ -32,7 +41,7 @@ const BADGE_CATEGORIES = [
   },
   {
     id: 'journaling',
-    label: '📓 Journaling',
+    label: 'Journaling',
     color: 'from-pink-500 to-rose-500',
     bg: 'from-pink-50 to-rose-50',
     border: 'border-pink-200',
@@ -41,7 +50,7 @@ const BADGE_CATEGORIES = [
   },
   {
     id: 'coping',
-    label: '🌿 Coping Tools',
+    label: 'Coping Tools',
     color: 'from-green-500 to-emerald-500',
     bg: 'from-green-50 to-emerald-50',
     border: 'border-green-200',
@@ -58,7 +67,7 @@ const BADGE_CATEGORIES = [
   },
   {
     id: 'social',
-    label: '🦋 Social & Connection',
+    label: 'Social & Connection',
     color: 'from-fuchsia-500 to-pink-500',
     bg: 'from-fuchsia-50 to-pink-50',
     border: 'border-fuchsia-200',
@@ -67,7 +76,7 @@ const BADGE_CATEGORIES = [
   },
   {
     id: 'learning',
-    label: '📚 Learning',
+    label: 'Learning',
     color: 'from-amber-500 to-yellow-500',
     bg: 'from-amber-50 to-yellow-50',
     border: 'border-amber-200',
@@ -76,7 +85,7 @@ const BADGE_CATEGORIES = [
   },
   {
     id: 'milestones',
-    label: '✨ Milestones',
+    label: 'Milestones',
     color: 'from-yellow-400 to-amber-500',
     bg: 'from-yellow-50 to-amber-50',
     border: 'border-yellow-300',
@@ -86,6 +95,26 @@ const BADGE_CATEGORIES = [
 ];
 
 const ALL_BADGES = {
+  // Biome unlock badges
+  'biome_default': { name: 'Calm Sky Biome', Icon: Cloud, color: 'text-sky-500', icon: '', description: 'Unlocked the Calm Sky biome' },
+  'biome_forest': { name: 'Forest Mist Biome', Icon: TreePine, color: 'text-emerald-500', icon: '', description: 'Unlocked the Forest Mist biome' },
+  'biome_ocean': { name: 'Deep Ocean Biome', Icon: Waves, color: 'text-blue-500', icon: '', description: 'Unlocked the Deep Ocean biome' },
+  'biome_lavender': { name: 'Lavender Dream Biome', Icon: Flower, color: 'text-violet-500', icon: '', description: 'Unlocked the Lavender Dream biome' },
+  'biome_sunrise': { name: 'Sunrise Gold Biome', Icon: Sun, color: 'text-amber-500', icon: '', description: 'Unlocked the Sunrise Gold biome' },
+  'biome_midnight': { name: 'Midnight Focus Biome', Icon: Moon, color: 'text-indigo-500', icon: '', description: 'Unlocked the Midnight Focus biome' },
+  'biome_cherry': { name: 'Cherry Blossom Biome', Icon: Flower2, color: 'text-pink-500', icon: '', description: 'Unlocked the Cherry Blossom biome' },
+  'biome_mint': { name: 'Fresh Mint Biome', Icon: Leaf, color: 'text-teal-500', icon: '', description: 'Unlocked the Fresh Mint biome' },
+  'biome_desert': { name: 'Desert Sand Biome', Icon: Sun, color: 'text-orange-500', icon: '', description: 'Unlocked the Desert Sand biome' },
+  'biome_arctic': { name: 'Arctic Frost Biome', Icon: Snowflake, color: 'text-cyan-500', icon: '', description: 'Unlocked the Arctic Frost biome' },
+  'biome_sakura': { name: 'Sakura Night Biome', Icon: Flower2, color: 'text-rose-500', icon: '', description: 'Unlocked the Sakura Night biome' },
+  'biome_jungle': { name: 'Jungle Deep Biome', Icon: Trees, color: 'text-green-600', icon: '', description: 'Unlocked the Jungle Deep biome' },
+  'biome_aurora': { name: 'Aurora Borealis Biome', Icon: Sparkles, color: 'text-purple-500', icon: '', description: 'Unlocked the Aurora Borealis biome' },
+  'biome_rose_gold': { name: 'Rose Gold Biome', Icon: Gem, color: 'text-rose-400', icon: '', description: 'Unlocked the Rose Gold biome' },
+  'biome_storm': { name: 'Stormy Seas Biome', Icon: CloudRain, color: 'text-slate-500', icon: '', description: 'Unlocked the Stormy Seas biome' },
+  'biome_autumn': { name: 'Autumn Leaves Biome', Icon: Leaf, color: 'text-amber-600', icon: '', description: 'Unlocked the Autumn Leaves biome' },
+  'biome_neon': { name: 'Neon City Biome', Icon: Sparkles, color: 'text-fuchsia-500', icon: '', description: 'Unlocked the Neon City biome' },
+  'biome_glacier': { name: 'Glacier Blue Biome', Icon: Droplet, color: 'text-cyan-600', icon: '', description: 'Unlocked the Glacier Blue biome' },
+
   'first_flight': { name: 'First Flight', icon: '🕊️', description: 'Logged in for the first time' },
   'first_track': { name: 'First Steps', icon: '👣', description: 'Completed first daily tracker' },
   'week_warrior': { name: 'Week Warrior', icon: '🗓️', description: '7 daily trackers done' },
@@ -176,7 +205,9 @@ function BadgeCard({ badgeKey, earned, onSelect }) {
           <span className="text-[8px]">✓</span>
         </div>
       )}
-      <span className={`text-2xl ${earned ? '' : 'grayscale opacity-40'}`}>{badge.icon}</span>
+      {badge.Icon
+        ? <badge.Icon className={`w-6 h-6 ${badge.color || 'text-amber-500'}`} />
+        : <span className={`text-2xl ${earned ? '' : 'grayscale opacity-40'}`}>{badge.icon}</span>}
       <p className={`text-[9px] font-bold leading-tight line-clamp-2 ${earned ? 'text-slate-700' : 'text-slate-400'}`}>
         {earned ? badge.name : <Lock className="w-2.5 h-2.5 mx-auto text-slate-300 mt-0.5" />}
       </p>
@@ -282,13 +313,15 @@ export default function BadgesSection({ earnedBadges }) {
               onClick={e => e.stopPropagation()}
               className="bg-white rounded-3xl p-6 w-full max-w-sm shadow-2xl text-center"
             >
-              <div className={`w-20 h-20 mx-auto mb-3 rounded-2xl flex items-center justify-center text-4xl shadow-lg ${selected.earned ? 'bg-gradient-to-br from-amber-100 to-yellow-200' : 'bg-slate-100'}`}>
-                <span className={selected.earned ? '' : 'grayscale opacity-40'}>{selected.icon}</span>
+              <div className={`w-20 h-20 mx-auto mb-3 rounded-2xl flex items-center justify-center shadow-lg ${selected.earned ? 'bg-gradient-to-br from-amber-100 to-yellow-200' : 'bg-slate-100'}`}>
+                {selected.Icon
+                  ? <selected.Icon className={`w-10 h-10 ${selected.color || 'text-amber-500'}`} />
+                  : <span className={`text-4xl ${selected.earned ? '' : 'grayscale opacity-40'}`}>{selected.icon}</span>}
               </div>
               <h3 className="text-xl font-black text-slate-800 mb-1">{selected.name}</h3>
               <p className="text-sm text-slate-500 mb-4">{selected.description}</p>
               {selected.earned
-                ? <div className="inline-flex items-center gap-1.5 bg-amber-100 text-amber-700 font-bold text-sm px-4 py-2 rounded-full">✨ Earned!</div>
+                ? <div className="inline-flex items-center gap-1.5 bg-amber-100 text-amber-700 font-bold text-sm px-4 py-2 rounded-full"><Sparkles className="w-3.5 h-3.5" /> Earned!</div>
                 : <div className="inline-flex items-center gap-1.5 bg-slate-100 text-slate-500 font-semibold text-sm px-4 py-2 rounded-full"><Lock className="w-3.5 h-3.5" /> Not yet unlocked</div>
               }
             </motion.div>

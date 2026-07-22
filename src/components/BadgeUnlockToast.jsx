@@ -35,7 +35,9 @@ export default function BadgeUnlockToast() {
             transition={{ type: 'spring', stiffness: 300, damping: 18 }}
             className="bg-gradient-to-r from-amber-400 to-yellow-300 text-amber-900 px-6 py-3 rounded-2xl shadow-2xl flex items-center gap-3"
           >
-            <span className="text-3xl">{evt.badge.icon}</span>
+            {evt.badge.Icon
+              ? <div className="w-10 h-10 rounded-xl bg-white/30 flex items-center justify-center"><evt.badge.Icon className="w-7 h-7 text-amber-900" /></div>
+              : <span className="text-3xl">{evt.badge.icon}</span>}
             <div>
               <p className="text-xs font-semibold uppercase tracking-wider opacity-70">Badge Unlocked!</p>
               <p className="font-bold text-base leading-tight">{evt.badge.name}</p>

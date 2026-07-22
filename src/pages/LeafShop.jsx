@@ -11,6 +11,7 @@ import {
   getBiome, getBiomeBalance, getBiomeAvatars, addBiomeCurrency, spendBiomeCurrency,
   CurrencyIcon, BiomeAvatar,
 } from '@/lib/biomeCurrency';
+import { triggerBadge } from '@/components/BadgeUnlockToast';
 
 const THEME_ICONS = {
   default: Cloud, forest: TreePine, ocean: Waves, lavender: Flower, sunrise: Sun,
@@ -28,25 +29,27 @@ const BADGE_ICONS = {
   spring_bloomer: Flower,
 };
 
+const AVATAR_COLORS = ['text-sky-500','text-indigo-500','text-amber-500','text-rose-500','text-emerald-500','text-purple-500','text-cyan-500','text-orange-500'];
+
 export const THEMES = [
   { key: 'default', name: 'Calm Sky', emoji: '🌤️', cost: 0, preview: 'from-sky-50 via-blue-50 to-indigo-50', description: 'The classic serene blue palette' },
-  { key: 'forest', name: 'Forest Mist', emoji: '🌲', cost: 200, preview: 'from-emerald-50 via-green-50 to-teal-50', description: 'Grounding greens of a quiet forest' },
-  { key: 'ocean', name: 'Deep Ocean', emoji: '🌊', cost: 200, preview: 'from-blue-100 via-cyan-50 to-sky-100', description: 'Deep calming ocean blues' },
-  { key: 'lavender', name: 'Lavender Dream', emoji: '💜', cost: 350, preview: 'from-purple-50 via-violet-50 to-fuchsia-50', description: 'Soft dreamy lavender hues' },
-  { key: 'sunrise', name: 'Sunrise Gold', emoji: '🌅', cost: 500, preview: 'from-amber-50 via-orange-50 to-yellow-50', description: 'Warm energizing sunrise tones' },
-  { key: 'midnight', name: 'Midnight Focus', emoji: '🌙', cost: 750, preview: 'from-slate-800 via-slate-700 to-indigo-900', description: 'Dark mode for focused nights' },
-  { key: 'cherry', name: 'Cherry Blossom', emoji: '🌸', cost: 400, preview: 'from-pink-50 via-rose-50 to-fuchsia-50', description: 'Soft pink petals of spring' },
-  { key: 'mint', name: 'Fresh Mint', emoji: '🍃', cost: 300, preview: 'from-teal-50 via-green-50 to-emerald-50', description: 'Crisp and refreshing mint tones' },
-  { key: 'desert', name: 'Desert Sand', emoji: '🏜️', cost: 280, preview: 'from-amber-100 via-yellow-50 to-orange-50', description: 'Warm and earthy desert vibes' },
-  { key: 'arctic', name: 'Arctic Frost', emoji: '❄️', cost: 320, preview: 'from-slate-50 via-blue-50 to-cyan-100', description: 'Cool, crisp and crystal clear' },
-  { key: 'sakura', name: 'Sakura Night', emoji: '🌸', cost: 600, preview: 'from-pink-900 via-rose-800 to-fuchsia-900', description: 'Blossoms under a dark sky' },
-  { key: 'jungle', name: 'Jungle Deep', emoji: '🌴', cost: 450, preview: 'from-green-900 via-emerald-800 to-teal-900', description: 'Dense, lush jungle canopy' },
-  { key: 'aurora', name: 'Aurora Borealis', emoji: '🌌', cost: 900, preview: 'from-teal-400 via-purple-500 to-indigo-600', description: 'Dancing lights across the sky' },
-  { key: 'rose_gold', name: 'Rose Gold', emoji: '✨', cost: 550, preview: 'from-rose-100 via-pink-100 to-amber-50', description: 'Warm metallic elegance' },
-  { key: 'storm', name: 'Stormy Seas', emoji: '⛈️', cost: 400, preview: 'from-slate-400 via-blue-400 to-indigo-500', description: 'Raw power of a storm at sea' },
-  { key: 'autumn', name: 'Autumn Leaves', emoji: '🍂', cost: 350, preview: 'from-orange-100 via-amber-100 to-red-50', description: 'Warm golds and russet reds' },
-  { key: 'neon', name: 'Neon City', emoji: '🌃', cost: 700, preview: 'from-violet-900 via-fuchsia-900 to-pink-900', description: 'Bright neon lights of the city' },
-  { key: 'glacier', name: 'Glacier Blue', emoji: '🧊', cost: 480, preview: 'from-blue-200 via-cyan-100 to-teal-200', description: 'Ancient, pure glacial blue' },
+  { key: 'forest', name: 'Forest Mist', emoji: '🌲', cost: 400, preview: 'from-emerald-50 via-green-50 to-teal-50', description: 'Grounding greens of a quiet forest' },
+  { key: 'ocean', name: 'Deep Ocean', emoji: '🌊', cost: 450, preview: 'from-blue-100 via-cyan-50 to-sky-100', description: 'Deep calming ocean blues' },
+  { key: 'lavender', name: 'Lavender Dream', emoji: '💜', cost: 600, preview: 'from-purple-50 via-violet-50 to-fuchsia-50', description: 'Soft dreamy lavender hues' },
+  { key: 'sunrise', name: 'Sunrise Gold', emoji: '🌅', cost: 750, preview: 'from-amber-50 via-orange-50 to-yellow-50', description: 'Warm energizing sunrise tones' },
+  { key: 'midnight', name: 'Midnight Focus', emoji: '🌙', cost: 1000, preview: 'from-slate-800 via-slate-700 to-indigo-900', description: 'Dark mode for focused nights' },
+  { key: 'cherry', name: 'Cherry Blossom', emoji: '🌸', cost: 650, preview: 'from-pink-50 via-rose-50 to-fuchsia-50', description: 'Soft pink petals of spring' },
+  { key: 'mint', name: 'Fresh Mint', emoji: '🍃', cost: 550, preview: 'from-teal-50 via-green-50 to-emerald-50', description: 'Crisp and refreshing mint tones' },
+  { key: 'desert', name: 'Desert Sand', emoji: '🏜️', cost: 500, preview: 'from-amber-100 via-yellow-50 to-orange-50', description: 'Warm and earthy desert vibes' },
+  { key: 'arctic', name: 'Arctic Frost', emoji: '❄️', cost: 580, preview: 'from-slate-50 via-blue-50 to-cyan-100', description: 'Cool, crisp and crystal clear' },
+  { key: 'sakura', name: 'Sakura Night', emoji: '🌸', cost: 850, preview: 'from-pink-900 via-rose-800 to-fuchsia-900', description: 'Blossoms under a dark sky' },
+  { key: 'jungle', name: 'Jungle Deep', emoji: '🌴', cost: 800, preview: 'from-green-900 via-emerald-800 to-teal-900', description: 'Dense, lush jungle canopy' },
+  { key: 'aurora', name: 'Aurora Borealis', emoji: '🌌', cost: 1500, preview: 'from-teal-400 via-purple-500 to-indigo-600', description: 'Dancing lights across the sky' },
+  { key: 'rose_gold', name: 'Rose Gold', emoji: '✨', cost: 900, preview: 'from-rose-100 via-pink-100 to-amber-50', description: 'Warm metallic elegance' },
+  { key: 'storm', name: 'Stormy Seas', emoji: '⛈️', cost: 700, preview: 'from-slate-400 via-blue-400 to-indigo-500', description: 'Raw power of a storm at sea' },
+  { key: 'autumn', name: 'Autumn Leaves', emoji: '🍂', cost: 650, preview: 'from-orange-100 via-amber-100 to-red-50', description: 'Warm golds and russet reds' },
+  { key: 'neon', name: 'Neon City', emoji: '🌃', cost: 1100, preview: 'from-violet-900 via-fuchsia-900 to-pink-900', description: 'Bright neon lights of the city' },
+  { key: 'glacier', name: 'Glacier Blue', emoji: '🧊', cost: 850, preview: 'from-blue-200 via-cyan-100 to-teal-200', description: 'Ancient, pure glacial blue' },
 ];
 
 export const SHOP_BADGES = [
@@ -102,16 +105,25 @@ export default function LeafShop() {
 
   const purchaseMutation = useMutation({
     mutationFn: async ({ type, key, cost }) => {
-      if (!profile) return;
+      if (!profile) return {};
       const activeTheme = profile.active_theme || 'default';
       const spend = spendBiomeCurrency(profile, cost, activeTheme);
       if (!spend) throw new Error(`Not enough ${getBiome(activeTheme).currency.toLowerCase()}s!`);
       const updates = { balances: spend.balances };
+      let biomeBadge = null;
       if (type === 'theme') {
         applyTheme(key);
         const unlocked = profile.unlocked_themes || ['default'];
-        if (!unlocked.includes(key)) updates.unlocked_themes = [...unlocked, key];
+        const isNew = !unlocked.includes(key);
+        if (isNew) updates.unlocked_themes = [...unlocked, key];
         updates.active_theme = key;
+        if (isNew) {
+          const themeMeta = THEMES.find(t => t.key === key);
+          const badgeId = `biome_${key}`;
+          const ub = profile.unlocked_badges || [];
+          if (!ub.includes(badgeId)) updates.unlocked_badges = [...ub, badgeId];
+          biomeBadge = { name: `${themeMeta?.name || 'Biome'} Biome`, Icon: THEME_ICONS[key] || Cloud, description: `You unlocked the ${themeMeta?.name || 'new'} biome` };
+        }
       } else if (type === 'badge') {
         const unlocked = profile.unlocked_badges || [];
         if (!unlocked.includes(key)) updates.unlocked_badges = [...unlocked, key];
@@ -121,11 +133,13 @@ export default function LeafShop() {
         updates.active_avatar = key;
       }
       await base44.entities.UserProfile.update(profile.id, updates);
+      return { biomeBadge };
     },
-    onSuccess: (_, { type }) => {
+    onSuccess: (data, { type }) => {
       queryClient.invalidateQueries({ queryKey: ['userProfile'] });
-      const msgs = { theme: 'Theme unlocked & applied!', badge: 'Badge unlocked!', avatar: 'Avatar equipped!' };
+      const msgs = { theme: 'Biome unlocked & applied!', badge: 'Badge unlocked!', avatar: 'Avatar equipped!' };
       showToast(msgs[type] || 'Unlocked!');
+      if (data?.biomeBadge) triggerBadge(data.biomeBadge);
     },
     onError: (err) => showToast(err.message, 'error')
   });
@@ -158,7 +172,7 @@ export default function LeafShop() {
 
   const tabs = [
     { key: 'avatars', label: 'Avatars', icon: Smile },
-    { key: 'themes', label: 'Themes', icon: Palette },
+    { key: 'themes', label: 'Biomes', icon: Palette },
     { key: 'badges', label: 'Badges', icon: Award },
   ];
 
@@ -220,7 +234,7 @@ export default function LeafShop() {
               <span className="text-muted-foreground/60 normal-case font-normal">— this biome's collection</span>
             </p>
             <div className="grid grid-cols-3 gap-3">
-              {biomeAvatars.map((av) => {
+              {biomeAvatars.map((av, i) => {
                 const owned = unlockedAvatars.includes(av.key);
                 const active = activeAvatar === av.key;
                 const canAfford = balance >= av.cost;
@@ -228,7 +242,7 @@ export default function LeafShop() {
                   <motion.div key={av.key} initial={{ opacity: 0, scale: 0.9 }} animate={{ opacity: 1, scale: 1 }}>
                     <Card className={`border-2 transition-all text-center ${active ? 'border-primary shadow-lg' : 'border-border shadow-sm'}`}>
                       <CardContent className="p-4 flex flex-col items-center">
-                        <BiomeAvatar name={av.key} className="w-9 h-9 text-primary mb-2" />
+                        <BiomeAvatar name={av.key} className={`w-9 h-9 mb-2 ${AVATAR_COLORS[i % AVATAR_COLORS.length]}`} />
                         <p className="font-semibold text-foreground text-sm">{av.name}</p>
                         <p className="text-xs text-muted-foreground mt-0.5 mb-3 text-center">{av.description}</p>
                         {owned ? (
@@ -322,14 +336,14 @@ export default function LeafShop() {
         {/* Badges */}
         {tab === 'badges' && (
           <div className="grid grid-cols-2 gap-4">
-            {SHOP_BADGES.map((badge) => {
+          {SHOP_BADGES.map((badge, i) => {
               const owned = unlockedBadges.includes(badge.key);
               const canAfford = balance >= badge.cost;
               return (
                 <motion.div key={badge.key} initial={{ opacity: 0, scale: 0.95 }} animate={{ opacity: 1, scale: 1 }}>
                   <Card className={`border-2 transition-all ${owned ? 'border-primary/30 bg-primary/5' : 'border-border'} shadow-md ${!owned && badge.challengeOnly ? 'opacity-60' : ''}`}>
                     <CardContent className="p-4 text-center">
-                      <div className="mb-2 flex justify-center">{React.createElement(BADGE_ICONS[badge.key] || Sparkles, { className: 'w-8 h-8 text-primary' })}</div>
+                      <div className="mb-2 flex justify-center">{React.createElement(BADGE_ICONS[badge.key] || Sparkles, { className: `w-8 h-8 ${AVATAR_COLORS[i % AVATAR_COLORS.length]}` })}</div>
                       <p className="font-semibold text-foreground text-sm">{badge.name}</p>
                       <p className="text-xs text-muted-foreground mt-1 mb-3">{badge.description}</p>
                       {owned ? (

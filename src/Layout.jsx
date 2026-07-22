@@ -5,6 +5,9 @@ import BadgeUnlockToast from '@/components/BadgeUnlockToast';
 import LeafRewardToast from '@/components/LeafRewardToast';
 import { motion } from 'framer-motion';
 import { Heart, Brain, Home, User, Leaf, ChevronLeft, BookOpen } from 'lucide-react';
+import { useQuery } from '@tanstack/react-query';
+import { base44 } from '@/api/base44Client';
+import { getBiome, ICON_MAP } from '@/lib/biomeCurrency';
 
 const navItems = [
   { name: 'Home', icon: Home, page: 'Home', path: '/' },
@@ -35,6 +38,19 @@ const PAGE_TITLES = {
 
 export default function Layout({ children, currentPageName }) {
   const navigate = useNavigate();
+  const { data: profile } = useQuery({
+    queryKey: ['userProfile'],
+    queryFn: async () => {
+      try {
+        const u = await base44.auth.me();
+        const p = await base44.entities.UserProfile.filter({ created_by: u.email });
+        return p[0] || null;
+      } catch { return null; }
+    },
+    retry: false,
+    staleTime: 30000,
+  });
+  const shopIcon = ICON_MAP[getBiome(profile?.active_theme || 'default').icon] || Leaf;
   const hideNav = false;
   const isHome = currentPageName === 'Home';
   const title = PAGE_TITLES[currentPageName] || currentPageName;
@@ -72,6 +88,7 @@ export default function Layout({ children, currentPageName }) {
             <div className="flex justify-around items-center rounded-3xl px-2 py-2 shadow-2xl border border-primary/20" style={{ background: 'hsl(var(--primary) / 0.08)', backdropFilter: 'blur(20px)', WebkitBackdropFilter: 'blur(20px)' }}>
               {navItems.map((item) => {
                 const isActive = currentPageName === item.page;
+                const Icon = item.name === 'Shop' ? shopIcon : item.icon;
                 return (
                   <Link
                     key={item.name}
@@ -87,7 +104,7 @@ export default function Layout({ children, currentPageName }) {
                         transition={{ type: "spring", bounce: 0.2, duration: 0.5 }}
                       />
                     )}
-                    <item.icon className={`w-5 h-5 relative z-10 pointer-events-none ${
+                    <Icon className={`w-5 h-5 relative z-10 pointer-events-none ${
                       isActive ? 'text-white' : 'text-foreground/60'
                     }`} />
                     <span className={`text-xs mt-0.5 relative z-10 pointer-events-none font-semibold ${
