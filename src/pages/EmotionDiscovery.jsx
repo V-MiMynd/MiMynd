@@ -6,6 +6,7 @@ import { ScatterChart, Scatter, XAxis, YAxis, CartesianGrid, Tooltip, Responsive
 import { base44 } from '@/api/base44Client';
 import { useQuery } from '@tanstack/react-query';
 import { TrendingUp, TrendingDown, Minus, Brain, Moon, BookOpen, Zap, X, Info } from 'lucide-react';
+import WinEmoji from '@/components/WinEmoji';
 
 const MOOD_COLORS = {
   great: '#10b981',
@@ -51,11 +52,11 @@ const CustomTooltip = ({ active, payload }) => {
     const d = payload[0].payload;
     return (
       <div className="bg-white shadow-lg rounded-xl p-3 border border-slate-100 text-xs">
-        <div className="font-bold text-slate-700 mb-1">{MOOD_EMOJIS[d.mood]} {d.mood} (score: {d.moodNum})</div>
+        <div className="font-bold text-slate-700 mb-1 flex items-center gap-1"><WinEmoji emoji={MOOD_EMOJIS[d.mood]} size={14} className="inline-block align-middle" /> {d.mood} (score: {d.moodNum})</div>
         <div className="text-slate-500">{d.date}</div>
-        {d.sleep_hours != null && <div className="mt-1">😴 {d.sleep_hours}h sleep</div>}
-        {d.pressure_score != null && <div>⚡ {d.pressure_score}/10 pressure</div>}
-        {d.study_hours != null && <div>📖 {d.study_hours}h study</div>}
+        {d.sleep_hours != null && <div className="mt-1 inline-flex items-center gap-1"><WinEmoji emoji="😴" size={12} className="inline-block align-middle" /> {d.sleep_hours}h sleep</div>}
+        {d.pressure_score != null && <div className="inline-flex items-center gap-1"><WinEmoji emoji="⚡" size={12} className="inline-block align-middle" /> {d.pressure_score}/10 pressure</div>}
+        {d.study_hours != null && <div className="inline-flex items-center gap-1"><WinEmoji emoji="📖" size={12} className="inline-block align-middle" /> {d.study_hours}h study</div>}
       </div>
     );
   }
@@ -127,7 +128,7 @@ export default function EmotionDiscovery() {
     return (
       <Card className="border-0 shadow-md">
         <CardContent className="p-8 text-center">
-          <div className="text-5xl mb-4">🫧</div>
+          <div className="mb-4"><WinEmoji emoji="🫧" size={48} className="inline-block align-middle" /></div>
           <h2 className="font-bold text-slate-800 text-lg mb-2">Not enough data yet</h2>
           <p className="text-slate-500 text-sm">Log at least 3 daily tracker entries to unlock your Emotion Discovery map.</p>
         </CardContent>
@@ -153,7 +154,7 @@ export default function EmotionDiscovery() {
                 style={{ width: Math.min(size, 88), height: Math.min(size, 88), background: isSelected ? color : color + '22', border: `2px solid ${color}` }}
                 className={`rounded-full flex flex-col items-center justify-center transition-all shadow-sm ${isSelected ? 'scale-110 shadow-lg' : 'hover:scale-105'}`}
               >
-                <span className="text-lg leading-none">{MOOD_EMOJIS[mood]}</span>
+                <WinEmoji emoji={MOOD_EMOJIS[mood]} size={20} className="inline-block align-middle" />
                 <span className={`text-xs font-bold mt-0.5 ${isSelected ? 'text-white' : 'text-slate-700'}`}>{count}</span>
               </button>
             );
@@ -170,8 +171,8 @@ export default function EmotionDiscovery() {
       <motion.div initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.08 }}>
         <Card className="border-0 shadow-md bg-white">
           <CardContent className="p-4">
-            <p className="text-xs font-semibold text-slate-600 mb-3">
-              Mood score over time (1–10) {selectedMood ? `— ${MOOD_EMOJIS[selectedMood]} ${selectedMood} only` : ''}
+            <p className="text-xs font-semibold text-slate-600 mb-3 inline-flex items-center gap-1">
+              Mood score over time (1–10) {selectedMood ? <>— <WinEmoji emoji={MOOD_EMOJIS[selectedMood]} size={14} className="inline-block align-middle" /> {selectedMood} only</> : ''}
             </p>
             <ResponsiveContainer width="100%" height={180}>
               <ScatterChart margin={{ top: 8, right: 8, bottom: 0, left: -20 }}>
@@ -221,12 +222,12 @@ export default function EmotionDiscovery() {
               </div>
               <CorrelationBadge value={overallCorr} />
             </div>
-            <div className="bg-slate-50 rounded-xl p-3 text-xs text-slate-600 leading-relaxed">
+            <div className="bg-slate-50 rounded-xl p-3 text-xs text-slate-600 leading-relaxed inline-flex items-start gap-1">
               {overallCorr > 0.3
-                ? `✨ More ${factorMeta?.label.toLowerCase()} tends to go hand-in-hand with better moods for you.`
+                ? <><WinEmoji emoji="✨" size={12} className="inline-block align-middle" /> {`More ${factorMeta?.label.toLowerCase()} tends to go hand-in-hand with better moods for you.`}</>
                 : overallCorr < -0.3
-                ? `⚠️ Higher ${factorMeta?.label.toLowerCase()} is linked to lower moods in your data — worth watching.`
-                : `🔍 No strong pattern between ${factorMeta?.label.toLowerCase()} and your mood yet. Keep logging!`}
+                ? <><WinEmoji emoji="⚠️" size={12} className="inline-block align-middle" /> {`Higher ${factorMeta?.label.toLowerCase()} is linked to lower moods in your data — worth watching.`}</>
+                : <><WinEmoji emoji="🔍" size={12} className="inline-block align-middle" /> {`No strong pattern between ${factorMeta?.label.toLowerCase()} and your mood yet. Keep logging!`}</>}
             </div>
           </CardContent>
         </Card>

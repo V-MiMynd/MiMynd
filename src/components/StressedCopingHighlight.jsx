@@ -4,6 +4,7 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Link } from 'react-router-dom';
 import { createPageUrl } from '@/utils';
 import { Zap } from 'lucide-react';
+import WinEmoji from '@/components/WinEmoji';
 
 // Maps stressor tags → most relevant coping tool IDs from CopingMechanisms
 const STRESSOR_TOOL_MAP = {
@@ -105,7 +106,7 @@ export default function StressedCopingHighlight({ moodEntries = [] }) {
                 to={`${createPageUrl('CopingMechanisms')}?tool=${tool.id}&stressors=${stressorsParam}`}
               >
                 <div className="flex items-center gap-3 bg-white/80 rounded-xl px-3 py-2.5 hover:bg-white transition-colors">
-                  <span className="text-xl">{tool.emoji}</span>
+                  <WinEmoji emoji={tool.emoji} size={20} className="inline-block align-middle flex-shrink-0" />
                   <div className="flex-1 min-w-0">
                     <p className="text-sm font-semibold text-slate-800">{tool.name}</p>
                     <p className="text-xs text-slate-500 truncate">{tool.why}</p>

@@ -3,6 +3,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { LineChart, Line, XAxis, YAxis, Tooltip, ResponsiveContainer, ScatterChart, Scatter, CartesianGrid } from 'recharts';
 import { format, parseISO, differenceInDays } from 'date-fns';
 import { TrendingUp, TrendingDown, Minus, AlertCircle } from 'lucide-react';
+import WinEmoji from '@/components/WinEmoji';
 
 export default function PatternDetection({ trackers }) {
   // Use only entries from the past 3 calendar days
@@ -206,7 +207,7 @@ export default function PatternDetection({ trackers }) {
           <div className="mt-3 p-3 bg-amber-50 rounded-lg">
             <p className="text-xs text-amber-900">
               {moodVsWorkload.some(d => d.workload > 8 && d.mood < 5)
-                ? "⚠️ High study hours appear to impact your mood negatively"
+                ? <span className="inline-flex items-center gap-1"><WinEmoji emoji="⚠️" size={12} className="inline-block align-middle" /> High study hours appear to impact your mood negatively</span>
                 : "Study load seems manageable for your wellbeing"}
             </p>
           </div>

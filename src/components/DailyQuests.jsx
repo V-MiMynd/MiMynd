@@ -7,6 +7,7 @@ import { CheckCircle2, Circle, Zap } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { createPageUrl } from '@/utils';
 import { format } from 'date-fns';
+import WinEmoji from '@/components/WinEmoji';
 
 const QUESTS = [
   { id: 'tracker', label: 'Complete Daily Tracker', emoji: '📋', xp: 50, page: 'Feelings', activity: 'daily_tracker' },
@@ -98,7 +99,7 @@ export default function DailyQuests({ activityLogs = [] }) {
             >
               <Link to={createPageUrl(quest.page)}>
                 <div className={`flex items-center gap-3 p-2.5 rounded-xl transition-all ${done ? 'bg-emerald-50 border border-emerald-200' : 'bg-slate-50 hover:bg-slate-100 border border-slate-200'}`}>
-                  <span className={`text-xl ${done ? 'opacity-60' : ''}`}>{quest.emoji}</span>
+                  <span className={`${done ? 'opacity-60' : ''}`}><WinEmoji emoji={quest.emoji} size={20} className="inline-block align-middle" /></span>
                   <div className="flex-1">
                     <p className={`text-sm font-medium ${done ? 'line-through text-slate-400' : 'text-slate-800'}`}>
                       {quest.label}
@@ -122,8 +123,8 @@ export default function DailyQuests({ activityLogs = [] }) {
             animate={{ scale: 1, opacity: 1 }}
             className="text-center py-3 bg-emerald-50 rounded-xl border border-emerald-200"
           >
-            <p className="text-sm font-bold text-emerald-700">🎉 All quests complete!</p>
-            <p className="text-xs text-emerald-600/70 mt-0.5">+50 XP & 🍃 30 leaves bonus awarded!</p>
+            <p className="text-sm font-bold text-emerald-700 inline-flex items-center gap-1"><WinEmoji emoji="🎉" size={14} className="inline-block align-middle" /> All quests complete!</p>
+            <p className="text-xs text-emerald-600/70 mt-0.5 inline-flex items-center gap-1">+50 XP & <WinEmoji emoji="🍃" size={12} className="inline-block align-middle" /> 30 leaves bonus awarded!</p>
           </motion.div>
         )}
       </div>

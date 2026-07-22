@@ -53,13 +53,13 @@ export function getMoodEmoji(score) {
 }
 
 export function getEnergyWind(moodScore) {
-  if (moodScore >= 7) return '💨 Strong Wind';
-  if (moodScore >= 4) return '🌬️ Light Breeze';
-  return '🍃 Still Air';
+  if (moodScore >= 7) return { emoji: '💨', label: 'Strong Wind' };
+  if (moodScore >= 4) return { emoji: '🌬️', label: 'Light Breeze' };
+  return { emoji: '🍃', label: 'Still Air' };
 }
 
 export function getStressCloud(pressureScore) {
-  if (pressureScore >= 7) return '☁️☁️☁️ Heavy Clouds';
-  if (pressureScore >= 4) return '☁️ Some Clouds';
-  return '✨ Clear';
+  if (pressureScore >= 7) return { emoji: '☁️', label: 'Heavy Clouds ☁️☁️' };
+  if (pressureScore >= 4) return { emoji: '☁️', label: 'Some Clouds' };
+  return { emoji: '✨', label: 'Clear' };
 }

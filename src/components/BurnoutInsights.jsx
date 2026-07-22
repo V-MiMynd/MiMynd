@@ -1,6 +1,7 @@
 import React from 'react';
 import { Card, CardContent } from "@/components/ui/card";
 import { Lightbulb } from 'lucide-react';
+import WinEmoji from '@/components/WinEmoji';
 import { getDay } from 'date-fns';
 import { averageTrackersByDate, calcBurnoutScore } from '@/utils/trackerUtils';
 
@@ -75,7 +76,7 @@ export default function BurnoutInsights({ trackers = [], journals = [] }) {
         <div className="space-y-2">
           {insights.map((insight, i) => (
             <div key={i} className="flex items-start gap-2 bg-white/60 rounded-lg p-2.5">
-              <span className="text-base">{insight.emoji}</span>
+              <WinEmoji emoji={insight.emoji} size={16} className="inline-block align-middle" />
               <p className="text-xs text-slate-600 leading-relaxed">{insight.text}</p>
             </div>
           ))}

@@ -6,6 +6,7 @@ import { base44 } from '@/api/base44Client';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { Plus, Trash2, Edit3, Check, Bold, Italic, RefreshCw, X, CheckSquare } from 'lucide-react';
 import confetti from 'canvas-confetti';
+import WinEmoji from '@/components/WinEmoji';
 
 const COLORS = [
   '#6366f1', '#3b82f6', '#10b981', '#f59e0b', '#ef4444',
@@ -259,7 +260,7 @@ export default function TodoList({ trackers = [] }) {
                     ) : (
                       <p className="text-sm truncate"
                         style={{ color: todo.color || '#1e293b', fontWeight: todo.bold ? 'bold' : 'normal', fontStyle: todo.italic ? 'italic' : 'normal' }}>
-                        {todo.source === 'deadline' && <span className="text-xs bg-amber-100 text-amber-700 rounded px-1 mr-1">📋 deadline</span>}
+                        {todo.source === 'deadline' && <span className="text-xs bg-amber-100 text-amber-700 rounded px-1 mr-1 inline-flex items-center gap-1"><WinEmoji emoji="📋" size={10} className="inline-block align-middle" /> deadline</span>}
                         {todo.text}
                       </p>
                     )}

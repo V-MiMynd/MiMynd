@@ -3,20 +3,21 @@ import { motion } from 'framer-motion';
 import { Card, CardContent } from "@/components/ui/card";
 import { TrendingUp, TrendingDown, Minus, Mail, Loader2 } from 'lucide-react';
 import { base44 } from '@/api/base44Client';
+import WinEmoji from '@/components/WinEmoji';
 
 const MOOD_SCORE = { great: 5, good: 4, okay: 3, low: 2, struggling: 1 };
 const MOOD_LABEL = { 5: 'Great', 4: 'Good', 3: 'Okay', 2: 'Low', 1: 'Struggling' };
 const MOOD_EMOJI = { 5: '😄', 4: '🙂', 3: '😐', 2: '😔', 1: '😢' };
 
 const STRESSOR_LABELS = {
-  exams: '📝 Exams',
-  homework: '📖 Homework',
-  social_pressure: '👥 Social Pressure',
-  friendship_conflict: '💔 Friend Drama',
-  family: '🏠 Family',
-  future_anxiety: '🎓 Future / College',
-  self_image: '🪞 Self-Image',
-  extracurriculars: '🏅 Extracurriculars',
+  exams: { emoji: '📝', label: 'Exams' },
+  homework: { emoji: '📖', label: 'Homework' },
+  social_pressure: { emoji: '👥', label: 'Social Pressure' },
+  friendship_conflict: { emoji: '💔', label: 'Friend Drama' },
+  family: { emoji: '🏠', label: 'Family' },
+  future_anxiety: { emoji: '🎓', label: 'Future / College' },
+  self_image: { emoji: '🪞', label: 'Self-Image' },
+  extracurriculars: { emoji: '🏅', label: 'Extracurriculars' },
 };
 
 const ALL_STRESSOR_KEYS = Object.keys(STRESSOR_LABELS);
@@ -76,7 +77,7 @@ export default function WeeklySummary({ moodEntries = [], trackers = [], userEma
     if (!userEmail || sending) return;
     setSending(true);
     const stressorText = topStressors.length > 0
-      ? topStressors.map(([k, c]) => `${STRESSOR_LABELS[k]} (${c}×)`).join(', ')
+      ? topStressors.map(([k, c]) => `${STRESSOR_LABELS[k].emoji} ${STRESSOR_LABELS[k].label} (${c}×)`).join(', ')
       : 'None logged — great week! 🌟';
     const moodLabel = roundedAvg ? `${MOOD_EMOJI[roundedAvg]} ${MOOD_LABEL[roundedAvg]}` : 'Not enough data';
     const subject = `Your FlockMind 7-Day Summary 🌱`;
@@ -139,7 +140,7 @@ export default function WeeklySummary({ moodEntries = [], trackers = [], userEma
           <div className="flex items-center gap-4 mb-4">
             {/* Average Mood */}
             <div className="flex-1 bg-slate-50 rounded-xl p-3 text-center">
-              <p className="text-3xl mb-1">{roundedAvg ? MOOD_EMOJI[roundedAvg] : '—'}</p>
+              <div className="mb-1 flex items-center justify-center">{roundedAvg ? <WinEmoji emoji={MOOD_EMOJI[roundedAvg]} size={30} className="inline-block align-middle" /> : '—'}</div>
               <p className="text-xs font-semibold text-slate-700">{roundedAvg ? MOOD_LABEL[roundedAvg] : 'No data'}</p>
               <p className="text-[10px] text-slate-400 mt-0.5">Avg mood</p>
             </div>
@@ -166,8 +167,8 @@ export default function WeeklySummary({ moodEntries = [], trackers = [], userEma
               <div className="flex flex-wrap gap-2">
                 {topStressors.map(([key, count]) => (
                   <span key={key} className="flex items-center gap-1 bg-rose-50 text-rose-700 text-xs font-medium px-2.5 py-1 rounded-full">
-                    {STRESSOR_LABELS[key]}
-                    <span className="bg-rose-200 text-rose-800 rounded-full px-1.5 py-0.5 text-[10px] font-bold">{count}×</span>
+                   <WinEmoji emoji={STRESSOR_LABELS[key].emoji} size={12} className="inline-block align-middle" /> {STRESSOR_LABELS[key].label}
+                   <span className="bg-rose-200 text-rose-800 rounded-full px-1.5 py-0.5 text-[10px] font-bold">{count}×</span>
                   </span>
                 ))}
               </div>
@@ -175,7 +176,7 @@ export default function WeeklySummary({ moodEntries = [], trackers = [], userEma
           )}
 
           {topStressors.length === 0 && (
-            <p className="text-xs text-slate-400 text-center">No stressors logged — keep it up! 🌟</p>
+            <p className="text-xs text-slate-400 text-center inline-flex items-center gap-1">No stressors logged — keep it up! <WinEmoji emoji="🌟" size={12} className="inline-block align-middle" /></p>
           )}
         </CardContent>
       </Card>

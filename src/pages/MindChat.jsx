@@ -3,6 +3,7 @@ import { motion } from 'framer-motion';
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Send, AlertCircle, Phone, MessageSquare, Bot, RefreshCw } from 'lucide-react';
+import WinEmoji from '@/components/WinEmoji';
 import { base44 } from '@/api/base44Client';
 
 const CRISIS_KEYWORDS = [
@@ -101,7 +102,7 @@ function MessageBubble({ msg }) {
 
 export default function MindChat() {
   const [messages, setMessages] = useState([
-    { role: 'assistant', content: "Hi! I'm Mindi, your wellness companion 💙 I'm here to listen. What's on your mind today?" }
+    { role: 'assistant', content: "Hi! I'm Mindi, your wellness companion! I'm here to listen. What's on your mind today?" }
   ]);
   const [input, setInput] = useState('');
   const [isLoading, setIsLoading] = useState(false);
@@ -143,14 +144,14 @@ export default function MindChat() {
 
       setMessages(prev => [...prev, { role: 'assistant', content: response }]);
     } catch {
-      setMessages(prev => [...prev, { role: 'assistant', content: "I'm having a little trouble right now. Please try again in a moment 💙" }]);
+      setMessages(prev => [...prev, { role: 'assistant', content: "I'm having a little trouble right now. Please try again in a moment!" }]);
     }
     setIsLoading(false);
     inputRef.current?.focus();
   };
 
   const clearChat = () => {
-    setMessages([{ role: 'assistant', content: "Hi! I'm Mindi, your wellness companion 💙 What's on your mind today?" }]);
+    setMessages([{ role: 'assistant', content: "Hi! I'm Mindi, your wellness companion! What's on your mind today?" }]);
   };
 
   return (
@@ -180,8 +181,8 @@ export default function MindChat() {
         {/* Disclaimer */}
         <Card className="border-0 bg-blue-50 shadow-sm mb-4">
           <CardContent className="p-3">
-            <p className="text-xs text-blue-700 leading-relaxed">
-              💙 Mindi is an AI companion, not a licensed therapist. For mental health crises, please contact a crisis line or trusted adult immediately.
+            <p className="text-xs text-blue-700 leading-relaxed inline-flex items-center gap-1">
+              <WinEmoji emoji="💙" size={12} className="inline-block align-middle" /> Mindi is an AI companion, not a licensed therapist. For mental health crises, please contact a crisis line or trusted adult immediately.
             </p>
           </CardContent>
         </Card>
@@ -190,17 +191,18 @@ export default function MindChat() {
         {messages.length <= 1 && (
           <div className="grid grid-cols-2 gap-2 mb-4">
             {[
-              "I'm feeling overwhelmed 😥",
-              "I need to vent about school",
-              "I'm stressed about exams 📚",
-              "I'm feeling lonely lately"
+              { text: "I'm feeling overwhelmed", emoji: '😥' },
+              { text: "I need to vent about school", emoji: null },
+              { text: "I'm stressed about exams", emoji: '📚' },
+              { text: "I'm feeling lonely lately", emoji: null },
             ].map((prompt, i) => (
               <button
                 key={i}
-                onClick={() => { setInput(prompt); inputRef.current?.focus(); }}
-                className="text-xs bg-white/80 hover:bg-white text-slate-600 rounded-xl px-3 py-2 text-left shadow-sm border border-slate-100 transition-all hover:shadow-md"
+                onClick={() => { setInput(prompt.text); inputRef.current?.focus(); }}
+                className="text-xs bg-white/80 hover:bg-white text-slate-600 rounded-xl px-3 py-2 text-left shadow-sm border border-slate-100 transition-all hover:shadow-md inline-flex items-center gap-1"
               >
-                {prompt}
+                {prompt.emoji && <WinEmoji emoji={prompt.emoji} size={14} className="inline-block align-middle" />}
+                {prompt.text}
               </button>
             ))}
           </div>

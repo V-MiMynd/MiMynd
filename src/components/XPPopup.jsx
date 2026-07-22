@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { base44 } from '@/api/base44Client';
+import WinEmoji from '@/components/WinEmoji';
 
 // Global XP event bus
 let listeners = [];
@@ -35,7 +36,7 @@ export default function XPPopup() {
             transition={{ type: 'spring', stiffness: 400, damping: 20 }}
             className="bg-gradient-to-r from-yellow-400 to-orange-400 text-white font-bold text-sm px-4 py-2 rounded-2xl shadow-xl flex items-center gap-2"
           >
-            <span>⚡</span>
+            <span><WinEmoji emoji="⚡" size={14} className="inline-block align-middle" /></span>
             <span>+{evt.amount} XP</span>
             {evt.label && <span className="font-normal text-xs opacity-90">{evt.label}</span>}
           </motion.div>

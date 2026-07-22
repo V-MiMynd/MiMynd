@@ -1,6 +1,7 @@
 import React from 'react';
 import { LineChart, Line, XAxis, YAxis, Tooltip, ResponsiveContainer, Legend, CartesianGrid } from 'recharts';
 import { format, subDays, parseISO } from 'date-fns';
+import WinEmoji from '@/components/WinEmoji';
 
 export default function MoodPressureChart({ trackers }) {
   const last30 = Array.from({ length: 30 }, (_, i) => {
@@ -27,8 +28,8 @@ export default function MoodPressureChart({ trackers }) {
       <div className="bg-white border border-slate-100 rounded-xl shadow-lg px-3 py-2 text-xs">
         <p className="font-semibold text-slate-600 mb-1">{label}</p>
         {payload.map(p => (
-          <p key={p.name} style={{ color: p.color }}>
-            {p.name === 'mood' ? '😊 Mood' : '🌩️ Pressure'}: {p.value}/10
+          <p key={p.name} style={{ color: p.color }} className="inline-flex items-center gap-1">
+            {p.name === 'mood' ? <><WinEmoji emoji="😊" size={12} className="inline-block align-middle" /> Mood</> : <><WinEmoji emoji="🌩️" size={12} className="inline-block align-middle" /> Pressure</>}: {p.value}/10
           </p>
         ))}
       </div>
@@ -48,7 +49,7 @@ export default function MoodPressureChart({ trackers }) {
         <YAxis domain={[1, 10]} tick={{ fontSize: 10, fill: '#94a3b8' }} tickLine={false} axisLine={false} />
         <Tooltip content={<CustomTooltip />} />
         <Legend
-          formatter={v => <span className="text-xs text-slate-500">{v === 'mood' ? '😊 Mood' : '🌩️ Pressure'}</span>}
+          formatter={v => <span className="text-xs text-slate-500 inline-flex items-center gap-1">{v === 'mood' ? <><WinEmoji emoji="😊" size={12} className="inline-block align-middle" /> Mood</> : <><WinEmoji emoji="🌩️" size={12} className="inline-block align-middle" /> Pressure</>}</span>}
           iconType="circle"
           iconSize={8}
         />

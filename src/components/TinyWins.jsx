@@ -2,6 +2,7 @@ import React, { useState, useEffect, useRef } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { base44 } from '@/api/base44Client';
+import WinEmoji from '@/components/WinEmoji';
 
 const WINS = [
   { id: 'slept_early', label: 'Slept before midnight', emoji: '🌙' },
@@ -50,7 +51,7 @@ export default function TinyWins() {
     if (profiles[0]) {
       await base44.entities.UserProfile.update(profiles[0].id, { leaves: (profiles[0].leaves || 0) + leaves });
     }
-    setLeafToast(`+${leaves} 🍃 for ${milestone}!`);
+    setLeafToast(<><span>+{leaves}</span> <WinEmoji emoji="🍃" size={14} className="inline-block align-middle" /> for {milestone}!</>);
     setTimeout(() => setLeafToast(null), 3000);
   };
 
@@ -95,8 +96,8 @@ export default function TinyWins() {
     <Card className="border-0 shadow-md bg-white/80 backdrop-blur">
       <CardHeader className="pb-2">
         <div className="flex items-center justify-between">
-          <CardTitle className="text-sm font-semibold text-slate-700">
-            🌱 Tiny Wins Today
+          <CardTitle className="text-sm font-semibold text-slate-700 inline-flex items-center gap-1">
+            <WinEmoji emoji="🌱" size={16} className="inline-block align-middle" /> Tiny Wins Today
           </CardTitle>
           {count > 0 && (
             <span className="text-xs bg-emerald-100 text-emerald-700 px-2 py-0.5 rounded-full font-medium">
@@ -131,11 +132,11 @@ export default function TinyWins() {
                       exit={{ opacity: 0 }}
                       className="absolute -top-2 left-1/2 -translate-x-1/2 pointer-events-none text-base z-10"
                     >
-                      ✨
+                      <WinEmoji emoji="✨" size={16} className="inline-block align-middle" />
                     </motion.span>
                   )}
                 </AnimatePresence>
-                <span className="text-base">{win.emoji}</span>
+                <WinEmoji emoji={win.emoji} size={16} className="inline-block align-middle flex-shrink-0" />
                 <span className="leading-tight">{win.label}</span>
                 {isChecked && (
                   <span className="ml-auto text-emerald-500 text-base">✓</span>
@@ -163,7 +164,7 @@ export default function TinyWins() {
             animate={{ opacity: 1, y: 0 }}
             className="mt-3 bg-emerald-50 rounded-xl p-3 text-xs text-emerald-700 text-center"
           >
-            🎉 {count} tiny wins! These small choices add up more than you think.
+            <span className="inline-flex items-center gap-1"><WinEmoji emoji="🎉" size={12} className="inline-block align-middle" /> {count} tiny wins! These small choices add up more than you think.</span>
           </motion.div>
         )}
       </CardContent>

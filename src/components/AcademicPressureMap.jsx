@@ -3,6 +3,7 @@ import { motion } from 'framer-motion';
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { format, subDays, parseISO } from 'date-fns';
 import { AreaChart, Area, XAxis, YAxis, Tooltip, ResponsiveContainer, ReferenceLine } from 'recharts';
+import WinEmoji from '@/components/WinEmoji';
 
 const ACADEMIC_EVENTS = [
   { name: 'Finals Week', keywords: ['final', 'finals', 'exam', 'exams', 'end of year'] },
@@ -58,7 +59,7 @@ export default function AcademicPressureMap({ trackers }) {
       <CardHeader className="pb-2">
         <div className="flex items-center justify-between">
           <CardTitle className="text-sm font-semibold text-slate-700 flex items-center gap-2">
-            🗺️ Academic Pressure Map
+            <WinEmoji emoji="🗺️" size={16} className="inline-block align-middle" /> Academic Pressure Map
           </CardTitle>
           {detectedEvent && (
             <span className="text-xs bg-amber-100 text-amber-700 px-2 py-1 rounded-full font-medium">
@@ -86,7 +87,7 @@ export default function AcademicPressureMap({ trackers }) {
               <YAxis domain={[0, 10]} hide />
               <Tooltip
                 contentStyle={{ fontSize: 11, borderRadius: 8, border: 'none', boxShadow: '0 2px 8px rgba(0,0,0,0.1)' }}
-                formatter={(v, name) => [v, name === 'pressure' ? '🔴 Pressure' : '🔵 Mood']}
+                formatter={(v, name) => [v, name === 'pressure' ? <span className="inline-flex items-center gap-1"><WinEmoji emoji="🔴" size={10} className="inline-block align-middle" /> Pressure</span> : <span className="inline-flex items-center gap-1"><WinEmoji emoji="🔵" size={10} className="inline-block align-middle" /> Mood</span>]}
               />
               <ReferenceLine y={7} stroke="#f43f5e" strokeDasharray="3 3" strokeOpacity={0.4} />
               <Area type="monotone" dataKey="pressure" stroke="#f43f5e" strokeWidth={2} fill="url(#pressureGrad)" dot={false} />
@@ -115,19 +116,19 @@ export default function AcademicPressureMap({ trackers }) {
         <div className="space-y-2">
           {sleepPressureLink && (
             <div className="bg-amber-50 rounded-lg p-3 text-xs text-amber-800 flex items-start gap-2">
-              <span>😴</span>
+              <WinEmoji emoji="😴" size={14} className="inline-block align-middle flex-shrink-0" />
               <span>{sleepPressureLink}</span>
             </div>
           )}
           {peakPressureDays.length >= 3 && (
             <div className="bg-rose-50 rounded-lg p-3 text-xs text-rose-800 flex items-start gap-2">
-              <span>📈</span>
+              <WinEmoji emoji="📈" size={14} className="inline-block align-middle flex-shrink-0" />
               <span>You've had {peakPressureDays.length} high-stress days recently. This is worth paying attention to — your body is sending signals.</span>
             </div>
           )}
           {detectedEvent && (
             <div className="bg-violet-50 rounded-lg p-3 text-xs text-violet-800 flex items-start gap-2">
-              <span>🎓</span>
+              <WinEmoji emoji="🎓" size={14} className="inline-block align-middle flex-shrink-0" />
               <span>Looks like {detectedEvent.name} might be coming up. Extra pressure during this time is totally normal — but so is taking breaks.</span>
             </div>
           )}

@@ -6,6 +6,7 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { format, subDays } from 'date-fns';
 import { Moon, Star, Zap, ChevronLeft, Loader2, Clock } from 'lucide-react';
+import WinEmoji from '@/components/WinEmoji';
 import { LineChart, Line, XAxis, YAxis, Tooltip, ResponsiveContainer, CartesianGrid } from 'recharts';
 
 const DISTURBANCE_OPTIONS = [
@@ -231,7 +232,7 @@ Provide 3-4 personalized, practical sleep hygiene recommendations tailored to th
                   </div>
                   {(recs || todayLog?.recommendations) && (
                     <div className="bg-indigo-900/50 rounded-xl p-4 border border-indigo-500/30">
-                      <p className="text-xs font-semibold text-indigo-300 mb-2 uppercase tracking-wide">✨ Your Personalized Tips</p>
+                      <p className="text-xs font-semibold text-indigo-300 mb-2 uppercase tracking-wide inline-flex items-center gap-1"><WinEmoji emoji="✨" size={12} className="inline-block align-middle" /> Your Personalized Tips</p>
                       <p className="text-sm text-indigo-100 leading-relaxed whitespace-pre-line">{recs || todayLog?.recommendations}</p>
                     </div>
                   )}
@@ -286,9 +287,9 @@ Provide 3-4 personalized, practical sleep hygiene recommendations tailored to th
                   <p className="text-sm font-medium text-indigo-200 mb-3">Did you have any dreams or nightmares?</p>
                   <div className="flex gap-3">
                     {[
-                      { label: '😴 No dreams', value: null },
-                      { label: '✨ Pleasant dreams', value: true },
-                      { label: '😰 Nightmares', value: false },
+                      { emoji: '😴', label: 'No dreams', value: null },
+                      { emoji: '✨', label: 'Pleasant dreams', value: true },
+                      { emoji: '😰', label: 'Nightmares', value: false },
                     ].map(opt => (
                       <button key={String(opt.value)} onClick={() => setHadDreams(opt.value)}
                         className={`flex-1 px-2 py-2 rounded-xl text-xs font-medium border transition-all ${
@@ -296,7 +297,7 @@ Provide 3-4 personalized, practical sleep hygiene recommendations tailored to th
                             ? 'bg-indigo-500 border-indigo-400 text-white'
                             : 'bg-white/5 border-white/10 text-indigo-300'
                         }`}>
-                        {opt.label}
+                        <><WinEmoji emoji={opt.emoji} size={14} className="inline-block align-middle" /> {opt.label}</>
                       </button>
                     ))}
                   </div>
@@ -344,7 +345,7 @@ Provide 3-4 personalized, practical sleep hygiene recommendations tailored to th
                 {loading ? (
                   <span className="flex items-center gap-2"><Loader2 className="w-4 h-4 animate-spin" /> Generating tips...</span>
                 ) : (
-                  '🌙 Save & Get Sleep Tips'
+                  <><WinEmoji emoji="🌙" size={16} className="inline-block align-middle" /> Save & Get Sleep Tips</>
                 )}
               </Button>
             </motion.div>

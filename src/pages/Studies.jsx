@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button";
 import { ExternalLink, BookOpen, Award, ChevronDown, ChevronUp, Zap, Brain, Moon, Users, Dumbbell, Apple, Smartphone, Lightbulb, GraduationCap } from 'lucide-react';
 import { base44 } from '@/api/base44Client';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
+import WinEmoji from '@/components/WinEmoji';
 
 const studies = [
   {
@@ -557,13 +558,13 @@ function StudyCard({ study, index, onRead }) {
                 <ul className="mt-3 space-y-2 mb-3">
                   {study.bullets.map((bullet, i) => (
                     <li key={i} className="text-sm text-slate-700 flex items-start gap-2 bg-slate-50 rounded-lg p-2">
-                      <span className="text-lg leading-none flex-shrink-0">{['💡','📌','✅','🔑','⚡'][i % 5]}</span>
+                      <span className="flex-shrink-0 inline-flex items-center"><WinEmoji emoji={['💡','📌','✅','🔑','⚡'][i % 5]} size={16} className="inline-block align-middle" /></span>
                       <span>{bullet}</span>
                     </li>
                   ))}
                 </ul>
                 <div className={`${meta?.bg || 'bg-amber-50'} border rounded-xl p-3 mb-3`}>
-                  <p className="text-xs font-bold text-slate-600 mb-1">💬 The bottom line</p>
+                  <p className="text-xs font-bold text-slate-600 mb-1 inline-flex items-center gap-1"><WinEmoji emoji="💬" size={12} className="inline-block align-middle" /> The bottom line</p>
                   <p className="text-sm text-slate-700 leading-relaxed font-medium">{study.impact}</p>
                 </div>
                 <div className="flex items-center justify-between">

@@ -7,15 +7,16 @@ import { base44 } from '@/api/base44Client';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { Plus, Target, Trash2, ChevronUp, ChevronDown, X, Trophy } from 'lucide-react';
 import { format, startOfWeek } from 'date-fns';
+import WinEmoji from '@/components/WinEmoji';
 
 const CATEGORIES = [
-  { value: 'mood', label: '😊 Mood', color: '#3b82f6' },
-  { value: 'sleep', label: '😴 Sleep', color: '#6366f1' },
-  { value: 'exercise', label: '🏃 Exercise', color: '#10b981' },
-  { value: 'journal', label: '📓 Journal', color: '#f59e0b' },
-  { value: 'coping', label: '🧘 Coping', color: '#8b5cf6' },
-  { value: 'social', label: '💬 Social', color: '#ec4899' },
-  { value: 'custom', label: '⭐ Custom', color: '#64748b' },
+  { value: 'mood', emoji: '😊', label: 'Mood', color: '#3b82f6' },
+  { value: 'sleep', emoji: '😴', label: 'Sleep', color: '#6366f1' },
+  { value: 'exercise', emoji: '🏃', label: 'Exercise', color: '#10b981' },
+  { value: 'journal', emoji: '📓', label: 'Journal', color: '#f59e0b' },
+  { value: 'coping', emoji: '🧘', label: 'Coping', color: '#8b5cf6' },
+  { value: 'social', emoji: '💬', label: 'Social', color: '#ec4899' },
+  { value: 'custom', emoji: '⭐', label: 'Custom', color: '#64748b' },
 ];
 
 function getWeekStart() {
@@ -79,7 +80,7 @@ export default function WeeklyGoals() {
       {nearingGoals.length > 0 && (
         <motion.div initial={{ opacity: 0, y: -8 }} animate={{ opacity: 1, y: 0 }}
           className="bg-amber-50 border border-amber-200 rounded-xl p-3">
-          <p className="text-xs font-semibold text-amber-800">🌟 Almost there!</p>
+          <p className="text-xs font-semibold text-amber-800 inline-flex items-center gap-1"><WinEmoji emoji="🌟" size={12} className="inline-block align-middle" /> Almost there!</p>
           {nearingGoals.map(g => (
             <p key={g.id} className="text-xs text-amber-700 mt-0.5">
               "{g.title}" — {g.progress}/{g.target} {g.unit}. You're so close!
@@ -125,9 +126,9 @@ export default function WeeklyGoals() {
                     {CATEGORIES.map(c => (
                       <button key={c.value}
                         onClick={() => setForm(f => ({ ...f, category: c.value, color: c.color }))}
-                        className={`text-xs px-2 py-1 rounded-full border transition-all ${form.category === c.value ? 'text-white border-transparent' : 'bg-white text-slate-600 border-slate-200'}`}
+                        className={`text-xs px-2 py-1 rounded-full border transition-all inline-flex items-center gap-1 ${form.category === c.value ? 'text-white border-transparent' : 'bg-white text-slate-600 border-slate-200'}`}
                         style={{ background: form.category === c.value ? c.color : undefined }}>
-                        {c.label}
+                        <WinEmoji emoji={c.emoji} size={12} className="inline-block align-middle" /> {c.label}
                       </button>
                     ))}
                   </div>
@@ -155,7 +156,7 @@ export default function WeeklyGoals() {
             <CardContent className="p-3">
               <div className="flex items-center justify-between mb-2">
                 <div className="flex items-center gap-2 flex-1 min-w-0">
-                  <span className="text-base">{catMeta(goal.category).label.split(' ')[0]}</span>
+                  <WinEmoji emoji={catMeta(goal.category).emoji} size={16} className="inline-block align-middle" />
                   <div className="min-w-0">
                     <p className={`text-sm font-semibold truncate ${done ? 'text-emerald-700 line-through' : 'text-slate-800'}`}>{goal.title}</p>
                     <p className="text-xs text-slate-400">{goal.progress || 0} / {goal.target} {goal.unit}</p>
@@ -183,8 +184,8 @@ export default function WeeklyGoals() {
                   style={{ background: done ? '#10b981' : (goal.color || cm.color) }}
                 />
               </div>
-              {done && <p className="text-xs text-emerald-600 font-semibold mt-1">🎉 Goal completed!</p>}
-              {!done && pct >= 75 && <p className="text-xs text-amber-600 mt-1">Almost there — keep going! 💪</p>}
+              {done && <p className="text-xs text-emerald-600 font-semibold mt-1 inline-flex items-center gap-1"><WinEmoji emoji="🎉" size={12} className="inline-block align-middle" /> Goal completed!</p>}
+              {!done && pct >= 75 && <p className="text-xs text-amber-600 mt-1 inline-flex items-center gap-1">Almost there — keep going! <WinEmoji emoji="💪" size={12} className="inline-block align-middle" /></p>}
             </CardContent>
           </Card>
         );

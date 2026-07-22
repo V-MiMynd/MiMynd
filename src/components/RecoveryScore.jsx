@@ -4,6 +4,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { subDays } from 'date-fns';
 import { TrendingUp, TrendingDown, Minus } from 'lucide-react';
 import { Link } from 'react-router-dom';
+import WinEmoji from '@/components/WinEmoji';
 
 function calcWellnessScore(tracker) {
   const mood = (tracker.mood_score || 5) / 10;
@@ -70,7 +71,7 @@ export default function RecoveryScore({ trackers, journals = [] }) {
     <Card className="border-0 shadow-md bg-white/80 backdrop-blur">
       <CardHeader className="pb-2">
         <CardTitle className="text-sm font-semibold text-slate-700 flex items-center gap-2">
-          💚 Recovery Score
+          <WinEmoji emoji="💚" size={16} className="inline-block align-middle" /> Recovery Score
         </CardTitle>
         <p className="text-xs text-slate-400">Your wellness trend this week vs last week</p>
       </CardHeader>
@@ -108,9 +109,9 @@ export default function RecoveryScore({ trackers, journals = [] }) {
         </div>
         <div className={`rounded-lg p-3 text-xs ${bg} ${color}`}>
           {message}
-          {journalSentiment.empty && <Link to="/Feelings" className="block mt-1 opacity-80 underline underline-offset-2">📓 No journal entries this week — add one to deepen your insights.</Link>}
-          {!journalSentiment.empty && journalSentiment.positive && <span className="block mt-1 opacity-80">📓 Your journal reflects positive moments this week — that's real progress.</span>}
-          {!journalSentiment.empty && journalSentiment.negative && !journalSentiment.positive && <span className="block mt-1 opacity-80">📓 Your journal reflects some heavy feelings — the Support tab has people who can help.</span>}
+          {journalSentiment.empty && <Link to="/Feelings" className="block mt-1 opacity-80 underline underline-offset-2 inline-flex items-center gap-1"><WinEmoji emoji="📓" size={12} className="inline-block align-middle" /> No journal entries this week — add one to deepen your insights.</Link>}
+          {!journalSentiment.empty && journalSentiment.positive && <span className="block mt-1 opacity-80 inline-flex items-center gap-1"><WinEmoji emoji="📓" size={12} className="inline-block align-middle" /> Your journal reflects positive moments this week — that's real progress.</span>}
+          {!journalSentiment.empty && journalSentiment.negative && !journalSentiment.positive && <span className="block mt-1 opacity-80 inline-flex items-center gap-1"><WinEmoji emoji="📓" size={12} className="inline-block align-middle" /> Your journal reflects some heavy feelings — the Support tab has people who can help.</span>}
         </div>
       </CardContent>
     </Card>

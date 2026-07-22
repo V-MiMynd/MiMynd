@@ -23,7 +23,7 @@ const STAGE_LABELS = [
   { name: 'Young Tree', desc: 'Growing stronger every day.', color: '#166534' },
   { name: 'Full Tree', desc: 'A healthy, flourishing tree!', color: '#14532d' },
   { name: 'Blooming Tree', desc: 'In full bloom — remarkable dedication!', color: '#be185d' },
-  { name: 'Legend Tree', desc: 'An ancient, legendary tree of wellbeing 🌟', color: '#7c3aed' },
+  { name: 'Legend Tree', desc: 'An ancient, legendary tree of wellbeing', color: '#7c3aed' },
 ];
 
 // SVG tree drawings per stage
@@ -132,7 +132,6 @@ function TreeSVG({ stage, streak }) {
             animate={{ opacity: [0, 1, 0], scale: [0.5, 1.2, 0.5] }}
             transition={{ delay: i * 0.2, duration: 2, repeat: Infinity }}
           >
-            ✨
           </motion.text>
         );
       })}

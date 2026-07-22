@@ -3,6 +3,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { LineChart, Line, XAxis, YAxis, Tooltip, ResponsiveContainer, CartesianGrid } from 'recharts';
 import { TrendingDown, TrendingUp, Minus } from 'lucide-react';
+import WinEmoji from '@/components/WinEmoji';
 import { format, subDays, parseISO } from 'date-fns';
 
 export default function ProgressOverTime({ trackers = [] }) {
@@ -91,7 +92,7 @@ export default function ProgressOverTime({ trackers = [] }) {
         </div>
         {sleepInsight && (
           <div className="mt-2 p-2 bg-indigo-50 rounded-lg">
-            <p className="text-xs text-indigo-700">💡 {sleepInsight}</p>
+            <p className="text-xs text-indigo-700 inline-flex items-start gap-1"><WinEmoji emoji="💡" size={12} className="inline-block align-middle" /> {sleepInsight}</p>
           </div>
         )}
       </CardContent>

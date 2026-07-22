@@ -5,6 +5,7 @@ import { Badge } from "@/components/ui/badge";
 import { base44 } from '@/api/base44Client';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { Flame, Snowflake, Trophy, CheckCircle2, Circle, Lock, Zap } from 'lucide-react';
+import WinEmoji from '@/components/WinEmoji';
 import { triggerXP } from '@/components/XPPopup';
 import { triggerBadge } from '@/components/BadgeUnlockToast';
 
@@ -81,12 +82,12 @@ function HabitRow({ habit, logs, freezes, userProfile, onFreeze, freezing }) {
       <div className={`h-1 bg-gradient-to-r ${habit.color}`} />
       <CardContent className="p-4">
         <div className="flex items-center gap-3 mb-3">
-          <div className={`w-10 h-10 rounded-xl bg-gradient-to-br ${habit.color} flex items-center justify-center text-xl flex-shrink-0`}>
-            {habit.emoji}
+          <div className={`w-10 h-10 rounded-xl bg-gradient-to-br ${habit.color} flex items-center justify-center flex-shrink-0`}>
+            <WinEmoji emoji={habit.emoji} size={22} className="inline-block align-middle" />
           </div>
           <div className="flex-1 min-w-0">
             <h3 className="font-bold text-slate-800 text-sm">{habit.label}</h3>
-            {prevMs && <span className="text-xs text-amber-600 font-medium">🏅 {prevMs.label} achieved!</span>}
+            {prevMs && <span className="text-xs text-amber-600 font-medium inline-flex items-center gap-1"><WinEmoji emoji="🏅" size={12} className="inline-block align-middle" /> {prevMs.label} achieved!</span>}
           </div>
           <div className="flex flex-col items-center">
             <div className="flex items-center gap-1">
@@ -125,7 +126,7 @@ function HabitRow({ habit, logs, freezes, userProfile, onFreeze, freezing }) {
         {nextMs && (
           <div className="mb-3">
             <div className="flex justify-between text-xs text-slate-500 mb-1">
-              <span>Next: {nextMs.emoji} {nextMs.label}</span>
+              <span className="inline-flex items-center gap-1">Next: <WinEmoji emoji={nextMs.emoji} size={12} className="inline-block align-middle" /> {nextMs.label}</span>
               <span>{streak}/{nextMs.days} days</span>
             </div>
             <div className="w-full bg-slate-100 rounded-full h-1.5">
@@ -200,7 +201,7 @@ export default function HabitTracker() {
     qc.invalidateQueries({ queryKey: ['habitFreezes'] });
     qc.invalidateQueries({ queryKey: ['userProfile'] });
     setFreezingHabit(null);
-    setToast('❄️ Streak frozen for today! -50 pts');
+    setToast(<><WinEmoji emoji="❄️" size={16} className="inline-block align-middle" /> Streak frozen for today! -50 pts</>);
     setTimeout(() => setToast(null), 3000);
   };
 
@@ -289,7 +290,7 @@ export default function HabitTracker() {
                 <div key={ms.badge} className={`flex-shrink-0 flex flex-col items-center gap-1.5 px-4 py-3 rounded-2xl border-2 transition-all ${
                   earned ? 'bg-gradient-to-br from-amber-50 to-yellow-50 border-amber-300 shadow-md' : 'bg-white border-slate-100 opacity-60'
                 }`}>
-                  <span className={`text-2xl ${earned ? '' : 'grayscale opacity-40'}`}>{ms.emoji}</span>
+                  <WinEmoji emoji={ms.emoji} size={24} className={earned ? '' : 'grayscale opacity-40 inline-block align-middle'} />
                   <p className="text-xs font-bold text-slate-700 whitespace-nowrap">{ms.label}</p>
                   <div className="flex items-center gap-1">
                     {earned ? (

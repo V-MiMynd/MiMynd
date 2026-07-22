@@ -3,6 +3,7 @@ import { Button } from "@/components/ui/button";
 import { ChevronLeft, ChevronRight, X } from 'lucide-react';
 import { format, startOfMonth, endOfMonth, eachDayOfInterval, isSameDay, addMonths, subMonths, getDay } from 'date-fns';
 import { averageTrackersByDate, getMoodEmoji } from '@/utils/trackerUtils';
+import WinEmoji from '@/components/WinEmoji';
 
 function DayCell({ day, data, isToday, isSelected, onClick }) {
   return (
@@ -22,7 +23,7 @@ function DayCell({ day, data, isToday, isSelected, onClick }) {
     >
       {data ? (
         <>
-          <span>{getMoodEmoji(data.mood_score)}</span>
+          <WinEmoji emoji={getMoodEmoji(data.mood_score)} size={18} className="inline-block align-middle" />
           {data.count > 1 && (
             <span className="absolute top-0 right-0 w-3 h-3 bg-blue-400 rounded-full text-[8px] text-white flex items-center justify-center font-bold">
               {data.count}
@@ -81,7 +82,7 @@ export default function MonthlyMoodCalendar({ trackers = [] }) {
 
       {/* Header */}
       <div className="flex items-center justify-between mb-3">
-        <span className="text-sm font-medium text-slate-600">📅 Monthly Mood Map</span>
+        <span className="text-sm font-medium text-slate-600 inline-flex items-center gap-1"><WinEmoji emoji="📅" size={14} className="inline-block align-middle" /> Monthly Mood Map</span>
         <div className="flex items-center gap-1">
           <Button variant="ghost" size="icon" className="h-7 w-7" onClick={() => setCurrentMonth(subMonths(currentMonth, 1))}>
             <ChevronLeft className="w-4 h-4" />
@@ -110,7 +111,7 @@ export default function MonthlyMoodCalendar({ trackers = [] }) {
 
       {/* Legend */}
       <div className="flex gap-3 mt-3 justify-center text-xs text-slate-500">
-        <span>😄 Great</span><span>😊 Good</span><span>😐 Okay</span><span>😔 Low</span><span>😢 Hard</span>
+        <span className="inline-flex items-center gap-1"><WinEmoji emoji="😄" size={12} className="inline-block align-middle" /> Great</span><span className="inline-flex items-center gap-1"><WinEmoji emoji="😊" size={12} className="inline-block align-middle" /> Good</span><span className="inline-flex items-center gap-1"><WinEmoji emoji="😐" size={12} className="inline-block align-middle" /> Okay</span><span className="inline-flex items-center gap-1"><WinEmoji emoji="😔" size={12} className="inline-block align-middle" /> Low</span><span className="inline-flex items-center gap-1"><WinEmoji emoji="😢" size={12} className="inline-block align-middle" /> Hard</span>
       </div>
 
       {/* Selected day detail */}
@@ -130,38 +131,38 @@ export default function MonthlyMoodCalendar({ trackers = [] }) {
           <div className="grid grid-cols-2 gap-2 text-xs">
             <div className="bg-sky-50 rounded-lg p-2">
               <p className="text-slate-500 mb-0.5">Mood</p>
-              <p className="font-semibold text-slate-700">{getMoodEmoji(selectedData.mood_score)} {selectedData.mood_score >= 7 ? 'Good' : selectedData.mood_score >= 5 ? 'Okay' : selectedData.mood_score >= 3 ? 'Low' : 'Hard'}</p>
+              <p className="font-semibold text-slate-700 inline-flex items-center gap-1"><WinEmoji emoji={getMoodEmoji(selectedData.mood_score)} size={14} className="inline-block align-middle" /> {selectedData.mood_score >= 7 ? 'Good' : selectedData.mood_score >= 5 ? 'Okay' : selectedData.mood_score >= 3 ? 'Low' : 'Hard'}</p>
             </div>
             <div className="bg-indigo-50 rounded-lg p-2">
               <p className="text-slate-500 mb-0.5">Sleep</p>
-              <p className="font-semibold text-slate-700">😴 {selectedData.sleep_hours}h</p>
+              <p className="font-semibold text-slate-700 inline-flex items-center gap-1"><WinEmoji emoji="😴" size={12} className="inline-block align-middle" /> {selectedData.sleep_hours}h</p>
             </div>
             <div className="bg-violet-50 rounded-lg p-2">
               <p className="text-slate-500 mb-0.5">Pressure</p>
-              <p className="font-semibold text-slate-700">
-                {selectedData.pressure_score >= 7 ? '🌩️ High' : selectedData.pressure_score >= 4 ? '⛅ Medium' : '☀️ Low'}
+              <p className="font-semibold text-slate-700 inline-flex items-center gap-1">
+                {selectedData.pressure_score >= 7 ? <><WinEmoji emoji="🌩️" size={12} className="inline-block align-middle" /> High</> : selectedData.pressure_score >= 4 ? <><WinEmoji emoji="⛅" size={12} className="inline-block align-middle" /> Medium</> : <><WinEmoji emoji="☀️" size={12} className="inline-block align-middle" /> Low</>}
               </p>
             </div>
             <div className="bg-teal-50 rounded-lg p-2">
               <p className="text-slate-500 mb-0.5">Study</p>
-              <p className="font-semibold text-slate-700">📚 {selectedData.study_hours}h</p>
+              <p className="font-semibold text-slate-700 inline-flex items-center gap-1"><WinEmoji emoji="📚" size={12} className="inline-block align-middle" /> {selectedData.study_hours}h</p>
             </div>
           </div>
           {selectedData.deadlines?.length > 0 && (
             <div className="mt-2 bg-rose-50 rounded-lg p-2">
-              <p className="text-xs text-rose-700 font-semibold mb-1">📋 Deadlines that week</p>
+              <p className="text-xs text-rose-700 font-semibold mb-1 inline-flex items-center gap-1"><WinEmoji emoji="📋" size={12} className="inline-block align-middle" /> Deadlines that week</p>
               <p className="text-xs text-rose-600">{selectedData.deadlines.join(' • ')}</p>
             </div>
           )}
           {selectedData.physical_symptoms?.length > 0 && (
             <div className="mt-2 bg-amber-50 rounded-lg p-2">
-              <p className="text-xs text-amber-700 font-semibold mb-1">⚡ Physical Symptoms</p>
+              <p className="text-xs text-amber-700 font-semibold mb-1 inline-flex items-center gap-1"><WinEmoji emoji="⚡" size={12} className="inline-block align-middle" /> Physical Symptoms</p>
               <p className="text-xs text-amber-600">{selectedData.physical_symptoms.join(' · ')}</p>
             </div>
           )}
           {selectedData.notes && (
             <div className="mt-2 bg-slate-50 rounded-lg p-2">
-              <p className="text-xs text-slate-500 font-semibold mb-1">📝 Notes</p>
+              <p className="text-xs text-slate-500 font-semibold mb-1 inline-flex items-center gap-1"><WinEmoji emoji="📝" size={12} className="inline-block align-middle" /> Notes</p>
               <p className="text-xs text-slate-600 whitespace-pre-line">{selectedData.notes}</p>
             </div>
           )}

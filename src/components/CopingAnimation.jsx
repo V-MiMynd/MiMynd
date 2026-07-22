@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
+import WinEmoji from '@/components/WinEmoji';
 
 // ---- BOX BREATHING ----
 function BoxBreathing() {
@@ -200,7 +201,7 @@ function Grounding54321() {
           initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -20 }}
           className="text-center p-4 rounded-2xl w-full"
           style={{ background: `${senses[active].color}22`, border: `2px solid ${senses[active].color}` }}>
-          <div className="text-4xl mb-2">{senses[active].icon}</div>
+          <div className="mb-2"><WinEmoji emoji={senses[active].icon} size={36} className="inline-block align-middle" /></div>
           <div className="text-2xl font-bold mb-1" style={{ color: senses[active].color }}>{senses[active].n} things to {senses[active].sense}</div>
           <p className="text-sm text-slate-600">{senses[active].prompt}</p>
         </motion.div>
@@ -275,7 +276,7 @@ function ProgressiveMuscle() {
     <div className="flex flex-col items-center gap-3 py-4">
       {done ? (
         <motion.div initial={{ scale: 0 }} animate={{ scale: 1 }} className="text-center">
-          <div className="text-5xl mb-2">✨</div>
+          <div className="text-5xl mb-2"><WinEmoji emoji="✨" size={48} className="inline-block align-middle" /></div>
           <p className="font-bold text-emerald-600">All done! Feel the relaxation.</p>
           <button onClick={() => { setStep(0); setPhase('tense'); setCount(5); }}
             className="mt-3 px-4 py-1 rounded-full text-xs bg-emerald-500 text-white">Restart</button>
@@ -288,7 +289,7 @@ function ProgressiveMuscle() {
           </div>
           <motion.div key={`${step}-${phase}`}
             initial={{ opacity: 0, scale: 0.8 }} animate={{ opacity: 1, scale: 1 }}
-            className="text-6xl">{groups[step].icon}</motion.div>
+            className="text-6xl"><WinEmoji emoji={groups[step].icon} size={56} className="inline-block align-middle" /></motion.div>
           <div className="text-xl font-bold text-slate-800">{groups[step].name}</div>
           <div className="w-24 h-24 rounded-full flex flex-col items-center justify-center shadow-md"
             style={{ background: `${color}22`, border: `4px solid ${color}` }}>
@@ -329,7 +330,7 @@ function MovementTimer() {
     <div className="flex flex-col items-center gap-4 py-4">
       <motion.div animate={{ scale: running ? [1, 1.05, 1] : 1 }}
         transition={{ repeat: running ? Infinity : 0, duration: 0.5 }}
-        className="text-6xl">{done ? '🎉' : running ? '🏃' : '🧘'}</motion.div>
+        className="text-6xl"><WinEmoji emoji={done ? '🎉' : running ? '🏃' : '🧘'} size={56} className="inline-block align-middle" /></motion.div>
       <div className="w-32 h-32 rounded-full flex items-center justify-center shadow-lg relative"
         style={{ background: 'linear-gradient(135deg, #34d399, #10b981)' }}>
         <span className="text-3xl font-bold text-white">{m}:{s.toString().padStart(2, '0')}</span>
@@ -340,7 +341,7 @@ function MovementTimer() {
       </div>
       {done ? (
         <div className="text-center">
-          <p className="font-bold text-emerald-600">Amazing! 5 minutes complete! 🏆</p>
+          <p className="font-bold text-emerald-600 inline-flex items-center gap-1">Amazing! 5 minutes complete! <WinEmoji emoji="🏆" size={16} className="inline-block align-middle" /></p>
           <button onClick={() => { setSeconds(300); setDone(false); }}
             className="mt-2 px-4 py-1 rounded-full text-xs bg-emerald-500 text-white">Go Again</button>
         </div>
@@ -348,7 +349,7 @@ function MovementTimer() {
         <button onClick={() => setRunning(r => !r)}
           className="px-6 py-2 rounded-full font-semibold text-white transition-all"
           style={{ background: running ? '#c4b5fd' : '#34d399' }}>
-          {running ? '⏸ Pause' : seconds === 300 ? '▶ Start 5-Min Movement' : '▶ Resume'}
+          {running ? <><WinEmoji emoji="⏸" size={12} className="inline-block align-middle" /> Pause</> : seconds === 300 ? <><WinEmoji emoji="▶" size={12} className="inline-block align-middle" /> Start 5-Min Movement</> : <><WinEmoji emoji="▶" size={12} className="inline-block align-middle" /> Resume</>}
         </button>
       )}
       <p className="text-xs text-slate-500">Dance, do jumping jacks, or walk in place!</p>
@@ -380,14 +381,14 @@ function MeditationFocus() {
         className="w-32 h-32 rounded-full flex flex-col items-center justify-center"
         style={{ background: 'radial-gradient(circle, #a78bfa44, #7c3aed88)', border: '4px solid #a78bfa' }}
       >
-        <span className="text-2xl">🧘</span>
+        <WinEmoji emoji="🧘" size={20} className="inline-block align-middle" />
         {running && <span className="text-xs text-purple-700 mt-1">{breathPhase === 'in' ? 'In...' : 'Out...'}</span>}
       </motion.div>
       <div className="text-2xl font-bold text-slate-700">{m}:{s.toString().padStart(2, '0')}</div>
       <button onClick={() => setRunning(r => !r)}
         className="px-6 py-2 rounded-full font-semibold text-white"
         style={{ background: running ? '#c4b5fd' : '#a78bfa' }}>
-        {running ? '⏸ Pause' : seconds === 300 ? '▶ Begin Meditation' : '▶ Resume'}
+        {running ? <><WinEmoji emoji="⏸" size={12} className="inline-block align-middle" /> Pause</> : seconds === 300 ? <><WinEmoji emoji="▶" size={12} className="inline-block align-middle" /> Begin Meditation</> : <><WinEmoji emoji="▶" size={12} className="inline-block align-middle" /> Resume</>}
       </button>
       <p className="text-xs text-slate-500 text-center">Close your eyes and focus on each breath</p>
     </div>
@@ -423,7 +424,7 @@ function SafePlace() {
         {scenes.map((sc, i) => (
           <button key={i} onClick={() => setSelected(i)}
             className={`p-4 rounded-xl text-center bg-gradient-to-br ${sc.bg} hover:shadow-md transition-all`}>
-            <div className="text-3xl mb-1">{sc.emoji}</div>
+            <div className="text-3xl mb-1"><WinEmoji emoji={sc.emoji} size={28} className="inline-block align-middle" /></div>
             <div className="text-sm font-semibold text-slate-700">{sc.label}</div>
           </button>
         ))}
@@ -433,14 +434,14 @@ function SafePlace() {
 
   return (
     <div className={`flex flex-col items-center gap-4 py-4 rounded-xl bg-gradient-to-br ${scene.bg} p-4`}>
-      <motion.div initial={{ scale: 0 }} animate={{ scale: 1 }} className="text-6xl">{scene.emoji}</motion.div>
+      <motion.div initial={{ scale: 0 }} animate={{ scale: 1 }} className="text-6xl"><WinEmoji emoji={scene.emoji} size={56} className="inline-block align-middle" /></motion.div>
       <h3 className="font-bold text-slate-700 text-lg">{scene.label}</h3>
       <p className="text-xs text-slate-600 text-center italic">"{scene.sounds}"</p>
       <div className="text-2xl font-bold text-slate-700">{m}:{s.toString().padStart(2, '0')}</div>
       <div className="flex gap-2">
         <button onClick={() => setRunning(r => !r)}
           className="px-4 py-1 rounded-full text-xs font-semibold bg-white/60 text-slate-700">
-          {running ? '⏸ Pause' : '▶ Start'}
+          {running ? <><WinEmoji emoji="⏸" size={12} className="inline-block align-middle" /> Pause</> : <><WinEmoji emoji="▶" size={12} className="inline-block align-middle" /> Start</>}
         </button>
         <button onClick={() => { setSelected(null); setSeconds(300); setRunning(false); }}
           className="px-4 py-1 rounded-full text-xs font-semibold bg-white/60 text-slate-700">← Back</button>
@@ -476,7 +477,7 @@ function TechDetoxTimer() {
   return (
     <div className="flex flex-col items-center gap-4 py-4">
       <motion.div animate={{ scale: done ? [1, 1.2, 1] : 1 }} className="text-6xl">
-        {done ? '🎉' : running ? '📵' : '📱'}
+        <WinEmoji emoji={done ? '🎉' : running ? '📵' : '📱'} size={56} className="inline-block align-middle" />
       </motion.div>
       <div className="w-36 h-36 rounded-full flex items-center justify-center shadow-lg"
         style={{ background: 'linear-gradient(135deg, #64748b, #334155)' }}>
@@ -489,7 +490,7 @@ function TechDetoxTimer() {
       </div>
       {done ? (
         <div className="text-center">
-          <p className="font-bold text-slate-700">1 hour screen-free! 🏆 Amazing!</p>
+          <p className="font-bold text-slate-700 inline-flex items-center gap-1">1 hour screen-free! <WinEmoji emoji="🏆" size={16} className="inline-block align-middle" /> Amazing!</p>
           <button onClick={() => { setSeconds(TOTAL); setDone(false); }}
             className="mt-2 px-4 py-1 rounded-full text-xs bg-slate-500 text-white">Go Again</button>
         </div>
@@ -497,7 +498,7 @@ function TechDetoxTimer() {
         <button onClick={() => setRunning(r => !r)}
           className="px-6 py-2 rounded-full font-semibold text-white transition-all"
           style={{ background: running ? '#c4b5fd' : '#64748b' }}>
-          {running ? '⏸ Pause' : seconds === TOTAL ? '▶ Start 1-Hour Detox' : '▶ Resume'}
+          {running ? <><WinEmoji emoji="⏸" size={12} className="inline-block align-middle" /> Pause</> : seconds === TOTAL ? <><WinEmoji emoji="▶" size={12} className="inline-block align-middle" /> Start 1-Hour Detox</> : <><WinEmoji emoji="▶" size={12} className="inline-block align-middle" /> Resume</>}
         </button>
       )}
       <p className="text-xs text-slate-500 text-center">Put your phone face-down. Draw, cook, stretch, or just breathe.</p>
@@ -518,7 +519,7 @@ function SelfCompassion() {
 
   return (
     <div className="flex flex-col items-center gap-4 py-4">
-      <motion.div className="text-5xl">💗</motion.div>
+      <motion.div className="text-5xl"><WinEmoji emoji="💗" size={48} className="inline-block align-middle" /></motion.div>
       <div className="w-full">
         <div className="w-full bg-slate-100 rounded-full h-1.5 mb-4">
           <div className="h-1.5 rounded-full bg-pink-400 transition-all duration-500"
@@ -559,11 +560,11 @@ function GratitudeJournal() {
 
   if (submitted) return (
     <motion.div initial={{ scale: 0 }} animate={{ scale: 1 }} className="flex flex-col items-center gap-3 py-6 text-center">
-      <div className="text-5xl">🌟</div>
+      <div className="text-5xl"><WinEmoji emoji="🌟" size={48} className="inline-block align-middle" /></div>
       <h3 className="font-bold text-emerald-600 text-lg">Beautiful! Keep this with you.</h3>
       <div className="bg-amber-50 rounded-xl p-4 w-full border border-amber-200">
         {items.filter(Boolean).map((item, i) => (
-          <p key={i} className="text-sm text-slate-700 mb-1">✨ {item}</p>
+          <p key={i} className="text-sm text-slate-700 mb-1 inline-flex items-center gap-1"><WinEmoji emoji="✨" size={12} className="inline-block align-middle" /> {item}</p>
         ))}
       </div>
       <button onClick={() => { setItems(['', '', '']); setSubmitted(false); }}
@@ -576,7 +577,7 @@ function GratitudeJournal() {
       <p className="text-sm text-center text-slate-600">Write 3 things you're grateful for today:</p>
       {items.map((item, i) => (
         <div key={i} className="flex items-center gap-2">
-          <span className="text-lg">{'⭐🌸💛'[i]}</span>
+          <WinEmoji emoji={['⭐','🌸','💛'][i]} size={16} className="inline-block align-middle flex-shrink-0" />
           <input value={item} onChange={e => update(i, e.target.value)}
             placeholder={`Something good — ${['big or small', 'that made you smile', 'you\'re proud of'][i]}`}
             className="flex-1 p-2 rounded-lg border border-slate-200 text-sm focus:outline-none focus:border-amber-400 bg-amber-50" />
@@ -585,7 +586,7 @@ function GratitudeJournal() {
       <button onClick={() => setSubmitted(true)}
         disabled={items.filter(Boolean).length === 0}
         className="mt-2 py-2 rounded-xl font-semibold text-white bg-gradient-to-r from-amber-400 to-orange-400 disabled:opacity-40">
-        Save My Gratitude 🌟
+        <span className="inline-flex items-center gap-1">Save My Gratitude <WinEmoji emoji="🌟" size={14} className="inline-block align-middle" /></span>
       </button>
     </div>
   );
@@ -610,7 +611,7 @@ function Affirmations() {
     <div className="flex flex-col items-center gap-4 py-4">
       {mirrored ? (
         <div className="w-full text-center p-6 bg-gradient-to-br from-pink-50 to-rose-100 rounded-2xl border border-pink-200">
-          <div className="text-4xl mb-3">🪞</div>
+          <div className="text-4xl mb-3"><WinEmoji emoji="🪞" size={36} className="inline-block align-middle" /></div>
           <p className="text-lg font-bold text-slate-700 mb-4">Look at yourself and say out loud:</p>
           <p className="text-2xl font-bold text-pink-600 italic">"{list[idx]}"</p>
           <p className="text-xs text-slate-500 mt-4">Repeat 3 times, slowly and with feeling</p>
@@ -629,7 +630,7 @@ function Affirmations() {
             <button onClick={() => setIdx(i => (i - 1 + list.length) % list.length)}
               className="px-3 py-1 rounded-full text-xs bg-slate-200 text-slate-600">← Prev</button>
             <button onClick={() => setMirrored(true)}
-              className="px-4 py-1 rounded-full text-xs font-semibold bg-pink-400 text-white">🪞 Mirror Mode</button>
+              className="px-4 py-1 rounded-full text-xs font-semibold bg-pink-400 text-white inline-flex items-center gap-1"><WinEmoji emoji="🪞" size={12} className="inline-block align-middle" /> Mirror Mode</button>
             <button onClick={() => setIdx(i => (i + 1) % list.length)}
               className="px-3 py-1 rounded-full text-xs bg-slate-200 text-slate-600">Next →</button>
           </div>

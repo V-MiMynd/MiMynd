@@ -2,6 +2,7 @@ import React from 'react';
 import { motion } from 'framer-motion';
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { ExternalLink, Phone, MessageSquare, Heart, BookOpen, Users } from 'lucide-react';
+import WinEmoji from '@/components/WinEmoji';
 
 const CRISIS_RESOURCES = [
   { name: '988 Suicide & Crisis Lifeline', detail: 'Call or text 988 — 24/7', action: 'tel:988', emoji: '📞' },
@@ -45,7 +46,7 @@ export default function TextTherapist() {
               <div className="space-y-2">
                 {CRISIS_RESOURCES.map(r => (
                   <a key={r.name} href={r.action} className="flex items-center gap-3 bg-white/15 hover:bg-white/25 rounded-xl p-3 transition-all">
-                    <span className="text-xl">{r.emoji}</span>
+                    <WinEmoji emoji={r.emoji} size={20} className="inline-block align-middle flex-shrink-0" />
                     <div>
                       <p className="text-sm font-semibold text-white">{r.name}</p>
                       <p className="text-xs text-white/80">{r.detail}</p>
@@ -68,7 +69,7 @@ export default function TextTherapist() {
             {SELF_HELP.map(item => (
               <Card key={item.title} className="border-0 shadow-sm bg-white/80">
                 <CardContent className="p-4 flex items-center gap-3">
-                  <span className="text-2xl">{item.emoji}</span>
+                  <WinEmoji emoji={item.emoji} size={24} className="inline-block align-middle flex-shrink-0" />
                   <div>
                     <p className="text-sm font-semibold text-slate-800">{item.title}</p>
                     <p className="text-xs text-slate-500">{item.detail}</p>
@@ -91,7 +92,7 @@ export default function TextTherapist() {
               <Card key={r.name} className="border-0 shadow-sm bg-white/80">
                 <CardContent className="p-4">
                   <div className="flex items-start gap-3">
-                    <span className="text-xl mt-0.5">{r.emoji}</span>
+                    <WinEmoji emoji={r.emoji} size={20} className="inline-block align-middle flex-shrink-0 mt-0.5" />
                     <div className="flex-1">
                       <p className="text-sm font-semibold text-slate-800">{r.name}</p>
                       <p className="text-xs text-slate-500 mt-0.5">{r.detail}</p>

@@ -2,6 +2,7 @@ import React from 'react';
 import { motion } from 'framer-motion';
 import confetti from 'canvas-confetti';
 import { Gift, Check } from 'lucide-react';
+import WinEmoji from '@/components/WinEmoji';
 import { base44 } from '@/api/base44Client';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { getBiome, addBiomeCurrency, CurrencyIcon } from '@/lib/biomeCurrency';
@@ -68,7 +69,7 @@ export default function DailyRewardCard({ profile }) {
           </div>
           {claimedToday ? (
             <div className="flex items-center gap-1 text-xs font-bold text-primary">
-              <span className="text-base leading-none">🔥</span>{streak}
+              <WinEmoji emoji="🔥" size={16} className="inline-block align-middle" />{streak}
             </div>
           ) : (
             <motion.button

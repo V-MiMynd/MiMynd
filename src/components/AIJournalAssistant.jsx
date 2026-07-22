@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { Button } from "@/components/ui/button";
 import { Sparkles, RefreshCw, ChevronDown, ChevronUp, Loader2 } from 'lucide-react';
 import { base44 } from '@/api/base44Client';
+import WinEmoji from '@/components/WinEmoji';
 
 export default function AIJournalAssistant({ currentContent = '' }) {
   const [open, setOpen] = useState(false);
@@ -10,7 +11,7 @@ export default function AIJournalAssistant({ currentContent = '' }) {
 
   const handleGenerate = async () => {
     if (!currentContent?.trim()) {
-      setResult("Start writing your journal entry first, then I'll help you reflect on it. ✍️");
+      setResult("Start writing your journal entry first, then I'll help you reflect on it.");
       return;
     }
     setLoading(true);
@@ -57,8 +58,8 @@ Be warm, concise, and non-judgmental. Use simple language. Format clearly with l
                 {result}
               </div>
             ) : (
-              <p className="text-xs text-violet-400 text-center py-4">
-                Tap to get AI reflections on this entry ✨
+              <p className="text-xs text-violet-400 text-center py-4 inline-flex items-center gap-1">
+                Tap to get AI reflections on this entry <WinEmoji emoji="✨" size={12} className="inline-block align-middle" />
               </p>
             )}
           </div>

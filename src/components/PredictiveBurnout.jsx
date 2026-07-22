@@ -4,6 +4,7 @@ import { AlertTriangle } from 'lucide-react';
 import { parseISO, format } from 'date-fns';
 import { Link } from 'react-router-dom';
 import { createPageUrl } from '@/utils';
+import WinEmoji from '@/components/WinEmoji';
 
 const PROACTIVE_TOOL_LABELS = {
   'gratitude-journaling': 'Gratitude Journal',
@@ -106,7 +107,7 @@ export default function PredictiveBurnout({ trackers = [] }) {
       {stressyDays.length > 0 && (
         <Card className="border-0 shadow-sm bg-indigo-50/70">
           <CardContent className="p-3">
-            <p className="text-xs font-semibold text-indigo-700 mb-1">📊 Pattern Awareness</p>
+            <p className="text-xs font-semibold text-indigo-700 mb-1 inline-flex items-center gap-1"><WinEmoji emoji="📊" size={12} className="inline-block align-middle" /> Pattern Awareness</p>
             {stressyDays.map(({ day, avg }) => (
               <p key={day} className="text-xs text-indigo-600">
                 You tend to feel more stressed on <strong>{day}s</strong> (avg burnout {(Math.round(avg * 10) / 10)}/10)

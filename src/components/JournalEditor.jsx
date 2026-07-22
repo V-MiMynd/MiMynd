@@ -11,6 +11,7 @@ import { triggerLeafReward } from '@/components/LeafRewardToast';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { format } from 'date-fns';
 import AIJournalAssistant from './AIJournalAssistant';
+import WinEmoji from '@/components/WinEmoji';
 
 export default function JournalEditor({ journal, onClose }) {
   const queryClient = useQueryClient();
@@ -192,7 +193,7 @@ export default function JournalEditor({ journal, onClose }) {
             />
             <Button type="button" onClick={handlePolish} disabled={!talkText.trim() || polishing}
               className="mt-2 w-full bg-violet-600 hover:bg-violet-700 text-white">
-              {polishing ? <><Loader2 className="w-4 h-4 animate-spin mr-2" />Polishing...</> : '✨ Polish with AI'}
+              {polishing ? <><Loader2 className="w-4 h-4 animate-spin mr-2" />Polishing...</> : <><WinEmoji emoji="✨" size={14} className="inline-block align-middle mr-2" /> Polish with AI</>}
             </Button>
           </div>
         )}
@@ -268,8 +269,8 @@ export default function JournalEditor({ journal, onClose }) {
               Done
             </Button>
           </div>
-          <p className="text-xs text-slate-500 text-center mt-2">
-            ✨ Auto-saves as you type • 🔒 Private to you
+          <p className="text-xs text-slate-500 text-center mt-2 inline-flex items-center gap-1">
+            <WinEmoji emoji="✨" size={12} className="inline-block align-middle" /> Auto-saves as you type • <WinEmoji emoji="🔒" size={12} className="inline-block align-middle" /> Private to you
           </p>
         </form>
 

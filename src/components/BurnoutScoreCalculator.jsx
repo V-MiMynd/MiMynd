@@ -2,6 +2,7 @@ import React from 'react';
 import { motion } from 'framer-motion';
 import { Card, CardContent } from "@/components/ui/card";
 import { Info } from 'lucide-react';
+import WinEmoji from '@/components/WinEmoji';
 
 export function calculateBurnoutScore(trackers) {
   if (!trackers) return null;
@@ -69,7 +70,7 @@ export default function BurnoutScoreCalculator({ trackers, showInfo = false }) {
             <p className="text-xs text-slate-500">Based on the past 3 days</p>
           </div>
           <div className="text-center">
-            <div className="text-3xl mb-1">{weather.emoji}</div>
+            <div className="text-3xl mb-1"><WinEmoji emoji={weather.emoji} size={28} className="inline-block align-middle" /></div>
             <p className={`text-lg font-bold ${weather.color}`}>{score}/10</p>
           </div>
         </div>

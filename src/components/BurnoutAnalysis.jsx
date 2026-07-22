@@ -3,6 +3,7 @@ import { Card, CardContent } from "@/components/ui/card";
 import { AlertTriangle, TrendingUp, Shield, Activity } from 'lucide-react';
 import { motion } from 'framer-motion';
 import { averageTrackersByDate, calcBurnoutScore, getBurnoutWeather } from '@/utils/trackerUtils';
+import WinEmoji from '@/components/WinEmoji';
 
 // Analytics page — numbers ARE allowed here
 export default function BurnoutAnalysis({ trackers = [] }) {
@@ -50,7 +51,7 @@ export default function BurnoutAnalysis({ trackers = [] }) {
         <div className={`h-3 bg-gradient-to-r ${weather.colorFrom.replace('from-', '')} to-transparent`} />
         <CardContent className="p-6">
           <div className="flex items-start gap-4 mb-4">
-            <div className="text-5xl">{weather.emoji}</div>
+            <div className="text-5xl"><WinEmoji emoji={weather.emoji} size={48} className="inline-block align-middle" /></div>
             <div className="flex-1">
               <h3 className="text-xl font-bold text-slate-800">{weather.label}</h3>
               <p className="text-sm text-slate-500 mt-0.5">Based on the past 3 days</p>
@@ -86,7 +87,7 @@ export default function BurnoutAnalysis({ trackers = [] }) {
                       className={`w-full rounded-sm bg-gradient-to-t ${w.colorFrom} ${w.colorTo} opacity-80`}
                       style={{ height: `${Math.max(4, (s / 10) * 44)}px` }}
                     />
-                    <span className="text-[9px] text-slate-400">{w.emoji}</span>
+                    <span className="text-[9px] text-slate-400 inline-flex items-center justify-center"><WinEmoji emoji={w.emoji} size={11} className="inline-block align-middle" /></span>
                   </div>
                 );
               })}

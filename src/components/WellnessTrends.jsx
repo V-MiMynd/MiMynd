@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { motion } from 'framer-motion';
 import { TrendingUp, Moon, Brain } from 'lucide-react';
+import WinEmoji from '@/components/WinEmoji';
 import {
   LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip,
   ResponsiveContainer, Area, AreaChart, ComposedChart
@@ -101,7 +102,7 @@ export default function WellnessTrends({ trackers = [] }) {
         <Card className="border-0 shadow-md bg-white/80 backdrop-blur">
           <CardHeader className="pb-2 pt-4 px-4">
             <CardTitle className="text-xs font-semibold text-muted-foreground flex items-center gap-2 uppercase tracking-wide">
-              😊 Mood Score
+              <WinEmoji emoji="😊" size={14} className="inline-block align-middle" /> Mood Score
             </CardTitle>
           </CardHeader>
           <CardContent className="px-2 pb-4">

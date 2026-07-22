@@ -6,6 +6,7 @@ import { motion } from 'framer-motion';
 import { 
   Lightbulb, Coffee, Moon, Heart, Brain, Timer, Check, AlertCircle
 } from 'lucide-react';
+import WinEmoji from '@/components/WinEmoji';
 import { Link } from 'react-router-dom';
 import { createPageUrl } from '@/utils';
 
@@ -26,7 +27,7 @@ const MOOD_TOOL_MAP = {
   struggling: {
     color: 'from-red-50 to-rose-50',
     bar: 'bg-red-400',
-    label: '💔 Your last journal shows you\'re struggling',
+    emoji: '💔', label: 'Your last journal shows you\'re struggling',
     tools: [
       { emoji: '🌬️', name: 'Box Breathing', desc: 'Slow down your nervous system in 4 minutes', link: 'CopingMechanisms' },
       { emoji: '✍️', name: 'Brain Dump', desc: 'Get the weight out of your head onto paper', link: 'CopingMechanisms' },
@@ -36,7 +37,7 @@ const MOOD_TOOL_MAP = {
   low: {
     color: 'from-orange-50 to-amber-50',
     bar: 'bg-orange-400',
-    label: '😔 Your last journal shows you\'re feeling low',
+    emoji: '😔', label: 'Your last journal shows you\'re feeling low',
     tools: [
       { emoji: '🎵', name: 'Music Reset', desc: 'Play a song that matches or lifts your mood', link: 'CopingMechanisms' },
       { emoji: '🚶', name: 'Movement Break', desc: 'Even 5 minutes outside changes your state', link: 'CopingMechanisms' },
@@ -46,7 +47,7 @@ const MOOD_TOOL_MAP = {
   okay: {
     color: 'from-yellow-50 to-lime-50',
     bar: 'bg-yellow-400',
-    label: '😐 Your last journal — you seem okay but unsettled',
+    emoji: '😐', label: 'Your last journal — you seem okay but unsettled',
     tools: [
       { emoji: '🧘', name: 'Mindful Pause', desc: '3-minute body scan to reconnect with yourself', link: 'CopingMechanisms' },
       { emoji: '📋', name: 'Priority Reset', desc: 'Write your top 3 tasks to reduce mental clutter', link: 'CopingMechanisms' },
@@ -65,12 +66,12 @@ function JournalMoodBanner({ journals }) {
       <Card className={`border-0 shadow-lg bg-gradient-to-br ${config.color} overflow-hidden`}>
         <div className={`h-1.5 ${config.bar}`} />
         <CardContent className="p-4">
-          <p className="text-sm font-semibold text-slate-700 mb-3">{config.label}</p>
+          <p className="text-sm font-semibold text-slate-700 mb-3 inline-flex items-center gap-1"><WinEmoji emoji={config.emoji} size={14} className="inline-block align-middle" /> {config.label}</p>
           <div className="space-y-2">
             {config.tools.map((tool) => (
               <Link key={tool.name} to={createPageUrl(tool.link)}>
                 <div className="flex items-center gap-3 bg-white/70 rounded-xl px-3 py-2.5 hover:bg-white transition-colors">
-                  <span className="text-xl">{tool.emoji}</span>
+                  <WinEmoji emoji={tool.emoji} size={20} className="inline-block align-middle flex-shrink-0" />
                   <div className="flex-1 min-w-0">
                     <p className="text-sm font-semibold text-slate-800">{tool.name}</p>
                     <p className="text-xs text-slate-500 truncate">{tool.desc}</p>
