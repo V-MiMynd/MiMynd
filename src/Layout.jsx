@@ -8,6 +8,7 @@ import { Heart, Brain, Home, User, Leaf, ChevronLeft, BookOpen } from 'lucide-re
 import { useQuery } from '@tanstack/react-query';
 import { base44 } from '@/api/base44Client';
 import { getBiome, ICON_MAP } from '@/lib/biomeCurrency';
+import FloatingParticles from '@/components/FloatingParticles';
 
 const navItems = [
   { name: 'Home', icon: Home, page: 'Home', path: '/' },
@@ -57,7 +58,8 @@ export default function Layout({ children, currentPageName }) {
 
   return (
     <div className="min-h-screen" style={{ paddingTop: 'env(safe-area-inset-top)' }}>
-      
+      <FloatingParticles theme={profile?.active_theme || 'default'} />
+
       {/* Top Bar */}
       {!isHome && (
         <div className="fixed top-0 left-0 right-0 z-50 backdrop-blur-xl border-b border-white/40 flex items-center px-2 h-12" style={{ paddingTop: 'env(safe-area-inset-top)', height: 'calc(48px + env(safe-area-inset-top))', background: 'rgba(255,255,255,0.85)' }}>

@@ -4,6 +4,7 @@ import { Switch } from '@/components/ui/switch';
 import { Button } from '@/components/ui/button';
 import { base44 } from '@/api/base44Client';
 import { Bell, Mail, Smartphone, CheckCircle, AlertCircle, Loader2 } from 'lucide-react';
+import WinEmoji from '@/components/WinEmoji';
 
 const HOURS = [14, 15, 16, 17, 18, 19, 20, 21, 22];
 
@@ -207,8 +208,8 @@ export default function WellnessReminders({ userProfile, onSave, userEmail }) {
           )}
 
           {wantsPush && pushStatus === 'granted' && (
-            <p className="text-xs text-slate-500 bg-slate-50 rounded-xl px-3 py-2">
-              ⚡ Push notifications work while your browser is open. For the most reliable reminders when your browser is closed, use Email or Both.
+            <p className="text-xs text-slate-500 bg-slate-50 rounded-xl px-3 py-2 inline-flex items-center gap-1">
+              <WinEmoji emoji="⚡" size={12} className="inline-block align-middle" /> Push notifications work while your browser is open. For the most reliable reminders when your browser is closed, use Email or Both.
             </p>
           )}
 
@@ -252,7 +253,7 @@ export default function WellnessReminders({ userProfile, onSave, userEmail }) {
                   ? <Loader2 className="w-4 h-4 animate-spin" />
                   : testEmailSent
                   ? <><CheckCircle className="w-3.5 h-3.5 mr-1 text-green-500" /> Sent!</>
-                  : '✉️ Test Email'}
+                  : <><WinEmoji emoji="✉️" size={14} className="inline-block align-middle" /> Test Email</>}
               </Button>
             )}
           </div>
@@ -260,8 +261,8 @@ export default function WellnessReminders({ userProfile, onSave, userEmail }) {
           {!dirty && (
             <p className="text-xs text-center text-slate-400">
               {wantsEmail
-                ? `📬 You'll get an email at ${hourLabel(hour)} on days you haven't checked in.`
-                : `🔔 Push reminder set for ${hourLabel(hour)}.`}
+                ? <span className="inline-flex items-center gap-1"><WinEmoji emoji="📬" size={12} className="inline-block align-middle" /> {`You'll get an email at ${hourLabel(hour)} on days you haven't checked in.`}</span>
+                : <span className="inline-flex items-center gap-1"><WinEmoji emoji="🔔" size={12} className="inline-block align-middle" /> {`Push reminder set for ${hourLabel(hour)}.`}</span>}
             </p>
           )}
         </div>

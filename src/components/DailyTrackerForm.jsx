@@ -11,6 +11,7 @@ import { X, Plus, Trash2, Save, Star, Moon } from 'lucide-react';
 import { base44 } from '@/api/base44Client';
 import { getBiomeBalance, addBiomeCurrency } from '@/lib/biomeCurrency';
 import { triggerLeafReward } from '@/components/LeafRewardToast';
+import WinEmoji from '@/components/WinEmoji';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 
 const DISTURBANCE_OPTIONS = [
@@ -255,8 +256,8 @@ export default function DailyTrackerForm({ onClose, existingEntry, todayCount = 
               className="mb-2"
             />
             <div className="flex justify-between text-xs text-slate-400">
-              <span>😢 Very Low</span>
-              <span>😊 Very High</span>
+              <span className="inline-flex items-center gap-1"><WinEmoji emoji="😢" size={12} className="inline-block align-middle" /> Very Low</span>
+              <span className="inline-flex items-center gap-1"><WinEmoji emoji="😊" size={12} className="inline-block align-middle" /> Very High</span>
             </div>
           </div>
 
@@ -298,9 +299,9 @@ export default function DailyTrackerForm({ onClose, existingEntry, todayCount = 
               <Label className="text-xs text-indigo-500 mb-2 block">Dreams?</Label>
               <div className="flex gap-2">
                 {[
-                  { label: '😴 None', value: null },
-                  { label: '✨ Pleasant', value: true },
-                  { label: '😰 Nightmares', value: false },
+                  { emoji: '😴', label: 'None', value: null },
+                  { emoji: '✨', label: 'Pleasant', value: true },
+                  { emoji: '😰', label: 'Nightmares', value: false },
                 ].map(opt => (
                   <button type="button" key={String(opt.value)} onClick={() => setHadDreams(opt.value)}
                     className={`flex-1 px-2 py-1.5 rounded-lg text-xs font-medium border transition-all ${
@@ -308,7 +309,7 @@ export default function DailyTrackerForm({ onClose, existingEntry, todayCount = 
                         ? 'bg-indigo-500 border-indigo-500 text-white'
                         : 'bg-white border-indigo-200 text-indigo-600'
                     }`}>
-                    {opt.label}
+                    <><WinEmoji emoji={opt.emoji} size={14} className="inline-block align-middle" /> {opt.label}</>
                   </button>
                 ))}
               </div>
@@ -432,8 +433,8 @@ export default function DailyTrackerForm({ onClose, existingEntry, todayCount = 
               className="mb-2"
             />
             <div className="flex justify-between text-xs text-slate-400">
-              <span>😌 Relaxed</span>
-              <span>😰 Very Stressed</span>
+              <span className="inline-flex items-center gap-1"><WinEmoji emoji="😌" size={12} className="inline-block align-middle" /> Relaxed</span>
+              <span className="inline-flex items-center gap-1"><WinEmoji emoji="😰" size={12} className="inline-block align-middle" /> Very Stressed</span>
             </div>
           </div>
 

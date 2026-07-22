@@ -26,6 +26,7 @@ import BurnoutAnalysis from '@/components/BurnoutAnalysis';
 import MoodPressureChart from '@/components/MoodPressureChart';
 import WellnessTrends from '@/components/WellnessTrends';
 import { averageTrackersByDate, getMoodEmoji } from '@/utils/trackerUtils';
+import WinEmoji from '@/components/WinEmoji';
 import EmotionDiscovery from './EmotionDiscovery';
 import usePullToRefresh from '@/hooks/usePullToRefresh';
 import AcademicPressureMap from '@/components/AcademicPressureMap';
@@ -230,27 +231,27 @@ export default function Feelings() {
                   <CardContent className="p-4">
                     <div className="flex items-center justify-between mb-2">
                       <div className="flex items-center gap-2">
-                        <span className="text-2xl">{getMoodEmoji(tracker.mood_score)}</span>
+                        <WinEmoji emoji={getMoodEmoji(tracker.mood_score)} size={24} className="inline-block align-middle" />
                         <div>
                           <p className="text-sm font-semibold text-slate-700">{format(new Date(tracker.date + 'T12:00:00'), 'EEEE, MMM d')}</p>
                           {tracker.count > 1 && <p className="text-xs text-slate-400">{tracker.count} entries averaged</p>}
                         </div>
                       </div>
                       <div className="text-right">
-                        <p className="text-xs text-slate-500">😴 {tracker.sleep_hours}h sleep</p>
-                        <p className="text-xs text-slate-500">📚 {tracker.study_hours}h study</p>
+                        <p className="text-xs text-slate-500 inline-flex items-center gap-1"><WinEmoji emoji="😴" size={12} className="inline-block align-middle" /> {tracker.sleep_hours}h sleep</p>
+                        <p className="text-xs text-slate-500 inline-flex items-center gap-1"><WinEmoji emoji="📚" size={12} className="inline-block align-middle" /> {tracker.study_hours}h study</p>
                       </div>
                     </div>
                     <div className="flex gap-2 flex-wrap">
-                      <Badge variant="outline" className="text-xs bg-sky-50 text-sky-700 border-sky-200">
-                        Mood {tracker.mood_score >= 7 ? '☀️ High' : tracker.mood_score >= 4 ? '⛅ Mid' : '🌧️ Low'}
+                      <Badge variant="outline" className="text-xs bg-sky-50 text-sky-700 border-sky-200 inline-flex items-center gap-1">
+                        Mood {tracker.mood_score >= 7 ? <><WinEmoji emoji="☀️" size={12} className="inline-block align-middle" /> High</> : tracker.mood_score >= 4 ? <><WinEmoji emoji="⛅" size={12} className="inline-block align-middle" /> Mid</> : <><WinEmoji emoji="🌧️" size={12} className="inline-block align-middle" /> Low</>}
                       </Badge>
-                      <Badge variant="outline" className="text-xs bg-violet-50 text-violet-700 border-violet-200">
-                        Pressure {tracker.pressure_score >= 7 ? '🌩️ High' : tracker.pressure_score >= 4 ? '☁️ Med' : '✨ Low'}
+                      <Badge variant="outline" className="text-xs bg-violet-50 text-violet-700 border-violet-200 inline-flex items-center gap-1">
+                        Pressure {tracker.pressure_score >= 7 ? <><WinEmoji emoji="🌩️" size={12} className="inline-block align-middle" /> High</> : tracker.pressure_score >= 4 ? <><WinEmoji emoji="☁️" size={12} className="inline-block align-middle" /> Med</> : <><WinEmoji emoji="✨" size={12} className="inline-block align-middle" /> Low</>}
                       </Badge>
                       {tracker.deadlines?.length > 0 && (
-                        <Badge variant="outline" className="text-xs bg-rose-50 text-rose-700 border-rose-200">
-                          📋 {tracker.deadlines.length} deadline{tracker.deadlines.length > 1 ? 's' : ''}
+                        <Badge variant="outline" className="text-xs bg-rose-50 text-rose-700 border-rose-200 inline-flex items-center gap-1">
+                          <WinEmoji emoji="📋" size={12} className="inline-block align-middle" /> {tracker.deadlines.length} deadline{tracker.deadlines.length > 1 ? 's' : ''}
                         </Badge>
                       )}
                     </div>
@@ -329,7 +330,7 @@ export default function Feelings() {
                             <div key={day.toString()} className="flex flex-col items-center">
                               <span className="text-xs text-slate-400 mb-1">{format(day, 'EEE')}</span>
                               <div className={`w-10 h-10 rounded-xl flex items-center justify-center text-lg ${isToday ? 'ring-2 ring-blue-400 ring-offset-2' : ''} ${mood ? 'bg-slate-50' : 'bg-slate-100'}`}>
-                                {mood ? moodEmojis[mood] : <span className="text-xs text-slate-300">{format(day, 'd')}</span>}
+                                {mood ? <WinEmoji emoji={moodEmojis[mood]} size={20} className="inline-block align-middle" /> : <span className="text-xs text-slate-300">{format(day, 'd')}</span>}
                               </div>
                             </div>
                           );
@@ -372,7 +373,7 @@ export default function Feelings() {
                 <div className="grid grid-cols-2 gap-4">
                   <Card className="border-0 shadow-sm bg-white/80">
                     <CardContent className="p-4 text-center">
-                      <div className="text-3xl mb-1">{mostCommonMood() ? moodEmojis[mostCommonMood()] : '—'}</div>
+                      <div className="mb-1">{mostCommonMood() ? <WinEmoji emoji={moodEmojis[mostCommonMood()]} size={30} className="inline-block align-middle" /> : '—'}</div>
                       <p className="text-xs text-slate-500">Most Common This Week</p>
                     </CardContent>
                   </Card>
@@ -398,7 +399,7 @@ export default function Feelings() {
                         const pct = totalCheckins > 0 ? Math.round(count / totalCheckins * 100) : 0;
                         return (
                           <div key={mood.value} className="flex items-center gap-3">
-                            <span className="text-lg">{mood.emoji}</span>
+                            <WinEmoji emoji={mood.emoji} size={20} className="inline-block align-middle" />
                             <div className="flex-1">
                               <div className="h-2 bg-slate-100 rounded-full overflow-hidden">
                                 <motion.div
@@ -439,7 +440,7 @@ export default function Feelings() {
                       <h3 className="font-semibold text-slate-800 mb-1">{journal.title || 'Untitled Entry'}</h3>
                       <p className="text-xs text-slate-500">{format(new Date(journal.created_date), 'MMM d, yyyy • h:mm a')}</p>
                     </div>
-                    {journal.mood && <span className="text-2xl">{moodEmojis[journal.mood]}</span>}
+                    {journal.mood && <WinEmoji emoji={moodEmojis[journal.mood]} size={24} className="inline-block align-middle" />}
                   </div>
                   {journal.content && <p className="text-sm text-slate-600 line-clamp-2 mb-2">{journal.content}</p>}
                   {journal.tags?.length > 0 && (

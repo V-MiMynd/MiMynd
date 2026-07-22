@@ -11,6 +11,7 @@ import { getBiomeBalance, addBiomeCurrency, CurrencyIcon } from '@/lib/biomeCurr
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import CopingAnimation from '@/components/CopingAnimation';
 import { triggerLeafReward } from '@/components/LeafRewardToast';
+import WinEmoji from '@/components/WinEmoji';
 
 const copingTools = [
 { id: '4-7-8-breathing', title: "4-7-8 Breathing", category: "Quick Relief", description: "Calm your nervous system in under 2 minutes", instructions: ["Breathe in through your nose for 4 counts", "Hold your breath for 7 counts", "Breathe out through your mouth for 8 counts", "Repeat 4 times"], evidence: "Reduces cortisol by 23% and calms anxiety within minutes", url: "https://health.clevelandclinic.org/4-7-8-breathing", source: "Cleveland Clinic", color: "from-sky-300 to-blue-400", burnoutTrigger: "high" },
@@ -314,8 +315,8 @@ export default function CopingMechanisms() {
             <div className="flex items-start justify-between mb-2">
               <div className="flex-1 min-w-0 pr-2">
                 <div className="flex items-center gap-1.5 mb-1">
-                  <span className={`${cc.text} opacity-80 text-xs font-semibold`}>
-                    {CATEGORY_EMOJI[tool.category] || '✨'} {tool.category}
+                  <span className={`${cc.text} opacity-80 text-xs font-semibold inline-flex items-center gap-1`}>
+                    <WinEmoji emoji={CATEGORY_EMOJI[tool.category] || '✨'} size={14} className="inline-block align-middle" /> {tool.category}
                   </span>
                   {tried && <span className={`${cc.text} opacity-60 text-xs`}>· ✓ tried</span>}
                 </div>
@@ -383,7 +384,7 @@ export default function CopingMechanisms() {
         {stressorHighlightedTools.length > 0 && (
           <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.12 }} className="mb-6">
             <div className="flex items-center gap-2 mb-3">
-              <span className="text-base">⚡</span>
+              <WinEmoji emoji="⚡" size={16} className="inline-block align-middle" />
               <h2 className="text-sm font-semibold text-rose-700">For your stress right now</h2>
             </div>
             <div className="space-y-3">
@@ -393,7 +394,7 @@ export default function CopingMechanisms() {
                   <CardContent className="p-4">
                     <div className="flex items-center justify-between mb-1">
                       <h3 className="font-bold text-slate-800">{tool.title}</h3>
-                      <Badge className="bg-rose-100 text-rose-700 border-0 text-xs">Matched ⚡</Badge>
+                      <Badge className="bg-rose-100 text-rose-700 border-0 text-xs inline-flex items-center gap-1">Matched <WinEmoji emoji="⚡" size={12} className="inline-block align-middle" /></Badge>
                     </div>
                     <p className="text-sm text-slate-600 mb-2">{tool.description}</p>
                     <Button size="sm" onClick={() => handleTryIt(tool)} className="w-full bg-rose-500 hover:bg-rose-600 text-white text-xs">
@@ -409,7 +410,7 @@ export default function CopingMechanisms() {
         {/* Suggested Tools */}
         {burnoutLevel !== 'unknown' && suggestedTools.length > 0 &&
         <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.15 }} className="mb-6">
-            <h2 className="text-sm font-semibold text-foreground mb-3">💡 Suggested For You</h2>
+            <h2 className="text-sm font-semibold text-foreground mb-3 flex items-center gap-1"><WinEmoji emoji="💡" size={16} className="inline-block align-middle" /> Suggested For You</h2>
             <div className="space-y-3">
               {suggestedTools.map((tool, i) => {
                 const tc = THEME_COLORS[i % THEME_COLORS.length];
@@ -436,7 +437,7 @@ export default function CopingMechanisms() {
         {goToTools.length > 0 &&
         <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} className="mb-6">
             <h2 className="text-sm font-semibold text-foreground mb-3 flex items-center gap-1">
-              ⭐ Your Go-To Tools
+              <WinEmoji emoji="⭐" size={16} className="inline-block align-middle" /> Your Go-To Tools
             </h2>
             <div className="space-y-3">
               {goToTools.map((tool, i) => {
@@ -446,7 +447,7 @@ export default function CopingMechanisms() {
                     <CardContent className="p-4">
                       <div className="flex items-center justify-between mb-1">
                         <h3 className={`font-bold ${tc.text}`}>{tool.title}</h3>
-                        <Badge className={`${tc.text} bg-white/20 text-xs backdrop-blur border-0`}>Go-To ⭐</Badge>
+                        <Badge className={`${tc.text} bg-white/20 text-xs backdrop-blur border-0 inline-flex items-center gap-1`}>Go-To <WinEmoji emoji="⭐" size={12} className="inline-block align-middle" /></Badge>
                       </div>
                       <p className={`text-sm ${tc.text} opacity-80 mb-2`}>{tool.description}</p>
                       <Button size="sm" onClick={() => handleTryIt(tool)} className={`w-full bg-white/20 hover:bg-white/30 ${tc.text} backdrop-blur border-0`}>

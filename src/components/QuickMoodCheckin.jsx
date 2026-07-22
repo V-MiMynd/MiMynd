@@ -8,26 +8,27 @@ import { useMutation, useQueryClient } from '@tanstack/react-query';
 import MoodSelector from './MoodSelector';
 import { Sparkles, Check, Leaf } from 'lucide-react';
 import { addBiomeCurrency } from '@/lib/biomeCurrency';
+import WinEmoji from '@/components/WinEmoji';
 
 const activities = [
-  { id: 'studying', label: '📚 Studying', icon: '📚' },
-  { id: 'exercise', label: '🏃 Exercise', icon: '🏃' },
-  { id: 'social', label: '👥 Socializing', icon: '👥' },
-  { id: 'sleep', label: '😴 Good Sleep', icon: '😴' },
-  { id: 'nature', label: '🌿 Nature', icon: '🌿' },
-  { id: 'creative', label: '🎨 Creative', icon: '🎨' },
+  { id: 'studying', label: 'Studying', icon: '📚' },
+  { id: 'exercise', label: 'Exercise', icon: '🏃' },
+  { id: 'social', label: 'Socializing', icon: '👥' },
+  { id: 'sleep', label: 'Good Sleep', icon: '😴' },
+  { id: 'nature', label: 'Nature', icon: '🌿' },
+  { id: 'creative', label: 'Creative', icon: '🎨' },
 ];
 
 const stressors = [
-  { id: 'exams', label: '📝 Exams / Tests' },
-  { id: 'homework', label: '📖 Homework Overload' },
-  { id: 'social_pressure', label: '👥 Social Pressure' },
-  { id: 'friendship_conflict', label: '💔 Friend Drama' },
-  { id: 'family', label: '🏠 Family Stress' },
-  { id: 'future_anxiety', label: '🎓 Future / College' },
-  { id: 'self_image', label: '🪞 Self-Image' },
-  { id: 'extracurriculars', label: '🏅 Extracurriculars' },
-  { id: 'none', label: '✅ Nothing major' },
+  { id: 'exams', label: 'Exams / Tests', emoji: '📝' },
+  { id: 'homework', label: 'Homework Overload', emoji: '📖' },
+  { id: 'social_pressure', label: 'Social Pressure', emoji: '👥' },
+  { id: 'friendship_conflict', label: 'Friend Drama', emoji: '💔' },
+  { id: 'family', label: 'Family Stress', emoji: '🏠' },
+  { id: 'future_anxiety', label: 'Future / College', emoji: '🎓' },
+  { id: 'self_image', label: 'Self-Image', emoji: '🪞' },
+  { id: 'extracurriculars', label: 'Extracurriculars', emoji: '🏅' },
+  { id: 'none', label: 'Nothing major', emoji: '✅' },
 ];
 
 const STRESSED_MOODS = ['low', 'struggling', 'okay'];
@@ -126,13 +127,13 @@ export default function QuickMoodCheckin({ onComplete }) {
                     key={s.id}
                     whileTap={{ scale: 0.97 }}
                     onClick={() => toggleStressor(s.id)}
-                    className={`px-3 py-2 rounded-full text-sm font-medium transition-all ${
+                    className={`px-3 py-2 rounded-full text-sm font-medium transition-all inline-flex items-center gap-1 ${
                       selectedStressors.includes(s.id)
                         ? 'bg-rose-500 text-white'
                         : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
                     }`}
                   >
-                    {s.label}
+                    <WinEmoji emoji={s.emoji} size={14} className="inline-block align-middle" /> {s.label}
                   </motion.button>
                 ))}
               </div>
@@ -164,13 +165,13 @@ export default function QuickMoodCheckin({ onComplete }) {
                     whileHover={{ scale: 1.02 }}
                     whileTap={{ scale: 0.98 }}
                     onClick={() => toggleActivity(activity.id)}
-                    className={`px-4 py-2 rounded-full text-sm font-medium transition-all ${
+                    className={`px-4 py-2 rounded-full text-sm font-medium transition-all inline-flex items-center gap-1 ${
                       selectedActivities.includes(activity.id)
                         ? 'bg-sage-600 text-white'
                         : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
                     }`}
                   >
-                    {activity.label}
+                    <WinEmoji emoji={activity.icon} size={14} className="inline-block align-middle" /> {activity.label}
                   </motion.button>
                 ))}
               </div>
