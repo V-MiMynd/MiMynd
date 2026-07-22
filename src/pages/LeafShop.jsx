@@ -13,6 +13,7 @@ import {
 } from '@/lib/biomeCurrency';
 import { triggerBadge } from '@/components/BadgeUnlockToast';
 import WinEmoji from '@/components/WinEmoji';
+import DailyRewardCard from '@/components/DailyRewardCard';
 
 const THEME_ICONS = {
   default: Cloud, forest: TreePine, ocean: Waves, lavender: Flower, sunrise: Sun,
@@ -217,6 +218,9 @@ export default function LeafShop() {
           </CardContent>
         </Card>
 
+        {/* Daily reward */}
+        {profile && <DailyRewardCard profile={profile} />}
+
         {/* Tabs */}
         <div className="flex gap-2 mb-6">
           {tabs.map(t => (
@@ -336,6 +340,16 @@ export default function LeafShop() {
 
         {/* Badges */}
         {tab === 'badges' && (
+          <>
+          <div className="mb-4">
+            <div className="flex justify-between text-xs font-semibold mb-1.5">
+              <span className="text-muted-foreground">Collection</span>
+              <span className="text-primary">{SHOP_BADGES.filter(b => unlockedBadges.includes(b.key)).length}/{SHOP_BADGES.length} badges</span>
+            </div>
+            <div className="h-2 rounded-full bg-muted overflow-hidden">
+              <div className="h-full bg-primary rounded-full transition-all" style={{ width: `${Math.round((SHOP_BADGES.filter(b => unlockedBadges.includes(b.key)).length / SHOP_BADGES.length) * 100)}%` }} />
+            </div>
+          </div>
           <div className="grid grid-cols-2 gap-4">
           {SHOP_BADGES.map((badge) => {
               const owned = unlockedBadges.includes(badge.key);
@@ -370,6 +384,7 @@ export default function LeafShop() {
               );
             })}
           </div>
+          </>
         )}
       </div>
     </div>

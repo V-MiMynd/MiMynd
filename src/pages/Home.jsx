@@ -4,7 +4,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { Link } from 'react-router-dom';
 import { createPageUrl } from '@/utils';
 import { Card, CardContent } from "@/components/ui/card";
-import { MessageSquare, Brain, AlertCircle, Phone, Zap, Sparkles, ChevronRight, Star, Leaf, Cloud, Heart, Flower } from 'lucide-react';
+import { MessageSquare, Brain, AlertCircle, Phone, Zap, Sparkles, ChevronRight, Star } from 'lucide-react';
 import SchoolEventMode from '@/components/SchoolEventMode';
 import { base44 } from '@/api/base44Client';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
@@ -13,7 +13,8 @@ import BurnoutWarningCard from '@/components/BurnoutWarningCard';
 import RecoveryScore from '@/components/RecoveryScore';
 import WeeklySummary from '@/components/WeeklySummary';
 import StressedCopingHighlight from '@/components/StressedCopingHighlight';
-import { CurrencyIcon, getBiomeBalance } from '@/lib/biomeCurrency';
+import { CurrencyIcon, getBiomeBalance, getBiomeFloatEmojis } from '@/lib/biomeCurrency';
+import WinEmoji from '@/components/WinEmoji';
 
 const quotes = [
   "You are braver than you believe.",
@@ -38,26 +39,26 @@ const quotes = [
   "You matter more than your productivity.",
 ];
 
-// Floating particles that drift around the background
-const PARTICLES = [Leaf, Sparkles, Heart, Flower, Star, Cloud, Sparkles, Star];
-
-const SLIDE_PARTICLES = Array.from({ length: 14 }, (_, i) => ({
-  id: i,
-  Icon: PARTICLES[i % PARTICLES.length],
-  top: 4 + (i * 7) % 92,           // spread vertically 4–96%
-  duration: 18 + (i * 3.7) % 22,   // 18–40s
-  delay: -(i * 4.1) % 38,          // stagger so they don't all start together
-  size: 0.75 + (i % 3) * 0.25,
-}));
-
-function FloatingParticles() {
+// Floating theme-emoji particles that drift across the background.
+// Rendered as Windows 3D Fluent emoji images so they look identical on every device,
+// and the set changes to match the user's active biome.
+function FloatingParticles({ theme }) {
+  const emojis = getBiomeFloatEmojis(theme);
+  const particles = Array.from({ length: 14 }, (_, i) => ({
+    id: i,
+    emoji: emojis[i % emojis.length],
+    top: 4 + (i * 7) % 92,           // spread vertically 4–96%
+    duration: 18 + (i * 3.7) % 22,   // 18–40s
+    delay: -(i * 4.1) % 38,          // stagger so they don't all start together
+    size: 22 + (i % 3) * 8,          // 22/30/38 px
+  }));
   return (
     <div className="fixed inset-0 pointer-events-none overflow-hidden z-0" aria-hidden>
-      {SLIDE_PARTICLES.map((p) => (
+      {particles.map((p) => (
         <motion.div
           key={p.id}
           className="absolute select-none"
-          style={{ top: `${p.top}%`, opacity: 0.18 }}
+          style={{ top: `${p.top}%`, opacity: 0.16 }}
           initial={{ x: '-8vw' }}
           animate={{ x: '108vw' }}
           transition={{
@@ -67,7 +68,7 @@ function FloatingParticles() {
             ease: 'linear',
           }}
         >
-          <p.Icon style={{ width: `${p.size + 0.4}rem`, height: `${p.size + 0.4}rem` }} className="text-foreground/40" />
+          <WinEmoji emoji={p.emoji} size={p.size} />
         </motion.div>
       ))}
     </div>
@@ -319,7 +320,7 @@ export default function Home() {
 
   return (
     <div className="min-h-screen relative bg-background">
-      <FloatingParticles />
+      <FloatingParticles theme={userProfile?.active_theme} />
       <div className="relative z-10 max-w-2xl mx-auto px-4 pt-6 pb-28">
 
         {/* Hero */}

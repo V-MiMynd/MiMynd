@@ -35,6 +35,16 @@
       "type": "string",
       "format": "date"
     },
+    "last_daily_reward": {
+      "type": "string",
+      "format": "date",
+      "description": "Date of the last claimed shop daily reward (yyyy-mm-dd)."
+    },
+    "daily_reward_streak": {
+      "type": "number",
+      "default": 0,
+      "description": "Consecutive days the shop daily reward has been claimed."
+    },
     "badges": {
       "type": "array",
       "items": {

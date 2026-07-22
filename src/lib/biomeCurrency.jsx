@@ -49,6 +49,32 @@ export function getBiome(themeKey) {
   return BIOME_CONFIG[themeKey] || BIOME_CONFIG.default;
 }
 
+// Windows-3D emoji sets used for the themed floating background, keyed by biome.
+export const BIOME_FLOAT_EMOJIS = {
+  default:  ['☁️', '✨', '🕊️', '🪶', '🌤️', '⭐'],
+  forest:   ['🍃', '🌲', '🌳', '🌿', '🐦', '⭐'],
+  ocean:    ['🌊', '💧', '🐠', '⚓', '⭐', '🐚'],
+  lavender: ['🌸', '✨', '🌺', '⭐', '💎', '🦋'],
+  sunrise:  ['☀️', '🌅', '✨', '⭐', '🔥', '🪶'],
+  midnight: ['🌙', '⭐', '✨', '💎', '🌌', '🪶'],
+  cherry:   ['🌸', '🌺', '✨', '⭐', '🦋', '🪶'],
+  mint:     ['🍃', '🌿', '💧', '⭐', '✨', '🌱'],
+  desert:   ['☀️', '🌵', '🏜️', '⭐', '✨', '🐪'],
+  arctic:   ['❄️', '🧊', '⛄', '⭐', '✨', '💧'],
+  sakura:   ['🌸', '🌺', '✨', '⭐', '🦋', '🌙'],
+  jungle:   ['🌴', '🌿', '🍃', '🐦', '⭐', '✨'],
+  aurora:   ['✨', '🌌', '🌠', '💎', '⭐', '🦋'],
+  rose_gold:['✨', '💎', '🌹', '👑', '⭐', '🌸'],
+  storm:    ['⛈️', '🌊', '⚡', '💧', '⭐', '🌧️'],
+  autumn:   ['🍂', '🍁', '🌰', '⭐', '✨', '🍃'],
+  neon:     ['🌃', '✨', '⭐', '💎', '🔮', '🌟'],
+  glacier:  ['🧊', '❄️', '💧', '⭐', '✨', '🌊'],
+};
+
+export function getBiomeFloatEmojis(themeKey) {
+  return BIOME_FLOAT_EMOJIS[themeKey] || BIOME_FLOAT_EMOJIS.default;
+}
+
 // Themed avatars per biome. Keys are unique as `${biome}__${iconName}` so the
 // same lucide icon can exist across biomes without colliding.
 export const AVATARS_BY_BIOME = {
