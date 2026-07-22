@@ -776,8 +776,9 @@ export default function SchoolModeHub() {
         )}
       </AnimatePresence>
 
+      <div className="max-w-2xl mx-auto px-4 pt-6">
       {/* Header with mode switcher */}
-      <div className="bg-primary px-5 pt-5 pb-8">
+      <div className="rounded-3xl bg-primary p-5 shadow-sm">
         <p className="text-primary-foreground/70 text-xs font-semibold uppercase tracking-widest mb-1">School Mode</p>
         <button onClick={() => setModePicker(o => !o)} className="flex items-center gap-2 group">
           <h1 className="text-primary-foreground font-black text-2xl inline-flex items-center gap-2"><meta.Icon className="w-6 h-6" /> {meta.label}</h1>
@@ -804,7 +805,7 @@ export default function SchoolModeHub() {
       </div>
 
       {/* Tabs */}
-      <div className="sticky top-12 z-20 bg-background/95 backdrop-blur border-b border-primary/10 px-4 py-2.5 -mt-4 rounded-t-3xl">
+      <div className="sticky top-12 z-20 -mx-4 px-4 py-2.5 mt-4 bg-background/95 backdrop-blur border-y border-primary/10">
         <div className="flex gap-2 overflow-x-auto scrollbar-hide">
           {tabs.map(tab => (
             <button key={tab} onClick={() => setActiveTab(tab)}
@@ -818,12 +819,13 @@ export default function SchoolModeHub() {
       </div>
 
       {/* Content */}
-      <div className="px-4 pt-5">
+      <div className="pt-5">
         <AnimatePresence mode="wait">
           <motion.div key={activeTab} initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -10 }} transition={{ duration: 0.18 }}>
             {renderTab()}
           </motion.div>
         </AnimatePresence>
+      </div>
       </div>
     </div>
   );
