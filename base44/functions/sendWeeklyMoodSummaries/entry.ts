@@ -1,4 +1,5 @@
 import { createClientFromRequest } from 'npm:@base44/sdk@0.8.40';
+import { verifyWorkflowTrigger } from '../../shared/verifyTriggerToken.ts';
 
 // Scheduled task (invoked by the WeeklyMoodSummaryDispatch workflow every Monday).
 // For each opted-in user, compiles their past 7 days of moods, daily trackers and
@@ -10,19 +11,11 @@ Deno.serve(async (req) => {
   try {
     const base44 = createClientFromRequest(req);
 
-    // Allow the scheduled workflow (no user session) and admins; block everyone
-    // else from triggering mass emails directly.
-    let forbidden = false;
-    try {
-      const authed = await base44.auth.isAuthenticated();
-      if (authed) {
-        const u = await base44.auth.me();
-        if (u && u.role !== 'admin') forbidden = true;
-      }
-    } catch {
-      /* no user context — scheduled run */
+    // Only the scheduled workflow (passing the shared trigger token) or an admin
+    // may run this mass-email function — blocks anonymous external callers.
+    if (!(await verifyWorkflowTrigger(req, base44))) {
+      return Response.json({ error: 'Forbidden' }, { status: 403 });
     }
-    if (forbidden) return Response.json({ error: 'Forbidden' }, { status: 403 });
 
     const now = new Date();
     const sinceMs = now.getTime() - 7 * 24 * 3600 * 1000;

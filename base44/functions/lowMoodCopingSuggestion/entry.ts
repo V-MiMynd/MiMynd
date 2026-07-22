@@ -82,7 +82,11 @@ Deno.serve(async (req) => {
     const top = mine[0];
     if (!top) return Response.json({ skipped: true, reason: 'no rated tools' });
 
-    const toolName = TOOL_TITLES[top.tool_id] || top.tool_id.replace(/-/g, ' ');
+    // Never render the user-controlled tool_id directly in HTML. Only known,
+    // trusted titles from the whitelist are used; anything unknown falls back to
+    // a safe generic label (no injection surface).
+    const toolId = String(top.tool_id || '');
+    const toolName = TOOL_TITLES[toolId] || 'a coping tool';
     const name = 'there';
 
     await base44.asServiceRole.integrations.Core.SendEmail({
