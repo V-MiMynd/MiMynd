@@ -139,7 +139,7 @@ export function BiomeAvatar({ name, className, fallback = '🌱' }) {
     const Icon = ICON_MAP[iconName];
     return <Icon className={className} />;
   }
-  return <span className={className ? undefined : ''}>{name || fallback}</span>;
+  return <span className={className}>{name || fallback}</span>;
 }
 
 // Render the currency glyph for a given theme (or the user's active theme).
