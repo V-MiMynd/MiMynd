@@ -225,6 +225,28 @@ export const AVATARS_BY_BIOME = {
   ],
 };
 
+// Explicit, globally-unique emoji per avatar so no two avatars ever share the
+// same glyph — even across biomes (avoids duplicate-looking Collection items).
+export const AVATAR_EMOJI = {
+  default__Cloud: '☁️', default__Bird: '🐦', default__Feather: '🪶', default__Star: '⭐', default__Crown: '👑', default__Sparkles: '✨',
+  forest__Leaf: '🌱', forest__TreePine: '🌲', forest__Trees: '🌳', forest__Bug: '🐛', forest__Bird: '🕊️', forest__Flower: '🌼',
+  ocean__Waves: '🌊', ocean__Fish: '🐟', ocean__Droplet: '💧', ocean__Anchor: '⚓', ocean__Star: '🌟', ocean__Crown: '🐙',
+  lavender__Flower: '🌸', lavender__Flower2: '🌺', lavender__Star: '💫', lavender__Sparkles: '✴️', lavender__Crown: '💍', lavender__Gem: '💎',
+  sunrise__Sun: '☀️', sunrise__Feather: '🐓', sunrise__Flame: '🔥', sunrise__Star: '🌠', sunrise__Sparkles: '☄️', sunrise__Crown: '🤴',
+  cherry__Flower2: '🌷', cherry__Flower: '🌻', cherry__Feather: '🦋', cherry__Star: '🌛', cherry__Sparkles: '🎆', cherry__Crown: '👸',
+  mint__Leaf: '🍃', mint__Flower2: '🪷', mint__Droplet: '🌧️', mint__Feather: '🌬️', mint__Sparkles: '✳️', mint__Crown: '🧚',
+  desert__Sun: '🌞', desert__Palmtree: '🌵', desert__Flame: '🌋', desert__Star: '🌕', desert__Sparkles: '🔅', desert__Crown: '👳',
+  arctic__Snowflake: '🧊', arctic__Droplet: '🌦️', arctic__Feather: '🐧', arctic__Star: '❇️', arctic__Sparkles: '💠', arctic__Crown: '⛄',
+  sakura__Flower2: '🏵️', sakura__Flower: '💮', sakura__Feather: '🪽', sakura__Star: '🌌', sakura__Sparkles: '🎇', sakura__Crown: '🧛',
+  jungle__Trees: '🌴', jungle__Bug: '🪲', jungle__Bird: '🦜', jungle__Flower: '🌿', jungle__Palmtree: '🪴', jungle__Crown: '🦸',
+  aurora__Sparkles: '🌐', aurora__Star: '🪐', aurora__Moon: '🌑', aurora__Waves: '🌈', aurora__Gem: '🔮', aurora__Crown: '🧑‍🚀',
+  rose_gold__Gem: '💝', rose_gold__Flower: '🌹', rose_gold__Feather: '🦢', rose_gold__Star: '🩵', rose_gold__Sparkles: '💖', rose_gold__Crown: '🎀',
+  storm__Waves: '⛈️', storm__Droplet: '💦', storm__Feather: '🦆', storm__Star: '⚡', storm__Cloud: '🌩️', storm__Crown: '🔱',
+  autumn__Leaf: '🍁', autumn__Trees: '🌾', autumn__Feather: '🦃', autumn__Star: '🍂', autumn__Sparkles: '🪺', autumn__Crown: '🏅',
+  neon__Sparkles: '🔆', neon__Star: '🌃', neon__Flame: '🕯️', neon__Bird: '🦤', neon__Gem: '🧿', neon__Crown: '🦹',
+  glacier__Droplet: '🫧', glacier__Waves: '🫠', glacier__Snowflake: '🌨️', glacier__Star: '🥶', glacier__Sparkles: '🩶', glacier__Crown: '🎿',
+};
+
 export function getBiomeAvatars(themeKey) {
   return AVATARS_BY_BIOME[themeKey] || AVATARS_BY_BIOME.default;
 }
@@ -242,6 +264,7 @@ function avatarIconName(key) {
 
 // Resolve a stored avatar key to an emoji for shop visuals (Windows-style).
 export function getAvatarEmoji(key) {
+  if (key && AVATAR_EMOJI[key]) return AVATAR_EMOJI[key];
   const name = avatarIconName(key);
   return name ? (ICON_EMOJI[name] || '🌱') : (typeof key === 'string' && key ? key : '🌱');
 }
