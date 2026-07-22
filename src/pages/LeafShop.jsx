@@ -9,7 +9,7 @@ import { applyTheme } from '@/components/ThemeProvider';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import {
   getBiome, getBiomeBalance, getBiomeAvatars, addBiomeCurrency, spendBiomeCurrency,
-  CurrencyIcon, BiomeAvatar,
+  CurrencyIcon, getAvatarEmoji,
 } from '@/lib/biomeCurrency';
 import { triggerBadge } from '@/components/BadgeUnlockToast';
 
@@ -234,7 +234,7 @@ export default function LeafShop() {
               <span className="text-muted-foreground/60 normal-case font-normal">— this biome's collection</span>
             </p>
             <div className="grid grid-cols-3 gap-3">
-              {biomeAvatars.map((av, i) => {
+              {biomeAvatars.map((av) => {
                 const owned = unlockedAvatars.includes(av.key);
                 const active = activeAvatar === av.key;
                 const canAfford = balance >= av.cost;
@@ -242,7 +242,7 @@ export default function LeafShop() {
                   <motion.div key={av.key} initial={{ opacity: 0, scale: 0.9 }} animate={{ opacity: 1, scale: 1 }}>
                     <Card className={`border-2 transition-all text-center ${active ? 'border-primary shadow-lg' : 'border-border shadow-sm'}`}>
                       <CardContent className="p-4 flex flex-col items-center">
-                        <BiomeAvatar name={av.key} className={`w-9 h-9 mb-2 ${AVATAR_COLORS[i % AVATAR_COLORS.length]}`} />
+                        <span className="text-3xl mb-2 leading-none">{getAvatarEmoji(av.key)}</span>
                         <p className="font-semibold text-foreground text-sm">{av.name}</p>
                         <p className="text-xs text-muted-foreground mt-0.5 mb-3 text-center">{av.description}</p>
                         {owned ? (
@@ -277,7 +277,7 @@ export default function LeafShop() {
                     return (
                       <button key={av} onClick={() => activateAvatar.mutate(av)}
                         className={`flex flex-col items-center justify-center w-16 h-16 rounded-2xl border-2 transition-all ${active ? 'border-primary bg-primary/10' : 'border-border bg-muted/40 hover:bg-muted'}`}>
-                        <BiomeAvatar name={av} className="w-6 h-6 text-foreground" />
+                        <span className="text-2xl leading-none">{getAvatarEmoji(av)}</span>
                         {active && <span className="text-[9px] font-bold text-primary mt-0.5">Active</span>}
                       </button>
                     );
@@ -300,7 +300,7 @@ export default function LeafShop() {
                   <Card className={`border-2 transition-all ${active ? 'border-primary shadow-lg' : 'border-border shadow-md'}`}>
                     <CardContent className="p-4 flex items-center gap-4">
                       <div className={`w-16 h-16 rounded-xl bg-gradient-to-br ${theme.preview} flex-shrink-0 flex items-center justify-center shadow-inner`}>
-                        {React.createElement(THEME_ICONS[theme.key] || Cloud, { className: 'w-7 h-7 text-white drop-shadow' })}
+                        <span className="text-3xl leading-none drop-shadow">{theme.emoji}</span>
                       </div>
                       <div className="flex-1 min-w-0">
                         <div className="flex items-center gap-2">
@@ -336,14 +336,14 @@ export default function LeafShop() {
         {/* Badges */}
         {tab === 'badges' && (
           <div className="grid grid-cols-2 gap-4">
-          {SHOP_BADGES.map((badge, i) => {
+          {SHOP_BADGES.map((badge) => {
               const owned = unlockedBadges.includes(badge.key);
               const canAfford = balance >= badge.cost;
               return (
                 <motion.div key={badge.key} initial={{ opacity: 0, scale: 0.95 }} animate={{ opacity: 1, scale: 1 }}>
                   <Card className={`border-2 transition-all ${owned ? 'border-primary/30 bg-primary/5' : 'border-border'} shadow-md ${!owned && badge.challengeOnly ? 'opacity-60' : ''}`}>
                     <CardContent className="p-4 text-center">
-                      <div className="mb-2 flex justify-center">{React.createElement(BADGE_ICONS[badge.key] || Sparkles, { className: `w-8 h-8 ${AVATAR_COLORS[i % AVATAR_COLORS.length]}` })}</div>
+                      <div className="mb-2 flex justify-center text-3xl">{badge.emoji}</div>
                       <p className="font-semibold text-foreground text-sm">{badge.name}</p>
                       <p className="text-xs text-muted-foreground mt-1 mb-3">{badge.description}</p>
                       {owned ? (

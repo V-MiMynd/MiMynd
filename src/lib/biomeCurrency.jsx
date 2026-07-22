@@ -12,6 +12,16 @@ export const ICON_MAP = {
   Fish, Cat, Dog, PawPrint, Palmtree,
 };
 
+// Emoji equivalents for shop item visuals (rendered Windows/Segoe-style via the
+// app font stack). Keyed by the lucide icon name used in AVATARS_BY_BIOME.
+export const ICON_EMOJI = {
+  Leaf: '🍃', Cloud: '☁️', Droplet: '💧', Waves: '🌊', Sun: '☀️', Moon: '🌙',
+  Star: '⭐', Sparkles: '✨', Flame: '🔥', Snowflake: '❄️', Flower: '🌸',
+  Flower2: '🌺', TreePine: '🌲', Trees: '🌳', Bird: '🐦', Feather: '🪶',
+  Crown: '👑', Gem: '💎', Anchor: '⚓', Bug: '🐛', Fish: '🐟', Cat: '🐱',
+  Dog: '🐶', PawPrint: '🐾', Palmtree: '🌴',
+};
+
 // Per-biome shop identity + currency.
 // Each theme is its own "biome" with its own reward currency and themed avatars.
 export const BIOME_CONFIG = {
@@ -113,6 +123,12 @@ function avatarIconName(key) {
     return ICON_MAP[icon] ? icon : null;
   }
   return ICON_MAP[key] ? key : null;
+}
+
+// Resolve a stored avatar key to an emoji for shop visuals (Windows-style).
+export function getAvatarEmoji(key) {
+  const name = avatarIconName(key);
+  return name ? (ICON_EMOJI[name] || '🌱') : (typeof key === 'string' && key ? key : '🌱');
 }
 
 // Render a stored avatar key: as a crisp lucide icon when it's a themed avatar,
