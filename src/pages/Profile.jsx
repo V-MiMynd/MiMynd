@@ -17,7 +17,8 @@ import UsernameEditor from '@/components/UsernameEditor';
 import ProgressOverTime from '@/components/ProgressOverTime';
 import BadgesSection from '@/components/BadgesSection';
 import WellnessReminders from '@/components/WellnessReminders';
-import { BiomeAvatar, CurrencyIcon, getBiome, getBiomeBalance } from '@/lib/biomeCurrency';
+import { BiomeAvatar, CurrencyIcon, getBiome, getBiomeBalance, getAvatarEmoji } from '@/lib/biomeCurrency';
+import WinEmoji from '@/components/WinEmoji';
 
 const BADGES = {
   'first_flight': { name: 'First Flight', icon: '🕊️', description: 'First login', requirement: 'auto' },
@@ -367,7 +368,7 @@ export default function Profile() {
               <div className="flex items-center gap-4">
                 <div className="relative">
                   <div className="w-24 h-24 bg-white/20 backdrop-blur rounded-full flex items-center justify-center">
-                    <BiomeAvatar name={userProfile.active_avatar} className="w-14 h-14 text-5xl text-primary-foreground" />
+                    <WinEmoji emoji={getAvatarEmoji(userProfile.active_avatar)} size={64} />
                   </div>
                 </div>
                 <div className="flex-1 min-w-0">
