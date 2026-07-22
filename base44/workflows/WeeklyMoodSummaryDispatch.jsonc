@@ -1,0 +1,44 @@
+{
+  "description": "Every Monday at 8am (Phoenix), emails each opted-in user a clean overview of their past week \u2014 recovery score, dominant mood, mood mix, sleep & pressure, and journals written.",
+  "trigger": {
+    "condition": null,
+    "config": {
+      "trigger_type": "scheduled",
+      "events": [],
+      "schedule_mode": "recurring",
+      "cron_expression": "0 8 * * 1",
+      "one_time_date": null,
+      "timezone": "America/Phoenix",
+      "interval_value": null,
+      "interval_unit": null,
+      "interval_anchor": null,
+      "ends_type": "never",
+      "ends_on_date": null,
+      "ends_after_count": null
+    }
+  },
+  "name": "Weekly Mood Summary Dispatch",
+  "definition": {
+    "document": {
+      "dsl": "1.0.0",
+      "name": "weekly_mood_summary_dispatch",
+      "version": "1.0",
+      "namespace": "base44"
+    },
+    "do": [
+      {
+        "send_summaries": {
+          "call": "invoke_backend_function",
+          "with": {
+            "function_name": "sendWeeklyMoodSummaries"
+          },
+          "then": "end",
+          "x-base44": {
+            "title": "Send weekly mood summaries",
+            "description": "Email each user their week's trends"
+          }
+        }
+      }
+    ]
+  }
+}
