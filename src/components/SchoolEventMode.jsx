@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Link, useNavigate } from 'react-router-dom';
 import { ChevronRight, ChevronDown, FileText, GraduationCap, AlertTriangle, ClipboardList, Palmtree, Sun, Calendar, Trophy, Drama } from 'lucide-react';

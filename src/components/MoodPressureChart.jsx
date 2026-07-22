@@ -1,4 +1,3 @@
-import React from 'react';
 import { LineChart, Line, XAxis, YAxis, Tooltip, ResponsiveContainer, Legend, CartesianGrid } from 'recharts';
 import { format, subDays, parseISO } from 'date-fns';
 import WinEmoji from '@/components/WinEmoji';

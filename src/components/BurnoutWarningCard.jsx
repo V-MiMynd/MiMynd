@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import { useMemo, useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Card, CardContent } from "@/components/ui/card";
 import { AlertTriangle, TrendingUp, X, ChevronRight, Zap, Moon, Brain, Wind } from 'lucide-react';

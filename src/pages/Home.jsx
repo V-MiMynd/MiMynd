@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef } from 'react';
+import { useState, useEffect } from 'react';
 import useDailyReminder from '@/hooks/useDailyReminder';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Link } from 'react-router-dom';

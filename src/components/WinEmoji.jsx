@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useMemo } from 'react';
+import { useState, useEffect, useMemo } from 'react';
 
 // CDNs that serve the Microsoft 3D Fluent emoji (WebP), tried in order.
 // Using images (not the OS emoji font) guarantees the Windows 3D style renders

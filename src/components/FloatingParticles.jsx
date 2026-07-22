@@ -1,4 +1,3 @@
-import React from 'react';
 import { motion } from 'framer-motion';
 import { getBiomeFloatEmojis } from '@/lib/biomeCurrency';
 import WinEmoji from '@/components/WinEmoji';

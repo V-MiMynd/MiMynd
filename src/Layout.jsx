@@ -1,5 +1,4 @@
-import React from 'react';
-import { Link, useLocation, useNavigate } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { createPageUrl } from '@/utils';
 import BadgeUnlockToast from '@/components/BadgeUnlockToast';
 import LeafRewardToast from '@/components/LeafRewardToast';
@@ -29,10 +28,7 @@ const PAGE_TITLES = {
   Profile: 'Profile',
   SleepTracker: 'Sleep Tracker',
   LeafShop: 'Shop',
-  HabitTracker: 'Habit Tracker',
   SchoolModeHub: 'School Mode Hub',
-  MindChat: 'MindChat',
-  EmotionDiscovery: 'Emotion Discovery',
 };
 
 export default function Layout({ children, currentPageName }) {

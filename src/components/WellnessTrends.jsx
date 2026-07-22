@@ -1,11 +1,11 @@
-import React, { useState } from 'react';
+import { useState } from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { motion } from 'framer-motion';
 import { TrendingUp, Moon, Brain } from 'lucide-react';
 import WinEmoji from '@/components/WinEmoji';
 import {
   LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip,
-  ResponsiveContainer, Area, AreaChart, ComposedChart
+  ResponsiveContainer, Area, ComposedChart
 } from 'recharts';
 import { format, subDays } from 'date-fns';
 

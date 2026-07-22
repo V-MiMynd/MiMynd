@@ -1,4 +1,3 @@
-import React from 'react';
 import { Card, CardContent } from "@/components/ui/card";
 import { Lightbulb } from 'lucide-react';
 import WinEmoji from '@/components/WinEmoji';
