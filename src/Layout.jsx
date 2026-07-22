@@ -22,7 +22,7 @@ const PAGE_TITLES = {
   TextTherapist: 'Support',
   Profile: 'Profile',
   SleepTracker: 'Sleep Tracker',
-  LeafShop: '🍃 Leaf Shop',
+  LeafShop: 'Shop',
   HabitTracker: 'Habit Tracker',
   SchoolModeHub: 'School Mode Hub',
   MindChat: 'MindChat',

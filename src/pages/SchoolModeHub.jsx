@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { ExternalLink, RefreshCw, CheckCircle2, Circle, Sparkles, ChevronDown, Trophy, Leaf } from 'lucide-react';
+import { ExternalLink, RefreshCw, CheckCircle2, Circle, Sparkles, ChevronDown, Trophy, Leaf, Zap, Wind, BookOpen, Link as LinkIcon, Target, FileText, GraduationCap, AlertTriangle, ClipboardList, Palmtree, Sun, Moon, Heart, Brain, Timer, Hourglass, Coffee, Pencil, Hand, Footprints, Droplet, Music, Users, Folder, Star, Bird, Flower, Image as ImageIcon, Flame, Mountain, Gift, Trees, Snowflake, Shield, Layers, Ban, Smartphone, ArrowRight, Waves, Smile, Calendar } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { base44 } from '@/api/base44Client';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
@@ -28,7 +28,7 @@ function ConfirmDoneDialog({ item, onConfirm, onCancel }) {
         className="w-full max-w-sm bg-card border border-border rounded-3xl p-6 shadow-2xl"
         onClick={e => e.stopPropagation()}
       >
-        <p className="text-2xl text-center mb-3">🌱</p>
+        <div className="flex justify-center mb-3"><Leaf className="w-7 h-7 text-primary" /></div>
         <p className="font-black text-foreground text-base text-center mb-1">Quick reflection</p>
         <p className="text-muted-foreground text-xs text-center mb-4">
           <span className="font-semibold text-foreground">"{item}"</span>
@@ -62,64 +62,58 @@ function ConfirmDoneDialog({ item, onConfirm, onCancel }) {
   );
 }
 
-const STORAGE_KEY = 'school_event_mode';
-
 // ─── MEMES / ENCOURAGEMENT ───────────────────────────────────────────────────
 const FINALS_MEMES = [
-  { emoji: '😤', text: '"I will not fail. I refuse." — you, probably' },
-  { emoji: '🧠', text: 'Your brain is literally a supercomputer. You got this.' },
-  { emoji: '☕', text: 'Every cup of coffee is a battle cry.' },
-  { emoji: '🔥', text: 'The person who finishes finals is the strongest person alive.' },
-  { emoji: '😅', text: '"Sleep? In this economy?" — finals week mood' },
-  { emoji: '💪', text: 'You have survived every difficult thing so far. This is next.' },
+  { Icon: Flame, text: '"I will not fail. I refuse." — you, probably' },
+  { Icon: Brain, text: 'Your brain is literally a supercomputer. You got this.' },
+  { Icon: Coffee, text: 'Every cup of coffee is a battle cry.' },
+  { Icon: Flame, text: 'The person who finishes finals is the strongest person alive.' },
+  { Icon: Smile, text: '"Sleep? In this economy?" — finals week mood' },
+  { Icon: Shield, text: 'You have survived every difficult thing so far. This is next.' },
 ];
 
 // ─── BREAK CHALLENGES (date-aware) ───────────────────────────────────────────
 function getBreakChallenges() {
   const month = new Date().getMonth(); // 0-indexed
   if (month === 11 || month === 0) {
-    // December / January — Winter / Christmas
     return [
-      { id: 'c1', text: '❄️ Build a snowman (or snowflake art if no snow!)' },
-      { id: 'c2', text: '🍫 Make hot chocolate from scratch and enjoy it slowly' },
-      { id: 'c3', text: '🎄 Decorate a small space in your room for the season' },
-      { id: 'c4', text: '🎁 Write a heartfelt note to someone you appreciate' },
-      { id: 'c5', text: '🕯️ Have a cozy movie night with blankets & snacks' },
-      { id: 'c6', text: '🍪 Bake holiday cookies with someone at home' },
-      { id: 'c7', text: '🌟 Go for a night walk and look for holiday lights' },
+      { id: 'c1', Icon: Snowflake, text: 'Build a snowman (or snowflake art if no snow!)' },
+      { id: 'c2', Icon: Coffee, text: 'Make hot chocolate from scratch and enjoy it slowly' },
+      { id: 'c3', Icon: Trees, text: 'Decorate a small space in your room for the season' },
+      { id: 'c4', Icon: Gift, text: 'Write a heartfelt note to someone you appreciate' },
+      { id: 'c5', Icon: Flame, text: 'Have a cozy movie night with blankets & snacks' },
+      { id: 'c6', Icon: Coffee, text: 'Bake holiday cookies with someone at home' },
+      { id: 'c7', Icon: Star, text: 'Go for a night walk and look for holiday lights' },
     ];
   } else if (month === 9 || month === 10) {
-    // October / November — Fall / Thanksgiving
     return [
-      { id: 'c1', text: '🍂 Go on a walk and collect 5 different colored leaves' },
-      { id: 'c2', text: '🦃 Help your family prepare a meal from scratch' },
-      { id: 'c3', text: '🎃 Carve or decorate a pumpkin' },
-      { id: 'c4', text: '✍️ Write down 10 things you are genuinely thankful for' },
-      { id: 'c5', text: '🍎 Visit a local farm, orchard, or farmer\'s market' },
-      { id: 'c6', text: '🕹️ Play a board game with family or friends' },
-      { id: 'c7', text: '☕ Try a seasonal drink at a coffee shop you\'ve never been to' },
+      { id: 'c1', Icon: Leaf, text: 'Go on a walk and collect 5 different colored leaves' },
+      { id: 'c2', Icon: Users, text: 'Help your family prepare a meal from scratch' },
+      { id: 'c3', Icon: Flame, text: 'Carve or decorate a pumpkin' },
+      { id: 'c4', Icon: Pencil, text: 'Write down 10 things you are genuinely thankful for' },
+      { id: 'c5', Icon: Sun, text: "Visit a local farm, orchard, or farmer's market" },
+      { id: 'c6', Icon: BookOpen, text: 'Play a board game with family or friends' },
+      { id: 'c7', Icon: Coffee, text: "Try a seasonal drink at a coffee shop you've never been to" },
     ];
   } else if (month >= 5 && month <= 7) {
-    // June / July / August — Summer Break
     return [
-      { id: 'c1', text: '🌊 Go swimming or have a water fight outside' },
-      { id: 'c2', text: '🏞️ Visit your nearest park and have a picnic' },
-      { id: 'c3', text: '🐦 If you hear a bird, go outside and try to find it' },
-      { id: 'c4', text: '🍦 Get ice cream with a friend you haven\'t seen in a while' },
-      { id: 'c5', text: '🌅 Wake up early one day just to watch the sunrise' },
-      { id: 'c6', text: '🚴 Go for a bike ride or long walk somewhere new' },
-      { id: 'c7', text: '🌿 Spend 30 uninterrupted minutes outside with no phone' },
+      { id: 'c1', Icon: Waves, text: 'Go swimming or have a water fight outside' },
+      { id: 'c2', Icon: Mountain, text: 'Visit your nearest park and have a picnic' },
+      { id: 'c3', Icon: Bird, text: 'If you hear a bird, go outside and try to find it' },
+      { id: 'c4', Icon: Sun, text: "Get ice cream with a friend you haven't seen in a while" },
+      { id: 'c5', Icon: Sun, text: 'Wake up early one day just to watch the sunrise' },
+      { id: 'c6', Icon: Footprints, text: 'Go for a bike ride or long walk somewhere new' },
+      { id: 'c7', Icon: Leaf, text: 'Spend 30 uninterrupted minutes outside with no phone' },
     ];
   } else {
-    // Spring / generic break
     return [
-      { id: 'c1', text: '🌸 Find and photograph 3 flowers or plants you\'ve never noticed' },
-      { id: 'c2', text: '📖 Read 20 pages of a book purely for fun' },
-      { id: 'c3', text: '🎨 Draw or paint something — doesn\'t have to be good!' },
-      { id: 'c4', text: '🚶 Take a 20-minute walk with no destination in mind' },
-      { id: 'c5', text: '💌 Text someone you miss and make plans to meet up' },
-      { id: 'c6', text: '🍳 Cook yourself a full meal from scratch' },
-      { id: 'c7', text: '🌙 Have a screen-free evening starting at 7pm' },
+      { id: 'c1', Icon: Flower, text: "Find and photograph 3 flowers or plants you've never noticed" },
+      { id: 'c2', Icon: BookOpen, text: 'Read 20 pages of a book purely for fun' },
+      { id: 'c3', Icon: ImageIcon, text: "Draw or paint something — doesn't have to be good!" },
+      { id: 'c4', Icon: Footprints, text: 'Take a 20-minute walk with no destination in mind' },
+      { id: 'c5', Icon: Heart, text: 'Text someone you miss and make plans to meet up' },
+      { id: 'c6', Icon: Flame, text: 'Cook yourself a full meal from scratch' },
+      { id: 'c7', Icon: Moon, text: 'Have a screen-free evening starting at 7pm' },
     ];
   }
 }
@@ -137,15 +131,19 @@ const TABS = {
 };
 
 const TAB_LABELS = {
-  encourage: '💪 Encouragement',
-  productivity: '⚡ Productivity',
-  destress: '🧘 De-Stress',
-  study: '📚 Study Tips',
-  resources: '🔗 Resources',
-  tonight: '🌙 Tonight',
-  plan: '📋 Project Plan',
-  challenges: '🎯 7-Day Challenge',
-  habits: '🌱 Habits',
+  encourage: 'Encouragement',
+  productivity: 'Productivity',
+  destress: 'De-Stress',
+  study: 'Study Tips',
+  resources: 'Resources',
+  tonight: 'Tonight',
+  plan: 'Project Plan',
+  challenges: '7-Day Challenge',
+  habits: 'Habits',
+};
+const TAB_ICONS = {
+  encourage: Sparkles, productivity: Zap, destress: Wind, study: BookOpen,
+  resources: LinkIcon, tonight: Moon, plan: ClipboardList, challenges: Target, habits: Leaf,
 };
 
 // ─── TAB CONTENT ──────────────────────────────────────────────────────────────
@@ -161,7 +159,7 @@ function EncouragementTab() {
         animate={{ opacity: 1, scale: 1 }}
         className="bg-primary/10 border border-primary/20 rounded-2xl p-5 text-center"
       >
-        <div className="text-5xl mb-3">{meme.emoji}</div>
+        <div className="flex justify-center mb-3"><meme.Icon className="w-10 h-10 text-primary" /></div>
         <p className="text-primary font-bold text-base leading-snug">{meme.text}</p>
       </motion.div>
       <Button
@@ -190,15 +188,15 @@ function EncouragementTab() {
 
 function ProductivityTab({ context = 'normal' }) {
   const tips = context === 'finals' ? [
-    { icon: '⏱️', title: 'Pomodoro Method', desc: 'Study 25 mins → 5 min break. After 4 rounds, take a 20 min break.' },
-    { icon: '📝', title: 'Brain Dump First', desc: 'Write everything you remember about the topic without looking at notes.' },
-    { icon: '🔇', title: 'Phone in Another Room', desc: 'Even having it face-down reduces focus. Put it away completely.' },
-    { icon: '🌅', title: 'Study in the Morning', desc: 'Your brain consolidates memory overnight — mornings are peak retention time.' },
+    { Icon: Timer, title: 'Pomodoro Method', desc: 'Study 25 mins → 5 min break. After 4 rounds, take a 20 min break.' },
+    { Icon: Pencil, title: 'Brain Dump First', desc: 'Write everything you remember about the topic without looking at notes.' },
+    { Icon: Hourglass, title: 'Phone in Another Room', desc: 'Even having it face-down reduces focus. Put it away completely.' },
+    { Icon: Sun, title: 'Study in the Morning', desc: 'Your brain consolidates memory overnight — mornings are peak retention time.' },
   ] : [
-    { icon: '📋', title: 'Weekly Brain Dump', desc: 'Every Sunday, write ALL tasks for the week then prioritize top 3.' },
-    { icon: '⏱️', title: 'Time Blocking', desc: 'Assign specific hours to specific subjects. Unscheduled time gets wasted.' },
-    { icon: '🔇', title: 'Deep Work Hours', desc: 'Pick 2 hours each day where you go fully offline and just work.' },
-    { icon: '✅', title: 'Two-Minute Rule', desc: 'If something takes less than 2 minutes, do it immediately.' },
+    { Icon: ClipboardList, title: 'Weekly Brain Dump', desc: 'Every Sunday, write ALL tasks for the week then prioritize top 3.' },
+    { Icon: Timer, title: 'Time Blocking', desc: 'Assign specific hours to specific subjects. Unscheduled time gets wasted.' },
+    { Icon: Hourglass, title: 'Deep Work Hours', desc: 'Pick 2 hours each day where you go fully offline and just work.' },
+    { Icon: CheckCircle2, title: 'Two-Minute Rule', desc: 'If something takes less than 2 minutes, do it immediately.' },
   ];
 
   return (
@@ -211,7 +209,7 @@ function ProductivityTab({ context = 'normal' }) {
           transition={{ delay: i * 0.07 }}
           className="bg-card border border-border rounded-2xl p-4 flex gap-3 items-start"
         >
-          <span className="text-2xl">{tip.icon}</span>
+          <tip.Icon className="w-6 h-6 flex-shrink-0 text-primary" />
           <div>
             <p className="font-bold text-foreground text-sm">{tip.title}</p>
             <p className="text-muted-foreground text-xs mt-0.5">{tip.desc}</p>
@@ -228,12 +226,12 @@ const DESTRESS_LEAF_KEY = 'destress_leaves_claimed_date';
 function DeStressTab() {
   const queryClient = useQueryClient();
   const tools = [
-    { id: 'box_breathing', emoji: '🌬️', title: 'Box Breathing', desc: 'Inhale 4s → Hold 4s → Exhale 4s → Hold 4s. Repeat 4x.' },
-    { id: 'grounding', emoji: '🖐️', title: '5-4-3-2-1 Grounding', desc: '5 things you see, 4 you hear, 3 you can touch, 2 you smell, 1 you taste.' },
-    { id: 'walk', emoji: '🚶', title: '10-Minute Walk', desc: 'Step outside. No phone. Let your mind wander. It works.' },
-    { id: 'cold_water', emoji: '💧', title: 'Cold Water Reset', desc: 'Splash cold water on your face or wrists. Instantly lowers heart rate.' },
-    { id: 'music', emoji: '🎵', title: 'Music Mood Shift', desc: 'Put on one song you love loudly and just... feel it.' },
-    { id: 'worry_dump', emoji: '✍️', title: 'Worry Dump', desc: 'Write every worry down. Getting it out of your head reduces anxiety instantly.' },
+    { id: 'box_breathing', Icon: Wind, title: 'Box Breathing', desc: 'Inhale 4s → Hold 4s → Exhale 4s → Hold 4s. Repeat 4x.' },
+    { id: 'grounding', Icon: Hand, title: '5-4-3-2-1 Grounding', desc: '5 things you see, 4 you hear, 3 you can touch, 2 you smell, 1 you taste.' },
+    { id: 'walk', Icon: Footprints, title: '10-Minute Walk', desc: 'Step outside. No phone. Let your mind wander. It works.' },
+    { id: 'cold_water', Icon: Droplet, title: 'Cold Water Reset', desc: 'Splash cold water on your face or wrists. Instantly lowers heart rate.' },
+    { id: 'music', Icon: Music, title: 'Music Mood Shift', desc: 'Put on one song you love loudly and just... feel it.' },
+    { id: 'worry_dump', Icon: Pencil, title: 'Worry Dump', desc: 'Write every worry down. Getting it out of your head reduces anxiety instantly.' },
   ];
 
   const today = new Date().toDateString();
@@ -244,7 +242,7 @@ function DeStressTab() {
     } catch { return []; }
   });
   const [leafToast, setLeafToast] = useState(null);
-  const [pendingConfirm, setPendingConfirm] = useState(null); // { id, label }
+  const [pendingConfirm, setPendingConfirm] = useState(null);
 
   const { data: user } = useQuery({ queryKey: ['currentUser'], queryFn: () => base44.auth.me(), retry: false });
   const { data: profile } = useQuery({
@@ -270,7 +268,6 @@ function DeStressTab() {
 
   const handleTap = (id, label) => {
     if (done.includes(id)) {
-      // Allow unchecking without confirm
       const updated = done.filter(d => d !== id);
       setDone(updated);
       localStorage.setItem(DESTRESS_STORAGE_KEY, JSON.stringify({ date: today, ids: updated }));
@@ -306,7 +303,6 @@ function DeStressTab() {
         )}
       </AnimatePresence>
       <div className="space-y-4">
-        {/* Progress bar */}
         <div className="bg-primary/5 border border-primary/20 rounded-2xl px-4 py-3 flex items-center gap-3">
           <Leaf className="w-5 h-5 text-primary flex-shrink-0" />
           <div className="flex-1">
@@ -341,7 +337,7 @@ function DeStressTab() {
                     <CheckCircle2 className="w-3.5 h-3.5 text-white" />
                   </div>
                 )}
-                <span className="text-2xl block mb-2">{t.emoji}</span>
+                <t.Icon className="w-6 h-6 block mb-2 text-primary" />
                 <p className={`font-bold text-xs mb-1 ${isDone ? 'text-primary' : 'text-foreground'}`}>{t.title}</p>
                 <p className="text-xs leading-snug text-muted-foreground">{t.desc}</p>
                 {isDone && <p className="text-xs font-bold text-primary mt-2">✓ Done · +5</p>}
@@ -358,15 +354,15 @@ function StudyTipsTab() {
   return (
     <div className="space-y-3">
       {[
-        { icon: '🔁', title: 'Active Recall', desc: 'Close your notes and try to recall everything. Then check. This beats re-reading 5x.' },
-        { icon: '📆', title: 'Spaced Repetition', desc: 'Review material after 1 day, 3 days, 1 week. Each gap strengthens memory.' },
-        { icon: '📖', title: 'Past FRQs', desc: 'For AP exams, practicing old free response questions is the single best prep.' },
-        { icon: '👥', title: 'Teach Someone', desc: 'Explain a concept to a friend or even to yourself out loud. Gaps show fast.' },
-        { icon: '🧠', title: 'Mix Subjects', desc: 'Interleaving (switching subjects) feels harder but builds deeper understanding.' },
+        { Icon: RefreshCw, title: 'Active Recall', desc: 'Close your notes and try to recall everything. Then check. This beats re-reading 5x.' },
+        { Icon: Calendar, title: 'Spaced Repetition', desc: 'Review material after 1 day, 3 days, 1 week. Each gap strengthens memory.' },
+        { Icon: BookOpen, title: 'Past FRQs', desc: 'For AP exams, practicing old free response questions is the single best prep.' },
+        { Icon: Users, title: 'Teach Someone', desc: 'Explain a concept to a friend or even to yourself out loud. Gaps show fast.' },
+        { Icon: Brain, title: 'Mix Subjects', desc: 'Interleaving (switching subjects) feels harder but builds deeper understanding.' },
       ].map((t, i) => (
         <motion.div key={i} initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: i * 0.07 }}
           className="bg-card border border-border rounded-2xl p-4 flex gap-3 items-start">
-          <span className="text-2xl">{t.icon}</span>
+          <t.Icon className="w-6 h-6 flex-shrink-0 text-primary" />
           <div>
             <p className="font-bold text-foreground text-sm">{t.title}</p>
             <p className="text-muted-foreground text-xs mt-0.5">{t.desc}</p>
@@ -379,12 +375,12 @@ function StudyTipsTab() {
 
 function ResourcesTab() {
   const links = [
-    { name: 'Khan Academy AP', url: 'https://www.khanacademy.org/test-prep/ap', desc: 'Free practice for every AP subject', emoji: '📚' },
-    { name: 'AP Classroom', url: 'https://myap.collegeboard.org', desc: 'College Board\'s official AP resources', emoji: '🎓' },
-    { name: 'Albert.io AP Practice', url: 'https://www.albert.io/ap', desc: 'Thousands of AP practice questions', emoji: '🧪' },
-    { name: 'Quizlet AP Sets', url: 'https://quizlet.com/subject/ap-exams/', desc: 'Community flashcard sets for every exam', emoji: '🗂️' },
-    { name: 'Fiveable', url: 'https://fiveable.me', desc: 'AP study guides, live streams & cram sessions', emoji: '⚡' },
-    { name: 'Headspace (Student)', url: 'https://www.headspace.com/studentplan', desc: 'Free meditation to manage exam stress', emoji: '🧘' },
+    { name: 'Khan Academy AP', url: 'https://www.khanacademy.org/test-prep/ap', desc: 'Free practice for every AP subject', Icon: BookOpen },
+    { name: 'AP Classroom', url: 'https://myap.collegeboard.org', desc: 'College Board\'s official AP resources', Icon: GraduationCap },
+    { name: 'Albert.io AP Practice', url: 'https://www.albert.io/ap', desc: 'Thousands of AP practice questions', Icon: Target },
+    { name: 'Quizlet AP Sets', url: 'https://quizlet.com/subject/ap-exams/', desc: 'Community flashcard sets for every exam', Icon: Folder },
+    { name: 'Fiveable', url: 'https://fiveable.me', desc: 'AP study guides, live streams & cram sessions', Icon: Zap },
+    { name: 'Headspace (Student)', url: 'https://www.headspace.com/studentplan', desc: 'Free meditation to manage exam stress', Icon: Wind },
   ];
   return (
     <div className="space-y-3">
@@ -392,7 +388,7 @@ function ResourcesTab() {
         <motion.a key={i} href={l.url} target="_blank" rel="noopener noreferrer"
         initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: i * 0.07 }}
         className="flex items-center gap-3 bg-card border border-border rounded-2xl p-4 hover:shadow-md hover:border-primary/30 transition-all active:scale-98 group">
-          <span className="text-2xl">{l.emoji}</span>
+          <l.Icon className="w-6 h-6 flex-shrink-0 text-primary" />
           <div className="flex-1 min-w-0">
             <p className="font-bold text-foreground text-sm">{l.name}</p>
             <p className="text-muted-foreground text-xs">{l.desc}</p>
@@ -422,7 +418,7 @@ function TonightTab() {
         ))}
       </div>
       <div className="bg-primary/5 border border-primary/20 rounded-2xl p-4">
-        <p className="font-bold text-foreground text-sm mb-2">🌙 Sleep is your secret weapon:</p>
+        <p className="font-bold text-foreground text-sm mb-2 inline-flex items-center gap-1.5"><Moon className="w-4 h-4 text-primary" /> Sleep is your secret weapon:</p>
         <p className="text-muted-foreground text-xs">Your brain consolidates everything you studied while you sleep. An all-nighter erases much of what you learned. 7-8 hours tonight is part of studying.</p>
       </div>
     </div>
@@ -453,19 +449,19 @@ function ProjectPlanTab() {
     <div className="space-y-4">
       <div className="space-y-2">
         {[
-          { icon: '🧩', tip: 'Break your project into the smallest possible pieces.' },
-          { icon: '1️⃣', tip: 'Start with the very first step — not the hardest one.' },
-          { icon: '🕐', tip: 'Time-box: spend no more than 90 min on any one piece before a break.' },
-          { icon: '🚫', tip: 'Avoid perfectionism on drafts. Done is better than perfect.' },
+          { Icon: Layers, tip: 'Break your project into the smallest possible pieces.' },
+          { Icon: ArrowRight, tip: 'Start with the very first step — not the hardest one.' },
+          { Icon: Timer, tip: 'Time-box: spend no more than 90 min on any one piece before a break.' },
+          { Icon: Ban, tip: 'Avoid perfectionism on drafts. Done is better than perfect.' },
         ].map((t, i) => (
           <div key={i} className="bg-primary/5 border border-primary/10 rounded-xl px-4 py-3 flex gap-2 items-center">
-            <span className="text-lg">{t.icon}</span>
+            <t.Icon className="w-5 h-5 flex-shrink-0 text-primary" />
             <p className="text-foreground/80 text-xs font-medium">{t.tip}</p>
           </div>
         ))}
       </div>
       <div className="bg-card border border-border rounded-2xl p-4">
-        <p className="font-bold text-foreground text-sm mb-3">📋 My project steps</p>
+        <p className="font-bold text-foreground text-sm mb-3 inline-flex items-center gap-1.5"><ClipboardList className="w-4 h-4 text-primary" /> My project steps</p>
         <div className="space-y-2 mb-3">
           {steps.length === 0 && <p className="text-xs text-muted-foreground text-center py-2">Add your project steps below</p>}
           {steps.map(s => (
@@ -494,7 +490,7 @@ function BreakChallengesTab({ onChallengeComplete }) {
     try { return JSON.parse(localStorage.getItem(BREAK_STORAGE_KEY) || '[]'); } catch { return []; }
   });
   const [rewardClaimed, setRewardClaimed] = useState(() => localStorage.getItem('break_challenge_reward_claimed') === 'true');
-  const [pendingConfirm, setPendingConfirm] = useState(null); // { id, label }
+  const [pendingConfirm, setPendingConfirm] = useState(null);
 
   const target = 4;
   const completed = done.length;
@@ -517,7 +513,6 @@ function BreakChallengesTab({ onChallengeComplete }) {
     const updated = [...done, id];
     setDone(updated);
     localStorage.setItem(BREAK_STORAGE_KEY, JSON.stringify(updated));
-    // Only award the badge/reward after the reflection is confirmed AND target is reached
     if (!wasComplete && updated.length >= target && !rewardClaimed) {
       onChallengeComplete?.();
       setRewardClaimed(true);
@@ -537,7 +532,6 @@ function BreakChallengesTab({ onChallengeComplete }) {
         )}
       </AnimatePresence>
       <div className="space-y-4">
-        {/* Header */}
         <div className="bg-primary rounded-2xl p-4 text-primary-foreground">
           <div className="flex items-center justify-between mb-1">
             <p className="font-black text-lg">7-Day Break Challenge</p>
@@ -545,22 +539,19 @@ function BreakChallengesTab({ onChallengeComplete }) {
               {completed}/{target} ✓
             </span>
           </div>
-          <p className="text-primary-foreground/80 text-xs">Complete <strong>4 of 7</strong> to earn a seasonal reward 🏆</p>
+          <p className="text-primary-foreground/80 text-xs">Complete <strong>4 of 7</strong> to earn a seasonal reward</p>
           {justCompleted && (
             <motion.div initial={{ opacity: 0, scale: 0.9 }} animate={{ opacity: 1, scale: 1 }}
               className="mt-3 bg-primary-foreground/20 border border-primary-foreground/40 rounded-xl px-4 py-2 text-center font-bold text-sm">
-              🌟 Challenge complete! Reward unlocked — check your Leaf Shop!
+              Challenge complete! Reward unlocked — check your Shop!
             </motion.div>
           )}
         </div>
 
-        {/* Challenges grid */}
         <div className="grid grid-cols-2 gap-3">
           {challenges.map((c, i) => {
             const isDone = done.includes(c.id);
-            const parts = c.text.match(/^(\S+)\s(.+)$/);
-            const emoji = parts ? parts[1] : '✨';
-            const label = parts ? parts[2] : c.text;
+            const label = c.text;
             return (
               <motion.button key={c.id} onClick={() => handleTap(c.id, label)} whileTap={{ scale: 0.95 }}
                 initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: i * 0.04 }}
@@ -572,7 +563,7 @@ function BreakChallengesTab({ onChallengeComplete }) {
                     <CheckCircle2 className="w-3.5 h-3.5 text-white" />
                   </div>
                 )}
-                <span className="text-2xl block mb-2">{emoji}</span>
+                <c.Icon className="w-6 h-6 block mb-2 text-primary" />
                 <p className={`text-xs font-bold leading-snug ${isDone ? 'text-primary line-through' : 'text-foreground'}`}>{label}</p>
                 {isDone && <p className="text-xs font-bold text-primary mt-2">✓ Done!</p>}
               </motion.button>
@@ -586,12 +577,12 @@ function BreakChallengesTab({ onChallengeComplete }) {
 
 function HabitsTab() {
   const habits = [
-    { emoji: '💧', title: 'Drink water first thing', desc: 'Before your phone, before coffee — just water.' },
-    { emoji: '🌅', title: 'No phone for 30 mins after waking', desc: 'Start your day with your thoughts, not other people\'s.' },
-    { emoji: '📓', title: 'Daily journaling', desc: 'Even 3 sentences. Get your mind out of your head.' },
-    { emoji: '🚶', title: 'Move for 20 mins', desc: 'A walk counts. This isn\'t about fitness — it\'s about your brain.' },
-    { emoji: '🌙', title: 'Set a bedtime alarm', desc: 'Not a wake alarm. An alarm that says "start winding down now."' },
-    { emoji: '📵', title: 'Phone-free meals', desc: 'Eat without scrolling at least once a day.' },
+    { Icon: Droplet, title: 'Drink water first thing', desc: 'Before your phone, before coffee — just water.' },
+    { Icon: Sun, title: 'No phone for 30 mins after waking', desc: 'Start your day with your thoughts, not other people\'s.' },
+    { Icon: BookOpen, title: 'Daily journaling', desc: 'Even 3 sentences. Get your mind out of your head.' },
+    { Icon: Footprints, title: 'Move for 20 mins', desc: 'A walk counts. This isn\'t about fitness — it\'s about your brain.' },
+    { Icon: Moon, title: 'Set a bedtime alarm', desc: 'Not a wake alarm. An alarm that says "start winding down now."' },
+    { Icon: Smartphone, title: 'Phone-free meals', desc: 'Eat without scrolling at least once a day.' },
   ];
   return (
     <div className="space-y-3">
@@ -599,7 +590,7 @@ function HabitsTab() {
       {habits.map((h, i) => (
         <motion.div key={i} initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: i * 0.06 }}
           className="bg-card border border-border rounded-2xl p-4 flex gap-3 items-start">
-          <span className="text-2xl">{h.emoji}</span>
+          <h.Icon className="w-6 h-6 flex-shrink-0 text-primary" />
           <div>
             <p className="font-bold text-foreground text-sm">{h.title}</p>
             <p className="text-muted-foreground text-xs mt-0.5">{h.desc}</p>
@@ -613,21 +604,21 @@ function HabitsTab() {
 // ─── MAIN PAGE ────────────────────────────────────────────────────────────────
 
 const MODE_META = {
-  finals: { label: 'Finals Week', emoji: '📝', color: 'from-rose-500 to-pink-600' },
-  ap_season: { label: 'AP Season', emoji: '🎓', color: 'from-violet-500 to-purple-600' },
-  test_tomorrow: { label: 'Test Tomorrow', emoji: '😬', color: 'from-sky-500 to-blue-600' },
-  project_week: { label: 'Big Project', emoji: '📋', color: 'from-amber-500 to-orange-500' },
-  on_break: { label: 'On Break', emoji: '🏖️', color: 'from-teal-500 to-emerald-500' },
-  normal: { label: 'Regular Week', emoji: '☀️', color: 'from-emerald-500 to-teal-500' },
+  finals: { label: 'Finals Week', Icon: FileText, color: 'from-rose-500 to-pink-600' },
+  ap_season: { label: 'AP Season', Icon: GraduationCap, color: 'from-violet-500 to-purple-600' },
+  test_tomorrow: { label: 'Test Tomorrow', Icon: AlertTriangle, color: 'from-sky-500 to-blue-600' },
+  project_week: { label: 'Big Project', Icon: ClipboardList, color: 'from-amber-500 to-orange-500' },
+  on_break: { label: 'On Break', Icon: Palmtree, color: 'from-teal-500 to-emerald-500' },
+  normal: { label: 'Regular Week', Icon: Sun, color: 'from-emerald-500 to-teal-500' },
 };
 
 // Seasonal reward based on current month
 function getBreakReward() {
   const month = new Date().getMonth();
-  if (month === 11 || month === 0) return { avatar: '⛄', badge: 'winter_warrior', label: '⛄ Winter Warrior' };
-  if (month === 9 || month === 10) return { avatar: '🍂', badge: 'fall_explorer', label: '🍂 Fall Explorer' };
-  if (month >= 5 && month <= 7) return { avatar: '🏖️', badge: 'break_champion', label: '🏖️ Break Champion' };
-  return { avatar: '🌸', badge: 'spring_bloomer', label: '🌸 Spring Bloomer' };
+  if (month === 11 || month === 0) return { Icon: Snowflake, avatar: 'seasonal__Snowflake', badge: 'winter_warrior', label: 'Winter Warrior' };
+  if (month === 9 || month === 10) return { Icon: Leaf, avatar: 'seasonal__Leaf', badge: 'fall_explorer', label: 'Fall Explorer' };
+  if (month >= 5 && month <= 7) return { Icon: Palmtree, avatar: 'seasonal__Palmtree', badge: 'break_champion', label: 'Break Champion' };
+  return { Icon: Flower, avatar: 'seasonal__Flower', badge: 'spring_bloomer', label: 'Spring Bloomer' };
 }
 const BREAK_REWARD = getBreakReward();
 
@@ -641,7 +632,6 @@ export default function SchoolModeHub() {
   const [activeTab, setActiveTab] = useState(tabs[0]);
   const meta = MODE_META[mode] || MODE_META.normal;
 
-  // Switch mode and persist
   const switchMode = (newMode) => {
     setMode(newMode);
     localStorage.setItem(SCHOOL_STORAGE_KEY, newMode);
@@ -649,7 +639,6 @@ export default function SchoolModeHub() {
     setActiveTab((TABS[newMode] || TABS.normal)[0]);
   };
 
-  // When mode changes externally, sync tabs
   useEffect(() => {
     setActiveTab((TABS[mode] || TABS.normal)[0]);
   }, [mode]);
@@ -706,7 +695,7 @@ export default function SchoolModeHub() {
         {rewardToast && (
           <motion.div initial={{ opacity: 0, y: -30 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -30 }}
             className="fixed top-16 left-1/2 -translate-x-1/2 z-50 bg-primary text-primary-foreground rounded-full px-5 py-3 shadow-xl font-bold text-sm flex items-center gap-2">
-            <Trophy className="w-4 h-4" /> {BREAK_REWARD.label} Avatar + Badge unlocked! +50
+            <Trophy className="w-4 h-4" /> <BREAK_REWARD.Icon className="w-4 h-4" /> {BREAK_REWARD.label} Avatar + Badge unlocked! +50
           </motion.div>
         )}
       </AnimatePresence>
@@ -715,7 +704,7 @@ export default function SchoolModeHub() {
       <div className="bg-primary px-5 pt-5 pb-8">
         <p className="text-primary-foreground/70 text-xs font-semibold uppercase tracking-widest mb-1">School Mode</p>
         <button onClick={() => setModePicker(o => !o)} className="flex items-center gap-2 group">
-          <h1 className="text-primary-foreground font-black text-2xl">{meta.emoji} {meta.label}</h1>
+          <h1 className="text-primary-foreground font-black text-2xl inline-flex items-center gap-2"><meta.Icon className="w-6 h-6" /> {meta.label}</h1>
           <ChevronDown className={`w-5 h-5 text-primary-foreground/70 mt-1 transition-transform ${modePicker ? 'rotate-180' : ''}`} />
         </button>
         <p className="text-primary-foreground/60 text-xs mt-1">Tap to change mode</p>
@@ -728,7 +717,7 @@ export default function SchoolModeHub() {
                 {MODES.map(m => (
                   <button key={m.id} onClick={() => switchMode(m.id)}
                     className={`flex items-center gap-2 px-3 py-2.5 rounded-xl bg-white/20 text-white text-sm font-bold text-left hover:bg-white/30 transition-all ${mode === m.id ? 'ring-2 ring-white/60' : ''}`}>
-                    <span>{m.emoji}</span><span>{m.label}</span>
+                    <m.icon className="w-4 h-4" /><span>{m.label}</span>
                     {mode === m.id && <span className="ml-auto">✓</span>}
                   </button>
                 ))}
@@ -746,7 +735,7 @@ export default function SchoolModeHub() {
               className={`flex-shrink-0 px-4 py-2 rounded-full text-xs font-bold transition-all ${
                 activeTab === tab ? 'bg-primary text-primary-foreground shadow-sm' : 'bg-muted text-muted-foreground hover:bg-muted/80'
               }`}>
-              {TAB_LABELS[tab]}
+              {(() => { const I = TAB_ICONS[tab] || Sparkles; return (<span className="inline-flex items-center gap-1"><I className="w-3 h-3" />{TAB_LABELS[tab]}</span>); })()}
             </button>
           ))}
         </div>

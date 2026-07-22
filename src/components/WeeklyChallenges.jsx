@@ -2,7 +2,7 @@ import React, { useEffect } from 'react';
 import { motion } from 'framer-motion';
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { Trophy, Zap, CheckCircle2, Lock, Plus } from 'lucide-react';
+import { Trophy, Zap, CheckCircle2, Lock, Plus, Wind, Moon, BookOpen, ClipboardList, Brain, Award } from 'lucide-react';
 import { base44 } from '@/api/base44Client';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { format, startOfWeek, addDays } from 'date-fns';
@@ -15,7 +15,7 @@ export const CHALLENGES = [
     id: 'box_breathing_3',
     title: '3 Days of Box Breathing',
     description: 'Use box breathing 3 times this week',
-    emoji: '🫁',
+    Icon: Wind,
     target: 3,
     activity_type: 'coping_tool',
     tool_id: 'box-breathing',
@@ -28,7 +28,7 @@ export const CHALLENGES = [
     id: 'sleep_tracker_5',
     title: '5 Nights of Sleep Tracking',
     description: 'Log your sleep 5 times this week',
-    emoji: '🌙',
+    Icon: Moon,
     target: 5,
     activity_type: 'sleep_log',
     tool_id: null,
@@ -41,7 +41,7 @@ export const CHALLENGES = [
     id: 'journal_3',
     title: '3 Journal Entries This Week',
     description: 'Write 3 journal entries this week',
-    emoji: '📓',
+    Icon: BookOpen,
     target: 3,
     activity_type: 'journal',
     tool_id: null,
@@ -54,7 +54,7 @@ export const CHALLENGES = [
     id: 'tracker_5',
     title: '5-Day Tracker Streak',
     description: 'Complete your daily tracker 5 days this week',
-    emoji: '📋',
+    Icon: ClipboardList,
     target: 5,
     activity_type: 'daily_tracker',
     tool_id: null,
@@ -67,7 +67,7 @@ export const CHALLENGES = [
     id: 'coping_4',
     title: '4 Coping Tool Sessions',
     description: 'Use any coping tool 4 times this week',
-    emoji: '🧠',
+    Icon: Brain,
     target: 4,
     activity_type: 'coping_tool',
     tool_id: null,
@@ -236,7 +236,7 @@ export default function WeeklyChallenges({ activityLogs = [], toolRatings = [], 
             >
               <div className={`rounded-xl border p-3 ${claimed ? 'bg-emerald-50 border-emerald-200' : 'bg-slate-50 border-slate-200'}`}>
                 <div className="flex items-start gap-3">
-                  <span className="text-2xl mt-0.5">{challenge.emoji}</span>
+                  <challenge.Icon className="w-6 h-6 mt-0.5 flex-shrink-0 text-primary" />
                   <div className="flex-1 min-w-0">
                     <div className="flex items-center justify-between gap-2">
                       <p className="text-sm font-semibold text-slate-800 leading-tight">{challenge.title}</p>
@@ -270,7 +270,7 @@ export default function WeeklyChallenges({ activityLogs = [], toolRatings = [], 
                         </div>
                         <div className="mt-1.5 flex items-center justify-between">
                           <span className="text-xs text-slate-500">
-                            🏅 {challenge.badge.name} · +{challenge.leaves_reward} · ⭐ {challenge.xp_reward} XP
+                            <Award className="inline w-3 h-3 mr-0.5" /> {challenge.badge.name} · +{challenge.leaves_reward} · <Zap className="inline w-3 h-3 mr-0.5" /> {challenge.xp_reward} XP
                           </span>
                           {isComplete && !claimed && (
                             <Button
@@ -279,7 +279,7 @@ export default function WeeklyChallenges({ activityLogs = [], toolRatings = [], 
                               onClick={() => claimMutation.mutate(joined)}
                               disabled={claimMutation.isPending}
                             >
-                              Claim! 🎉
+                              Claim!
                             </Button>
                           )}
                         </div>
@@ -290,7 +290,7 @@ export default function WeeklyChallenges({ activityLogs = [], toolRatings = [], 
                       <div className="mt-1 flex items-center gap-1">
                        <Lock className="w-3 h-3 text-slate-400" />
                        <span className="text-xs text-slate-400">
-                          🏅 {challenge.badge.name} · +{challenge.leaves_reward} on completion
+                          <Award className="inline w-3 h-3 mr-0.5" /> {challenge.badge.name} · +{challenge.leaves_reward} on completion
                         </span>
                       </div>
                     )}

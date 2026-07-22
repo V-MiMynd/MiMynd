@@ -3,7 +3,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { Leaf, Palette, Award, CheckCircle, Lock, Smile } from 'lucide-react';
+import { Leaf, Palette, Award, CheckCircle, Lock, Smile, Cloud, TreePine, Waves, Flower, Flower2, Sun, Moon, Snowflake, Trees, Sparkles, Gem, CloudRain, Droplet, Palmtree, Zap, Fish, Mountain, Flame, Bug, Heart, Anchor } from 'lucide-react';
 import { base44 } from '@/api/base44Client';
 import { applyTheme } from '@/components/ThemeProvider';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
@@ -11,6 +11,22 @@ import {
   getBiome, getBiomeBalance, getBiomeAvatars, addBiomeCurrency, spendBiomeCurrency,
   CurrencyIcon, BiomeAvatar,
 } from '@/lib/biomeCurrency';
+
+const THEME_ICONS = {
+  default: Cloud, forest: TreePine, ocean: Waves, lavender: Flower, sunrise: Sun,
+  midnight: Moon, cherry: Flower2, mint: Leaf, desert: Sun, arctic: Snowflake,
+  sakura: Flower2, jungle: Trees, aurora: Sparkles, rose_gold: Gem, storm: CloudRain,
+  autumn: Leaf, neon: Sparkles, glacier: Droplet,
+};
+const BADGE_ICONS = {
+  leaf_collector: Leaf, zen_master: Sparkles, streak_legend: Zap, night_owl: Moon,
+  bloom: Flower, diamond_mind: Gem, galaxy_brain: Sparkles, lotus: Flower2,
+  thunder: CloudRain, comet: Sparkles, forest_guardian: TreePine, deep_sea: Fish,
+  sunriser: Sun, mountain_top: Mountain, phoenix: Flame, bumblebee: Bug,
+  moonchaser: Moon, rainbow_heart: Heart, anchor: Anchor, seed_to_tree: Trees,
+  break_champion: Palmtree, winter_warrior: Snowflake, fall_explorer: Leaf,
+  spring_bloomer: Flower,
+};
 
 export const THEMES = [
   { key: 'default', name: 'Calm Sky', emoji: '🌤️', cost: 0, preview: 'from-sky-50 via-blue-50 to-indigo-50', description: 'The classic serene blue palette' },
@@ -269,8 +285,8 @@ export default function LeafShop() {
                 <motion.div key={theme.key} initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }}>
                   <Card className={`border-2 transition-all ${active ? 'border-primary shadow-lg' : 'border-border shadow-md'}`}>
                     <CardContent className="p-4 flex items-center gap-4">
-                      <div className={`w-16 h-16 rounded-xl bg-gradient-to-br ${theme.preview} flex-shrink-0 flex items-center justify-center text-2xl shadow-inner`}>
-                        {theme.emoji}
+                      <div className={`w-16 h-16 rounded-xl bg-gradient-to-br ${theme.preview} flex-shrink-0 flex items-center justify-center shadow-inner`}>
+                        {React.createElement(THEME_ICONS[theme.key] || Cloud, { className: 'w-7 h-7 text-white drop-shadow' })}
                       </div>
                       <div className="flex-1 min-w-0">
                         <div className="flex items-center gap-2">
@@ -313,7 +329,7 @@ export default function LeafShop() {
                 <motion.div key={badge.key} initial={{ opacity: 0, scale: 0.95 }} animate={{ opacity: 1, scale: 1 }}>
                   <Card className={`border-2 transition-all ${owned ? 'border-primary/30 bg-primary/5' : 'border-border'} shadow-md ${!owned && badge.challengeOnly ? 'opacity-60' : ''}`}>
                     <CardContent className="p-4 text-center">
-                      <div className="text-4xl mb-2">{badge.emoji}</div>
+                      <div className="mb-2 flex justify-center">{React.createElement(BADGE_ICONS[badge.key] || Sparkles, { className: 'w-8 h-8 text-primary' })}</div>
                       <p className="font-semibold text-foreground text-sm">{badge.name}</p>
                       <p className="text-xs text-muted-foreground mt-1 mb-3">{badge.description}</p>
                       {owned ? (

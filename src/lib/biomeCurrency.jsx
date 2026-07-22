@@ -2,14 +2,14 @@ import React from 'react';
 import {
   Leaf, Cloud, Droplet, Waves, Sun, Moon, Star, Sparkles, Flame, Snowflake,
   Flower, Flower2, TreePine, Trees, Bird, Feather, Crown, Gem, Anchor, Bug,
-  Fish, Cat, Dog, PawPrint,
+  Fish, Cat, Dog, PawPrint, Palmtree,
 } from 'lucide-react';
 
 // Map of icon name -> lucide component. Used for both currency glyphs and avatars.
 export const ICON_MAP = {
   Leaf, Cloud, Droplet, Waves, Sun, Moon, Star, Sparkles, Flame, Snowflake,
   Flower, Flower2, TreePine, Trees, Bird, Feather, Crown, Gem, Anchor, Bug,
-  Fish, Cat, Dog, PawPrint,
+  Fish, Cat, Dog, PawPrint, Palmtree,
 };
 
 // Per-biome shop identity + currency.
@@ -44,7 +44,7 @@ export function getBiome(themeKey) {
 export const AVATARS_BY_BIOME = {
   default: [
     { key: 'default__Cloud',    name: 'Drifting Cloud', icon: 'Cloud',    cost: 0,   description: 'Calm skies ahead' },
-    { key: 'default__Bird',     name: 'Sky Bird',        icon: 'Bird',     cost: 80,  description: 'Free and light' },
+    { key: 'default__Bird',     name: 'Sky Eagle',       icon: 'Bird',     cost: 80,  description: 'Free and light' },
     { key: 'default__Feather',  name: 'Soft Feather',    icon: 'Feather',  cost: 140, description: 'Gentle carry' },
     { key: 'default__Star',     name: 'Daystar',         icon: 'Star',     cost: 220, description: 'Bright above' },
     { key: 'default__Crown',    name: 'Skyline Crown',   icon: 'Crown',    cost: 300, description: 'Rule your calm' },

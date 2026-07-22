@@ -4,7 +4,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { Link } from 'react-router-dom';
 import { createPageUrl } from '@/utils';
 import { Card, CardContent } from "@/components/ui/card";
-import { MessageSquare, Brain, AlertCircle, Phone, Zap, Sparkles, ChevronRight, Star } from 'lucide-react';
+import { MessageSquare, Brain, AlertCircle, Phone, Zap, Sparkles, ChevronRight, Star, Leaf, Cloud, Heart, Flower } from 'lucide-react';
 import SchoolEventMode from '@/components/SchoolEventMode';
 import { base44 } from '@/api/base44Client';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
@@ -16,38 +16,38 @@ import StressedCopingHighlight from '@/components/StressedCopingHighlight';
 import { CurrencyIcon, getBiomeBalance } from '@/lib/biomeCurrency';
 
 const quotes = [
-  "You are braver than you believe. 💪",
+  "You are braver than you believe.",
   "Progress > perfection. Always.",
-  "It's okay to not be okay. 🤍",
+  "It's okay to not be okay.",
   "Your mental health is a priority, not a luxury.",
   "Small steps forward are still steps forward.",
   "Healing is not linear.",
-  "Nothing blooms all year. Be patient with yourself. 🌱",
+  "Nothing blooms all year. Be patient with yourself.",
   "You are worthy of rest.",
   "One day at a time.",
-  "Asking for help is a sign of strength. 💬",
-  "You've survived 100% of your bad days so far. 🔥",
+  "Asking for help is a sign of strength.",
+  "You've survived 100% of your bad days so far.",
   "Feelings are visitors — let them come and go.",
   "You don't have to earn rest.",
-  "Every storm runs out of rain. ⛅",
+  "Every storm runs out of rain.",
   "You are not your thoughts.",
   "Rest IS productive.",
   "You're doing better than you think.",
-  "Your feelings are valid. Always. ✨",
+  "Your feelings are valid. Always.",
   "Growth feels uncomfortable — that means it's working.",
   "You matter more than your productivity.",
 ];
 
 // Floating particles that drift around the background
-const PARTICLES = ['🌿', '✨', '💜', '🌸', '⭐', '🍃', '💫', '🌟'];
+const PARTICLES = [Leaf, Sparkles, Heart, Flower, Star, Cloud, Sparkles, Star];
 
 const SLIDE_PARTICLES = Array.from({ length: 14 }, (_, i) => ({
   id: i,
-  emoji: PARTICLES[i % PARTICLES.length],
+  Icon: PARTICLES[i % PARTICLES.length],
   top: 4 + (i * 7) % 92,           // spread vertically 4–96%
   duration: 18 + (i * 3.7) % 22,   // 18–40s
   delay: -(i * 4.1) % 38,          // stagger so they don't all start together
-  size: 0.65 + (i % 3) * 0.2,
+  size: 0.75 + (i % 3) * 0.25,
 }));
 
 function FloatingParticles() {
@@ -57,7 +57,7 @@ function FloatingParticles() {
         <motion.div
           key={p.id}
           className="absolute select-none"
-          style={{ top: `${p.top}%`, fontSize: `${p.size}rem`, opacity: 0.15 }}
+          style={{ top: `${p.top}%`, opacity: 0.18 }}
           initial={{ x: '-8vw' }}
           animate={{ x: '108vw' }}
           transition={{
@@ -67,7 +67,7 @@ function FloatingParticles() {
             ease: 'linear',
           }}
         >
-          {p.emoji}
+          <p.Icon style={{ width: `${p.size + 0.4}rem`, height: `${p.size + 0.4}rem` }} className="text-foreground/40" />
         </motion.div>
       ))}
     </div>

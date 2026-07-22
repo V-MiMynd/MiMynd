@@ -1,15 +1,15 @@
 import React, { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Link, useNavigate } from 'react-router-dom';
-import { ChevronRight, ChevronDown } from 'lucide-react';
+import { ChevronRight, ChevronDown, FileText, GraduationCap, AlertTriangle, ClipboardList, Palmtree, Sun, Calendar } from 'lucide-react';
 
 export const MODES = [
-  { id: 'finals',        label: 'Finals Week',   emoji: '📝', gradient: 'from-rose-500 to-pink-600' },
-  { id: 'ap_season',     label: 'AP Season',     emoji: '🎓', gradient: 'from-violet-500 to-purple-600' },
-  { id: 'test_tomorrow', label: 'Test Tomorrow', emoji: '😬', gradient: 'from-sky-500 to-blue-500' },
-  { id: 'project_week',  label: 'Big Project',   emoji: '📋', gradient: 'from-amber-500 to-orange-500' },
-  { id: 'on_break',      label: 'On Break',      emoji: '🏖️', gradient: 'from-teal-500 to-emerald-500' },
-  { id: 'normal',        label: 'Regular Week',  emoji: '☀️', gradient: 'from-emerald-500 to-teal-500' },
+  { id: 'finals',        label: 'Finals Week',   icon: FileText,      gradient: 'from-rose-500 to-pink-600' },
+  { id: 'ap_season',     label: 'AP Season',     icon: GraduationCap, gradient: 'from-violet-500 to-purple-600' },
+  { id: 'test_tomorrow', label: 'Test Tomorrow', icon: AlertTriangle,gradient: 'from-sky-500 to-blue-500' },
+  { id: 'project_week',  label: 'Big Project',   icon: ClipboardList, gradient: 'from-amber-500 to-orange-500' },
+  { id: 'on_break',      label: 'On Break',      icon: Palmtree,      gradient: 'from-teal-500 to-emerald-500' },
+  { id: 'normal',        label: 'Regular Week',  icon: Sun,           gradient: 'from-emerald-500 to-teal-500' },
 ];
 
 export const STORAGE_KEY = 'school_event_mode';
@@ -44,8 +44,10 @@ export default function SchoolEventMode() {
       >
         <div>
           <p className="text-primary-foreground/70 text-xs font-bold uppercase tracking-widest">School Mode</p>
-          <p className="text-primary-foreground font-black text-base mt-0.5">
-            {current ? `${current.emoji} ${current.label}` : '📅 Tap to set your week'}
+          <p className="text-primary-foreground font-black text-base mt-0.5 inline-flex items-center gap-1.5">
+            {current
+              ? (<>{<current.icon className="w-4 h-4 inline" />}{current.label}</>)
+              : (<><Calendar className="w-4 h-4 inline" />Tap to set your week</>)}
           </p>
           {current && !open && (
             <p className="text-primary-foreground/60 text-xs mt-1">Tap to open tools →</p>
@@ -77,7 +79,7 @@ export default function SchoolEventMode() {
                   onClick={() => { setActiveMode(mode.id); setOpen(false); }}
                   className={`bg-primary/80 rounded-2xl px-4 py-3 text-left shadow-sm flex items-center gap-2 ${activeMode === mode.id ? 'ring-2 ring-primary-foreground/40 bg-primary' : 'opacity-75'}`}
                 >
-                  <span className="text-xl">{mode.emoji}</span>
+                  <mode.icon className="w-5 h-5 text-primary-foreground flex-shrink-0" />
                   <span className="text-primary-foreground font-bold text-sm">{mode.label}</span>
                   {activeMode === mode.id && <span className="ml-auto text-primary-foreground text-xs">✓</span>}
                 </motion.button>
