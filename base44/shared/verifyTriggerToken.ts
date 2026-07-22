@@ -10,28 +10,31 @@
 export async function verifyWorkflowTrigger(
   req: Request,
   base44: any,
-): Promise<boolean> {
-  // 1) Internal workflow trigger: body carries the shared secret.
-  const expected = Deno.env.get('WORKFLOW_TRIGGER_TOKEN');
-  let token: string | undefined;
+): Promise<{ ok: boolean; body: any }> {
+  // Parse the request body once and reuse it for both the token check and any
+  // caller-supplied args — the body stream can only be consumed a single time.
+  let body: any = {};
   try {
-    const body = await req.json();
-    token = body?.trigger_token;
+    body = await req.json();
   } catch {
     /* no JSON body */
   }
-  if (expected && token && token === expected) return true;
+
+  // 1) Internal workflow trigger: body carries the shared secret.
+  const expected = Deno.env.get('WORKFLOW_TRIGGER_TOKEN');
+  const token = body?.trigger_token;
+  if (expected && token && token === expected) return { ok: true, body };
 
   // 2) Admin manual trigger.
   try {
     const authed = await base44.auth.isAuthenticated();
     if (authed) {
       const u = await base44.auth.me();
-      if (u && u.role === 'admin') return true;
+      if (u && u.role === 'admin') return { ok: true, body };
     }
   } catch {
     /* no user context */
   }
 
-  return false;
+  return { ok: false, body };
 }

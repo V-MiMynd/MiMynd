@@ -1,4 +1,5 @@
 import { createClientFromRequest } from 'npm:@base44/sdk@0.8.40';
+import { verifyWorkflowTrigger } from '../../shared/verifyTriggerToken.ts';
 
 // Triggered by the LowMoodCopingSuggestion workflow whenever a user logs a
 // struggling/low MoodEntry. Looks up that user's top-rated CopingToolRating and
@@ -51,20 +52,13 @@ Deno.serve(async (req) => {
   try {
     const base44 = createClientFromRequest(req);
 
-    let forbidden = false;
-    try {
-      const authed = await base44.auth.isAuthenticated();
-      if (authed) {
-        const u = await base44.auth.me();
-        if (u && u.role !== 'admin') forbidden = true;
-      }
-    } catch {
-      /* no user context — workflow run */
-    }
-    if (forbidden) return Response.json({ error: 'Forbidden' }, { status: 403 });
+    // Only the LowMoodCopingSuggestion workflow (passing the shared trigger
+    // token) or an admin may run this — blocks anonymous external callers who
+    // would otherwise reach asServiceRole and leak/abuse private user data.
+    const { ok, body } = await verifyWorkflowTrigger(req, base44);
+    if (!ok) return Response.json({ error: 'Forbidden' }, { status: 403 });
 
-    const body = await req.json().catch(() => ({}));
-    const entryId = body.mood_entry_id;
+    const entryId = body?.mood_entry_id;
     if (!entryId) return Response.json({ error: 'missing mood_entry_id' }, { status: 400 });
 
     const entry: any = await base44.asServiceRole.entities.MoodEntry.get(entryId);

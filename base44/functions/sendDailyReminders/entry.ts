@@ -12,7 +12,8 @@ Deno.serve(async (req) => {
 
     // Only the scheduled workflow (passing the shared trigger token) or an admin
     // may run this mass-email function — blocks anonymous external callers.
-    if (!(await verifyWorkflowTrigger(req, base44))) {
+    const { ok } = await verifyWorkflowTrigger(req, base44);
+    if (!ok) {
       return Response.json({ error: 'Forbidden' }, { status: 403 });
     }
 
