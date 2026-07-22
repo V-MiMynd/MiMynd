@@ -94,7 +94,7 @@ export default function Layout({ children, currentPageName }) {
                     key={item.name}
                     to={item.path || createPageUrl(item.page)}
                     aria-label={item.name}
-                    className="relative flex-1 flex items-center justify-center min-h-[44px] rounded-2xl transition-all"
+                    className="relative flex-1 flex flex-col items-center justify-center min-h-[44px] py-1 rounded-2xl transition-all"
                     onClick={e => { if (e.target instanceof SVGElement) e.target.blur(); window.scrollTo({ top: 0 }); }}
                   >
                     {isActive && (
@@ -105,9 +105,14 @@ export default function Layout({ children, currentPageName }) {
                         transition={{ type: "spring", bounce: 0.2, duration: 0.5 }}
                       />
                     )}
-                    <Icon className={`w-6 h-6 relative z-10 pointer-events-none ${
+                    <Icon className={`w-5 h-5 relative z-10 pointer-events-none ${
                       isActive ? 'text-white' : 'text-foreground/60'
                     }`} />
+                    <span className={`mt-0.5 text-[10px] whitespace-nowrap relative z-10 pointer-events-none font-semibold leading-none ${
+                      isActive ? 'text-white' : 'text-foreground/60'
+                    }`}>
+                      {item.name}
+                    </span>
                   </Link>
                 );
               })}
