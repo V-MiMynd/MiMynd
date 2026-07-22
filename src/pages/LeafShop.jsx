@@ -122,7 +122,7 @@ export default function LeafShop() {
           const badgeId = `biome_${key}`;
           const ub = profile.unlocked_badges || [];
           if (!ub.includes(badgeId)) updates.unlocked_badges = [...ub, badgeId];
-          biomeBadge = { name: `${themeMeta?.name || 'Biome'} Biome`, Icon: THEME_ICONS[key] || Cloud, description: `You unlocked the ${themeMeta?.name || 'new'} biome` };
+          biomeBadge = { name: `${themeMeta?.name || 'Biome'} Biome`, icon: themeMeta?.emoji || '🌍', description: `You unlocked the ${themeMeta?.name || 'new'} biome` };
         }
       } else if (type === 'badge') {
         const unlocked = profile.unlocked_badges || [];

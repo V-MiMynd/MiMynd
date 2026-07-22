@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Trophy, Lock, ChevronDown, ChevronUp, Sparkles, Cloud, TreePine, Waves, Flower, Flower2, Sun, Moon, Leaf, Snowflake, Trees, Gem, CloudRain, Droplet } from 'lucide-react';
+import { Trophy, Lock, ChevronDown, ChevronUp, Sparkles } from 'lucide-react';
 
 const BADGE_CATEGORIES = [
   {
@@ -96,24 +96,24 @@ const BADGE_CATEGORIES = [
 
 const ALL_BADGES = {
   // Biome unlock badges
-  'biome_default': { name: 'Calm Sky Biome', Icon: Cloud, color: 'text-sky-500', icon: '', description: 'Unlocked the Calm Sky biome' },
-  'biome_forest': { name: 'Forest Mist Biome', Icon: TreePine, color: 'text-emerald-500', icon: '', description: 'Unlocked the Forest Mist biome' },
-  'biome_ocean': { name: 'Deep Ocean Biome', Icon: Waves, color: 'text-blue-500', icon: '', description: 'Unlocked the Deep Ocean biome' },
-  'biome_lavender': { name: 'Lavender Dream Biome', Icon: Flower, color: 'text-violet-500', icon: '', description: 'Unlocked the Lavender Dream biome' },
-  'biome_sunrise': { name: 'Sunrise Gold Biome', Icon: Sun, color: 'text-amber-500', icon: '', description: 'Unlocked the Sunrise Gold biome' },
-  'biome_midnight': { name: 'Midnight Focus Biome', Icon: Moon, color: 'text-indigo-500', icon: '', description: 'Unlocked the Midnight Focus biome' },
-  'biome_cherry': { name: 'Cherry Blossom Biome', Icon: Flower2, color: 'text-pink-500', icon: '', description: 'Unlocked the Cherry Blossom biome' },
-  'biome_mint': { name: 'Fresh Mint Biome', Icon: Leaf, color: 'text-teal-500', icon: '', description: 'Unlocked the Fresh Mint biome' },
-  'biome_desert': { name: 'Desert Sand Biome', Icon: Sun, color: 'text-orange-500', icon: '', description: 'Unlocked the Desert Sand biome' },
-  'biome_arctic': { name: 'Arctic Frost Biome', Icon: Snowflake, color: 'text-cyan-500', icon: '', description: 'Unlocked the Arctic Frost biome' },
-  'biome_sakura': { name: 'Sakura Night Biome', Icon: Flower2, color: 'text-rose-500', icon: '', description: 'Unlocked the Sakura Night biome' },
-  'biome_jungle': { name: 'Jungle Deep Biome', Icon: Trees, color: 'text-green-600', icon: '', description: 'Unlocked the Jungle Deep biome' },
-  'biome_aurora': { name: 'Aurora Borealis Biome', Icon: Sparkles, color: 'text-purple-500', icon: '', description: 'Unlocked the Aurora Borealis biome' },
-  'biome_rose_gold': { name: 'Rose Gold Biome', Icon: Gem, color: 'text-rose-400', icon: '', description: 'Unlocked the Rose Gold biome' },
-  'biome_storm': { name: 'Stormy Seas Biome', Icon: CloudRain, color: 'text-slate-500', icon: '', description: 'Unlocked the Stormy Seas biome' },
-  'biome_autumn': { name: 'Autumn Leaves Biome', Icon: Leaf, color: 'text-amber-600', icon: '', description: 'Unlocked the Autumn Leaves biome' },
-  'biome_neon': { name: 'Neon City Biome', Icon: Sparkles, color: 'text-fuchsia-500', icon: '', description: 'Unlocked the Neon City biome' },
-  'biome_glacier': { name: 'Glacier Blue Biome', Icon: Droplet, color: 'text-cyan-600', icon: '', description: 'Unlocked the Glacier Blue biome' },
+  'biome_default': { name: 'Calm Sky Biome', icon: '☁️', description: 'Unlocked the Calm Sky biome' },
+  'biome_forest': { name: 'Forest Mist Biome', icon: '🌲', description: 'Unlocked the Forest Mist biome' },
+  'biome_ocean': { name: 'Deep Ocean Biome', icon: '🌊', description: 'Unlocked the Deep Ocean biome' },
+  'biome_lavender': { name: 'Lavender Dream Biome', icon: '🌸', description: 'Unlocked the Lavender Dream biome' },
+  'biome_sunrise': { name: 'Sunrise Gold Biome', icon: '🌅', description: 'Unlocked the Sunrise Gold biome' },
+  'biome_midnight': { name: 'Midnight Focus Biome', icon: '🌙', description: 'Unlocked the Midnight Focus biome' },
+  'biome_cherry': { name: 'Cherry Blossom Biome', icon: '🌸', description: 'Unlocked the Cherry Blossom biome' },
+  'biome_mint': { name: 'Fresh Mint Biome', icon: '🍃', description: 'Unlocked the Fresh Mint biome' },
+  'biome_desert': { name: 'Desert Sand Biome', icon: '🏜️', description: 'Unlocked the Desert Sand biome' },
+  'biome_arctic': { name: 'Arctic Frost Biome', icon: '❄️', description: 'Unlocked the Arctic Frost biome' },
+  'biome_sakura': { name: 'Sakura Night Biome', icon: '🌸', description: 'Unlocked the Sakura Night biome' },
+  'biome_jungle': { name: 'Jungle Deep Biome', icon: '🌴', description: 'Unlocked the Jungle Deep biome' },
+  'biome_aurora': { name: 'Aurora Borealis Biome', icon: '🌌', description: 'Unlocked the Aurora Borealis biome' },
+  'biome_rose_gold': { name: 'Rose Gold Biome', icon: '✨', description: 'Unlocked the Rose Gold biome' },
+  'biome_storm': { name: 'Stormy Seas Biome', icon: '⛈️', description: 'Unlocked the Stormy Seas biome' },
+  'biome_autumn': { name: 'Autumn Leaves Biome', icon: '🍂', description: 'Unlocked the Autumn Leaves biome' },
+  'biome_neon': { name: 'Neon City Biome', icon: '🌃', description: 'Unlocked the Neon City biome' },
+  'biome_glacier': { name: 'Glacier Blue Biome', icon: '🧊', description: 'Unlocked the Glacier Blue biome' },
 
   'first_flight': { name: 'First Flight', icon: '🕊️', description: 'Logged in for the first time' },
   'first_track': { name: 'First Steps', icon: '👣', description: 'Completed first daily tracker' },
@@ -205,9 +205,7 @@ function BadgeCard({ badgeKey, earned, onSelect }) {
           <span className="text-[8px]">✓</span>
         </div>
       )}
-      {badge.Icon
-        ? <badge.Icon className={`w-6 h-6 ${badge.color || 'text-amber-500'}`} />
-        : <span className={`text-2xl ${earned ? '' : 'grayscale opacity-40'}`}>{badge.icon}</span>}
+      <span className={`text-2xl ${earned ? '' : 'grayscale opacity-40'}`}>{badge.icon}</span>
       <p className={`text-[9px] font-bold leading-tight line-clamp-2 ${earned ? 'text-slate-700' : 'text-slate-400'}`}>
         {earned ? badge.name : <Lock className="w-2.5 h-2.5 mx-auto text-slate-300 mt-0.5" />}
       </p>
@@ -314,9 +312,7 @@ export default function BadgesSection({ earnedBadges }) {
               className="bg-white rounded-3xl p-6 w-full max-w-sm shadow-2xl text-center"
             >
               <div className={`w-20 h-20 mx-auto mb-3 rounded-2xl flex items-center justify-center shadow-lg ${selected.earned ? 'bg-gradient-to-br from-amber-100 to-yellow-200' : 'bg-slate-100'}`}>
-                {selected.Icon
-                  ? <selected.Icon className={`w-10 h-10 ${selected.color || 'text-amber-500'}`} />
-                  : <span className={`text-4xl ${selected.earned ? '' : 'grayscale opacity-40'}`}>{selected.icon}</span>}
+                <span className={`text-4xl ${selected.earned ? '' : 'grayscale opacity-40'}`}>{selected.icon}</span>
               </div>
               <h3 className="text-xl font-black text-slate-800 mb-1">{selected.name}</h3>
               <p className="text-sm text-slate-500 mb-4">{selected.description}</p>
