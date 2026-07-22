@@ -9,6 +9,7 @@ import { Badge } from "@/components/ui/badge";
 import { Slider } from "@/components/ui/slider";
 import { X, Plus, Trash2, Save, Star, Moon } from 'lucide-react';
 import { base44 } from '@/api/base44Client';
+import { getBiomeBalance, addBiomeCurrency } from '@/lib/biomeCurrency';
 import { triggerLeafReward } from '@/components/LeafRewardToast';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 
@@ -119,9 +120,8 @@ export default function DailyTrackerForm({ onClose, existingEntry, todayCount = 
       
       const streakBonus = streak > 1 ? (streak - 1) * 5 : 0;
       const totalPoints = 10 + streakBonus;
-      // Leaf economy: 20 base + 5 per streak day bonus
       const totalLeaves = 20 + (streak > 1 ? (streak - 1) * 5 : 0);
-      leafRewardRef.current = { amount: totalLeaves, prevLeaves: profile?.leaves || 0 };
+      leafRewardRef.current = { amount: totalLeaves, prevLeaves: getBiomeBalance(profile) };
       
       // Award points for new daily tracker + streak bonus
       const deadlineItems = [...deadlinesToAdd].map(d => base44.entities.TodoItem.create({
@@ -155,7 +155,7 @@ export default function DailyTrackerForm({ onClose, existingEntry, todayCount = 
         }),
         base44.entities.UserProfile.update(profile.id, {
           points: (profile.points || 0) + totalPoints,
-          leaves: (profile.leaves || 0) + totalLeaves,
+          balances: addBiomeCurrency(profile, totalLeaves).balances,
           current_streak: streak,
           longest_streak: Math.max(profile.longest_streak || 0, streak)
         }),

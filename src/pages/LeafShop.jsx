@@ -7,6 +7,10 @@ import { Leaf, Palette, Award, CheckCircle, Lock, Smile } from 'lucide-react';
 import { base44 } from '@/api/base44Client';
 import { applyTheme } from '@/components/ThemeProvider';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
+import {
+  getBiome, getBiomeBalance, getBiomeAvatars, addBiomeCurrency, spendBiomeCurrency,
+  CurrencyIcon, BiomeAvatar,
+} from '@/lib/biomeCurrency';
 
 export const THEMES = [
   { key: 'default', name: 'Calm Sky', emoji: '🌤️', cost: 0, preview: 'from-sky-50 via-blue-50 to-indigo-50', description: 'The classic serene blue palette' },
@@ -50,70 +54,14 @@ export const SHOP_BADGES = [
   { key: 'rainbow_heart', name: 'Rainbow Heart', emoji: '🌈', cost: 550, description: 'Love and colour in everything' },
   { key: 'anchor', name: 'Anchored', emoji: '⚓', cost: 320, description: 'Steady no matter the waves' },
   { key: 'seed_to_tree', name: 'Seed to Tree', emoji: '🌳', cost: 750, description: 'Look how far you have grown' },
-  { key: 'break_champion', name: 'Break Champion', emoji: '🏖️', cost: 0, challengeOnly: true, description: '🏆 Earned by completing the Summer Break Challenge' },
-  { key: 'winter_warrior', name: 'Winter Warrior', emoji: '❄️', cost: 0, challengeOnly: true, description: '🏆 Earned by completing the Winter Break Challenge' },
-  { key: 'fall_explorer', name: 'Fall Explorer', emoji: '🍂', cost: 0, challengeOnly: true, description: '🏆 Earned by completing the Fall Break Challenge' },
-  { key: 'spring_bloomer', name: 'Spring Bloomer', emoji: '🌸', cost: 0, challengeOnly: true, description: '🏆 Earned by completing the Spring Break Challenge' },
+  { key: 'break_champion', name: 'Break Champion', emoji: '🏖️', cost: 0, challengeOnly: true, description: 'Earn by completing the Summer Break Challenge' },
+  { key: 'winter_warrior', name: 'Winter Warrior', emoji: '❄️', cost: 0, challengeOnly: true, description: 'Earned by completing the Winter Break Challenge' },
+  { key: 'fall_explorer', name: 'Fall Explorer', emoji: '🍂', cost: 0, challengeOnly: true, description: 'Earned by completing the Fall Break Challenge' },
+  { key: 'spring_bloomer', name: 'Spring Bloomer', emoji: '🌸', cost: 0, challengeOnly: true, description: 'Earned by completing the Spring Break Challenge' },
 ];
 
-export const AVATARS = [
-  { key: '🌱', name: 'Seedling', cost: 0, description: 'Where it all begins' },
-  { key: '🌿', name: 'Sprout', cost: 0, description: 'Growing every day' },
-  // Birds
-  { key: '🐦', name: 'Bluebird', cost: 80, description: 'Simple and free' },
-  { key: '🦅', name: 'Eagle', cost: 250, description: 'Soaring above it all' },
-  { key: '🦆', name: 'Duck', cost: 100, description: 'Calm on the surface' },
-  { key: '🦉', name: 'Owl', cost: 180, description: 'Wise and watchful' },
-  { key: '🦜', name: 'Parrot', cost: 220, description: 'Colourful and vocal' },
-  { key: '🐧', name: 'Penguin', cost: 150, description: 'Cool under pressure' },
-  { key: '🦢', name: 'Swan', cost: 300, description: 'Graceful and elegant' },
-  { key: '🦩', name: 'Flamingo', cost: 280, description: 'Stand out from the crowd' },
-  { key: '🐓', name: 'Rooster', cost: 120, description: 'Up early, ready to go' },
-  { key: '🦚', name: 'Peacock', cost: 400, description: 'Show your colours' },
-  { key: '🦤', name: 'Dodo', cost: 350, description: 'One of a kind' },
-  { key: '🕊️', name: 'Dove', cost: 200, description: 'Peace and calm' },
-  { key: '🦋', name: 'Butterfly', cost: 100, description: 'Transformation in progress' },
-  // Animals
-  { key: '🐺', name: 'Wolf', cost: 300, description: 'Resilient and strong' },
-  { key: '🦊', name: 'Fox', cost: 200, description: 'Clever and curious' },
-  { key: '🐬', name: 'Dolphin', cost: 200, description: 'Smart and joyful' },
-  { key: '🐨', name: 'Koala', cost: 180, description: 'Chill and unbothered' },
-  { key: '🦁', name: 'Lion', cost: 450, description: 'Brave and bold' },
-  { key: '🐘', name: 'Elephant', cost: 380, description: 'Never forget your progress' },
-  { key: '🦋', name: 'Butterfly', cost: 150, description: 'Always evolving' },
-  { key: '🐢', name: 'Turtle', cost: 130, description: 'Slow and steady wins' },
-  { key: '🦔', name: 'Hedgehog', cost: 160, description: 'Small but mighty' },
-  { key: '🐸', name: 'Frog', cost: 100, description: 'Leap forward today' },
-  { key: '🦌', name: 'Deer', cost: 260, description: 'Gentle and graceful' },
-  { key: '🐿️', name: 'Squirrel', cost: 110, description: 'Always prepared' },
-  // Nature
-  { key: '🌻', name: 'Sunflower', cost: 140, description: 'Always facing the light' },
-  { key: '🌊', name: 'Wave', cost: 300, description: 'Go with the flow' },
-  { key: '🌙', name: 'Moon Child', cost: 350, description: 'Glowing in the dark' },
-  { key: '⭐', name: 'Star', cost: 150, description: 'Shine bright' },
-  { key: '🔥', name: 'On Fire', cost: 600, description: 'Unstoppable energy' },
-  { key: '🌸', name: 'Blossom', cost: 170, description: 'Beautiful things bloom slowly' },
-  { key: '🍄', name: 'Mushroom', cost: 190, description: 'Thriving in the shade' },
-  { key: '🌈', name: 'Rainbow', cost: 500, description: 'After every storm' },
-  { key: '❄️', name: 'Snowflake', cost: 230, description: 'Uniquely you' },
-  { key: '🌋', name: 'Volcano', cost: 550, description: 'Powerful energy within' },
-  { key: '🐉', name: 'Dragon', cost: 700, description: 'Fierce and unstoppable' },
-  { key: '🦄', name: 'Unicorn', cost: 800, description: 'One of a kind' },
-  { key: '🏖️', name: 'Break Champion', cost: 0, challengeOnly: true, description: '🏆 Earned by completing the Summer Break Challenge' },
-  { key: '⛄', name: 'Winter Warrior', cost: 0, challengeOnly: true, description: '🏆 Earned by completing the Winter Break Challenge' },
-  { key: '🍂', name: 'Fall Explorer', cost: 0, challengeOnly: true, description: '🏆 Earned by completing the Fall Break Challenge' },
-  { key: '🌸', name: 'Spring Bloomer', cost: 0, challengeOnly: true, description: '🏆 Earned by completing the Spring Break Challenge' },
-];
-
-function LeafBalance({ leaves }) {
-  return (
-    <div className="flex items-center gap-2 bg-green-50 border border-green-200 rounded-full px-4 py-2">
-      <span className="text-xl">🍃</span>
-      <span className="font-bold text-green-700 text-lg">{leaves ?? 0}</span>
-      <span className="text-green-600 text-sm">leaves</span>
-    </div>
-  );
-}
+// Legacy export kept for any importers; now sourced from the biome config.
+export const AVATARS = Object.values(getBiomeAvatars('default')).map(a => ({ key: a.key, name: a.name, cost: a.cost, description: a.description }));
 
 export default function LeafShop() {
   const queryClient = useQueryClient();
@@ -139,8 +87,10 @@ export default function LeafShop() {
   const purchaseMutation = useMutation({
     mutationFn: async ({ type, key, cost }) => {
       if (!profile) return;
-      if ((profile.leaves || 0) < cost) throw new Error('Not enough leaves! 🍃');
-      const updates = { leaves: (profile.leaves || 0) - cost };
+      const activeTheme = profile.active_theme || 'default';
+      const spend = spendBiomeCurrency(profile, cost, activeTheme);
+      if (!spend) throw new Error(`Not enough ${getBiome(activeTheme).currency.toLowerCase()}s!`);
+      const updates = { balances: spend.balances };
       if (type === 'theme') {
         applyTheme(key);
         const unlocked = profile.unlocked_themes || ['default'];
@@ -156,9 +106,9 @@ export default function LeafShop() {
       }
       await base44.entities.UserProfile.update(profile.id, updates);
     },
-    onSuccess: (_, { type, key }) => {
+    onSuccess: (_, { type }) => {
       queryClient.invalidateQueries({ queryKey: ['userProfile'] });
-      const msgs = { theme: '🎨 Theme unlocked & applied!', badge: '🏆 Badge unlocked!', avatar: '😎 Avatar updated!' };
+      const msgs = { theme: 'Theme unlocked & applied!', badge: 'Badge unlocked!', avatar: 'Avatar equipped!' };
       showToast(msgs[type] || 'Unlocked!');
     },
     onError: (err) => showToast(err.message, 'error')
@@ -166,26 +116,29 @@ export default function LeafShop() {
 
   const activateTheme = useMutation({
     mutationFn: (key) => { applyTheme(key); return base44.entities.UserProfile.update(profile.id, { active_theme: key }); },
-    onSuccess: () => { queryClient.invalidateQueries({ queryKey: ['userProfile'] }); showToast('🎨 Theme applied!'); }
+    onSuccess: () => { queryClient.invalidateQueries({ queryKey: ['userProfile'] }); showToast('Theme applied!'); }
   });
 
   const activateAvatar = useMutation({
     mutationFn: (key) => base44.entities.UserProfile.update(profile.id, { active_avatar: key }),
-    onSuccess: () => { queryClient.invalidateQueries({ queryKey: ['userProfile'] }); showToast('😎 Avatar set!'); }
+    onSuccess: () => { queryClient.invalidateQueries({ queryKey: ['userProfile'] }); showToast('Avatar set!'); }
   });
 
   if (isLoading) return (
     <div className="flex items-center justify-center min-h-screen">
-      <div className="w-8 h-8 border-4 border-green-200 border-t-green-500 rounded-full animate-spin" />
+      <div className="w-8 h-8 border-4 border-primary/30 border-t-primary rounded-full animate-spin" />
     </div>
   );
 
-  const leaves = profile?.leaves || 0;
+  const activeTheme = profile?.active_theme || 'default';
+  const biome = getBiome(activeTheme);
+  const balance = getBiomeBalance(profile, activeTheme);
+  const biomeAvatars = getBiomeAvatars(activeTheme);
+  const unlockedAvatars = profile?.unlocked_avatars || ['🌱'];
+  const activeAvatar = profile?.active_avatar || '🌱';
+
   const unlockedThemes = profile?.unlocked_themes || ['default'];
   const unlockedBadges = profile?.unlocked_badges || [];
-  const unlockedAvatars = profile?.unlocked_avatars || ['🌱'];
-  const activeTheme = profile?.active_theme || 'default';
-  const activeAvatar = profile?.active_avatar || '🌱';
 
   const tabs = [
     { key: 'avatars', label: 'Avatars', icon: Smile },
@@ -193,12 +146,15 @@ export default function LeafShop() {
     { key: 'badges', label: 'Badges', icon: Award },
   ];
 
+  // Owned avatars that aren't part of the current biome grid (shown so users can still equip them).
+  const extraOwned = unlockedAvatars.filter(a => !biomeAvatars.find(b => b.key === a)).filter(a => a !== '🌱' || true);
+
   return (
-    <div className="min-h-screen bg-gradient-to-br from-green-50 via-emerald-50 to-teal-50 pb-24">
+    <div className="min-h-screen bg-background pb-24">
       <AnimatePresence>
         {toast && (
           <motion.div initial={{ opacity: 0, y: -20 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -20 }}
-            className={`fixed top-4 left-1/2 -translate-x-1/2 z-50 px-6 py-3 rounded-full shadow-lg font-semibold text-sm ${toast.type === 'error' ? 'bg-red-100 text-red-700' : 'bg-green-100 text-green-800'}`}>
+            className={`fixed top-16 left-1/2 -translate-x-1/2 z-[110] px-6 py-3 rounded-full shadow-lg font-semibold text-sm ${toast.type === 'error' ? 'bg-destructive text-destructive-foreground' : 'bg-primary text-primary-foreground'}`}>
             {toast.msg}
           </motion.div>
         )}
@@ -207,17 +163,26 @@ export default function LeafShop() {
       <div className="max-w-2xl mx-auto px-4 py-8">
         <div className="flex items-center justify-between mb-6">
           <div>
-            <h1 className="text-2xl font-bold text-slate-800">🍃 Leaf Shop</h1>
-            <p className="text-sm text-slate-500 mt-1">Spend your leaves on cool stuff</p>
+            <h1 className="text-2xl font-bold text-foreground flex items-center gap-2">
+              <CurrencyIcon theme={activeTheme} className="w-6 h-6 text-primary" />
+              {biome.shopName}
+            </h1>
+            <p className="text-sm text-muted-foreground mt-1">Spend your {biome.currency.toLowerCase()}s on cool stuff</p>
           </div>
-          <LeafBalance leaves={leaves} />
+          <div className="flex items-center gap-2 bg-primary/10 border border-primary/20 rounded-full px-4 py-2">
+            <CurrencyIcon theme={activeTheme} className="w-5 h-5 text-primary" />
+            <span className="font-bold text-primary text-lg">{balance ?? 0}</span>
+            <span className="text-primary/70 text-sm">{biome.currency.toLowerCase()}s</span>
+          </div>
         </div>
 
         {/* Earn info */}
-        <Card className="border-0 shadow-sm bg-gradient-to-r from-green-100 to-emerald-100 mb-6">
+        <Card className="border-0 shadow-sm bg-secondary mb-6">
           <CardContent className="p-4">
-            <p className="text-sm text-green-800 font-medium">💡 How to earn leaves</p>
-            <p className="text-xs text-green-700 mt-1">Daily check-in: <strong>🍃 20 leaves</strong> · Streak bonus: <strong>+5 per streak day</strong> · Quest bonus: <strong>+30 when all done</strong></p>
+            <p className="text-sm text-secondary-foreground font-medium flex items-center gap-1.5">
+              <Leaf className="w-4 h-4" /> How to earn {biome.currency.toLowerCase()}s
+            </p>
+            <p className="text-xs text-secondary-foreground/80 mt-1">Daily check-in: <strong>+20</strong> · Mood check-in: <strong>+5</strong> · Coping tool: <strong>+10</strong> · Streak bonus: <strong>+5 per day</strong> · Each biome is a fresh economy.</p>
           </CardContent>
         </Card>
 
@@ -225,47 +190,72 @@ export default function LeafShop() {
         <div className="flex gap-2 mb-6">
           {tabs.map(t => (
             <button key={t.key} onClick={() => setTab(t.key)}
-              className={`flex-1 flex items-center justify-center gap-2 py-2.5 rounded-xl font-medium text-sm transition-all ${tab === t.key ? 'bg-white shadow-md text-green-700' : 'text-slate-500 hover:bg-white/60'}`}>
+              className={`flex-1 flex items-center justify-center gap-2 py-2.5 rounded-xl font-medium text-sm transition-all ${tab === t.key ? 'bg-primary text-primary-foreground shadow-md' : 'text-muted-foreground bg-muted hover:bg-muted/80'}`}>
               <t.icon className="w-4 h-4" /> {t.label}
             </button>
           ))}
         </div>
 
-        {/* Avatars */}
+        {/* Avatars — themed by the active biome */}
         {tab === 'avatars' && (
-          <div className="grid grid-cols-3 gap-3">
-            {AVATARS.map((av) => {
-              const owned = unlockedAvatars.includes(av.key);
-              const active = activeAvatar === av.key;
-              const canAfford = leaves >= av.cost;
-              return (
-                <motion.div key={av.key + av.name} initial={{ opacity: 0, scale: 0.9 }} animate={{ opacity: 1, scale: 1 }}>
-                  <Card className={`border-2 transition-all text-center ${active ? 'border-green-400 shadow-lg' : 'border-transparent shadow-sm'} ${!owned && av.challengeOnly ? 'opacity-60' : ''}`}>
-                    <CardContent className="p-4">
-                      <div className="text-5xl mb-2">{av.key}</div>
-                      <p className="font-semibold text-slate-800 text-sm">{av.name}</p>
-                      <p className="text-xs text-slate-400 mt-0.5 mb-3">{av.description}</p>
-                      {owned ? (
-                        active ? <Badge className="bg-green-100 text-green-700 w-full justify-center">Active ✓</Badge>
-                        : <Button size="sm" variant="outline" className="w-full text-green-700 border-green-300 text-xs"
-                            onClick={() => activateAvatar.mutate(av.key)}>Set Active</Button>
-                      ) : av.challengeOnly ? (
-                        <div className="flex items-center justify-center gap-1 text-xs text-slate-400 font-medium">
-                          <Lock className="w-3 h-3" /> Challenge only
-                        </div>
-                      ) : (
-                        <Button size="sm" disabled={!canAfford || purchaseMutation.isPending}
-                          className="w-full bg-green-500 hover:bg-green-600 text-white text-xs"
-                          onClick={() => purchaseMutation.mutate({ type: 'avatar', key: av.key, cost: av.cost })}>
-                          {!canAfford ? <><Lock className="w-3 h-3 mr-1" />{av.cost}🍃</> : `${av.cost} 🍃`}
-                        </Button>
-                      )}
-                    </CardContent>
-                  </Card>
-                </motion.div>
-              );
-            })}
-          </div>
+          <>
+            <p className="text-xs font-bold text-muted-foreground uppercase tracking-widest mb-3 flex items-center gap-1.5">
+              <span>{biome.currency} Avatars</span>
+              <span className="text-muted-foreground/60 normal-case font-normal">— this biome's collection</span>
+            </p>
+            <div className="grid grid-cols-3 gap-3">
+              {biomeAvatars.map((av) => {
+                const owned = unlockedAvatars.includes(av.key);
+                const active = activeAvatar === av.key;
+                const canAfford = balance >= av.cost;
+                return (
+                  <motion.div key={av.key} initial={{ opacity: 0, scale: 0.9 }} animate={{ opacity: 1, scale: 1 }}>
+                    <Card className={`border-2 transition-all text-center ${active ? 'border-primary shadow-lg' : 'border-border shadow-sm'}`}>
+                      <CardContent className="p-4 flex flex-col items-center">
+                        <BiomeAvatar name={av.key} className="w-9 h-9 text-primary mb-2" />
+                        <p className="font-semibold text-foreground text-sm">{av.name}</p>
+                        <p className="text-xs text-muted-foreground mt-0.5 mb-3 text-center">{av.description}</p>
+                        {owned ? (
+                          active ? <Badge className="bg-primary/10 text-primary w-full justify-center">Active</Badge>
+                          : <Button size="sm" variant="outline" className="w-full text-primary border-primary/30 text-xs"
+                              onClick={() => activateAvatar.mutate(av.key)} disabled={activateAvatar.isPending}>Set Active</Button>
+                        ) : (
+                          <Button size="sm" disabled={!canAfford || purchaseMutation.isPending}
+                            className="w-full bg-primary hover:bg-primary/90 text-primary-foreground text-xs"
+                            onClick={() => purchaseMutation.mutate({ type: 'avatar', key: av.key, cost: av.cost })}>
+                            {!canAfford ? <><Lock className="w-3 h-3 mr-1" />{av.cost}</> : (
+                              <span className="inline-flex items-center gap-1">
+                                <CurrencyIcon theme={activeTheme} className="w-3.5 h-3.5" />{av.cost}
+                              </span>
+                            )}
+                          </Button>
+                        )}
+                      </CardContent>
+                    </Card>
+                  </motion.div>
+                );
+              })}
+            </div>
+
+            {/* Owned avatars from other biomes */}
+            {extraOwned.length > 0 && (
+              <div className="mt-6">
+                <p className="text-xs font-bold text-muted-foreground uppercase tracking-widest mb-3">Your Collection</p>
+                <div className="flex flex-wrap gap-2">
+                  {extraOwned.map((av) => {
+                    const active = activeAvatar === av;
+                    return (
+                      <button key={av} onClick={() => activateAvatar.mutate(av)}
+                        className={`flex flex-col items-center justify-center w-16 h-16 rounded-2xl border-2 transition-all ${active ? 'border-primary bg-primary/10' : 'border-border bg-muted/40 hover:bg-muted'}`}>
+                        <BiomeAvatar name={av} className="w-6 h-6 text-foreground" />
+                        {active && <span className="text-[9px] font-bold text-primary mt-0.5">Active</span>}
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+            )}
+          </>
         )}
 
         {/* Themes */}
@@ -274,32 +264,34 @@ export default function LeafShop() {
             {THEMES.map((theme) => {
               const owned = unlockedThemes.includes(theme.key);
               const active = activeTheme === theme.key;
-              const canAfford = leaves >= theme.cost;
+              const canAfford = balance >= theme.cost;
               return (
                 <motion.div key={theme.key} initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }}>
-                  <Card className={`border-2 transition-all ${active ? 'border-green-400 shadow-lg' : 'border-transparent shadow-md'}`}>
+                  <Card className={`border-2 transition-all ${active ? 'border-primary shadow-lg' : 'border-border shadow-md'}`}>
                     <CardContent className="p-4 flex items-center gap-4">
                       <div className={`w-16 h-16 rounded-xl bg-gradient-to-br ${theme.preview} flex-shrink-0 flex items-center justify-center text-2xl shadow-inner`}>
                         {theme.emoji}
                       </div>
                       <div className="flex-1 min-w-0">
                         <div className="flex items-center gap-2">
-                          <span className="font-semibold text-slate-800">{theme.name}</span>
-                          {active && <Badge className="bg-green-100 text-green-700 text-xs">Active</Badge>}
+                          <span className="font-semibold text-foreground">{theme.name}</span>
+                          {active && <Badge className="bg-primary/10 text-primary text-xs">Active</Badge>}
                         </div>
-                        <p className="text-xs text-slate-500 mt-0.5">{theme.description}</p>
-                        <p className="text-xs text-green-600 font-medium mt-1">{theme.cost === 0 ? 'Free' : `🍃 ${theme.cost} leaves`}</p>
+                        <p className="text-xs text-muted-foreground mt-0.5">{theme.description}</p>
+                        <p className="text-xs text-primary font-medium mt-1 inline-flex items-center gap-1">
+                          {theme.cost === 0 ? 'Free' : (<><CurrencyIcon theme={activeTheme} className="w-3.5 h-3.5" /> {theme.cost} {biome.currency.toLowerCase()}s</>)}
+                        </p>
                       </div>
                       <div>
                         {owned ? (
-                          active ? <CheckCircle className="w-6 h-6 text-green-500" />
-                          : <Button size="sm" variant="outline" className="text-green-700 border-green-300"
+                          active ? <CheckCircle className="w-6 h-6 text-primary" />
+                          : <Button size="sm" variant="outline" className="text-primary border-primary/30"
                               onClick={() => activateTheme.mutate(theme.key)} disabled={activateTheme.isPending}>Apply</Button>
                         ) : (
                           <Button size="sm" disabled={!canAfford || purchaseMutation.isPending}
-                            className="bg-green-500 hover:bg-green-600 text-white"
+                            className="bg-primary hover:bg-primary/90 text-primary-foreground"
                             onClick={() => purchaseMutation.mutate({ type: 'theme', key: theme.key, cost: theme.cost })}>
-                            {!canAfford ? <Lock className="w-3 h-3" /> : 'Buy'}
+                            {!canAfford ? <Lock className="w-3.5 h-3.5" /> : 'Buy'}
                           </Button>
                         )}
                       </div>
@@ -316,25 +308,29 @@ export default function LeafShop() {
           <div className="grid grid-cols-2 gap-4">
             {SHOP_BADGES.map((badge) => {
               const owned = unlockedBadges.includes(badge.key);
-              const canAfford = leaves >= badge.cost;
+              const canAfford = balance >= badge.cost;
               return (
                 <motion.div key={badge.key} initial={{ opacity: 0, scale: 0.95 }} animate={{ opacity: 1, scale: 1 }}>
-                  <Card className={`border-2 transition-all ${owned ? 'border-green-300 bg-green-50' : 'border-transparent'} shadow-md ${!owned && badge.challengeOnly ? 'opacity-60' : ''}`}>
+                  <Card className={`border-2 transition-all ${owned ? 'border-primary/30 bg-primary/5' : 'border-border'} shadow-md ${!owned && badge.challengeOnly ? 'opacity-60' : ''}`}>
                     <CardContent className="p-4 text-center">
                       <div className="text-4xl mb-2">{badge.emoji}</div>
-                      <p className="font-semibold text-slate-800 text-sm">{badge.name}</p>
-                      <p className="text-xs text-slate-500 mt-1 mb-3">{badge.description}</p>
+                      <p className="font-semibold text-foreground text-sm">{badge.name}</p>
+                      <p className="text-xs text-muted-foreground mt-1 mb-3">{badge.description}</p>
                       {owned ? (
-                        <Badge className="bg-green-100 text-green-700">Owned ✓</Badge>
+                        <Badge className="bg-primary/10 text-primary">Owned</Badge>
                       ) : badge.challengeOnly ? (
-                        <div className="flex items-center justify-center gap-1 text-xs text-slate-400 font-medium">
+                        <div className="flex items-center justify-center gap-1 text-xs text-muted-foreground font-medium">
                           <Lock className="w-3 h-3" /> Challenge only
                         </div>
                       ) : (
                         <Button size="sm" disabled={!canAfford || purchaseMutation.isPending}
-                          className="bg-green-500 hover:bg-green-600 text-white w-full text-xs"
+                          className="bg-primary hover:bg-primary/90 text-primary-foreground w-full text-xs"
                           onClick={() => purchaseMutation.mutate({ type: 'badge', key: badge.key, cost: badge.cost })}>
-                          {!canAfford ? <><Lock className="w-3 h-3 mr-1" />{badge.cost}🍃</> : `Buy · ${badge.cost}🍃`}
+                          {!canAfford ? <><Lock className="w-3 h-3 mr-1" />{badge.cost}</> : (
+                            <span className="inline-flex items-center gap-1">
+                              <CurrencyIcon theme={activeTheme} className="w-3.5 h-3.5" />{badge.cost}
+                            </span>
+                          )}
                         </Button>
                       )}
                     </CardContent>

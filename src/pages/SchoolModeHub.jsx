@@ -5,6 +5,7 @@ import { Button } from '@/components/ui/button';
 import { base44 } from '@/api/base44Client';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { MODES, STORAGE_KEY as SCHOOL_STORAGE_KEY } from '@/components/SchoolEventMode';
+import { addBiomeCurrency } from '@/lib/biomeCurrency';
 
 // ─── CONFIRM DIALOG ───────────────────────────────────────────────────────────
 function ConfirmDoneDialog({ item, onConfirm, onCancel }) {
@@ -53,7 +54,7 @@ function ConfirmDoneDialog({ item, onConfirm, onCancel }) {
                 : 'bg-muted text-muted-foreground cursor-not-allowed'
             }`}
           >
-            Claim 🍃
+            Claim
           </button>
         </div>
       </motion.div>
@@ -258,11 +259,11 @@ function DeStressTab() {
   const awardLeaves = useMutation({
     mutationFn: async (amount) => {
       if (!profile) return;
-      await base44.entities.UserProfile.update(profile.id, { leaves: (profile.leaves || 0) + amount });
+      await base44.entities.UserProfile.update(profile.id, { balances: addBiomeCurrency(profile, amount).balances });
     },
     onSuccess: (_, amount) => {
       queryClient.invalidateQueries({ queryKey: ['userProfile'] });
-      setLeafToast(`+${amount} 🍃 earned!`);
+      setLeafToast(`+${amount} earned!`);
       setTimeout(() => setLeafToast(null), 2500);
     }
   });
@@ -309,7 +310,7 @@ function DeStressTab() {
         <div className="bg-primary/5 border border-primary/20 rounded-2xl px-4 py-3 flex items-center gap-3">
           <Leaf className="w-5 h-5 text-primary flex-shrink-0" />
           <div className="flex-1">
-            <p className="text-xs font-bold text-primary/80">Mark tools you've actually done — earn 5 🍃 each</p>
+            <p className="text-xs font-bold text-primary/80">Mark tools you've actually done — earn 5 each</p>
             <div className="mt-1.5 h-1.5 bg-primary/10 rounded-full overflow-hidden">
               <motion.div className="h-full bg-primary rounded-full" animate={{ width: `${(completedCount / tools.length) * 100}%` }} transition={{ duration: 0.4 }} />
             </div>
@@ -343,7 +344,7 @@ function DeStressTab() {
                 <span className="text-2xl block mb-2">{t.emoji}</span>
                 <p className={`font-bold text-xs mb-1 ${isDone ? 'text-primary' : 'text-foreground'}`}>{t.title}</p>
                 <p className="text-xs leading-snug text-muted-foreground">{t.desc}</p>
-                {isDone && <p className="text-xs font-bold text-primary mt-2">✓ Done · 5 🍃</p>}
+                {isDone && <p className="text-xs font-bold text-primary mt-2">✓ Done · +5</p>}
               </motion.button>
             );
           })}
@@ -670,7 +671,7 @@ export default function SchoolModeHub() {
       if (!unlocked_avatars.includes(BREAK_REWARD.avatar)) unlocked_avatars.push(BREAK_REWARD.avatar);
       const unlocked_badges = [...(profile.unlocked_badges || [])];
       if (!unlocked_badges.includes(BREAK_REWARD.badge)) unlocked_badges.push(BREAK_REWARD.badge);
-      await base44.entities.UserProfile.update(profile.id, { unlocked_avatars, unlocked_badges, leaves: (profile.leaves || 0) + 50 });
+      await base44.entities.UserProfile.update(profile.id, { unlocked_avatars, unlocked_badges, balances: addBiomeCurrency(profile, 50).balances });
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['userProfile'] });
@@ -705,7 +706,7 @@ export default function SchoolModeHub() {
         {rewardToast && (
           <motion.div initial={{ opacity: 0, y: -30 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -30 }}
             className="fixed top-16 left-1/2 -translate-x-1/2 z-50 bg-primary text-primary-foreground rounded-full px-5 py-3 shadow-xl font-bold text-sm flex items-center gap-2">
-            <Trophy className="w-4 h-4" /> {BREAK_REWARD.label} Avatar + Badge unlocked! +50 🍃
+            <Trophy className="w-4 h-4" /> {BREAK_REWARD.label} Avatar + Badge unlocked! +50
           </motion.div>
         )}
       </AnimatePresence>

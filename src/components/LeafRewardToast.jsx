@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import confetti from 'canvas-confetti';
+import { Leaf } from 'lucide-react';
 
 // Global pub/sub for leaf reward events
 let listeners = [];
@@ -88,11 +89,11 @@ export default function LeafRewardToast() {
               transition={{ duration: 0.5 }}
               className="text-2xl"
             >
-              🍃
+              <Leaf className="w-6 h-6" />
             </motion.span>
             <div>
-              <p className="font-black text-lg leading-none">+{evt.amount} Leaves!</p>
-              <p className="text-green-100 text-xs">Keep it up 🌟</p>
+              <p className="font-black text-lg leading-none">+{evt.amount} earned!</p>
+              <p className="text-green-100 text-xs">Keep it up</p>
             </div>
           </motion.div>
         ))}

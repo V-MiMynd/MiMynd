@@ -13,6 +13,7 @@ import BurnoutWarningCard from '@/components/BurnoutWarningCard';
 import RecoveryScore from '@/components/RecoveryScore';
 import WeeklySummary from '@/components/WeeklySummary';
 import StressedCopingHighlight from '@/components/StressedCopingHighlight';
+import { CurrencyIcon, getBiomeBalance } from '@/lib/biomeCurrency';
 
 const quotes = [
   "You are braver than you believe. 💪",
@@ -104,7 +105,7 @@ function HeroSection({ user, userProfile, todayTracker, journals }) {
   const greeting = hour < 12 ? 'Good morning' : hour < 17 ? 'Good afternoon' : 'Good evening';
   const name = userProfile?.username || user?.full_name?.split(' ')[0] || 'there';
   const streak = userProfile?.current_streak || 0;
-  const leaves = userProfile?.leaves || 0;
+  const leaves = getBiomeBalance(userProfile);
   const journalStreak = calcJournalStreak(journals);
 
   return (
@@ -131,7 +132,7 @@ function HeroSection({ user, userProfile, todayTracker, journals }) {
           </div>
           <div className="flex-shrink-0">
             <div className="flex items-center gap-1 bg-white/20 backdrop-blur rounded-2xl px-3 py-2">
-              <span className="text-base">🍃</span>
+              <CurrencyIcon profile={userProfile} className="w-4 h-4 text-white" />
               <span className="text-white font-black text-base">{leaves}</span>
             </div>
           </div>
@@ -342,7 +343,9 @@ export default function Home() {
                 <p className="text-accent-foreground/70 text-sm">Mood, sleep, stress — takes 2 mins</p>
                 <div className="mt-3 inline-flex items-center gap-1 bg-black/10 rounded-full px-3 py-1">
                   <Zap className="w-3 h-3 text-accent-foreground" />
-                  <span className="text-accent-foreground text-xs font-bold">+20 🍃 when done</span>
+                  <span className="text-accent-foreground text-xs font-bold inline-flex items-center gap-1">
+                    <CurrencyIcon profile={userProfile} className="w-3 h-3 text-accent-foreground" />+20 when done
+                  </span>
                 </div>
               </motion.div>
             </Link>

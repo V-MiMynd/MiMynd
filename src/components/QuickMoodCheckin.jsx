@@ -6,7 +6,8 @@ import { Textarea } from "@/components/ui/textarea";
 import { base44 } from '@/api/base44Client';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import MoodSelector from './MoodSelector';
-import { Sparkles, Check } from 'lucide-react';
+import { Sparkles, Check, Leaf } from 'lucide-react';
+import { addBiomeCurrency } from '@/lib/biomeCurrency';
 
 const activities = [
   { id: 'studying', label: '📚 Studying', icon: '📚' },
@@ -47,7 +48,7 @@ export default function QuickMoodCheckin({ onComplete }) {
       const profiles = await base44.entities.UserProfile.filter({ created_by: user.email });
       if (profiles[0]) {
         await base44.entities.UserProfile.update(profiles[0].id, {
-          leaves: (profiles[0].leaves || 0) + 5,
+          balances: addBiomeCurrency(profiles[0], 5).balances,
         });
       }
       return entry;
@@ -231,8 +232,8 @@ export default function QuickMoodCheckin({ onComplete }) {
               <h3 className="text-lg font-semibold text-slate-800">Check-in Complete!</h3>
               <p className="text-sm text-slate-500 mt-1">Thank you for taking this moment for yourself</p>
               <div className="mt-3 inline-flex items-center gap-1 bg-green-50 border border-green-200 rounded-full px-3 py-1">
-                <span className="text-sm">🍃</span>
-                <span className="text-xs font-semibold text-green-700">+5 leaves earned!</span>
+                <Leaf className="w-4 h-4 text-green-600" />
+                <span className="text-xs font-semibold text-green-700">+5 earned!</span>
               </div>
             </motion.div>
           )}

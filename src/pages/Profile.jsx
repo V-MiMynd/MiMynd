@@ -17,6 +17,7 @@ import UsernameEditor from '@/components/UsernameEditor';
 import ProgressOverTime from '@/components/ProgressOverTime';
 import BadgesSection from '@/components/BadgesSection';
 import WellnessReminders from '@/components/WellnessReminders';
+import { BiomeAvatar, CurrencyIcon, getBiome, getBiomeBalance } from '@/lib/biomeCurrency';
 
 const BADGES = {
   'first_flight': { name: 'First Flight', icon: '🕊️', description: 'First login', requirement: 'auto' },
@@ -365,8 +366,8 @@ export default function Profile() {
             <CardContent className="p-6">
               <div className="flex items-center gap-4">
                 <div className="relative">
-                  <div className="w-20 h-20 bg-white/20 backdrop-blur rounded-full flex items-center justify-center text-4xl">
-                    {userProfile.active_avatar || '🌱'}
+                  <div className="w-20 h-20 bg-white/20 backdrop-blur rounded-full flex items-center justify-center">
+                    <BiomeAvatar name={userProfile.active_avatar} className="w-10 h-10 text-primary-foreground" />
                   </div>
                 </div>
                 <div className="flex-1 min-w-0">
@@ -403,10 +404,10 @@ export default function Profile() {
             <Card className="border-0 shadow-sm bg-white/70 cursor-pointer hover:shadow-md transition-all">
               <CardContent className="p-3 flex items-center justify-between">
                 <div className="flex items-center gap-2">
-                  <span className="text-xl">🍃</span>
+                  <CurrencyIcon profile={userProfile} className="w-5 h-5 text-primary" />
                   <div>
-                    <p className="text-xs text-slate-500">Leaf balance</p>
-                    <p className="font-semibold text-slate-700">{userProfile.leaves || 0} leaves</p>
+                    <p className="text-xs text-slate-500">{getBiome(userProfile.active_theme).currency} balance</p>
+                    <p className="font-semibold text-slate-700">{getBiomeBalance(userProfile)} {getBiome(userProfile.active_theme).currency.toLowerCase()}s</p>
                   </div>
                 </div>
                 <p className="text-xs text-slate-400 underline underline-offset-2">Visit shop →</p>
@@ -485,7 +486,7 @@ export default function Profile() {
                           ? 'border-primary bg-primary/10'
                           : 'border-border bg-muted/40'
                       }`}>
-                        <span className="text-2xl">{avatar}</span>
+                        <BiomeAvatar name={avatar} className="w-6 h-6 text-foreground" />
                         {userProfile.active_avatar === avatar && (
                           <span className="text-[9px] font-bold text-primary mt-0.5">Active</span>
                         )}

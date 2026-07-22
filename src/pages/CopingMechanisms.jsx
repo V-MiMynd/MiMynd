@@ -7,6 +7,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { Star, Phone, MessageSquare, AlertCircle, Bookmark, BookmarkCheck, X } from 'lucide-react';
 import WritingPromptTool from '@/components/WritingPromptTool';
 import { base44 } from '@/api/base44Client';
+import { getBiomeBalance, addBiomeCurrency, CurrencyIcon } from '@/lib/biomeCurrency';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import CopingAnimation from '@/components/CopingAnimation';
 import { triggerLeafReward } from '@/components/LeafRewardToast';
@@ -165,7 +166,7 @@ export default function CopingMechanisms() {
       const user = await base44.auth.me();
       const profiles = await base44.entities.UserProfile.filter({ created_by: user.email });
       const profile = profiles[0];
-      const prevLeaves = profile?.leaves || 0;
+      const prevLeaves = getBiomeBalance(profile);
       const existing = toolRatings.find((r) => r.tool_id === toolId);
       if (existing) {
         await base44.entities.CopingToolRating.update(existing.id, { rating, notes, tried_count: (existing.tried_count || 0) + 1 });
@@ -174,7 +175,7 @@ export default function CopingMechanisms() {
       }
       await Promise.all([
       base44.entities.ActivityLog.create({ activity_type: 'rating_given', points_earned: 5, reference_id: toolId }),
-      base44.entities.UserProfile.update(profile.id, { points: (profile.points || 0) + 5, leaves: prevLeaves + 10 })]
+      base44.entities.UserProfile.update(profile.id, { points: (profile.points || 0) + 5, balances: addBiomeCurrency(profile, 10).balances })]
       );
       return prevLeaves;
     },
@@ -263,10 +264,10 @@ export default function CopingMechanisms() {
     const user = await base44.auth.me();
     const profiles = await base44.entities.UserProfile.filter({ created_by: user.email });
     const profile = profiles[0];
-    const prevLeaves = profile?.leaves || 0;
+    const prevLeaves = getBiomeBalance(profile);
     await Promise.all([
     base44.entities.ActivityLog.create({ activity_type: 'coping_tool', points_earned: 10, reference_id: tool.id }),
-    base44.entities.UserProfile.update(profile.id, { points: (profile.points || 0) + 15, leaves: prevLeaves + 10 })]
+    base44.entities.UserProfile.update(profile.id, { points: (profile.points || 0) + 15, balances: addBiomeCurrency(profile, 10).balances })]
     );
     triggerLeafReward(10, prevLeaves);
     queryClient.invalidateQueries({ queryKey: ['userProfile'] });
@@ -335,8 +336,8 @@ export default function CopingMechanisms() {
 
             <div className="flex items-center justify-between">
               <span className={`${cc.text} opacity-60 text-xs`}>{tool.instructions.length} steps · tap to try</span>
-              <span className="bg-white/20 text-primary-foreground text-xs font-bold px-3 py-1 rounded-full">
-                🍃 +10
+              <span className="bg-white/20 text-primary-foreground text-xs font-bold px-3 py-1 rounded-full inline-flex items-center gap-1">
+                <CurrencyIcon profile={userProfile} className="w-3.5 h-3.5" /> +10
               </span>
             </div>
           </div>
@@ -533,8 +534,9 @@ export default function CopingMechanisms() {
                 }
                   <button onClick={() => handleFinishTool(activeTool)} className="bg-primary text-primary-foreground my-6 pt-3 pr-12 pb-3 pl-12 text-sm font-bold rounded-xl w-full">
                   
-                    ✓ I Did It! (🍃 +10)
-                  </button>
+                    {"✓ I Did It! (+"}
+                    <CurrencyIcon profile={userProfile} className="w-4 h-4" />{" +10)"}
+                     </button>
                 </div>
               </motion.div>
             </motion.div>
@@ -562,7 +564,11 @@ export default function CopingMechanisms() {
                       <Button onClick={() => rateTool.mutate({ toolId: selectedTool.id, rating, notes })}
                     disabled={rating === 0 || rateTool.isPending}
                     className="flex-1 bg-primary text-primary-foreground">
-                        {rateTool.isPending ? 'Saving...' : 'Submit (+5 pts · 🍃 +10)'}
+                        {rateTool.isPending ? 'Saving...' : (
+                          <span className="inline-flex items-center gap-1">Submit (+5 ·
+                            <CurrencyIcon profile={userProfile} className="w-3.5 h-3.5" /> +10)
+                          </span>
+                        )}
                       </Button>
                     </div>
                   </CardContent>

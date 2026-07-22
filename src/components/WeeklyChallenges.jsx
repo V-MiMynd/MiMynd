@@ -7,6 +7,7 @@ import { base44 } from '@/api/base44Client';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { format, startOfWeek, addDays } from 'date-fns';
 import { triggerBadge } from '@/components/BadgeUnlockToast';
+import { addBiomeCurrency } from '@/lib/biomeCurrency';
 
 // Challenge templates — new set each week based on week number
 export const CHALLENGES = [
@@ -136,7 +137,7 @@ export default function WeeklyChallenges({ activityLogs = [], toolRatings = [], 
         base44.entities.WeeklyChallenge.update(challengeRecord.id, { reward_claimed: true }),
         base44.entities.UserProfile.update(profile.id, {
           points: (profile.points || 0) + challenge.xp_reward,
-          leaves: (profile.leaves || 0) + challenge.leaves_reward,
+          balances: addBiomeCurrency(profile, challenge.leaves_reward).balances,
           badges: [...(profile.badges || []), challenge.badge_id],
         }),
         base44.entities.ActivityLog.create({
@@ -215,7 +216,7 @@ export default function WeeklyChallenges({ activityLogs = [], toolRatings = [], 
             {myChallenges.filter(c => c.completed).length}/{weekChallenges.length} done
           </span>
         </div>
-        <p className="text-primary-foreground/70 text-xs mt-1">Earn exclusive badges + 🍃 leaves</p>
+        <p className="text-primary-foreground/70 text-xs mt-1">Earn exclusive badges + rewards</p>
       </div>
 
       <div className="p-3 space-y-3">
@@ -269,7 +270,7 @@ export default function WeeklyChallenges({ activityLogs = [], toolRatings = [], 
                         </div>
                         <div className="mt-1.5 flex items-center justify-between">
                           <span className="text-xs text-slate-500">
-                            🏅 {challenge.badge.name} · 🍃 {challenge.leaves_reward} · ⭐ {challenge.xp_reward} XP
+                            🏅 {challenge.badge.name} · +{challenge.leaves_reward} · ⭐ {challenge.xp_reward} XP
                           </span>
                           {isComplete && !claimed && (
                             <Button
@@ -289,7 +290,7 @@ export default function WeeklyChallenges({ activityLogs = [], toolRatings = [], 
                       <div className="mt-1 flex items-center gap-1">
                        <Lock className="w-3 h-3 text-slate-400" />
                        <span className="text-xs text-slate-400">
-                          🏅 {challenge.badge.name} · 🍃 {challenge.leaves_reward} leaves on completion
+                          🏅 {challenge.badge.name} · +{challenge.leaves_reward} on completion
                         </span>
                       </div>
                     )}

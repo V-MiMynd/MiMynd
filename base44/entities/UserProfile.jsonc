@@ -11,7 +11,17 @@
     },
     "leaves": {
       "type": "number",
-      "default": 0
+      "default": 0,
+      "description": "Legacy global currency. Per-biome balances now live in `balances`."
+    },
+    "balances": {
+      "type": "object",
+      "description": "Per-biome currency balances keyed by theme key, e.g. {\"default\": 120, \"ocean\": 0}. Each biome is a fresh economy.",
+      "default": {},
+      "additionalProperties": {
+        "type": "number",
+        "default": 0
+      }
     },
     "current_streak": {
       "type": "number",
