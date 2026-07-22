@@ -1,11 +1,12 @@
 import React, { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { ExternalLink, RefreshCw, CheckCircle2, Circle, Sparkles, ChevronDown, Trophy, Leaf, Zap, Wind, BookOpen, Link as LinkIcon, Target, FileText, GraduationCap, AlertTriangle, ClipboardList, Palmtree, Sun, Moon, Heart, Brain, Timer, Hourglass, Coffee, Pencil, Hand, Footprints, Droplet, Music, Users, Folder, Star, Bird, Flower, Image as ImageIcon, Flame, Mountain, Gift, Trees, Snowflake, Shield, Layers, Ban, Smartphone, ArrowRight, Waves, Smile, Calendar } from 'lucide-react';
+import { ExternalLink, RefreshCw, CheckCircle2, Circle, Sparkles, ChevronDown, Trophy, Leaf, Zap, Wind, BookOpen, Link as LinkIcon, Target, FileText, GraduationCap, AlertTriangle, ClipboardList, Palmtree, Sun, Moon, Heart, Brain, Timer, Hourglass, Coffee, Pencil, Hand, Footprints, Droplet, Music, Users, Folder, Star, Bird, Flower, Image as ImageIcon, Flame, Mountain, Gift, Trees, Snowflake, Shield, Layers, Ban, Smartphone, ArrowRight, Waves, Smile, Calendar, Drama } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { base44 } from '@/api/base44Client';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { MODES, STORAGE_KEY as SCHOOL_STORAGE_KEY } from '@/components/SchoolEventMode';
 import { addBiomeCurrency } from '@/lib/biomeCurrency';
+import confetti from 'canvas-confetti';
 
 // ─── CONFIRM DIALOG ───────────────────────────────────────────────────────────
 function ConfirmDoneDialog({ item, onConfirm, onCancel }) {
@@ -127,6 +128,8 @@ const TABS = {
   test_tomorrow: ['tonight', 'destress'],
   project_week: ['plan', 'destress'],
   on_break: ['challenges', 'destress'],
+  game_tomorrow: ['prep', 'calm'],
+  audition_tomorrow: ['prep', 'calm'],
   normal: ['productivity', 'destress', 'habits'],
 };
 
@@ -140,10 +143,13 @@ const TAB_LABELS = {
   plan: 'Project Plan',
   challenges: '7-Day Challenge',
   habits: 'Habits',
+  prep: 'Prep',
+  calm: 'Calm Down',
 };
 const TAB_ICONS = {
   encourage: Sparkles, productivity: Zap, destress: Wind, study: BookOpen,
   resources: LinkIcon, tonight: Moon, plan: ClipboardList, challenges: Target, habits: Leaf,
+  prep: ClipboardList, calm: Wind,
 };
 
 // ─── TAB CONTENT ──────────────────────────────────────────────────────────────
@@ -601,6 +607,71 @@ function HabitsTab() {
   );
 }
 
+// ─── PRE-SHOW (game / audition) ───────────────────────────────────────────────
+const PRESHOW_PREP = {
+  game: [
+    { Icon: Layers, text: `Pack everything now: uniform, water bottle, mouthguard, socks, and any gear.` },
+    { Icon: Droplet, text: `Hydrate all day — sip water regularly so you're not sluggish at game time.` },
+    { Icon: Pencil, text: `Write 2–3 things to focus on, like "talk on defense" or "first to the ball".` },
+    { Icon: Brain, text: `Visualize your first play going well. Picture it in detail, twice.` },
+    { Icon: Moon, text: `In bed by 10:30. Phone in another room. Rest powers your reaction time.` },
+  ],
+  audition: [
+    { Icon: Layers, text: `Lay out your outfit, printed music or sides, and any props tonight.` },
+    { Icon: Pencil, text: `Pack a backup copy of your music and a sharpened pencil.` },
+    { Icon: Droplet, text: `Hydrate and skip dairy and caffeine tonight — keeps your voice clear.` },
+    { Icon: Brain, text: `Run your piece once slowly and relaxed, then stop. Over-practicing feeds nerves.` },
+    { Icon: Moon, text: `In bed by 10:30. A rested face and voice perform better than last-minute reps.` },
+  ],
+};
+
+const PRESHOW_CALM = {
+  game: [
+    { Icon: Wind, text: `Box breathing: in 4s, hold 4s, out 4s, hold 4s. Repeat 4 times.` },
+    { Icon: Footprints, text: `Shake out your arms and legs for 20 seconds — literally shake the nerves off.` },
+    { Icon: Zap, text: `Power pose for 2 minutes: hands on hips, chest out, chin up. It lowers stress.` },
+    { Icon: Music, text: `Play one song that makes you feel unstoppable. Let it sink in.` },
+    { Icon: Heart, text: `Say it out loud: "I trained for this. I belong here. Let's go."` },
+  ],
+  audition: [
+    { Icon: Wind, text: `4-7-8 breathing: in 4s, hold 7s, out 8s. Do it 3 times to drop your heart rate.` },
+    { Icon: Star, text: `Hum gently or do soft lip trills to warm up — wake your face and voice.` },
+    { Icon: Droplet, text: `Roll your shoulders back, drop your jaw, unclench. Tension changes how you sound.` },
+    { Icon: Hand, text: `Shake out your hands hard for 15 seconds. Nerves live in your fingers.` },
+    { Icon: Heart, text: `Remind yourself: "They want me to succeed. I prepared. I'm ready to share."` },
+  ],
+};
+
+function PreShowTab({ kind, tab }) {
+  const isGame = kind === 'game';
+  const items = (tab === 'calm' ? PRESHOW_CALM : PRESHOW_PREP)[isGame ? 'game' : 'audition'];
+  const title = isGame
+    ? (tab === 'calm' ? 'Calm your nerves right before the game' : 'Your night-before-game checklist')
+    : (tab === 'calm' ? 'Calm your nerves right before your audition' : 'Your night-before-audition checklist');
+  return (
+    <div className="space-y-4">
+      <div className="bg-primary/10 border border-primary/20 rounded-2xl p-4 flex items-center gap-3">
+        {isGame ? <Trophy className="w-6 h-6 text-primary flex-shrink-0" /> : <Drama className="w-6 h-6 text-primary flex-shrink-0" />}
+        <p className="font-bold text-primary text-sm">{title}</p>
+      </div>
+      {items.map((it, i) => (
+        <motion.div key={i} initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: i * 0.06 }}
+          className="bg-card border border-border rounded-2xl p-4 flex gap-3 items-start">
+          <it.Icon className="w-6 h-6 flex-shrink-0 text-primary" />
+          <p className="text-sm text-foreground/80 font-medium leading-snug">{it.text}</p>
+        </motion.div>
+      ))}
+      <div className="bg-primary/5 border border-primary/15 rounded-2xl p-4">
+        <p className="text-xs text-muted-foreground">
+          {isGame
+            ? `Nerves mean you care. Channel them — they're energy you can use on the field.`
+            : `Nerves mean you care. Channel them — they give your performance energy and presence.`}
+        </p>
+      </div>
+    </div>
+  );
+}
+
 // ─── MAIN PAGE ────────────────────────────────────────────────────────────────
 
 const MODE_META = {
@@ -609,6 +680,8 @@ const MODE_META = {
   test_tomorrow: { label: 'Test Tomorrow', Icon: AlertTriangle, color: 'from-sky-500 to-blue-600' },
   project_week: { label: 'Big Project', Icon: ClipboardList, color: 'from-amber-500 to-orange-500' },
   on_break: { label: 'On Break', Icon: Palmtree, color: 'from-teal-500 to-emerald-500' },
+  game_tomorrow: { label: 'Big Game Tomorrow', Icon: Trophy, color: 'from-orange-500 to-red-500' },
+  audition_tomorrow: { label: 'Audition Tomorrow', Icon: Drama, color: 'from-fuchsia-500 to-pink-600' },
   normal: { label: 'Regular Week', Icon: Sun, color: 'from-emerald-500 to-teal-500' },
 };
 
@@ -665,6 +738,7 @@ export default function SchoolModeHub() {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['userProfile'] });
       setRewardToast(true);
+      confetti({ particleCount: 140, spread: 70, origin: { y: 0.4 }, colors: ['#fbbf24', '#34d399', '#a78bfa', '#f472b6', '#60a5fa'] });
       setTimeout(() => setRewardToast(false), 4000);
     }
   });
@@ -684,6 +758,8 @@ export default function SchoolModeHub() {
       case 'plan': return <ProjectPlanTab />;
       case 'challenges': return <BreakChallengesTab onChallengeComplete={handleChallengeComplete} />;
       case 'habits': return <HabitsTab />;
+      case 'prep': return <PreShowTab kind={mode === 'game_tomorrow' ? 'game' : 'audition'} tab="prep" />;
+      case 'calm': return <PreShowTab kind={mode === 'game_tomorrow' ? 'game' : 'audition'} tab="calm" />;
       default: return null;
     }
   };

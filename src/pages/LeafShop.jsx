@@ -14,6 +14,7 @@ import {
 import { triggerBadge } from '@/components/BadgeUnlockToast';
 import WinEmoji from '@/components/WinEmoji';
 import DailyRewardCard from '@/components/DailyRewardCard';
+import confetti from 'canvas-confetti';
 
 const THEME_ICONS = {
   default: Cloud, forest: TreePine, ocean: Waves, lavender: Flower, sunrise: Sun,
@@ -141,6 +142,10 @@ export default function LeafShop() {
       queryClient.invalidateQueries({ queryKey: ['userProfile'] });
       const msgs = { theme: 'Biome unlocked & applied!', badge: 'Badge unlocked!', avatar: 'Avatar equipped!' };
       showToast(msgs[type] || 'Unlocked!');
+      if (type === 'theme' || type === 'badge') {
+        confetti({ particleCount: type === 'theme' ? 180 : 120, spread: 75, startVelocity: 45, origin: { y: 0.5 }, colors: ['#fbbf24', '#34d399', '#a78bfa', '#f472b6', '#60a5fa'] });
+        if (type === 'theme') setTimeout(() => confetti({ particleCount: 130, spread: 100, origin: { y: 0.62 }, colors: ['#fbbf24', '#34d399', '#a78bfa', '#f472b6', '#60a5fa'] }), 260);
+      }
       if (data?.biomeBadge) triggerBadge(data.biomeBadge);
     },
     onError: (err) => showToast(err.message, 'error')

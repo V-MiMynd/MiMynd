@@ -10,6 +10,7 @@ import PageNotFound from './lib/PageNotFound';
 import LeafShop from './pages/LeafShop';
 import SchoolModeHub from './pages/SchoolModeHub';
 import ThemeProvider from './components/ThemeProvider';
+import BiomeTransitionOverlay from '@/components/BiomeTransitionOverlay';
 import { base44 } from '@/api/base44Client';
 import { useQuery } from '@tanstack/react-query';
 import { AuthProvider, useAuth } from '@/lib/AuthContext';
@@ -65,6 +66,7 @@ const AuthenticatedApp = () => {
   // Render the main app
   return (
     <ThemeProvider themeKey={activeTheme}>
+    <BiomeTransitionOverlay themeKey={activeTheme} />
     <AnimatePresence mode="wait" initial={false}>
     <Routes location={location} key={location.pathname}>
       <Route path="/" element={
