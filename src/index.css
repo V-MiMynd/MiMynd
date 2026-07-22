@@ -5,10 +5,16 @@
 @tailwind components;
 @tailwind utilities;
 
-/* Mobile-friendly: prevent horizontal scroll app-wide without breaking sticky positioning */
-html, body {
+/* Mobile-friendly: lock the horizontal axis app-wide so the app never slides on a phone.
+   `overflow-x: clip` (not hidden) keeps the vertical scroller intact and does not break
+   `position: sticky`, while `overscroll-behavior-x: none` stops iOS rubber-band drift. */
+html, body, #root {
   max-width: 100%;
   overflow-x: clip;
+}
+html, body {
+  overscroll-behavior-x: none;
+  position: relative;
 }
 
 @layer base {
