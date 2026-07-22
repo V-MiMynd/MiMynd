@@ -11,7 +11,7 @@ import { Link } from 'react-router-dom';
 import { createPageUrl } from '@/utils';
 
 // Detect distress signals in recent journal entries (no AI — pure keyword analysis)
-const CRISIS_RE = /suicid|kill myself|end my life|want to die|self[- ]?harm|hurt myself|cutting myself|overdose|better off dead|no reason to live|give up on life|end it all|depress|anxiety|panic attack|can't go on|hopeless|worthless/i;
+import { detectCrisis } from '@/lib/crisisKeywords';
 const NEGATIVE_RE = /overwhelm|too much|can't cope|falling apart|breaking down|drowning|exhausted|anxious|anxiety|worry|worried|scared|nervous|panic|alone|lonely|no one|isolated|struggling|can't do this|giving up|hopeless|pointless|don't see the point|need help|talk to someone|please help/i;
 
 function detectJournalThemes(journals = []) {
@@ -24,7 +24,7 @@ function detectJournalThemes(journals = []) {
     lonely: /alone|lonely|no one|isolated|friendless|left out/i.test(text),
     struggling: /struggling|can't do this|giving up|hopeless|pointless|don't see the point/i.test(text),
     helpNeeded: /need help|talk to someone|don't know what to do|please help/i.test(text),
-    crisis: CRISIS_RE.test(text),
+    crisis: detectCrisis(text),
     negativeCount: texts.filter(t => NEGATIVE_RE.test(t)).length,
   };
 }
@@ -261,7 +261,7 @@ export default function PersonalizedCoping({ todayTracker, journals = [] }) {
   const allAdvice = [...advice, ...journalNudges];
   const latestJournalMood = journals?.[0]?.mood;
 
-  const crisisInTracker = !!(todayTracker?.notes && CRISIS_RE.test(String(todayTracker.notes).toLowerCase()));
+  const crisisInTracker = !!(todayTracker?.notes && detectCrisis(todayTracker.notes));
   const crisisDetected = journalThemes.crisis || crisisInTracker;
   // Only gently suggest talking to someone when tough feelings show up repeatedly
   // across multiple recent journal entries — not on a single heavy entry.

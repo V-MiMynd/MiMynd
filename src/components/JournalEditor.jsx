@@ -12,6 +12,8 @@ import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { format } from 'date-fns';
 import AIJournalAssistant from './AIJournalAssistant';
 import WinEmoji from '@/components/WinEmoji';
+import { detectCrisis } from '@/lib/crisisKeywords';
+import CrisisAlertCard from '@/components/CrisisAlertCard';
 
 export default function JournalEditor({ journal, onClose }) {
   const queryClient = useQueryClient();
@@ -30,6 +32,8 @@ export default function JournalEditor({ journal, onClose }) {
   const [talkText, setTalkText] = useState('');
   const [polishing, setPolishing] = useState(false);
   const [currentJournalId, setCurrentJournalId] = useState(journal?.id);
+
+  const crisisDetected = detectCrisis((formData.title || '') + ' ' + (formData.content || ''));
 
   const leafRewardRef = useRef({ amount: 15, prevLeaves: 0, isNew: false });
 
@@ -181,6 +185,11 @@ export default function JournalEditor({ journal, onClose }) {
         )}
       </CardHeader>
       <CardContent className="p-6">
+        {crisisDetected && (
+          <div className="mb-4">
+            <CrisisAlertCard animate={false} />
+          </div>
+        )}
         {talkMode && (
           <div className="mb-4 bg-violet-50 rounded-xl p-4">
             <p className="text-sm font-semibold text-violet-700 mb-1 flex items-center gap-1"><MessageCircle className="w-4 h-4" /> Talk about your day</p>

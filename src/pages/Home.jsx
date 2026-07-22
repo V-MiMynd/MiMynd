@@ -15,6 +15,8 @@ import WeeklySummary from '@/components/WeeklySummary';
 import StressedCopingHighlight from '@/components/StressedCopingHighlight';
 import { CurrencyIcon, getBiomeBalance, getBiome, ICON_EMOJI } from '@/lib/biomeCurrency';
 import WinEmoji from '@/components/WinEmoji';
+import CrisisAlertCard from '@/components/CrisisAlertCard';
+import { detectCrisis } from '@/lib/crisisKeywords';
 
 const quotes = [
   "You are braver than you believe.",
@@ -285,6 +287,13 @@ export default function Home() {
     userEmail: user?.email,
   });
 
+  const recentCrisisJournal = (journals || []).slice(0, 5).find(j =>
+    detectCrisis((j.title || '') + ' ' + (j.content || ''))
+  );
+  const [crisisDismissed, setCrisisDismissed] = useState(() =>
+    localStorage.getItem('crisisAlertDismissed') === new Date().toDateString()
+  );
+
   const quickActions = [
     { label: 'How I feel', emoji: '💭', page: 'Feelings', color: 'bg-primary', textColor: 'text-primary-foreground' },
     { label: 'Chill out', emoji: '🧘', page: 'CopingMechanisms', color: 'bg-accent', textColor: 'text-accent-foreground' },
@@ -299,7 +308,14 @@ export default function Home() {
         {/* Hero */}
         <HeroSection user={user} userProfile={userProfile} todayTracker={todayTracker} journals={journals} />
 
-
+        {recentCrisisJournal && !crisisDismissed && (
+          <CrisisAlertCard
+            onDismiss={() => {
+              localStorage.setItem('crisisAlertDismissed', new Date().toDateString());
+              setCrisisDismissed(true);
+            }}
+          />
+        )}
 
         {/* Daily Check-in CTA — most important, show first if not done */}
         {!todayTracker && (
