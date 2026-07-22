@@ -85,7 +85,7 @@ export default function Layout({ children, currentPageName }) {
       {!hideNav && (
         <nav className="fixed bottom-0 left-0 right-0 z-50 px-4 pb-safe" style={{ paddingBottom: 'calc(12px + env(safe-area-inset-bottom))' }}>
           <div className="max-w-md mx-auto">
-            <div className="flex justify-around items-center rounded-3xl px-2 py-2 shadow-2xl border border-primary/20" style={{ background: 'hsl(var(--primary) / 0.08)', backdropFilter: 'blur(20px)', WebkitBackdropFilter: 'blur(20px)' }}>
+            <div className="flex items-center gap-1 rounded-3xl px-1.5 py-1.5 shadow-2xl border border-primary/20" style={{ background: 'hsl(var(--primary) / 0.08)', backdropFilter: 'blur(20px)', WebkitBackdropFilter: 'blur(20px)' }}>
               {navItems.map((item) => {
                 const isActive = currentPageName === item.page;
                 const Icon = item.name === 'Shop' ? shopIcon : item.icon;
@@ -93,25 +93,21 @@ export default function Layout({ children, currentPageName }) {
                   <Link
                     key={item.name}
                     to={item.path || createPageUrl(item.page)}
-                    className="relative flex flex-col items-center py-1.5 px-3 rounded-2xl transition-all"
+                    aria-label={item.name}
+                    className="relative flex-1 flex items-center justify-center min-h-[44px] rounded-2xl transition-all"
                     onClick={e => { if (e.target instanceof SVGElement) e.target.blur(); window.scrollTo({ top: 0 }); }}
                   >
                     {isActive && (
                       <motion.div
                         layoutId="navIndicator"
-                        className="absolute inset-0 rounded-2xl"
+                        className="absolute inset-y-1 inset-x-1.5 rounded-2xl"
                         style={{ background: 'linear-gradient(135deg, #7c3aed, #a855f7)' }}
                         transition={{ type: "spring", bounce: 0.2, duration: 0.5 }}
                       />
                     )}
-                    <Icon className={`w-5 h-5 relative z-10 pointer-events-none ${
+                    <Icon className={`w-6 h-6 relative z-10 pointer-events-none ${
                       isActive ? 'text-white' : 'text-foreground/60'
                     }`} />
-                    <span className={`text-xs mt-0.5 relative z-10 pointer-events-none font-semibold ${
-                      isActive ? 'text-white' : 'text-foreground/60'
-                    }`}>
-                      {item.name}
-                    </span>
                   </Link>
                 );
               })}

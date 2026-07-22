@@ -5,6 +5,12 @@
 @tailwind components;
 @tailwind utilities;
 
+/* Mobile-friendly: prevent horizontal scroll app-wide without breaking sticky positioning */
+html, body {
+  max-width: 100%;
+  overflow-x: clip;
+}
+
 @layer base {
   :root {
     --background: 250 30% 97%;
