@@ -17,7 +17,7 @@ import UsernameEditor from '@/components/UsernameEditor';
 import ProgressOverTime from '@/components/ProgressOverTime';
 import BadgesSection from '@/components/BadgesSection';
 import WellnessReminders from '@/components/WellnessReminders';
-import { BiomeAvatar, CurrencyIcon, getBiome, getBiomeBalance, getAvatarEmoji } from '@/lib/biomeCurrency';
+import { BiomeAvatar, CurrencyIcon, getBiome, getBiomeBalance, getAvatarEmoji, ICON_EMOJI } from '@/lib/biomeCurrency';
 import WinEmoji from '@/components/WinEmoji';
 
 const BADGES = {
@@ -380,6 +380,10 @@ export default function Profile() {
   
                   </div>
                   <p className="text-primary-foreground/70 text-xs mt-2">🔥 {userProfile.current_streak}-day streak · Best: {userProfile.longest_streak}</p>
+                  <div className="mt-2 inline-flex items-center gap-1.5 bg-white/25 backdrop-blur rounded-full px-3 py-1.5">
+                    <WinEmoji emoji={ICON_EMOJI[getBiome(userProfile.active_theme || 'default').icon] || '✨'} size={14} />
+                    <span className="text-primary-foreground font-bold text-xs">{getBiome(userProfile.active_theme || 'default').biomeName} Biome</span>
+                  </div>
                 </div>
               </div>
             </CardContent>

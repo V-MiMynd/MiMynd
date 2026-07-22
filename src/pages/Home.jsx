@@ -13,7 +13,7 @@ import BurnoutWarningCard from '@/components/BurnoutWarningCard';
 import RecoveryScore from '@/components/RecoveryScore';
 import WeeklySummary from '@/components/WeeklySummary';
 import StressedCopingHighlight from '@/components/StressedCopingHighlight';
-import { CurrencyIcon, getBiomeBalance, getBiomeFloatEmojis } from '@/lib/biomeCurrency';
+import { CurrencyIcon, getBiomeBalance, getBiomeFloatEmojis, getBiome, ICON_EMOJI } from '@/lib/biomeCurrency';
 import WinEmoji from '@/components/WinEmoji';
 
 const quotes = [
@@ -140,6 +140,16 @@ function HeroSection({ user, userProfile, todayTracker, journals }) {
         </div>
 
         <div className="flex gap-2 flex-wrap">
+          {(() => {
+            const biome = getBiome(userProfile?.active_theme || 'default');
+            const biomeEmoji = ICON_EMOJI[biome.icon] || '✨';
+            return (
+              <div className="flex items-center gap-1.5 bg-white/20 backdrop-blur rounded-2xl px-3 py-2">
+                <WinEmoji emoji={biomeEmoji} size={16} />
+                <span className="text-white font-bold text-sm">{biome.biomeName} Biome</span>
+              </div>
+            );
+          })()}
           {streak > 0 && (
             <div className="flex items-center gap-1.5 bg-white/20 backdrop-blur rounded-2xl px-3 py-2">
               <span className="text-base">🔥</span>
