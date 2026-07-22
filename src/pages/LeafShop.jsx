@@ -12,6 +12,7 @@ import {
   CurrencyIcon, getAvatarEmoji,
 } from '@/lib/biomeCurrency';
 import { triggerBadge } from '@/components/BadgeUnlockToast';
+import WinEmoji from '@/components/WinEmoji';
 
 const THEME_ICONS = {
   default: Cloud, forest: TreePine, ocean: Waves, lavender: Flower, sunrise: Sun,
@@ -242,7 +243,7 @@ export default function LeafShop() {
                   <motion.div key={av.key} initial={{ opacity: 0, scale: 0.9 }} animate={{ opacity: 1, scale: 1 }}>
                     <Card className={`border-2 transition-all text-center ${active ? 'border-primary shadow-lg' : 'border-border shadow-sm'}`}>
                       <CardContent className="p-4 flex flex-col items-center">
-                        <span className="text-3xl mb-2 leading-none">{getAvatarEmoji(av.key)}</span>
+                        <WinEmoji emoji={getAvatarEmoji(av.key)} size={32} className="mb-2" />
                         <p className="font-semibold text-foreground text-sm">{av.name}</p>
                         <p className="text-xs text-muted-foreground mt-0.5 mb-3 text-center">{av.description}</p>
                         {owned ? (
@@ -277,7 +278,7 @@ export default function LeafShop() {
                     return (
                       <button key={av} onClick={() => activateAvatar.mutate(av)}
                         className={`flex flex-col items-center justify-center w-16 h-16 rounded-2xl border-2 transition-all ${active ? 'border-primary bg-primary/10' : 'border-border bg-muted/40 hover:bg-muted'}`}>
-                        <span className="text-2xl leading-none">{getAvatarEmoji(av)}</span>
+                        <WinEmoji emoji={getAvatarEmoji(av)} size={26} />
                         {active && <span className="text-[9px] font-bold text-primary mt-0.5">Active</span>}
                       </button>
                     );
@@ -300,7 +301,7 @@ export default function LeafShop() {
                   <Card className={`border-2 transition-all ${active ? 'border-primary shadow-lg' : 'border-border shadow-md'}`}>
                     <CardContent className="p-4 flex items-center gap-4">
                       <div className={`w-16 h-16 rounded-xl bg-gradient-to-br ${theme.preview} flex-shrink-0 flex items-center justify-center shadow-inner`}>
-                        <span className="text-3xl leading-none drop-shadow">{theme.emoji}</span>
+                        <WinEmoji emoji={theme.emoji} size={32} className="drop-shadow" />
                       </div>
                       <div className="flex-1 min-w-0">
                         <div className="flex items-center gap-2">
@@ -343,7 +344,7 @@ export default function LeafShop() {
                 <motion.div key={badge.key} initial={{ opacity: 0, scale: 0.95 }} animate={{ opacity: 1, scale: 1 }}>
                   <Card className={`border-2 transition-all ${owned ? 'border-primary/30 bg-primary/5' : 'border-border'} shadow-md ${!owned && badge.challengeOnly ? 'opacity-60' : ''}`}>
                     <CardContent className="p-4 text-center">
-                      <div className="mb-2 flex justify-center text-3xl">{badge.emoji}</div>
+                      <div className="mb-2 flex justify-center"><WinEmoji emoji={badge.emoji} size={32} /></div>
                       <p className="font-semibold text-foreground text-sm">{badge.name}</p>
                       <p className="text-xs text-muted-foreground mt-1 mb-3">{badge.description}</p>
                       {owned ? (

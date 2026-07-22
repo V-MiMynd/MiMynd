@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Trophy, Lock, ChevronDown, ChevronUp, Sparkles } from 'lucide-react';
+import WinEmoji from '@/components/WinEmoji';
 
 const BADGE_CATEGORIES = [
   {
@@ -205,7 +206,7 @@ function BadgeCard({ badgeKey, earned, onSelect }) {
           <span className="text-[8px]">✓</span>
         </div>
       )}
-      <span className={`text-2xl ${earned ? '' : 'grayscale opacity-40'}`}>{badge.icon}</span>
+      <WinEmoji emoji={badge.icon} size={28} className={earned ? '' : 'grayscale opacity-40'} />
       <p className={`text-[9px] font-bold leading-tight line-clamp-2 ${earned ? 'text-slate-700' : 'text-slate-400'}`}>
         {earned ? badge.name : <Lock className="w-2.5 h-2.5 mx-auto text-slate-300 mt-0.5" />}
       </p>
@@ -312,7 +313,7 @@ export default function BadgesSection({ earnedBadges }) {
               className="bg-white rounded-3xl p-6 w-full max-w-sm shadow-2xl text-center"
             >
               <div className={`w-20 h-20 mx-auto mb-3 rounded-2xl flex items-center justify-center shadow-lg ${selected.earned ? 'bg-gradient-to-br from-amber-100 to-yellow-200' : 'bg-slate-100'}`}>
-                <span className={`text-4xl ${selected.earned ? '' : 'grayscale opacity-40'}`}>{selected.icon}</span>
+                <WinEmoji emoji={selected.icon} size={40} className={selected.earned ? '' : 'grayscale opacity-40'} />
               </div>
               <h3 className="text-xl font-black text-slate-800 mb-1">{selected.name}</h3>
               <p className="text-sm text-slate-500 mb-4">{selected.description}</p>
