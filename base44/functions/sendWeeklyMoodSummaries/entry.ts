@@ -35,6 +35,12 @@ Deno.serve(async (req) => {
       ({ great: 'Great', good: 'Good', okay: 'Okay', low: 'Low', struggling: 'Struggling' } as Record<string, string>)[m] ?? m;
     const clamp = (n: number, lo: number, hi: number) => Math.max(lo, Math.min(hi, n));
 
+    // Escape user-controlled strings before interpolating into HTML email bodies.
+    const escapeHtml = (s: any) =>
+      String(s ?? '').replace(/[&<>"']/g, (ch) => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;',
+      })[ch]!);
+
     let sentCount = 0;
     for (const p of profiles) {
       try {
@@ -114,7 +120,7 @@ Deno.serve(async (req) => {
           </tr>`;
         };
 
-        const name = p.username || 'there';
+        const name = escapeHtml(p.username || 'there');
         const body = `<div style="font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;max-width:520px;margin:0 auto;padding:32px 24px;background:#fafafa;border-radius:16px;">
           <div style="text-align:center;margin-bottom:20px;">
             <h1 style="font-size:22px;font-weight:800;color:#1e293b;margin:12px 0 4px;">Hey ${name}! \uD83C\uDF3C</h1>
