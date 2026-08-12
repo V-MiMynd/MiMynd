@@ -177,7 +177,7 @@ function QuickVibeCheck({ todayTracker }) {
           <button
             key={v.label}
             onClick={() => handleSelect(v)}
-            className={`flex-shrink-0 flex flex-col items-center gap-1 px-4 py-3 rounded-2xl font-semibold text-xs transition-all ${
+            className={`flex-shrink-0 flex flex-col items-center gap-1 px-4 py-3 max-md:min-h-[60px] max-md:px-5 max-md:py-4 rounded-2xl font-semibold text-xs transition-all ${
               selected === v.label
                 ? 'bg-violet-600 text-white scale-105 shadow-lg shadow-violet-300'
                 : 'bg-white text-slate-600 shadow-sm hover:shadow-md hover:scale-105'
@@ -345,7 +345,7 @@ export default function Home() {
         {/* Quick Actions */}
         <motion.div initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.15 }} className="mb-5">
           <p className="text-xs font-bold text-muted-foreground uppercase tracking-widest mb-3">Quick Actions</p>
-          <div className="grid grid-cols-4 gap-2.5">
+          <div className="grid grid-cols-4 gap-2.5 max-md:gap-3">
             {quickActions.map((action, i) => (
               <motion.div key={action.label} initial={{ opacity: 0, scale: 0.8 }} animate={{ opacity: 1, scale: 1 }} transition={{ delay: 0.15 + i * 0.06 }}>
                 <Link to={createPageUrl(action.page)}>
@@ -353,7 +353,7 @@ export default function Home() {
                     whileHover={{ scale: 1.1, y: -3 }}
                     whileTap={{ scale: 0.93 }}
                     transition={{ type: 'spring', stiffness: 450, damping: 18 }}
-                    className={`rounded-2xl p-3 text-center cursor-pointer shadow-md hover:shadow-lg ${action.color}`}
+                    className={`rounded-2xl p-3 max-md:py-4 max-md:min-h-[64px] max-md:flex max-md:flex-col max-md:justify-center text-center cursor-pointer shadow-md hover:shadow-lg ${action.color}`}
                   >
                     <WinEmoji emoji={action.emoji} size={28} className="block mb-1 mx-auto" />
                     <p className={`text-xs font-bold leading-tight ${action.textColor}`}>{action.label}</p>
@@ -440,11 +440,11 @@ export default function Home() {
               </div>
               <p className="text-white/60 text-xs mb-3 flex items-center gap-1">You're not alone — reach out anytime <WinEmoji emoji="💜" size={14} className="inline-block align-middle" /></p>
               <div className="space-y-2">
-                <a href="tel:988" className="flex items-center justify-between p-3 bg-white/10 rounded-2xl hover:bg-white/20 transition-all">
+                <a href="tel:988" className="flex items-center justify-between p-3 max-md:py-4 max-md:min-h-[52px] bg-white/10 rounded-2xl hover:bg-white/20 transition-all">
                   <span className="text-white/90 font-semibold text-sm">988 Suicide & Crisis Lifeline</span>
                   <Phone className="w-4 h-4 text-violet-300" />
                 </a>
-                <a href="sms:741741" className="flex items-center justify-between p-3 bg-white/10 rounded-2xl hover:bg-white/20 transition-all">
+                <a href="sms:741741" className="flex items-center justify-between p-3 max-md:py-4 max-md:min-h-[52px] bg-white/10 rounded-2xl hover:bg-white/20 transition-all">
                   <span className="text-white/90 font-semibold text-sm">Text HELLO to 741741</span>
                   <MessageSquare className="w-4 h-4 text-violet-300" />
                 </a>

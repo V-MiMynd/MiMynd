@@ -171,3 +171,19 @@ html, body {
 /* Scrollbar hide */
 .scrollbar-hide::-webkit-scrollbar { display: none; }
 .scrollbar-hide { -ms-overflow-style: none; scrollbar-width: none; }
+
+/* Mobile-only touch UX (desktop is untouched) */
+@media (max-width: 768px) {
+  /* Kill the 300ms tap delay and double-tap zoom on interactive chrome */
+  button, a, [role="button"] {
+    touch-action: manipulation;
+  }
+  /* Momentum scrolling for horizontal scrollers (e.g. vibe chips) */
+  .scrollbar-hide, [class*="overflow-x-auto"], [class*="overflow-x-scroll"] {
+    -webkit-overflow-scrolling: touch;
+  }
+  /* Prevent iOS auto-zoom-on-focus: inputs must be >= 16px */
+  input, select, textarea {
+    font-size: 16px;
+  }
+}
