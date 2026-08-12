@@ -11,7 +11,7 @@ const BADGE_CATEGORIES = [
     bg: 'from-sky-50 to-indigo-50',
     border: 'border-sky-200',
     textColor: 'text-sky-700',
-    badges: ['biome_default','biome_forest','biome_ocean','biome_lavender','biome_sunrise','biome_midnight','biome_cherry','biome_mint','biome_desert','biome_arctic','biome_sakura','biome_jungle','biome_aurora','biome_rose_gold','biome_storm','biome_autumn','biome_neon','biome_glacier'],
+    badges: ['biome_forest','biome_ocean','biome_lavender','biome_sunrise','biome_midnight','biome_cherry','biome_mint','biome_desert','biome_arctic','biome_sakura','biome_jungle','biome_aurora','biome_rose_gold','biome_storm','biome_autumn','biome_neon','biome_glacier'],
   },
   {
     id: 'starter',
@@ -96,8 +96,7 @@ const BADGE_CATEGORIES = [
 ];
 
 const ALL_BADGES = {
-  // Biome unlock badges
-  'biome_default': { name: 'Calm Sky Biome', icon: '☁️', description: 'Unlocked the Calm Sky biome' },
+  // Biome unlock badges (Calm Sky is the free starter biome — no badge for it)
   'biome_forest': { name: 'Forest Mist Biome', icon: '🌲', description: 'Unlocked the Forest Mist biome' },
   'biome_ocean': { name: 'Deep Ocean Biome', icon: '🌊', description: 'Unlocked the Deep Ocean biome' },
   'biome_lavender': { name: 'Lavender Dream Biome', icon: '🌸', description: 'Unlocked the Lavender Dream biome' },
@@ -301,13 +300,13 @@ export default function BadgesSection({ earnedBadges }) {
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            className="fixed inset-0 z-50 flex items-end justify-center bg-black/40 p-4"
+            className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4"
             onClick={() => setSelected(null)}
           >
             <motion.div
-              initial={{ y: 80, opacity: 0 }}
-              animate={{ y: 0, opacity: 1 }}
-              exit={{ y: 80, opacity: 0 }}
+              initial={{ scale: 0.85, opacity: 0 }}
+              animate={{ scale: 1, opacity: 1 }}
+              exit={{ scale: 0.85, opacity: 0 }}
               transition={{ type: 'spring', bounce: 0.3 }}
               onClick={e => e.stopPropagation()}
               className="bg-white rounded-3xl p-6 w-full max-w-sm shadow-2xl text-center"
