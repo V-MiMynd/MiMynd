@@ -80,8 +80,8 @@ export default function Layout({ children, currentPageName }) {
       {/* Bottom Navigation */}
       {!hideNav && (
         <nav className="fixed bottom-0 left-0 right-0 z-50 px-4 pb-safe" style={{ paddingBottom: 'calc(12px + env(safe-area-inset-bottom))' }}>
-          <div className="max-w-md mx-auto">
-            <div className="flex items-center gap-1 rounded-3xl px-1.5 py-1.5 shadow-2xl border border-primary/20" style={{ background: 'hsl(var(--primary) / 0.08)', backdropFilter: 'blur(20px)', WebkitBackdropFilter: 'blur(20px)' }}>
+          <div className="max-w-md md:max-w-2xl mx-auto">
+            <div className="flex items-center gap-1 md:gap-2 rounded-3xl px-1.5 py-1.5 md:px-4 md:py-3 shadow-2xl border border-primary/20" style={{ background: 'hsl(var(--primary) / 0.08)', backdropFilter: 'blur(20px)', WebkitBackdropFilter: 'blur(20px)' }}>
               {navItems.map((item) => {
                 const isActive = currentPageName === item.page;
                 const Icon = item.name === 'Shop' ? shopIcon : item.icon;
@@ -90,21 +90,21 @@ export default function Layout({ children, currentPageName }) {
                     key={item.name}
                     to={item.path || createPageUrl(item.page)}
                     aria-label={item.name}
-                    className="relative flex-1 flex flex-col items-center justify-center min-h-[44px] py-1 rounded-2xl transition-all"
+                    className="relative flex-1 flex flex-col items-center justify-center min-h-[44px] md:min-h-[56px] py-1 md:py-2.5 rounded-2xl transition-all"
                     onClick={e => { if (e.target instanceof SVGElement) e.target.blur(); window.scrollTo({ top: 0 }); }}
                   >
                     {isActive && (
                       <motion.div
                         layoutId="navIndicator"
-                        className="absolute inset-y-1 inset-x-1.5 rounded-2xl"
+                        className="absolute inset-y-1 inset-x-1.5 md:inset-x-2 md:inset-y-1.5 rounded-2xl"
                         style={{ background: 'linear-gradient(135deg, #7c3aed, #a855f7)' }}
                         transition={{ type: "spring", bounce: 0.2, duration: 0.5 }}
                       />
                     )}
-                    <Icon className={`w-5 h-5 relative z-10 pointer-events-none ${
+                    <Icon className={`w-5 h-5 md:w-7 md:h-7 relative z-10 pointer-events-none ${
                       isActive ? 'text-white' : 'text-foreground/60'
                     }`} />
-                    <span className={`mt-0.5 text-[10px] whitespace-nowrap relative z-10 pointer-events-none font-semibold leading-none ${
+                    <span className={`mt-0.5 text-[10px] md:text-sm whitespace-nowrap relative z-10 pointer-events-none font-semibold leading-none ${
                       isActive ? 'text-white' : 'text-foreground/60'
                     }`}>
                       {item.name}
