@@ -22,6 +22,14 @@ Deno.serve(async (req) => {
       notification_consent: true,
     });
 
+    // Build an absolute link to the app so the reminder can deep-link the user
+    // straight to their check-in. Prefer the platform-provided Base44-Api-Url
+    // (available in dev and prod), otherwise fall back to the request's origin.
+    const baseUrl =
+      req.headers.get('Base44-Api-Url') ||
+      (() => { try { return new URL(req.url).origin; } catch { return ''; } })();
+    const appUrl = `${baseUrl.replace(/\/+$/, '')}/`;
+
     // Cache DailyTracker lists per local-date (most users share a date) to avoid
     // re-querying for every profile.
     const trackerCache: Record<string, any[]> = {};
@@ -55,7 +63,12 @@ Deno.serve(async (req) => {
         );
         if (alreadyCheckedIn) continue;
 
-        const name = p.username || 'there';
+        const AMP = String.fromCharCode(38); // '&'
+        const escapeHtml = (s: any) =>
+          String(s ?? '').replace(/[&<>"']/g, (ch) => ({
+            '&': AMP + 'amp;', '<': AMP + 'lt;', '>': AMP + 'gt;', '"': AMP + 'quot;', "'": AMP + '#39;',
+          })[ch]!);
+        const name = escapeHtml(p.username || 'there');
         await base44.asServiceRole.integrations.Core.SendEmail({
           to: p.user_email,
           subject: `FlockMind — you haven't checked in yet today!`,
@@ -68,9 +81,10 @@ Deno.serve(async (req) => {
               <p style="margin:0;font-size:16px;font-weight:600;">You haven't checked in yet today</p>
               <p style="margin:8px 0 0;font-size:13px;opacity:.85;">Taking just 2 minutes to log your mood can make a real difference to your mental wellness.</p>
             </div>
-            <p style="color:#475569;font-size:14px;text-align:center;">Open FlockMind now to log your mood, sleep, and how you're coping.</p>
+            <p style="color:#475569;font-size:14px;text-align:center;">Taking just 2 minutes to log your mood can make a real difference to your mental wellness.</p>
+            <a href="${appUrl}" style="display:inline-block;margin:18px auto 0;padding:12px 28px;background:linear-gradient(135deg,#7c3aed,#a855f7);color:white;font-weight:700;font-size:15px;border-radius:999px;text-decoration:none;text-align:center;">Check in now</a>
             <p style="color:#94a3b8;font-size:12px;text-align:center;margin-top:24px;">You're receiving this because you enabled Wellness Reminders. You can turn them off in your Profile settings.</p>
-          </div>`,
+            </div>`,
           from_name: 'FlockMind',
         });
         sentCount++;
