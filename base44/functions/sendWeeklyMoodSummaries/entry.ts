@@ -47,7 +47,7 @@ Deno.serve(async (req) => {
         if (!p.user_email) continue;
         if (p.notification_type !== 'email' && p.notification_type !== 'both') continue;
 
-        const [moods, trackers, journals] = await Promise.all([
+        const [moods, trackers, journals, activities] = await Promise.all([
           base44.asServiceRole.entities.MoodEntry.filter(
             { created_by: p.user_email, created_date: { $gte: sinceIso } },
             '-created_date',
@@ -63,21 +63,34 @@ Deno.serve(async (req) => {
             '-created_date',
             200,
           ),
+          base44.asServiceRole.entities.ActivityLog.filter(
+            { created_by: p.user_email, created_date: { $gte: sinceIso } },
+            '-created_date',
+            500,
+          ),
         ]);
 
         const moodList = (moods || []) as any[];
         const tList = (trackers || []) as any[];
         const jList = (journals || []) as any[];
+        const aList = (activities || []) as any[];
 
-        if (moodList.length === 0 && tList.length === 0 && jList.length === 0) continue;
+        if (moodList.length === 0 && tList.length === 0 && jList.length === 0 && aList.length === 0) continue;
 
-        // Mood distribution + average + dominant
+        // Mood distribution + average + dominant; also map each date to its mood.
         const dist: Record<string, number> = { great: 0, good: 0, okay: 0, low: 0, struggling: 0 };
         let moodScoreSum = 0;
+        const moodByDate: Record<string, string> = {};
         for (const m of moodList) {
           const mv = m.mood;
-          if (mv in dist) dist[mv]++;
-          moodScoreSum += scoreMood(mv);
+          if (mv in dist) {
+            dist[mv]++;
+            moodScoreSum += scoreMood(mv);
+          }
+          if (m.created_date) {
+            const k = new Date(m.created_date).toISOString().split('T')[0];
+            if (!moodByDate[k]) moodByDate[k] = mv;
+          }
         }
         const avgMood = moodList.length ? moodScoreSum / moodList.length : 0;
         // Dominant mood = most frequent, tie-break toward the better mood.
@@ -87,6 +100,10 @@ Deno.serve(async (req) => {
         for (const k of order) {
           if (dist[k] > domCount) { domCount = dist[k]; dominant = k; }
         }
+
+        // Index trackers by their date for the day-by-day view.
+        const trackerByDate: Record<string, any> = {};
+        for (const t of tList) if (t.date) trackerByDate[t.date] = t;
 
         // Recovery score: mood (1-5 -> 0-1) 40% + sleep (h/8) 25% + inverse pressure 35%
         const avgSleep = tList.length ? tList.reduce((s, t) => s + (t.sleep_hours || 0), 0) / tList.length : 0;
@@ -102,6 +119,46 @@ Deno.serve(async (req) => {
           recovery >= 60 ? 'Steady \uD83D\uDC4D' :
           recovery >= 40 ? 'Working on it \uD83D\uDCAA' :
           'Take extra care \uD83E\uDD70';
+
+        // Activity totals from the user's own ActivityLog this week.
+        const copingCount = aList.filter(a => a.activity_type === 'coping_tool').length;
+        const studyCount = aList.filter(a => a.activity_type === 'study_read').length;
+        const checkedInDays = Object.keys(moodByDate).length;
+        // Best single mood moment of the week.
+        const bestMood = moodList.length
+          ? moodList.reduce((best, m) => scoreMood(m.mood) > scoreMood(best.mood) ? m : best, moodList[0])
+          : null;
+        // Most recent journal preview (title + snippet).
+        const lastJournal = jList[0];
+        const journalTitle = lastJournal ? escapeHtml((lastJournal.title || '').toString().slice(0, 80)) : '';
+        const journalSnippet = lastJournal
+          ? escapeHtml((lastJournal.content || '').toString().replace(/\s+/g, ' ').slice(0, 140))
+          : '';
+        const journalTruncated = lastJournal ? (lastJournal.content || '').length > 140 : false;
+
+        // 7-day timeline (oldest -> newest) showing each day's mood, sleep and pressure.
+        const dayNames = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+        const dayRows: string[] = [];
+        for (let i = 6; i >= 0; i--) {
+          const d = new Date(now.getTime() - i * 24 * 3600 * 1000);
+          const y = d.getUTCFullYear();
+          const mo = d.getUTCMonth() + 1;
+          const dd = d.getUTCDate();
+          const key = `${y}-${String(mo).padStart(2,'0')}-${String(dd).padStart(2,'0')}`;
+          const dayName = dayNames[d.getUTCDay()];
+          const mv = moodByDate[key];
+          const tr = trackerByDate[key];
+          const moodCell = mv ? `${moodEmoji(mv)} ${moodLabel(mv)}` : '<span style="color:#cbd5e1">— no check-in</span>';
+          const extras: string[] = [];
+          if (tr && tr.sleep_hours) extras.push(`${tr.sleep_hours}h sleep`);
+          if (tr && tr.pressure_score != null) extras.push(`pressure ${tr.pressure_score}/10`);
+          const extraCell = extras.length ? extras.join(' &middot; ') : '<span style="color:#cbd5e1">—</span>';
+          dayRows.push(`<tr>
+            <td style="padding:7px 0;color:#1e293b;font-size:13px;width:110px;font-weight:700">${dayName} ${mo}/${dd}</td>
+            <td style="padding:7px 8px;font-size:13px;color:#475569">${moodCell}</td>
+            <td style="padding:7px 0;font-size:12px;color:#94a3b8;text-align:right;white-space:nowrap">${extraCell}</td>
+          </tr>`);
+        }
 
         // Mood-mix bars
         const maxDist = Math.max(1, ...Object.values(dist));
@@ -119,6 +176,17 @@ Deno.serve(async (req) => {
             <td style="padding:4px 0;width:100%"><div style="background:#e2e8f0;border-radius:999px;height:8px;overflow:hidden"><div style="width:${w}%;height:100%;background:${color};border-radius:999px"></div></div></td>
           </tr>`;
         };
+
+        // Personalized "your week in numbers" sentence built from the user's own data.
+        const bits: string[] = [];
+        if (checkedInDays > 0) bits.push(`checked in on <strong>${checkedInDays} of 7 days</strong>`);
+        if (copingCount > 0) bits.push(`used <strong>${copingCount} coping tool${copingCount > 1 ? 's' : ''}</strong>`);
+        if (jList.length > 0) bits.push(`wrote <strong>${jList.length} journal${jList.length > 1 ? 's' : ''}</strong>`);
+        if (studyCount > 0) bits.push(`read <strong>${studyCount} stud${studyCount > 1 ? 'ies' : 'y'}</strong>`);
+        if (tList.length > 0) bits.push(`averaged <strong>${avgSleep.toFixed(1)}h sleep</strong> and <strong>${avgPressure.toFixed(1)}/10 pressure</strong>`);
+        if (p.current_streak && p.current_streak > 0) bits.push(`kept a <strong>${p.current_streak}-day streak</strong> alive`);
+        if (bestMood) bits.push(`your best moment was <strong>${moodEmoji(bestMood.mood)} ${moodLabel(bestMood.mood)}</strong>`);
+        const insightText = bits.length ? `You ${bits.join(', ')}.` : 'No data logged this week yet \u2014 a new week is a fresh start.';
 
         const name = escapeHtml(p.username || 'there');
         const body = `<div style="font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;max-width:520px;margin:0 auto;padding:32px 24px;background:#fafafa;border-radius:16px;">
@@ -141,19 +209,46 @@ Deno.serve(async (req) => {
             <p style="margin:10px 0 0;color:#475569;font-size:13px">${moodEmoji(dominant as string)} Most frequent: <strong>${moodLabel(dominant as string)}</strong>${moodList.length ? ` &middot; ${moodList.length} check-in${moodList.length > 1 ? 's' : ''}` : ''}</p>
           </div>
 
-          <div style="background:white;border:1px solid #e2e8f0;border-radius:14px;padding:16px;display:flex;gap:12px;margin-bottom:12px;">
+          <div style="background:white;border:1px solid #e2e8f0;border-radius:14px;padding:16px;margin-bottom:12px;">
+            <p style="margin:0 0 4px;color:#1e293b;font-weight:700;font-size:15px">Your week, day by day</p>
+            <table style="width:100%;border-collapse:collapse">
+              ${dayRows.join('')}
+            </table>
+          </div>
+
+          <div style="background:white;border:1px solid #e2e8f0;border-radius:14px;padding:16px;display:flex;gap:8px;margin-bottom:12px;">
             <div style="flex:1;text-align:center">
-              <p style="margin:0;color:#94a3b8;font-size:12px">AVG SLEEP</p>
-              <p style="margin:2px 0 0;color:#1e293b;font-size:20px;font-weight:800">${tList.length ? avgSleep.toFixed(1) : '—'}<span style="font-size:12px;color:#94a3b8">h</span></p>
+              <p style="margin:0;color:#94a3b8;font-size:11px">CHECK-INS</p>
+              <p style="margin:2px 0 0;color:#1e293b;font-size:20px;font-weight:800">${moodList.length}</p>
             </div>
             <div style="flex:1;text-align:center;border-left:1px solid #e2e8f0">
-              <p style="margin:0;color:#94a3b8;font-size:12px">AVG PRESSURE</p>
-              <p style="margin:2px 0 0;color:#1e293b;font-size:20px;font-weight:800">${tList.length ? avgPressure.toFixed(1) : '—'}<span style="font-size:12px;color:#94a3b8">/10</span></p>
+              <p style="margin:0;color:#94a3b8;font-size:11px">AVG SLEEP</p>
+              <p style="margin:2px 0 0;color:#1e293b;font-size:20px;font-weight:800">${tList.length ? avgSleep.toFixed(1) : '—'}<span style="font-size:11px;color:#94a3b8">h</span></p>
             </div>
             <div style="flex:1;text-align:center;border-left:1px solid #e2e8f0">
-              <p style="margin:0;color:#94a3b8;font-size:12px">JOURNALS</p>
+              <p style="margin:0;color:#94a3b8;font-size:11px">AVG PRESSURE</p>
+              <p style="margin:2px 0 0;color:#1e293b;font-size:20px;font-weight:800">${tList.length ? avgPressure.toFixed(1) : '—'}<span style="font-size:11px;color:#94a3b8">/10</span></p>
+            </div>
+            <div style="flex:1;text-align:center;border-left:1px solid #e2e8f0">
+              <p style="margin:0;color:#94a3b8;font-size:11px">COPING</p>
+              <p style="margin:2px 0 0;color:#1e293b;font-size:20px;font-weight:800">${copingCount}</p>
+            </div>
+            <div style="flex:1;text-align:center;border-left:1px solid #e2e8f0">
+              <p style="margin:0;color:#94a3b8;font-size:11px">JOURNALS</p>
               <p style="margin:2px 0 0;color:#1e293b;font-size:20px;font-weight:800">${jList.length}</p>
             </div>
+          </div>
+
+          ${journalTitle ? `
+          <div style="background:white;border:1px solid #e2e8f0;border-radius:14px;padding:16px;margin-bottom:12px;">
+            <p style="margin:0 0 4px;color:#94a3b8;font-size:11px;font-weight:600;letter-spacing:.04em">LATEST JOURNAL</p>
+            <p style="margin:0 0 4px;color:#1e293b;font-weight:700;font-size:15px">${journalTitle}</p>
+            ${journalSnippet ? `<p style="margin:0;color:#64748b;font-size:13px;line-height:1.5">${journalSnippet}${journalTruncated ? '\u2026' : ''}</p>` : ''}
+          </div>` : ''}
+
+          <div style="background:white;border:1px solid #e2e8f0;border-radius:14px;padding:16px;margin-bottom:12px;">
+            <p style="margin:0 0 4px;color:#94a3b8;font-size:11px;font-weight:600;letter-spacing:.04em">YOUR WEEK IN NUMBERS</p>
+            <p style="margin:0;color:#475569;font-size:14px;line-height:1.6">${insightText}</p>
           </div>
 
           <p style="color:#475569;font-size:14px;text-align:center;margin:8px 0 4px">
