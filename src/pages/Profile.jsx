@@ -341,9 +341,13 @@ export default function Profile() {
     themes.forEach((t) => {
       if (t === 'default') return; // free starter biome — silent, no confetti
       const badgeId = `biome_${t}`;
-      if (!owned.includes(badgeId)) toAdd.push(badgeId);
+      if (owned.includes(badgeId)) return;
+      toAdd.push(badgeId);
     });
-    if (toAdd.length === 0) return;
+    // Strip the default biome badge if it was ever seeded — everyone starts with Calm Sky, so it's meaningless.
+    const cleaned = owned.filter((b) => b !== 'biome_default');
+    const doCleanup = cleaned.length !== owned.length;
+    if (toAdd.length === 0 && !doCleanup) return;
     const colors = ['#fbbf24', '#34d399', '#a78bfa', '#f472b6', '#60a5fa', '#f87171', '#fb923c'];
     toAdd.forEach((_, i) => {
       setTimeout(() => {
@@ -352,7 +356,7 @@ export default function Profile() {
         confetti({ particleCount: 120, angle: 120, spread: 80, origin: { x: 1, y: 0.7 }, colors });
       }, i * 550);
     });
-    updateProfile.mutate({ unlocked_badges: [...owned, ...toAdd] });
+    updateProfile.mutate({ unlocked_badges: [...cleaned, ...toAdd] });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [userProfile]);
 
@@ -534,7 +538,7 @@ export default function Profile() {
                 <div>
                   <p className="text-xs font-bold text-muted-foreground uppercase tracking-wide mb-2">Special Badges</p>
                   <div className="grid grid-cols-4 gap-2">
-                    {(userProfile.unlocked_badges || []).map((badgeKey, i) => {
+                    {(userProfile.unlocked_badges || []).filter((k) => k !== 'biome_default').map((badgeKey, i) => {
                       const badge = (() => {
                         if (badgeKey.startsWith('biome_')) {
                           const theme = THEMES.find((t) => t.key === badgeKey.slice(6));

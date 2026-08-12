@@ -120,7 +120,7 @@ export default function LeafShop() {
         const isNew = !unlocked.includes(key);
         if (isNew) updates.unlocked_themes = [...unlocked, key];
         updates.active_theme = key;
-        if (isNew) {
+        if (isNew && key !== 'default') {
           const themeMeta = THEMES.find(t => t.key === key);
           const badgeId = `biome_${key}`;
           const ub = profile.unlocked_badges || [];
