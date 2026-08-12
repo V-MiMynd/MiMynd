@@ -13,6 +13,8 @@ import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { createPageUrl } from '@/utils';
 import { Link } from 'react-router-dom';
 import { triggerBadge } from '@/components/BadgeUnlockToast';
+import confetti from 'canvas-confetti';
+import { THEMES } from '@/pages/LeafShop';
 import UsernameEditor from '@/components/UsernameEditor';
 import ProgressOverTime from '@/components/ProgressOverTime';
 import BadgesSection from '@/components/BadgesSection';
@@ -329,6 +331,31 @@ export default function Profile() {
     if (changed) updateProfile.mutate({ badges: earnedBadges });
   }, [userProfile, activityLogs, toolRatings, user]);
 
+  // Backfill a biome badge for every biome the user already owns (bought earlier),
+  // and celebrate each newly-granted badge with LOTSA confetti.
+  React.useEffect(() => {
+    if (!userProfile) return;
+    const owned = userProfile.unlocked_badges || [];
+    const themes = userProfile.unlocked_themes || ['default'];
+    const toAdd = [];
+    themes.forEach((t) => {
+      if (t === 'default') return; // free starter biome — silent, no confetti
+      const badgeId = `biome_${t}`;
+      if (!owned.includes(badgeId)) toAdd.push(badgeId);
+    });
+    if (toAdd.length === 0) return;
+    const colors = ['#fbbf24', '#34d399', '#a78bfa', '#f472b6', '#60a5fa', '#f87171', '#fb923c'];
+    toAdd.forEach((_, i) => {
+      setTimeout(() => {
+        confetti({ particleCount: 220, spread: 120, startVelocity: 55, origin: { y: 0.5 }, colors });
+        confetti({ particleCount: 120, angle: 60, spread: 80, origin: { x: 0, y: 0.7 }, colors });
+        confetti({ particleCount: 120, angle: 120, spread: 80, origin: { x: 1, y: 0.7 }, colors });
+      }, i * 550);
+    });
+    updateProfile.mutate({ unlocked_badges: [...owned, ...toAdd] });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [userProfile]);
+
   const calculateBurnoutTrend = () => {
     if (dailyTrackers.length < 3) return null;
     const recent = dailyTrackers.slice(0, 3);
@@ -508,13 +535,19 @@ export default function Profile() {
                   <p className="text-xs font-bold text-muted-foreground uppercase tracking-wide mb-2">Special Badges</p>
                   <div className="grid grid-cols-4 gap-2">
                     {(userProfile.unlocked_badges || []).map((badgeKey, i) => {
-                      const labels = {
-                        winter_warrior: { label: 'Winter Warrior', emoji: '⛄' },
-                        fall_explorer: { label: 'Fall Explorer', emoji: '🍂' },
-                        break_champion: { label: 'Break Champ', emoji: '🏖️' },
-                        spring_bloomer: { label: 'Spring Bloomer', emoji: '🌸' },
-                      };
-                      const badge = labels[badgeKey] || { label: badgeKey.replace(/_/g, ' '), emoji: '🏅' };
+                      const badge = (() => {
+                        if (badgeKey.startsWith('biome_')) {
+                          const theme = THEMES.find((t) => t.key === badgeKey.slice(6));
+                          if (theme) return { label: `${theme.name} Biome`, emoji: theme.emoji };
+                        }
+                        const named = {
+                          winter_warrior: { label: 'Winter Warrior', emoji: '⛄' },
+                          fall_explorer: { label: 'Fall Explorer', emoji: '🍂' },
+                          break_champion: { label: 'Break Champ', emoji: '🏖️' },
+                          spring_bloomer: { label: 'Spring Bloomer', emoji: '🌸' },
+                        };
+                        return named[badgeKey] || { label: badgeKey.replace(/_/g, ' '), emoji: '🏅' };
+                      })();
                       return (
                         <div key={i} className="flex flex-col items-center justify-center rounded-2xl p-2 border-2 border-primary/30 bg-primary/5 text-center">
                           <WinEmoji emoji={badge.emoji} size={28} />
