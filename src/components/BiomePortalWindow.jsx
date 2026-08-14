@@ -1,7 +1,7 @@
 import { motion } from 'framer-motion';
 import WinEmoji from '@/components/WinEmoji';
 import { getBiome, getBiomeFloatEmojis } from '@/lib/biomeCurrency';
-import { getBiomePet, getPetState, getPetBadge } from '@/lib/biomePet';
+import { getBiomePet, getPetState, getPetBadge, getPetReaction } from '@/lib/biomePet';
 
 // A small "window" into the user's current biome that lives on the Home tab.
 // Tapping it expands into the full-screen BiomePortal via a shared `layoutId`.
@@ -11,6 +11,8 @@ export default function BiomePortalWindow({ themeKey, moodEntries = [], todayTra
   const pet = getBiomePet(themeKey);
   const state = getPetState(moodEntries, todayTracker);
   const floatEmojis = getBiomeFloatEmojis(themeKey);
+  const latestMood = todayTracker ? (moodEntries[0] && moodEntries[0].mood) : 'waiting';
+  const reaction = getPetReaction(latestMood);
 
   // A couple of slow ambient emojis so the window looks alive even when tiny
   const drifters = [
@@ -118,29 +120,24 @@ export default function BiomePortalWindow({ themeKey, moodEntries = [], todayTra
             ))}
           </div>
 
-          {/* Pet idling center */}
+          {/* Pet idling center — animation reacts to the latest logged mood */}
           <div className="absolute inset-0 flex items-center justify-center z-20">
             <motion.div
-              animate={state === 'playful'
-                ? { y: [0, -10, 0], scale: [1, 1.06, 1] }
-                : state === 'sleepy'
-                ? { y: [0, -4, 0] }
-                : state === 'waiting'
-                ? { x: [-3, 3, -3] }
-                : { y: [0, -8, 0] }}
-              transition={state === 'playful'
-                ? { duration: 1.8, repeat: Infinity, ease: 'easeInOut' }
-                : { duration: 3, repeat: Infinity, ease: 'easeInOut' }}
+              animate={reaction.animate}
+              transition={reaction.transition}
               className="relative"
             >
               <div className="absolute -inset-7 rounded-full blur-xl" style={{ background: 'radial-gradient(circle, hsl(var(--primary) / 0.3), transparent 70%)' }} />
               <WinEmoji emoji={pet.emoji} size={76} className="relative drop-shadow-lg" />
-              {state === 'sleepy' && (
-                <motion.span
-                  animate={{ y: [-2, -10, -2], opacity: [0, 1, 0] }}
+              {reaction.expression && (
+                <motion.div
+                  initial={{ opacity: 0, scale: 0.6 }}
+                  animate={{ y: [-2, -12, -2], opacity: [0, 1, 0], scale: [0.8, 1.05, 0.8] }}
                   transition={{ duration: 2, repeat: Infinity, ease: 'easeOut' }}
-                  className="absolute top-0 right-2 text-sm font-bold text-primary/60"
-                >z</motion.span>
+                  className="absolute -top-2 right-0"
+                >
+                  <WinEmoji emoji={reaction.expression} size={20} />
+                </motion.div>
               )}
             </motion.div>
           </div>

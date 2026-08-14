@@ -82,3 +82,54 @@ export function getPetMessage(state) {
 export function getPetBadge(state) {
   return STATE_BADGE[state] || '🌿';
 }
+
+// Mood-specific reaction: the pet's idle animation + a floating expression
+// emoji change based on the user's most recently logged mood.
+// `latestMood` is a MoodEntry.mood value ('great'|'good'|'okay'|'low'|'struggling'),
+// or 'waiting' when there's no check-in today yet.
+export function getPetReaction(latestMood) {
+  switch (latestMood) {
+    case 'great':
+      return {
+        animate: { y: [0, -24, 0], scale: [1, 1.12, 1], rotate: [0, -4, 4, 0] },
+        transition: { duration: 1.3, repeat: Infinity, ease: 'easeInOut' },
+        expression: '💕', label: 'thrilled',
+      };
+    case 'good':
+      return {
+        animate: { y: [0, -14, 0], scale: [1, 1.06, 1] },
+        transition: { duration: 1.7, repeat: Infinity, ease: 'easeInOut' },
+        expression: '✨', label: 'happy',
+      };
+    case 'okay':
+      return {
+        animate: { x: [-3, 3, -3], y: [0, -6, 0] },
+        transition: { duration: 3, repeat: Infinity, ease: 'easeInOut' },
+        expression: '🌱', label: 'content',
+      };
+    case 'low':
+      return {
+        animate: { y: [0, 8, 0], rotate: [0, 3, 0] },
+        transition: { duration: 3.2, repeat: Infinity, ease: 'easeInOut' },
+        expression: '💧', label: 'gentle',
+      };
+    case 'struggling':
+      return {
+        animate: { y: [0, -4, 0], scale: [1, 1.03, 1] },
+        transition: { duration: 3.6, repeat: Infinity, ease: 'easeInOut' },
+        expression: '🌙', label: 'resting',
+      };
+    case 'waiting':
+      return {
+        animate: { x: [-3, 3, -3], rotate: [-2, 2, -2] },
+        transition: { duration: 2.6, repeat: Infinity, ease: 'easeInOut' },
+        expression: '✨', label: 'waiting',
+      };
+    default:
+      return {
+        animate: { y: [0, -8, 0] },
+        transition: { duration: 2.8, repeat: Infinity, ease: 'easeInOut' },
+        expression: '', label: 'idle',
+      };
+  }
+}
