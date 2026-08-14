@@ -31,6 +31,14 @@ import usePullToRefresh from '@/hooks/usePullToRefresh';
 import AcademicPressureMap from '@/components/AcademicPressureMap';
 import RecoveryScore from '@/components/RecoveryScore';
 import WeeklyReflection from '@/components/WeeklyReflection';
+import {
+  RecoveryScoreExplainer,
+  WeeklyReflectionExplainer,
+  AcademicPressureMapExplainer,
+  BurnoutAnalysisExplainer,
+  WellnessTrendsExplainer,
+  PatternDetectionExplainer,
+} from '@/components/AnalyticsExplainers';
 
 const moodEmojis = {
   'great': '😊', 'good': '🙂', 'okay': '😐', 'low': '😔', 'struggling': '😢'
@@ -269,11 +277,17 @@ export default function Feelings() {
           {/* ANALYTICS TAB */}
           <TabsContent value="analytics" className="space-y-6">
             <RecoveryScore trackers={averaged} journals={journals} />
+            <RecoveryScoreExplainer trackers={averaged} journals={journals} />
             <WeeklyReflection trackers={rawTrackers} journals={journals} />
+            <WeeklyReflectionExplainer trackers={rawTrackers} journals={journals} />
             <AcademicPressureMap trackers={rawTrackers} />
+            <AcademicPressureMapExplainer trackers={rawTrackers} />
             <BurnoutAnalysis trackers={averaged} />
+            <BurnoutAnalysisExplainer trackers={averaged} />
             <WellnessTrends trackers={averaged} />
+            <WellnessTrendsExplainer trackers={averaged} />
             <PatternDetection trackers={averaged} />
+            <PatternDetectionExplainer trackers={averaged} />
           </TabsContent>
 
           {/* FOR YOU TAB */}
