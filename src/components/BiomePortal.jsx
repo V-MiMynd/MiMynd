@@ -1,0 +1,168 @@
+import { useMemo, useState, useEffect } from 'react';
+import { motion, AnimatePresence } from 'framer-motion';
+import { X } from 'lucide-react';
+import WinEmoji from '@/components/WinEmoji';
+import { getBiome, getBiomeFloatEmojis } from '@/lib/biomeCurrency';
+import { getBiomePet, getPetState, getPetMessage, getPetBadge } from '@/lib/biomePet';
+
+// Full-screen immersive view of the user's current biome.
+// Morphs open from the small BiomePortalWindow via a shared `layoutId`.
+// The pet companion lives here, bigger and more animated than in the window.
+export default function BiomePortal({ isOpen, onClose, themeKey, moodEntries = [], todayTracker }) {
+  const biome = getBiome(themeKey);
+  const pet = getBiomePet(themeKey);
+  const state = getPetState(moodEntries, todayTracker);
+  const floatEmojis = getBiomeFloatEmojis(themeKey);
+
+  // Pick a fresh message each time it opens
+  const [message, setMessage] = useState('');
+  useEffect(() => { if (isOpen) setMessage(getPetMessage(state)); }, [isOpen, state]);
+
+  // Subtle ambient drifters for the full-screen background — more numerous and
+  // slower than the tiny window, so it feels like a real environment.
+  const drifters = useMemo(() => {
+    const COUNT = 14;
+    return Array.from({ length: COUNT }).map((_, i) => ({
+      key: i,
+      emoji: floatEmojis[i % floatEmojis.length],
+      left: (i / COUNT) * 100 + (Math.random() * 4 - 2),
+      size: 26 + (i % 4) * 8,
+      duration: 9 + (i % 5) * 2,
+      delay: (i % 7) * 0.6,
+      rotate: (i % 2 ? 1 : -1) * (8 + (i % 3) * 5),
+    }));
+  }, [themeKey, floatEmojis.length]);
+
+  return (
+    <AnimatePresence>
+      {isOpen && (
+        <motion.div
+          layoutId="biome-portal-frame"
+          initial={{ borderRadius: 28 }}
+          exit={{ borderRadius: 28 }}
+          className="fixed inset-0 z-[100] overflow-hidden"
+          style={{ background: 'linear-gradient(160deg, hsl(var(--primary) / 0.30), hsl(var(--accent) / 0.20) 55%, hsl(var(--background)))' }}
+        >
+          {/* Close button */}
+          <button
+            onClick={onClose}
+            aria-label="Close biome portal"
+            className="absolute top-4 right-4 z-30 w-11 h-11 rounded-full bg-black/20 backdrop-blur flex items-center justify-center text-white/90 hover:bg-black/30 transition-colors"
+            style={{ marginTop: 'env(safe-area-inset-top)' }}
+          >
+            <X className="w-5 h-5" />
+          </button>
+
+          {/* Floating ambient emojis */}
+          <div className="absolute inset-0 pointer-events-none overflow-hidden">
+            {drifters.map((d) => (
+              <motion.div
+                key={d.key}
+                style={{ position: 'absolute', bottom: -40, left: `${d.left}%`, willChange: 'transform' }}
+                initial={{ y: 0, opacity: 0, rotate: 0 }}
+                animate={{ y: '-115vh', opacity: [0, 0.85, 0.85, 0], rotate: d.rotate }}
+                transition={{ duration: d.duration, delay: d.delay, repeat: Infinity, ease: 'linear' }}
+              >
+                <WinEmoji emoji={d.emoji} size={d.size} />
+              </motion.div>
+            ))}
+          </div>
+
+          {/* Biome name */}
+          <motion.div
+            initial={{ opacity: 0, y: -20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ delay: 0.25 }}
+            className="absolute top-16 left-0 right-0 text-center z-20"
+            style={{ marginTop: 'env(safe-area-inset-top)' }}
+          >
+            <p className="text-xs font-black uppercase tracking-[0.25em] text-primary/70">Your Biome</p>
+            <h2 className="text-3xl font-black text-primary mt-0.5">{biome.biomeName}</h2>
+          </motion.div>
+
+          {/* The pet — center stage */}
+          <div className="absolute inset-0 flex flex-col items-center justify-center px-6">
+            {/* Speech bubble */}
+            <AnimatePresence mode="wait">
+              {message && (
+                <motion.div
+                  key={message}
+                  initial={{ opacity: 0, y: 12, scale: 0.9 }}
+                  animate={{ opacity: 1, y: 0, scale: 1 }}
+                  exit={{ opacity: 0, y: -8, scale: 0.95 }}
+                  transition={{ type: 'spring', bounce: 0.3, duration: 0.5 }}
+                  className="mb-6 max-w-[80%]"
+                >
+                  <div className="relative bg-white/90 dark:bg-black/70 backdrop-blur rounded-3xl px-5 py-3 shadow-xl border border-primary/20">
+                    <p className="text-sm font-bold text-foreground text-center">{message}</p>
+                    <div className="absolute -bottom-2 left-1/2 -translate-x-1/2 w-4 h-4 bg-white/90 dark:bg-black/70 rotate-45 border-r border-b border-primary/20" />
+                  </div>
+                </motion.div>
+              )}
+            </AnimatePresence>
+
+            {/* Pet body */}
+            <motion.div
+              animate={state === 'playful'
+                ? { y: [0, -22, 0], rotate: [0, -6, 6, 0], scale: [1, 1.08, 1] }
+                : state === 'sleepy'
+                ? { y: [0, -6, 0], scale: [1, 1.03, 1] }
+                : state === 'waiting'
+                ? { x: [-4, 4, -4], rotate: [-3, 3, -3] }
+                : { y: [0, -12, 0] }
+              }
+              transition={state === 'playful'
+                ? { duration: 1.6, repeat: Infinity, ease: 'easeInOut' }
+                : state === 'sleepy'
+                ? { duration: 3.5, repeat: Infinity, ease: 'easeInOut' }
+                : { duration: 2.8, repeat: Infinity, ease: 'easeInOut' }
+              }
+              className="relative"
+            >
+              <div className="absolute -inset-10 rounded-full blur-2xl" style={{ background: 'radial-gradient(circle, hsl(var(--primary) / 0.35), transparent 70%)' }} />
+              <WinEmoji emoji={pet.emoji} size={140} className="relative drop-shadow-xl" />
+              {state === 'sleepy' && (
+                <motion.div
+                  animate={{ y: [-2, -16, -2], opacity: [0, 1, 0] }}
+                  transition={{ duration: 2.2, repeat: Infinity, ease: 'easeOut' }}
+                  className="absolute -top-2 -right-6"
+                >
+                  <span className="text-2xl font-bold text-primary/70">z</span>
+                </motion.div>
+              )}
+            </motion.div>
+
+            {/* Pet name + status */}
+            <motion.div
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ delay: 0.35 }}
+              className="text-center mt-6"
+            >
+              <p className="text-xl font-black text-foreground inline-flex items-center gap-2">
+                {pet.name}
+                <span className="text-base">{getPetBadge(state)}</span>
+              </p>
+              <p className="text-sm font-semibold text-muted-foreground mt-1 capitalize">{state} companion</p>
+              <p className="text-xs text-muted-foreground/80 mt-3 max-w-xs">
+                {state === 'playing' || state === 'playful'
+                  ? `Tap the bubble to hear ${pet.name} again. Check in often to keep ${pet.name} happy!`
+                  : state === 'waiting'
+                  ? `Log today's check-in so ${pet.name} knows how you're doing.`
+                  : `${pet.name} is here with you. Take all the time you need.`}
+              </p>
+            </motion.div>
+
+            {/* Tap to get a new message */}
+            <button
+              onClick={() => setMessage(getPetMessage(state))}
+              className="mt-8 px-6 py-3 rounded-full bg-primary text-primary-foreground font-bold text-sm shadow-lg active:scale-95 transition-transform"
+            >
+              Talk to {pet.name}
+            </button>
+          </div>
+        </motion.div>
+      )}
+    </AnimatePresence>
+  );
+}

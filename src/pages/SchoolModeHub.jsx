@@ -8,6 +8,7 @@ import { MODES, STORAGE_KEY as SCHOOL_STORAGE_KEY } from '@/components/SchoolEve
 import { addBiomeCurrency } from '@/lib/biomeCurrency';
 import confetti from 'canvas-confetti';
 import ConfirmDoneDialog from '@/components/school/ConfirmDoneDialog';
+import CopingToolRunner from '@/components/CopingToolRunner';
 
 // ─── MEMES / ENCOURAGEMENT ───────────────────────────────────────────────────
 const FINALS_MEMES = [
@@ -177,13 +178,22 @@ const DESTRESS_LEAF_KEY = 'destress_leaves_claimed_date';
 
 function DeStressTab() {
   const queryClient = useQueryClient();
+  // Tools are now backed by real coping-tool IDs so they launch the SAME
+  // interactive animations used on the Coping page (box breathing circle,
+  // 5-4-3-2-1 grounding, movement timer, etc.).
   const tools = [
-    { id: 'box_breathing', Icon: Wind, title: 'Box Breathing', desc: 'Inhale 4s → Hold 4s → Exhale 4s → Hold 4s. Repeat 4x.' },
-    { id: 'grounding', Icon: Hand, title: '5-4-3-2-1 Grounding', desc: '5 things you see, 4 you hear, 3 you can touch, 2 you smell, 1 you taste.' },
-    { id: 'walk', Icon: Footprints, title: '10-Minute Walk', desc: 'Step outside. No phone. Let your mind wander. It works.' },
-    { id: 'cold_water', Icon: Droplet, title: 'Cold Water Reset', desc: 'Splash cold water on your face or wrists. Instantly lowers heart rate.' },
-    { id: 'music', Icon: Music, title: 'Music Mood Shift', desc: 'Put on one song you love loudly and just... feel it.' },
-    { id: 'worry_dump', Icon: Pencil, title: 'Worry Dump', desc: 'Write every worry down. Getting it out of your head reduces anxiety instantly.' },
+    { id: 'box-breathing', Icon: Wind, title: 'Box Breathing', description: 'Inhale 4s → Hold 4s → Exhale 4s → Hold 4s. Repeat 4x.',
+      instructions: ['Breathe in for 4 counts', 'Hold for 4 counts', 'Breathe out for 4 counts', 'Hold for 4 counts', 'Repeat 4 times'] },
+    { id: '5-4-3-2-1-grounding', Icon: Hand, title: '5-4-3-2-1 Grounding', description: '5 you see, 4 hear, 3 touch, 2 smell, 1 taste — anchor in the present.',
+      instructions: ['Name 5 things you can see', 'Name 4 things you can touch', 'Name 3 things you can hear', 'Name 2 you smell', 'Name 1 you taste'] },
+    { id: 'movement-boost', Icon: Footprints, title: '10-Minute Walk', description: 'Step outside. No phone. Let your mind wander. It works.',
+      instructions: ['Go for a 5–10 minute walk', 'Leave your phone in your pocket', 'Notice colors, sounds, smells', 'Any movement counts'] },
+    { id: 'cold-shower', Icon: Droplet, title: 'Cold Water Reset', description: 'Splash cold water on your face or wrists. Instantly lowers heart rate.',
+      instructions: ['Shower at normal temp first', 'Gradually reduce to cold for the last 30–90 seconds', 'Breathe slowly throughout'] },
+    { id: 'meditation-mindfulness', Icon: Music, title: 'Music / Mindful Pause', description: 'Put on one song you love loudly and just… feel it.',
+      instructions: ['Pick a song that shifts your mood', 'Listen on full volume', 'Close your eyes and notice what lifts'] },
+    { id: 'worry-time', Icon: Pencil, title: 'Worry Dump', description: 'Write every worry down. Getting it out of your head reduces anxiety instantly.',
+      instructions: ['Note down each worry as it comes', 'No filtering — get it all out', 'When the timer ends, close the list'] },
   ];
 
   const today = new Date().toDateString();
@@ -194,7 +204,7 @@ function DeStressTab() {
     } catch { return []; }
   });
   const [leafToast, setLeafToast] = useState(null);
-  const [pendingConfirm, setPendingConfirm] = useState(null);
+  const [activeTool, setActiveTool] = useState(null);
 
   const { data: user } = useQuery({ queryKey: ['currentUser'], queryFn: () => base44.auth.me(), retry: false });
   const { data: profile } = useQuery({
@@ -218,19 +228,11 @@ function DeStressTab() {
     }
   });
 
-  const handleTap = (id, label) => {
-    if (done.includes(id)) {
-      const updated = done.filter(d => d !== id);
-      setDone(updated);
-      localStorage.setItem(DESTRESS_STORAGE_KEY, JSON.stringify({ date: today, ids: updated }));
-    } else {
-      setPendingConfirm({ id, label });
-    }
-  };
-
-  const confirmDone = (reflection) => {
-    const { id } = pendingConfirm;
-    setPendingConfirm(null);
+  // Opening a tool now launches the interactive animation runner. When the
+  // runner closes via "I Did It", it already awards +10 leaves internally — so
+  // here we just mark it done and award the +5 destress bonus for the day.
+  const markDone = (id) => {
+    if (done.includes(id)) return;
     const updated = [...done, id];
     setDone(updated);
     localStorage.setItem(DESTRESS_STORAGE_KEY, JSON.stringify({ date: today, ids: updated }));
@@ -241,24 +243,32 @@ function DeStressTab() {
     }
   };
 
+  const handleTap = (t) => {
+    setActiveTool(t);
+  };
+
+  const handleRunnerClose = () => {
+    setActiveTool(null);
+  };
+
+  const handleRunnerComplete = () => {
+    if (activeTool) markDone(activeTool.id);
+  };
+
   const completedCount = done.length;
 
   return (
     <>
-      <AnimatePresence>
-        {pendingConfirm && (
-          <ConfirmDoneDialog
-            item={pendingConfirm.label}
-            onConfirm={confirmDone}
-            onCancel={() => setPendingConfirm(null)}
-          />
-        )}
-      </AnimatePresence>
+      <CopingToolRunner
+        tool={activeTool}
+        onClose={handleRunnerClose}
+        onComplete={handleRunnerComplete}
+      />
       <div className="space-y-4">
         <div className="bg-primary/5 border border-primary/20 rounded-2xl px-4 py-3 flex items-center gap-3">
           <Leaf className="w-5 h-5 text-primary flex-shrink-0" />
           <div className="flex-1">
-            <p className="text-xs font-bold text-primary/80">Mark tools you've actually done — earn 5 each</p>
+            <p className="text-xs font-bold text-primary/80">Tap any tool to run it live — earn 5 each (animation earns +10)</p>
             <div className="mt-1.5 h-1.5 bg-primary/10 rounded-full overflow-hidden">
               <motion.div className="h-full bg-primary rounded-full" animate={{ width: `${(completedCount / tools.length) * 100}%` }} transition={{ duration: 0.4 }} />
             </div>
@@ -277,7 +287,7 @@ function DeStressTab() {
           {tools.map((t, i) => {
             const isDone = done.includes(t.id);
             return (
-              <motion.button key={t.id} onClick={() => handleTap(t.id, t.title)} whileTap={{ scale: 0.95 }}
+              <motion.button key={t.id} onClick={() => handleTap(t)} whileTap={{ scale: 0.95 }}
                 initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: i * 0.05 }}
                 className={`relative text-left rounded-2xl p-4 border-2 transition-all ${
                   isDone
@@ -289,10 +299,13 @@ function DeStressTab() {
                     <CheckCircle2 className="w-3.5 h-3.5 text-white" />
                   </div>
                 )}
-                <t.Icon className="w-6 h-6 block mb-2 text-primary" />
+                <div className="flex items-center gap-1 mb-2">
+                  <t.Icon className="w-6 h-6 text-primary" />
+                  <span className="text-[10px] font-bold text-primary/60 ml-auto inline-flex items-center gap-0.5">▶ Run</span>
+                </div>
                 <p className={`font-bold text-xs mb-1 ${isDone ? 'text-primary' : 'text-foreground'}`}>{t.title}</p>
-                <p className="text-xs leading-snug text-muted-foreground">{t.desc}</p>
-                {isDone && <p className="text-xs font-bold text-primary mt-2">✓ Done · +5</p>}
+                <p className="text-xs leading-snug text-muted-foreground">{t.description}</p>
+                {isDone && <p className="text-xs font-bold text-primary mt-2 inline-flex items-center gap-0.5">✓ Done · +5</p>}
               </motion.button>
             );
           })}
@@ -527,28 +540,84 @@ function BreakChallengesTab({ onChallengeComplete }) {
   );
 }
 
+const HABITS_STORAGE_KEY = 'school_habits_done';
+
 function HabitsTab() {
+  const today = new Date().toDateString();
   const habits = [
-    { Icon: Droplet, title: 'Drink water first thing', desc: 'Before your phone, before coffee — just water.' },
-    { Icon: Sun, title: 'No phone for 30 mins after waking', desc: 'Start your day with your thoughts, not other people\'s.' },
-    { Icon: BookOpen, title: 'Daily journaling', desc: 'Even 3 sentences. Get your mind out of your head.' },
-    { Icon: Footprints, title: 'Move for 20 mins', desc: 'A walk counts. This isn\'t about fitness — it\'s about your brain.' },
-    { Icon: Moon, title: 'Set a bedtime alarm', desc: 'Not a wake alarm. An alarm that says "start winding down now."' },
-    { Icon: Smartphone, title: 'Phone-free meals', desc: 'Eat without scrolling at least once a day.' },
+    { id: 'water', Icon: Droplet, title: 'Drink water first thing', desc: 'Before your phone, before coffee — just water.' },
+    { id: 'no_phone', Icon: Sun, title: 'No phone for 30 mins after waking', desc: 'Start your day with your thoughts, not other people\'s.' },
+    { id: 'journal', Icon: BookOpen, title: 'Daily journaling', desc: 'Even 3 sentences. Get your mind out of your head.' },
+    { id: 'move', Icon: Footprints, title: 'Move for 20 mins', desc: 'A walk counts. This isn\'t about fitness — it\'s about your brain.' },
+    { id: 'bedtime', Icon: Moon, title: 'Set a bedtime alarm', desc: 'Not a wake alarm. An alarm that says "start winding down now."' },
+    { id: 'phone_free_meals', Icon: Smartphone, title: 'Phone-free meals', desc: 'Eat without scrolling at least once a day.' },
   ];
+
+  const [done, setDone] = useState(() => {
+    try {
+      const saved = JSON.parse(localStorage.getItem(HABITS_STORAGE_KEY) || '{}');
+      return saved.date === today ? (saved.ids || []) : [];
+    } catch { return []; }
+  });
+
+  const allDone = done.length === habits.length;
+
+  const toggle = (id) => {
+    const wasComplete = done.length === habits.length;
+    let updated;
+    if (done.includes(id)) {
+      updated = done.filter(d => d !== id);
+    } else {
+      updated = [...done, id];
+      // Celebrate when a habit is newly checked — little confetti pop
+      confetti({ particleCount: 36, spread: 45, startVelocity: 28, origin: { y: 0.7 }, colors: ['#a78bfa', '#34d399', '#fbbf24'] });
+    }
+    setDone(updated);
+    localStorage.setItem(HABITS_STORAGE_KEY, JSON.stringify({ date: today, ids: updated }));
+    // Big celebration when ALL habits get completed for the day
+    if (!wasComplete && updated.length === habits.length) {
+      confetti({ particleCount: 120, spread: 80, origin: { y: 0.4 }, colors: ['#a78bfa', '#34d399', '#fbbf24', '#f472b6', '#60a5fa'] });
+    }
+  };
+
   return (
-    <div className="space-y-3">
-      <p className="text-xs text-muted-foreground font-semibold">Pick 1-2 habits to build this week:</p>
-      {habits.map((h, i) => (
-        <motion.div key={i} initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: i * 0.06 }}
-          className="bg-card border border-border rounded-2xl p-4 flex gap-3 items-start">
-          <h.Icon className="w-6 h-6 flex-shrink-0 text-primary" />
-          <div>
-            <p className="font-bold text-foreground text-sm">{h.title}</p>
-            <p className="text-muted-foreground text-xs mt-0.5">{h.desc}</p>
+    <div className="space-y-4">
+      <div className="bg-primary/5 border border-primary/20 rounded-2xl px-4 py-3 flex items-center gap-3">
+        <Leaf className="w-5 h-5 text-primary flex-shrink-0" />
+        <div className="flex-1">
+          <p className="text-xs font-bold text-primary/80">{allDone ? 'All habits done today — amazing! 🎉' : 'Tap a habit to check it off for today'}</p>
+          <div className="mt-1.5 h-1.5 bg-primary/10 rounded-full overflow-hidden">
+            <motion.div className="h-full bg-primary rounded-full" animate={{ width: `${(done.length / habits.length) * 100}%` }} transition={{ duration: 0.4 }} />
           </div>
-        </motion.div>
-      ))}
+        </div>
+        <span className="text-sm font-black text-primary">{done.length}/{habits.length}</span>
+      </div>
+
+      <div className="space-y-3">
+        {habits.map((h, i) => {
+          const isDone = done.includes(h.id);
+          return (
+            <motion.button
+              key={h.id}
+              onClick={() => toggle(h.id)}
+              whileTap={{ scale: 0.98 }}
+              initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: i * 0.06 }}
+              className={`w-full text-left rounded-2xl p-4 flex gap-3 items-center border-2 transition-all ${
+                isDone ? 'bg-primary/10 border-primary/40 shadow-sm' : 'bg-card border-border shadow-sm hover:border-primary/30'
+              }`}
+            >
+              {isDone
+                ? <CheckCircle2 className="w-6 h-6 flex-shrink-0 text-primary" />
+                : <Circle className="w-6 h-6 flex-shrink-0 text-muted-foreground/60" />}
+              <div className="flex-1">
+                <p className={`font-bold text-sm ${isDone ? 'text-primary' : 'text-foreground'}`}>{h.title}</p>
+                <p className="text-muted-foreground text-xs mt-0.5">{h.desc}</p>
+              </div>
+              {!isDone && <h.Icon className="w-5 h-5 flex-shrink-0 text-primary/40" />}
+            </motion.button>
+          );
+        })}
+      </div>
     </div>
   );
 }

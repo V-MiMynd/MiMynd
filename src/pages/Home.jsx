@@ -16,6 +16,8 @@ import StressedCopingHighlight from '@/components/StressedCopingHighlight';
 import { CurrencyIcon, getBiomeBalance, getBiome, ICON_EMOJI } from '@/lib/biomeCurrency';
 import WinEmoji from '@/components/WinEmoji';
 import CrisisAlertCard from '@/components/CrisisAlertCard';
+import BiomePortalWindow from '@/components/BiomePortalWindow';
+import BiomePortal from '@/components/BiomePortal';
 import { detectCrisis } from '@/lib/crisisKeywords';
 
 const quotes = [
@@ -209,6 +211,7 @@ function QuickVibeCheck({ todayTracker }) {
 }
 
 export default function Home() {
+  const [portalOpen, setPortalOpen] = useState(false);
   const [quoteIdx, setQuoteIdx] = useState(() => Math.floor(Math.random() * quotes.length));
 
   useEffect(() => {
@@ -307,6 +310,16 @@ export default function Home() {
 
         {/* Hero */}
         <HeroSection user={user} userProfile={userProfile} todayTracker={todayTracker} journals={journals} />
+
+        {/* Biome Portal Window — companion pet lives here */}
+        <motion.div initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.08 }} className="mb-5">
+          <BiomePortalWindow
+            themeKey={userProfile?.active_theme || 'default'}
+            moodEntries={moodEntries}
+            todayTracker={todayTracker}
+            onOpen={() => setPortalOpen(true)}
+          />
+        </motion.div>
 
         {recentCrisisJournal && !crisisDismissed && (
           <CrisisAlertCard
@@ -454,6 +467,15 @@ export default function Home() {
         </motion.div>
 
       </div>
+
+      {/* Full-screen Biome Portal */}
+      <BiomePortal
+        isOpen={portalOpen}
+        onClose={() => setPortalOpen(false)}
+        themeKey={userProfile?.active_theme || 'default'}
+        moodEntries={moodEntries}
+        todayTracker={todayTracker}
+      />
     </div>
   );
 }
