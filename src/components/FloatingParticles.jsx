@@ -20,7 +20,7 @@ export default function FloatingParticles({ theme }) {
     size: 22 + (i % 3) * 8,               // 22 / 30 / 38 px
     bob: 5 + (i % 4) * 2,                 // vertical bob amplitude 5–11px
     bobDur: 4 + (i % 5) * 1.4,            // bob/rotate cycle 4–9.6s
-    opacity: 0.14 + (i % 3) * 0.04,       // 0.14 / 0.18 / 0.22
+    opacity: 0.32 + (i % 3) * 0.08,       // 0.32 / 0.40 / 0.48
   }));
   return (
     <div className="fixed inset-0 pointer-events-none overflow-hidden z-0" aria-hidden>
