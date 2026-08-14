@@ -210,12 +210,10 @@ export default function Feelings() {
         </AnimatePresence>
 
         <Tabs value={activeTab} onValueChange={setActiveTab} className="mb-6">
-          <TabsList className="grid w-full grid-cols-6 mb-6 bg-white/60 backdrop-blur">
+          <TabsList className="grid w-full grid-cols-4 mb-6 bg-white/60 backdrop-blur">
             <TabsTrigger value="tracker" className="text-xs">Tracker</TabsTrigger>
             <TabsTrigger value="analytics" className="text-xs">Analytics</TabsTrigger>
             <TabsTrigger value="personalized" className="text-xs">For You</TabsTrigger>
-            <TabsTrigger value="mood" className="text-xs">Mood</TabsTrigger>
-            <TabsTrigger value="discover" className="text-xs">Discover</TabsTrigger>
             <TabsTrigger value="journal" className="text-xs">Journal</TabsTrigger>
           </TabsList>
 
@@ -298,129 +296,6 @@ export default function Feelings() {
                 <PersonalizedCoping todayTracker={todayAvg} journals={journals} />
               </>
             )}
-          </TabsContent>
-
-          {/* MOOD TAB */}
-          <TabsContent value="mood" className="space-y-6">
-            {averaged.length === 0 ? (
-              <div className="text-center py-12">
-                <div className="w-20 h-20 bg-slate-100 rounded-full flex items-center justify-center mx-auto mb-4">
-                  <Activity className="w-10 h-10 text-slate-400" />
-                </div>
-                <h3 className="text-lg font-semibold text-slate-700">Not enough data yet</h3>
-                <p className="text-slate-500 mt-2">Complete your first daily tracker to see mood insights</p>
-              </div>
-            ) : (
-              <>
-                {/* Weekly Calendar */}
-                <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }}>
-                  <Card className="border-0 shadow-md bg-white/80 backdrop-blur">
-                    <CardHeader className="pb-2">
-                      <CardTitle className="text-sm font-medium text-slate-600 flex items-center gap-2">
-                        <Calendar className="w-4 h-4" />This Week
-                      </CardTitle>
-                    </CardHeader>
-                    <CardContent>
-                      <div className="flex justify-between">
-                        {weekDays.map(day => {
-                          const mood = getMoodForDay(day);
-                          const isToday = isSameDay(day, today);
-                          return (
-                            <div key={day.toString()} className="flex flex-col items-center">
-                              <span className="text-xs text-slate-400 mb-1">{format(day, 'EEE')}</span>
-                              <div className={`w-10 h-10 rounded-xl flex items-center justify-center text-lg ${isToday ? 'ring-2 ring-blue-400 ring-offset-2' : ''} ${mood ? 'bg-slate-50' : 'bg-slate-100'}`}>
-                                {mood ? <WinEmoji emoji={moodEmojis[mood]} size={20} className="inline-block align-middle" /> : <span className="text-xs text-slate-300">{format(day, 'd')}</span>}
-                              </div>
-                            </div>
-                          );
-                        })}
-                      </div>
-                    </CardContent>
-                  </Card>
-                </motion.div>
-
-                {/* Mood Trend Chart — now includes daily tracker data */}
-                <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }}>
-                  <Card className="border-0 shadow-md bg-white/80 backdrop-blur">
-                    <CardHeader className="pb-2">
-                      <CardTitle className="text-sm font-medium text-slate-600 flex items-center gap-2">
-                        <TrendingUp className="w-4 h-4" />Mood Trend (7 days)
-                      </CardTitle>
-                    </CardHeader>
-                    <CardContent>
-                      <MoodChart entries={moodEntries} trackers={averaged} />
-                    </CardContent>
-                  </Card>
-                </motion.div>
-
-                {/* 30-Day Mood & Pressure Chart */}
-                <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }}>
-                  <Card className="border-0 shadow-md bg-white/80 backdrop-blur">
-                    <CardHeader className="pb-2">
-                      <CardTitle className="text-sm font-medium text-slate-600 flex items-center gap-2">
-                        <Activity className="w-4 h-4" />Mood & Pressure (30 days)
-                      </CardTitle>
-                      <p className="text-xs text-slate-400">Identify patterns in your burnout triggers</p>
-                    </CardHeader>
-                    <CardContent>
-                      <MoodPressureChart trackers={averaged} />
-                    </CardContent>
-                  </Card>
-                </motion.div>
-
-                {/* Stats */}
-                <div className="grid grid-cols-2 gap-4">
-                  <Card className="border-0 shadow-sm bg-white/80">
-                    <CardContent className="p-4 text-center">
-                      <div className="mb-1">{mostCommonMood() ? <WinEmoji emoji={moodEmojis[mostCommonMood()]} size={30} className="inline-block align-middle" /> : '—'}</div>
-                      <p className="text-xs text-slate-500">Most Common This Week</p>
-                    </CardContent>
-                  </Card>
-                  <Card className="border-0 shadow-sm bg-white/80">
-                    <CardContent className="p-4 text-center">
-                      <div className="text-3xl font-bold text-slate-800 mb-1">{totalCheckins}</div>
-                      <p className="text-xs text-slate-500">Check-ins This Week</p>
-                    </CardContent>
-                  </Card>
-                </div>
-
-                {/* Mood Distribution */}
-                <Card className="border-0 shadow-sm bg-white/80">
-                  <CardHeader className="pb-2">
-                    <CardTitle className="text-sm font-medium text-slate-600 flex items-center gap-2">
-                      <Activity className="w-4 h-4" />Mood Distribution
-                    </CardTitle>
-                  </CardHeader>
-                  <CardContent>
-                    <div className="space-y-3">
-                      {moods.map(mood => {
-                        const count = getMoodCount(mood.value);
-                        const pct = totalCheckins > 0 ? Math.round(count / totalCheckins * 100) : 0;
-                        return (
-                          <div key={mood.value} className="flex items-center gap-3">
-                            <WinEmoji emoji={mood.emoji} size={20} className="inline-block align-middle" />
-                            <div className="flex-1">
-                              <div className="h-2 bg-slate-100 rounded-full overflow-hidden">
-                                <motion.div
-                                  initial={{ width: 0 }} animate={{ width: `${pct}%` }} transition={{ duration: 0.5 }}
-                                  className={`h-full rounded-full ${mood.value === 'great' ? 'bg-teal-400' : mood.value === 'good' ? 'bg-sky-400' : mood.value === 'okay' ? 'bg-indigo-300' : mood.value === 'low' ? 'bg-violet-400' : 'bg-purple-500'}`}
-                                />
-                              </div>
-                            </div>
-                            <span className="text-sm text-slate-500 w-8">{count}</span>
-                          </div>
-                        );
-                      })}
-                    </div>
-                  </CardContent>
-                </Card>
-              </>
-            )}
-          </TabsContent>
-
-          {/* DISCOVER TAB */}
-          <TabsContent value="discover" className="space-y-4">
-            <EmotionDiscovery />
           </TabsContent>
 
           {/* JOURNAL TAB */}
