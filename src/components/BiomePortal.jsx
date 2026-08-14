@@ -3,7 +3,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { X } from 'lucide-react';
 import WinEmoji from '@/components/WinEmoji';
 import { getBiome, getBiomeFloatEmojis } from '@/lib/biomeCurrency';
-import { getBiomePet, getPetState, getPetMessage, getPetBadge, getPetReaction } from '@/lib/biomePet';
+import { getBiomePet, getPetState, getPetMessage, getPetBadge } from '@/lib/biomePet';
 
 // Full-screen immersive view of the user's current biome.
 // Morphs open from the small BiomePortalWindow via a shared `layoutId`.
@@ -13,8 +13,6 @@ export default function BiomePortal({ isOpen, onClose, themeKey, moodEntries = [
   const pet = getBiomePet(themeKey);
   const state = getPetState(moodEntries, todayTracker);
   const floatEmojis = getBiomeFloatEmojis(themeKey);
-  const latestMood = todayTracker ? (moodEntries[0] && moodEntries[0].mood) : 'waiting';
-  const reaction = getPetReaction(latestMood);
 
   // Pick a fresh message each time it opens
   const [message, setMessage] = useState('');
@@ -103,22 +101,33 @@ export default function BiomePortal({ isOpen, onClose, themeKey, moodEntries = [
               )}
             </AnimatePresence>
 
-            {/* Pet body — animation reacts to the latest logged mood */}
+            {/* Pet body */}
             <motion.div
-              animate={reaction.animate}
-              transition={reaction.transition}
+              animate={state === 'playful'
+                ? { y: [0, -22, 0], rotate: [0, -6, 6, 0], scale: [1, 1.08, 1] }
+                : state === 'sleepy'
+                ? { y: [0, -6, 0], scale: [1, 1.03, 1] }
+                : state === 'waiting'
+                ? { x: [-4, 4, -4], rotate: [-3, 3, -3] }
+                : { y: [0, -12, 0] }
+              }
+              transition={state === 'playful'
+                ? { duration: 1.6, repeat: Infinity, ease: 'easeInOut' }
+                : state === 'sleepy'
+                ? { duration: 3.5, repeat: Infinity, ease: 'easeInOut' }
+                : { duration: 2.8, repeat: Infinity, ease: 'easeInOut' }
+              }
               className="relative"
             >
-              <div className="absolute -inset-10 rounded-full blur-2xl" style={{ background: `radial-gradient(circle, ${reaction.aura}, transparent 70%)` }} />
+              <div className="absolute -inset-10 rounded-full blur-2xl" style={{ background: 'radial-gradient(circle, hsl(var(--primary) / 0.35), transparent 70%)' }} />
               <WinEmoji emoji={pet.emoji} size={140} className="relative drop-shadow-xl" />
-              {reaction.expression && (
+              {state === 'sleepy' && (
                 <motion.div
-                  initial={{ opacity: 0, scale: 0.6 }}
-                  animate={{ y: [-4, -22, -4], opacity: [0, 1, 0], scale: [0.8, 1.1, 0.8] }}
+                  animate={{ y: [-2, -16, -2], opacity: [0, 1, 0] }}
                   transition={{ duration: 2.2, repeat: Infinity, ease: 'easeOut' }}
-                  className="absolute -top-2 -right-4"
+                  className="absolute -top-2 -right-6"
                 >
-                  <WinEmoji emoji={reaction.expression} size={30} />
+                  <span className="text-2xl font-bold text-primary/70">z</span>
                 </motion.div>
               )}
             </motion.div>
@@ -134,7 +143,7 @@ export default function BiomePortal({ isOpen, onClose, themeKey, moodEntries = [
                 {pet.name}
                 <span className="text-base">{getPetBadge(state)}</span>
               </p>
-              <p className="text-sm font-semibold text-muted-foreground mt-1 capitalize">{reaction.behavior} companion</p>
+              <p className="text-sm font-semibold text-muted-foreground mt-1 capitalize">{state} companion</p>
               <p className="text-xs text-muted-foreground/80 mt-3 max-w-xs">
                 {state === 'playing' || state === 'playful'
                   ? `Tap the bubble to hear ${pet.name} again. Check in often to keep ${pet.name} happy!`
