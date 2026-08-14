@@ -13,6 +13,7 @@ import Support from './pages/Support';
 import CrisisSupport from './pages/CrisisSupport';
 import ThemeProvider from './components/ThemeProvider';
 import BiomeTransitionOverlay from '@/components/BiomeTransitionOverlay';
+import FloatingParticles from '@/components/FloatingParticles';
 import { base44 } from '@/api/base44Client';
 import { useQuery } from '@tanstack/react-query';
 import { AuthProvider, useAuth } from '@/lib/AuthContext';
@@ -69,6 +70,8 @@ const AuthenticatedApp = () => {
   return (
     <ThemeProvider themeKey={activeTheme}>
     <BiomeTransitionOverlay themeKey={activeTheme} />
+    <div className="fixed inset-0 bg-background -z-10 pointer-events-none" aria-hidden />
+    <FloatingParticles theme={activeTheme} />
     <AnimatePresence mode="wait" initial={false}>
     <Routes location={location} key={location.pathname}>
       <Route path="/" element={

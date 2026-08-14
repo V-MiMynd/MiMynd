@@ -7,7 +7,7 @@ import { Heart, Brain, Home, User, Leaf, ChevronLeft, BookOpen, LifeBuoy } from 
 import { useQuery } from '@tanstack/react-query';
 import { base44 } from '@/api/base44Client';
 import { getBiome, ICON_MAP } from '@/lib/biomeCurrency';
-import FloatingParticles from '@/components/FloatingParticles';
+
 
 const navItems = [
   { name: 'Home', icon: Home, page: 'Home', path: '/' },
@@ -52,10 +52,7 @@ export default function Layout({ children, currentPageName }) {
 
   return (
     <div className="min-h-screen" data-preserve-bg style={{ paddingTop: 'env(safe-area-inset-top)' }}>
-      {/* Solid green backdrop painted behind everything, so the floating
-          emoji layer sits clearly above it and below the z-10 content. */}
-      <div className="fixed inset-0 bg-background -z-10 pointer-events-none" aria-hidden />
-      <FloatingParticles theme={profile?.active_theme || 'default'} />
+
 
       {/* Top Bar */}
       {!isHome && (
