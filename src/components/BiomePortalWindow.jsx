@@ -44,13 +44,13 @@ export default function BiomePortalWindow({ themeKey, moodEntries = [], todayTra
             <p className="text-sm font-black text-foreground mt-0.5 leading-none">{biome.biomeName}</p>
           </div>
 
-          {/* Cross mullions dividing the glass into panes */}
-          <div className="absolute inset-0 pointer-events-none z-10">
-            <div className="absolute left-1/2 top-0 bottom-0 -translate-x-1/2 w-px" style={{ background: 'rgba(255,255,255,0.35)', boxShadow: '0 0 2px rgba(0,0,0,0.15)' }} />
-            <div className="absolute top-1/2 left-0 right-0 -translate-y-1/2 h-px" style={{ background: 'rgba(255,255,255,0.35)', boxShadow: '0 0 2px rgba(0,0,0,0.15)' }} />
-          </div>
+          {/* Top sash / transom bar (frames the glass without crossing the pet) */}
+          <div
+            className="absolute top-0 left-0 right-0 h-3 pointer-events-none z-10"
+            style={{ background: 'hsl(var(--foreground) / 0.08)', boxShadow: 'inset 0 -1px 0 rgba(255,255,255,0.25)' }}
+          />
 
-          {/* Soft glass glare in the upper panes */}
+          {/* Soft glass glare */}
           <div
             className="absolute inset-0 pointer-events-none z-10 opacity-40"
             style={{ background: 'linear-gradient(125deg, rgba(255,255,255,0.45) 0%, rgba(255,255,255,0) 38%)' }}
