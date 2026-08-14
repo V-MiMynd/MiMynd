@@ -110,12 +110,8 @@ export default function LeafShop() {
     mutationFn: async ({ type, key, cost }) => {
       if (!profile) return {};
       const activeTheme = profile.active_theme || 'default';
-      // Biomes & avatars are free — skip the balance check. Only badges cost currency.
-      const isFree = type === 'theme' || type === 'avatar';
-      const spend = isFree
-        ? { balances: { ...((profile && profile.balances) || {}) } }
-        : spendBiomeCurrency(profile, cost, activeTheme);
-      if (!isFree && !spend) throw new Error(`Not enough ${getBiome(activeTheme).currency.toLowerCase()}s!`);
+      const spend = spendBiomeCurrency(profile, cost, activeTheme);
+      if (!spend) throw new Error(`Not enough ${getBiome(activeTheme).currency.toLowerCase()}s!`);
       const updates = { balances: spend.balances };
       let biomeBadge = null;
       if (type === 'theme') {
@@ -264,10 +260,14 @@ export default function LeafShop() {
                           : <Button size="sm" variant="outline" className="w-full text-primary border-primary/30 text-xs"
                               onClick={() => activateAvatar.mutate(av.key)} disabled={activateAvatar.isPending}>Set Active</Button>
                         ) : (
-                          <Button size="sm" disabled={purchaseMutation.isPending}
+                          <Button size="sm" disabled={!canAfford || purchaseMutation.isPending}
                             className="w-full bg-primary hover:bg-primary/90 text-primary-foreground text-xs"
-                            onClick={() => purchaseMutation.mutate({ type: 'avatar', key: av.key, cost: 0 })}>
-                            Free
+                            onClick={() => purchaseMutation.mutate({ type: 'avatar', key: av.key, cost: av.cost })}>
+                            {!canAfford ? <><Lock className="w-3 h-3 mr-1" />{av.cost}</> : (
+                              <span className="inline-flex items-center gap-1">
+                                <CurrencyIcon theme={activeTheme} className="w-3.5 h-3.5" />{av.cost}
+                              </span>
+                            )}
                           </Button>
                         )}
                       </CardContent>
@@ -318,7 +318,9 @@ export default function LeafShop() {
                           {active && <Badge className="bg-primary/10 text-primary text-xs">Active</Badge>}
                         </div>
                         <p className="text-xs text-muted-foreground mt-0.5">{theme.description}</p>
-                        <p className="text-xs text-primary font-medium mt-1">Free</p>
+                        <p className="text-xs text-primary font-medium mt-1 inline-flex items-center gap-1">
+                          {theme.cost === 0 ? 'Free' : (<><CurrencyIcon theme={activeTheme} className="w-3.5 h-3.5" /> {theme.cost} {biome.currency.toLowerCase()}s</>)}
+                        </p>
                       </div>
                       <div>
                         {owned ? (
@@ -326,10 +328,10 @@ export default function LeafShop() {
                           : <Button size="sm" variant="outline" className="text-primary border-primary/30"
                               onClick={() => activateTheme.mutate(theme.key)} disabled={activateTheme.isPending}>Apply</Button>
                         ) : (
-                          <Button size="sm" disabled={purchaseMutation.isPending}
+                          <Button size="sm" disabled={!canAfford || purchaseMutation.isPending}
                             className="bg-primary hover:bg-primary/90 text-primary-foreground"
-                            onClick={() => purchaseMutation.mutate({ type: 'theme', key: theme.key, cost: 0 })}>
-                            Free
+                            onClick={() => purchaseMutation.mutate({ type: 'theme', key: theme.key, cost: theme.cost })}>
+                            {!canAfford ? <Lock className="w-3.5 h-3.5" /> : 'Buy'}
                           </Button>
                         )}
                       </div>

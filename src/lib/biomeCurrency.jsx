@@ -320,8 +320,7 @@ export function addBiomeCurrency(profile, amount, themeKey) {
   return { balances: b, newBalance: b[t], prevBalance: prev };
 }
 
-// Biomes & avatars are free to unlock — only badges still cost currency,
-// so this helper is only invoked for badge purchases now.
+// Subtract currency from a biome for a purchase. Returns null if insufficient.
 export function spendBiomeCurrency(profile, cost, themeKey) {
   const t = themeKey || (profile && profile.active_theme) || 'default';
   const current = getBiomeBalance(profile, t);
