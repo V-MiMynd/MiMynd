@@ -388,7 +388,6 @@ export function applyTheme(themeKey) {
   }
   styleEl.textContent = `
     html, body { background: hsl(var(--background)) !important; }
-    .min-h-screen:not([data-preserve-bg]) { background: hsl(var(--background)) !important; }
   `;
 }
 
@@ -455,7 +454,6 @@ export default function ThemeProvider({ themeKey, children }) {
         }
         styleEl.textContent = `
           html, body { background: hsl(var(--background)) !important; }
-          .min-h-screen:not([data-preserve-bg]) { background: hsl(var(--background)) !important; }
         `;
       } else {
         applyTheme(key);
