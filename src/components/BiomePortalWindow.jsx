@@ -18,6 +18,25 @@ export default function BiomePortalWindow({ themeKey, moodEntries = [], todayTra
     { emoji: floatEmojis[1] || floatEmojis[0] || '✨', size: 16, left: '70%', dur: 9, delay: 1.5, rot: -6 },
   ];
 
+  // Ground scenery: pick the tree/plant-like emojis from the biome's float set
+  // and arrange them as a layered forest floor the pet can stand in front of.
+  const GROUND = ['🌳','🌲','🌴','🌵','🪴','🌿','🌱','🍃','🍀','🌾','🍂','🌷','🌸','🌺','🌼','🌻','🌵','🐚','🪨'];
+  const groundPool = (floatEmojis.filter(e => GROUND.includes(e)));
+  const scene = groundPool.length ? groundPool : ['🌲','🌳','🌿'];
+  // Far row (smaller, faded) + near row (larger) along the bottom edge.
+  const farRow = [
+    { emoji: scene[0 % scene.length], size: 26, left: '6%', scale: 1 },
+    { emoji: scene[1 % scene.length], size: 30, left: '32%', scale: 1 },
+    { emoji: scene[2 % scene.length] || scene[0], size: 24, left: '58%', scale: 1 },
+    { emoji: scene[3 % scene.length] || scene[0], size: 28, left: '84%', scale: 1 },
+  ];
+  const nearRow = [
+    { emoji: scene[2 % scene.length] || scene[0], size: 44, left: '-2%', scale: 1 },
+    { emoji: scene[3 % scene.length] || scene[0], size: 40, left: '18%', scale: 1 },
+    { emoji: scene[4 % scene.length] || scene[0], size: 38, left: '72%', scale: 1 },
+    { emoji: scene[5 % scene.length] || scene[0], size: 46, left: '92%', scale: 1 },
+  ];
+
   const frameColor = 'hsl(var(--foreground) / 0.85)';
   const sillColor = 'hsl(var(--foreground) / 0.78)';
 
@@ -54,6 +73,34 @@ export default function BiomePortalWindow({ themeKey, moodEntries = [], todayTra
           <div
             className="absolute inset-0 pointer-events-none z-10 opacity-40"
             style={{ background: 'linear-gradient(125deg, rgba(255,255,255,0.45) 0%, rgba(255,255,255,0) 38%)' }}
+          />
+
+          {/* Forest floor — far row of trees/plants (faded) */}
+          <div className="absolute left-0 right-0 bottom-0 z-10 pointer-events-none flex items-end" style={{ height: '46%' }}>
+            <div className="relative w-full h-full">
+              {farRow.map((t, i) => (
+                <div key={`f${i}`} className="absolute bottom-0 opacity-60" style={{ left: t.left, transform: 'translateX(-50%)' }}>
+                  <WinEmoji emoji={t.emoji} size={t.size} />
+                </div>
+              ))}
+            </div>
+          </div>
+
+          {/* Forest floor — near row (bigger, frames the pet) */}
+          <div className="absolute left-0 right-0 bottom-0 z-10 pointer-events-none flex items-end" style={{ height: '60%' }}>
+            <div className="relative w-full h-full">
+              {nearRow.map((t, i) => (
+                <div key={`n${i}`} className="absolute bottom-0" style={{ left: t.left, transform: 'translateX(-50%)' }}>
+                  <WinEmoji emoji={t.emoji} size={t.size} />
+                </div>
+              ))}
+            </div>
+          </div>
+
+          {/* Ground shadow under the pet */}
+          <div
+            className="absolute left-1/2 -translate-x-1/2 z-10 pointer-events-none rounded-full"
+            style={{ bottom: '14%', width: '46%', height: 10, background: 'radial-gradient(ellipse, rgba(0,0,0,0.28), transparent 70%)' }}
           />
 
           {/* Ambient floats */}
