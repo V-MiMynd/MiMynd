@@ -51,7 +51,10 @@ export default function Layout({ children, currentPageName }) {
   const title = PAGE_TITLES[currentPageName] || currentPageName;
 
   return (
-    <div className="min-h-screen bg-background" style={{ paddingTop: 'env(safe-area-inset-top)' }}>
+    <div className="min-h-screen" data-preserve-bg style={{ paddingTop: 'env(safe-area-inset-top)' }}>
+      {/* Solid green backdrop painted behind everything, so the floating
+          emoji layer sits clearly above it and below the z-10 content. */}
+      <div className="fixed inset-0 bg-background -z-10 pointer-events-none" aria-hidden />
       <FloatingParticles theme={profile?.active_theme || 'default'} />
 
       {/* Top Bar */}
