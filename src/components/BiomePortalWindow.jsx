@@ -24,7 +24,7 @@ export default function BiomePortalWindow({ themeKey, moodEntries = [], todayTra
       whileTap={{ scale: 0.98 }}
       onClick={onOpen}
       className="relative w-full text-left rounded-3xl overflow-hidden shadow-lg focus:outline-none min-h-[180px]"
-      style={{ background: 'linear-gradient(160deg, hsl(var(--primary) / 0.25), hsl(var(--accent) / 0.18) 60%, hsl(var(--background)))' }}
+      style={{ background: 'linear-gradient(160deg, hsl(var(--primary) / 0.25), hsl(var(--accent) / 0.18) 60%, transparent), hsl(var(--background))' }}
     >
       {/* Window frame label */}
       <div className="absolute top-3 left-4 z-20">
