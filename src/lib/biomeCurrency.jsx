@@ -75,6 +75,17 @@ export function getBiomeFloatEmojis(themeKey) {
   return BIOME_FLOAT_EMOJIS[themeKey] || BIOME_FLOAT_EMOJIS.default;
 }
 
+// Optional per-biome background artwork (top-down isometric scene) shown behind
+// the BiomePortalWindow card and the full-screen BiomePortal. A biome with no
+// entry here falls back to the default tinted gradient.
+export const BIOME_BACKGROUNDS = {
+  forest: 'https://media.base44.com/images/public/699a08be47a8b2395f1aaece/972c5fd2a_ChatGPTImageAug14202611_23_18PM.png',
+};
+
+export function getBiomeBackground(themeKey) {
+  return BIOME_BACKGROUNDS[themeKey] || null;
+}
+
 // Themed avatars per biome. Keys are unique as `${biome}__${iconName}` so the
 // same lucide icon can exist across biomes without colliding.
 export const AVATARS_BY_BIOME = {

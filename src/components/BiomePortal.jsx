@@ -2,7 +2,7 @@ import { useMemo, useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { X } from 'lucide-react';
 import WinEmoji from '@/components/WinEmoji';
-import { getBiome, getBiomeFloatEmojis } from '@/lib/biomeCurrency';
+import { getBiome, getBiomeFloatEmojis, getBiomeBackground } from '@/lib/biomeCurrency';
 import { getBiomePet, getPetState, getPetMessage, getPetBadge } from '@/lib/biomePet';
 
 // Full-screen immersive view of the user's current biome.
@@ -41,7 +41,12 @@ export default function BiomePortal({ isOpen, onClose, themeKey, moodEntries = [
           initial={{ borderRadius: 28 }}
           exit={{ borderRadius: 28 }}
           className="fixed inset-0 z-[100] overflow-hidden backdrop-blur-2xl"
-          style={{ background: 'linear-gradient(160deg, hsl(var(--primary) / 0.30), hsl(var(--accent) / 0.20) 55%, hsl(var(--background)))' }}
+          style={(() => {
+            const img = getBiomeBackground(themeKey);
+            return img
+              ? { backgroundImage: `linear-gradient(160deg, hsl(var(--primary) / 0.30), hsl(var(--accent) / 0.20) 55%, hsl(var(--background) / 0.5)), url(${img})`, backgroundSize: 'cover', backgroundPosition: 'center' }
+              : { background: 'linear-gradient(160deg, hsl(var(--primary) / 0.30), hsl(var(--accent) / 0.20) 55%, hsl(var(--background)))' };
+          })()}
         >
           {/* Close button */}
           <button

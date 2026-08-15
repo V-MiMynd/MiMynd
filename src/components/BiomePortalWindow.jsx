@@ -1,6 +1,6 @@
 import { motion } from 'framer-motion';
 import WinEmoji from '@/components/WinEmoji';
-import { getBiome, getBiomeFloatEmojis } from '@/lib/biomeCurrency';
+import { getBiome, getBiomeFloatEmojis, getBiomeBackground } from '@/lib/biomeCurrency';
 import { getBiomePet, getPetState, getPetBadge } from '@/lib/biomePet';
 
 // A small "window" into the user's current biome that lives on the Home tab.
@@ -24,7 +24,12 @@ export default function BiomePortalWindow({ themeKey, moodEntries = [], todayTra
       whileTap={{ scale: 0.98 }}
       onClick={onOpen}
       className="relative w-full text-left rounded-3xl overflow-hidden shadow-lg focus:outline-none min-h-[180px]"
-      style={{ background: 'linear-gradient(160deg, hsl(var(--primary) / 0.25), hsl(var(--accent) / 0.18) 60%, transparent), hsl(var(--background))' }}
+      style={(() => {
+        const img = getBiomeBackground(themeKey);
+        return img
+          ? { backgroundImage: `linear-gradient(160deg, hsl(var(--primary) / 0.25), hsl(var(--accent) / 0.18) 60%, hsl(var(--background) / 0.55)), url(${img})`, backgroundSize: 'cover', backgroundPosition: 'center' }
+          : { background: 'linear-gradient(160deg, hsl(var(--primary) / 0.25), hsl(var(--accent) / 0.18) 60%, transparent), hsl(var(--background))' };
+      })()}
     >
       {/* Window frame label */}
       <div className="absolute top-3 left-4 z-20">
