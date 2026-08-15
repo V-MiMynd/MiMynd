@@ -13,6 +13,11 @@ const GRAZE_SHEET =
 
 const RUN_COLS = 8, RUN_ROWS = 2;
 const GRAZE_COLS = 8, GRAZE_ROWS = 4;
+// Head-up standing pose (forward-facing), shown as the transition frame right
+// before the deer starts walking again after grazing/drinking.
+const STAND_SHEET =
+  'https://media.base44.com/images/public/699a08be47a8b2395f1aaece/a4539261d_deer_animation_1.gif';
+const STAND_COLS = 1, STAND_ROWS = 1;
 const FRAME_H = 130; // px height of the rendered deer
 
 const RUN_FRAMES = Array.from({ length: RUN_COLS * RUN_ROWS }, (_, i) => i);
@@ -42,6 +47,7 @@ export default function BiomeDeer({ isOpen, moodEntries = [], todayTracker }) {
   const [frame, setFrame] = useState(0);
   const [runSheet, setRunSheet] = useState({ w: 0, h: 0 });
   const [grazeSheet, setGrazeSheet] = useState({ w: 0, h: 0 });
+  const [standSheet, setStandSheet] = useState({ w: 0, h: 0 });
   const [ready, setReady] = useState(false);
   const [msg, setMsg] = useState('');
   const [introClosed, setIntroClosed] = useState(false);
@@ -51,11 +57,13 @@ export default function BiomeDeer({ isOpen, moodEntries = [], todayTracker }) {
   const summonTarget = useRef({ x: 0, y: 0 });
   const moveCtrls = useRef([]);
   const holdRef = useRef(null);
+  const pendingMoveRef = useRef('walk'); // behavior to run after the head-up transition
   const moodRef = useRef('calm');
 
   // Per-sheet frame widths (px) at our fixed FRAME_H.
   const runW = (FRAME_H * (runSheet.w / RUN_COLS)) / (runSheet.h / RUN_ROWS || 1);
   const grazeW = (FRAME_H * (grazeSheet.w / GRAZE_COLS)) / (grazeSheet.h / GRAZE_ROWS || 1);
+  const standW = (FRAME_H * (standSheet.w / STAND_COLS)) / (standSheet.h / STAND_ROWS || 1);
 
   const mood = getPetState(moodEntries, todayTracker) || 'calm';
   useEffect(() => { moodRef.current = mood; }, [mood]);
@@ -70,6 +78,11 @@ export default function BiomeDeer({ isOpen, moodEntries = [], todayTracker }) {
     const img = new Image();
     img.onload = () => setGrazeSheet({ w: img.naturalWidth, h: img.naturalHeight });
     img.src = GRAZE_SHEET;
+  }, []);
+  useEffect(() => {
+    const img = new Image();
+    img.onload = () => setStandSheet({ w: img.naturalWidth, h: img.naturalHeight });
+    img.src = STAND_SHEET;
   }, []);
 
   // Show the intro box whenever the portal opens.
@@ -104,6 +117,7 @@ export default function BiomeDeer({ isOpen, moodEntries = [], todayTracker }) {
       case 'summon':  return { sheet: 'run', seq: RUN_FRAMES, interval: 80 };
       case 'graze':   return { sheet: 'graze', seq: GRAZE_CYCLE, interval: 650 };
       case 'drink':   return { sheet: 'graze', seq: DRINK_CYCLE, interval: 700 };
+      case 'headup':  return { sheet: 'stand', seq: [0], interval: 0 };
       case 'rest':    return { sheet: 'run', seq: [0], interval: 0 };
       default:        return { sheet: 'run', seq: [0], interval: 0 };
     }
@@ -205,7 +219,15 @@ export default function BiomeDeer({ isOpen, moodEntries = [], todayTracker }) {
     if (behavior === 'idle') {
       const next = pickWeighted(weightsFor(m));
       const delay = m === 'sleepy' ? (1500 + Math.random() * 2500) : (500 + Math.random() * 900);
-      const t = setTimeout(() => setBehavior(next), delay);
+      const t = setTimeout(() => {
+        // Raise the head (head-up pose) before any movement begins.
+        if (next === 'walk' || next === 'drink') {
+          pendingMoveRef.current = next;
+          setBehavior('headup');
+        } else {
+          setBehavior(next);
+        }
+      }, delay);
       return () => clearTimeout(t);
     }
 
@@ -216,6 +238,12 @@ export default function BiomeDeer({ isOpen, moodEntries = [], todayTracker }) {
 
     if (behavior === 'rest') {
       holdRef.current = setTimeout(() => setBehavior('idle'), 3500 + Math.random() * 3000);
+      return () => stopMove();
+    }
+
+    if (behavior === 'headup') {
+      // Brief head-up pause, then begin the pending movement (walk/drink).
+      holdRef.current = setTimeout(() => setBehavior(pendingMoveRef.current || 'walk'), 600);
       return () => stopMove();
     }
 
@@ -262,11 +290,11 @@ export default function BiomeDeer({ isOpen, moodEntries = [], todayTracker }) {
   };
 
   // Active sheet geometry for rendering.
-  const isGraze = plan.sheet === 'graze';
-  const cols = isGraze ? GRAZE_COLS : RUN_COLS;
-  const rows = isGraze ? GRAZE_ROWS : RUN_ROWS;
-  const sheetUrl = isGraze ? GRAZE_SHEET : RUN_SHEET;
-  const w = isGraze ? grazeW : runW;
+  const sheetKind = plan.sheet; // 'run' | 'graze' | 'stand'
+  const cols = sheetKind === 'graze' ? GRAZE_COLS : sheetKind === 'stand' ? STAND_COLS : RUN_COLS;
+  const rows = sheetKind === 'graze' ? GRAZE_ROWS : sheetKind === 'stand' ? STAND_ROWS : RUN_ROWS;
+  const sheetUrl = sheetKind === 'graze' ? GRAZE_SHEET : sheetKind === 'stand' ? STAND_SHEET : RUN_SHEET;
+  const w = sheetKind === 'graze' ? grazeW : sheetKind === 'stand' ? (standW || runW) : runW;
   const col = frame % cols;
   const row = Math.floor(frame / cols);
 
