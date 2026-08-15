@@ -27,6 +27,11 @@ export default function BiomeDeer({ isOpen, moodEntries = [], todayTracker }) {
   const [introClosed, setIntroClosed] = useState(false);
   const lastTap = useRef(0);
 
+  // Deer frame geometry (derived once the sprite sheet has loaded).
+  const cellW = sheet.w / COLS;
+  const cellH = sheet.h / ROWS;
+  const frameW = FRAME_H * (cellW / (cellH || 1));
+
   // Measure the sprite sheet once so frame slices fit any source resolution.
   useEffect(() => {
     const img = new Image();
@@ -127,9 +132,6 @@ export default function BiomeDeer({ isOpen, moodEntries = [], todayTracker }) {
     }
   };
 
-  const cellW = sheet.w / COLS;
-  const cellH = sheet.h / ROWS;
-  const frameW = FRAME_H * (cellW / (cellH || 1));
   const col = frame % COLS;
   const row = Math.floor(frame / COLS);
 
