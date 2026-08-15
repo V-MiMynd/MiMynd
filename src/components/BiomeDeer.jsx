@@ -3,32 +3,25 @@ import { motion, AnimatePresence, useMotionValue, animate } from 'framer-motion'
 import { X } from 'lucide-react';
 import { getPetState, getPetMessage } from '@/lib/biomePet';
 
-// Sprite sheet for the forest deer (2 rows × 8 columns = 16 frames, side view).
-// The art faces LEFT, so we flip horizontally (scaleX -1) to face right.
-const SHEET =
-  'https://media.base44.com/images/public/699a08be47a8b2395f1aaece/36f96280c_ChatGPTImageAug14202604_58_57PM.png';
-// Animated GIF used for the grazing + drinking behaviours (rendered with no
-// background wrapper so the scene shows through; the GIF carries the motion).
-const GRAZE_GIF =
-  'https://media.base44.com/images/public/699a08be47a8b2395f1aaece/7498789d9_deer_animation_fixed_1.gif';
-const COLS = 8;
-const ROWS = 2;
-const TOTAL = COLS * ROWS;
-const FRAME_H = 130; // px height of the rendered deer
-
-// Body postures for natural idle behaviour (pivot from the feet).
-const POSTURES = {
-  stand: { scaleY: 1, y: 0 },
-  graze: { scaleY: 1, y: 0 },   // GIF carries the grazing motion (no body dip)
-  drink: { scaleY: 1, y: 0 },   // GIF carries the drinking motion
-  rest:  { scaleY: 1, y: 0 },   // no lean — rest stands neutral
+// Deer body animation clips (transparent .webm). The old sprite-sheet + grazing
+// GIF system has been replaced with these three videos:
+//   walk  — looping walk cycle (used while wandering the stage)
+//   stop  — walk-then-come-to-a-stop (plays once, then holds the standing pose)
+//   run   — running to the top-left (plays once on double-tap summon)
+const VIDEOS = {
+  walk: 'https://media.base44.com/videos/public/699a08be47a8b2395f1aaece/55a9f3928_7ac709c378404867abef60e61a07bc4e.webm',
+  stop: 'https://media.base44.com/videos/public/699a08be47a8b2395f1aaece/45c498ad0_67eb113841ed445ea2a5eb3f7a7ab983.webm',
+  run:  'https://media.base44.com/videos/public/699a08be47a8b2395f1aaece/11faa6e80_1db5cd458d784b578a46166ea13dac8b.webm',
 };
 
-// Obstacle layout inferred from the scene: trees frame the edges, pond sits
-// in the upper-right with rocks around it, plus a couple scattered rocks/trees.
-// All values are fractions of the stage. PickSafeTarget rejects points inside.
-const POND_X = 0.55;   // pond begins at ~55% width
-const POND_Y = 0.50;   // pond occupies the area above ~50% height on the right
+const FRAME_H = 150; // rendered deer height (px)
+const FRAME_W = 200; // rendered deer width (px) — object-fit keeps aspect
+
+// Obstacle layout inferred from the scene: pond in the upper-right with rocks,
+// plus a couple scattered rocks. Values are fractions of the stage; safe-walk
+// target picking rejects points inside them so the deer stays on the grass.
+const POND_X = 0.55;
+const POND_Y = 0.50;
 const SCATTERED = [
   { cx: 0.16, cy: 0.62, r: 0.055 },
   { cx: 0.31, cy: 0.75, r: 0.055 },
@@ -39,65 +32,41 @@ export default function BiomeDeer({ isOpen, moodEntries = [], todayTracker }) {
   const stageRef = useRef(null);
   const xMv = useMotionValue(0);
   const yMv = useMotionValue(0);
-  const hopMv = useMotionValue(0);
 
-  const [facing, setFacing] = useState(-1); // -1 = faces right (art drawn facing left)
-  const [frame, setFrame] = useState(0);
-  const [mode, setMode] = useState('idle'); // 'idle' | 'walking' | 'running'
-  const [sheet, setSheet] = useState({ w: 0, h: 0 });
+  const [facing, setFacing] = useState(-1); // -1 = faces right
+  const [mode, setMode] = useState('idle');  // 'idle' | 'walking' | 'stopping' | 'running'
   const [ready, setReady] = useState(false);
   const [msg, setMsg] = useState('');
   const [introClosed, setIntroClosed] = useState(false);
-  const [behavior, setBehavior] = useState('idle');   // scheduler state
-  const [posture, setPosture] = useState('stand');
+  const [behavior, setBehavior] = useState('idle'); // scheduler state
+
+  const behaviorRef = useRef('idle');
+  behaviorRef.current = behavior;
 
   const lastTap = useRef(0);
   const summonTarget = useRef({ x: 0, y: 0 });
   const moveCtrls = useRef([]);
-  const dimsRef = useRef(0);   // frameW in px
   const moodRef = useRef('calm');
 
-  // Deer frame geometry (derived once the sprite sheet has loaded).
-  const cellW = sheet.w / COLS;
-  const cellH = sheet.h / ROWS;
-  const frameW = FRAME_H * (cellW / (cellH || 1));
-
-  useEffect(() => { dimsRef.current = frameW; }, [frameW]);
   const mood = getPetState(moodEntries, todayTracker) || 'calm';
   useEffect(() => { moodRef.current = mood; }, [mood]);
-
-  // Measure the sprite sheet once so frame slices fit any source resolution.
-  useEffect(() => {
-    const img = new Image();
-    img.onload = () => setSheet({ w: img.naturalWidth, h: img.naturalHeight });
-    img.src = SHEET;
-  }, []);
 
   // Show the intro box whenever the portal opens.
   useEffect(() => { if (isOpen) setIntroClosed(false); }, [isOpen]);
 
-  // Place the deer in a safe grass spot once the stage + sprite sheet are ready.
+  // Place the deer in a safe grass spot once the stage is ready.
   useEffect(() => {
-    if (!stageRef.current || !sheet.w) return;
-    const fw = (FRAME_H * sheet.w / COLS) / (sheet.h / ROWS || 1);
+    if (!stageRef.current) return;
     const place = () => {
       const r = stageRef.current.getBoundingClientRect();
-      xMv.set(Math.max(24, r.width * 0.28 - fw / 2));
+      xMv.set(Math.max(24, r.width * 0.28 - FRAME_W / 2));
       yMv.set(r.height * 0.6);
       setReady(true);
     };
     place();
     window.addEventListener('resize', place);
     return () => window.removeEventListener('resize', place);
-  }, [sheet.w, sheet.h, xMv, yMv]);
-
-  // Cycle sprite frames while moving; idle freezes on the standing frame.
-  useEffect(() => {
-    if (mode === 'idle') return;
-    const interval = mode === 'running' ? 80 : 150;
-    const id = setInterval(() => setFrame((f) => (f + 1) % TOTAL), interval);
-    return () => clearInterval(id);
-  }, [mode]);
+  }, [xMv, yMv]);
 
   // Auto-dismiss the supportive comment after a few seconds.
   useEffect(() => {
@@ -118,17 +87,16 @@ export default function BiomeDeer({ isOpen, moodEntries = [], todayTracker }) {
     moveCtrls.current = [];
   };
 
-  // Walk/run to a point; returns the duration in seconds.
-  const animateMove = (tx, ty, m, onDone) => {
+  // Walk to a point while looping the walk clip; returns the duration in seconds.
+  const animateMove = (tx, ty, onDone) => {
     const curX = xMv.get();
     const curY = yMv.get();
-    setFacing(tx > curX ? -1 : 1); // art faces left → flip to face direction of travel
-    setMode(m);
+    setFacing(tx > curX ? -1 : 1); // flip to face direction of travel
+    setMode('walking');
     const playful = moodRef.current === 'playful';
-    const speed = m === 'running' ? 480 : (playful ? 200 : 130);
+    const speed = playful ? 200 : 130;
     const dist = Math.hypot(tx - curX, ty - curY);
-    const cap = m === 'running' ? 3.5 : 9;
-    const dur = Math.min(cap, Math.max(0.5, dist / speed));
+    const dur = Math.min(9, Math.max(0.5, dist / speed));
     stopMove();
     moveCtrls.current = [
       animate(xMv, tx, { duration: dur, ease: [0.45, 0, 0.1, 1] }),
@@ -137,14 +105,10 @@ export default function BiomeDeer({ isOpen, moodEntries = [], todayTracker }) {
     return dur;
   };
 
-  const doHop = () => animate(hopMv, [0, -32, 0], { duration: 0.45, ease: 'easeOut' });
-
-  // A safe grazing/walking point on the grass, within the visible area and
-  // away from the pond, its surrounding rocks, and scattered obstacles.
+  // A safe grass point within the visible area, away from the pond and rocks.
   const pickSafeTarget = (stage) => {
-    const fw = dimsRef.current || 0;
     const left = Math.max(24, stage.width * 0.08);
-    const right = Math.min(stage.width - fw - 24, stage.width * 0.56);
+    const right = Math.min(stage.width - FRAME_W - 24, stage.width * 0.56);
     const top = stage.height * 0.48;
     const bot = Math.min(stage.height * 0.7, stage.height - FRAME_H - 24);
     const spanX = Math.max(1, right - left);
@@ -164,17 +128,10 @@ export default function BiomeDeer({ isOpen, moodEntries = [], todayTracker }) {
     return { x: stage.width * 0.28, y: stage.height * 0.62 };
   };
 
-  // The shoreline just below-left of the pond, where the deer comes to drink.
-  const drinkPoint = (stage) => ({
-    x: Math.min(stage.width * 0.54, stage.width - (dimsRef.current || 0) - 24),
-    y: stage.height * 0.5,
-  });
-
   const weightsFor = (m) => {
-    if (m === 'playful') return { walk: 0.5, graze: 0.25, drink: 0.15, rest: 0.1 };
-    if (m === 'sleepy')  return { walk: 0.12, graze: 0.34, drink: 0.05, rest: 0.49 };
-    if (m === 'waiting') return { walk: 0.28, graze: 0.4,  drink: 0.1,  rest: 0.22 };
-    return { walk: 0.34, graze: 0.42, drink: 0.16, rest: 0.08 }; // calm (default)
+    if (m === 'playful') return { walk: 0.7, idle: 0.3 };
+    if (m === 'sleepy')  return { walk: 0.25, idle: 0.75 };
+    return { walk: 0.55, idle: 0.45 }; // calm (default)
   };
 
   const pickWeighted = (w) => {
@@ -182,6 +139,15 @@ export default function BiomeDeer({ isOpen, moodEntries = [], todayTracker }) {
     let r = Math.random() * entries.reduce((s, [, v]) => s + v, 0);
     for (const [k, v] of entries) { r -= v; if (r <= 0) return k; }
     return entries[0][0];
+  };
+
+  // A clip that isn't the walk loop has finished — settle back to idle/standing.
+  const handleEnded = () => {
+    const b = behaviorRef.current;
+    if (b === 'stopping' || b === 'summon') {
+      setMode('idle');
+      setBehavior('idle');
+    }
   };
 
   // --- Behaviour scheduler --------------------------------------------------
@@ -192,28 +158,8 @@ export default function BiomeDeer({ isOpen, moodEntries = [], todayTracker }) {
 
     if (behavior === 'idle') {
       const next = pickWeighted(weightsFor(m));
-      const delay = m === 'sleepy' ? (1500 + Math.random() * 2500) : (500 + Math.random() * 900);
-      const t = setTimeout(() => setBehavior(next), delay);
-      return () => clearTimeout(t);
-    }
-
-    if (behavior === 'graze') {
-      setMode('idle'); setFrame(0);
-      setPosture('graze');
-      const t = setTimeout(() => {
-        setPosture('stand');
-        setTimeout(() => setBehavior('idle'), 350);
-      }, 2500 + Math.random() * 2500);
-      return () => clearTimeout(t);
-    }
-
-    if (behavior === 'rest') {
-      setMode('idle'); setFrame(0);
-      setPosture('rest');
-      const t = setTimeout(() => {
-        setPosture('stand');
-        setTimeout(() => setBehavior('idle'), 350);
-      }, 3500 + Math.random() * 3000);
+      const delay = m === 'sleepy' ? (2200 + Math.random() * 2800) : (700 + Math.random() * 1100);
+      const t = setTimeout(() => setBehavior(next === 'walk' ? 'walk' : 'idle'), delay);
       return () => clearTimeout(t);
     }
 
@@ -221,35 +167,21 @@ export default function BiomeDeer({ isOpen, moodEntries = [], todayTracker }) {
       const stage = stageRef.current?.getBoundingClientRect();
       if (!stage) { setBehavior('idle'); return () => {}; }
       const tgt = pickSafeTarget(stage);
-      const hopChance = m === 'playful' ? 0.5 : (m === 'sleepy' ? 0 : 0.12);
-      const dur = animateMove(tgt.x, tgt.y, 'walking', () => {
-        setMode('idle'); setFrame(0); setBehavior('idle');
-      });
-      if (Math.random() < hopChance) setTimeout(doHop, dur * 500);
-      return () => stopMove();
-    }
-
-    if (behavior === 'drink') {
-      const stage = stageRef.current?.getBoundingClientRect();
-      if (!stage) { setBehavior('idle'); return () => {}; }
-      const tgt = drinkPoint(stage);
-      animateMove(tgt.x, tgt.y, 'walking', () => {
-        setMode('idle'); setFrame(0);
-        setPosture('drink');
-        setTimeout(() => {
-          setPosture('stand');
-          setTimeout(() => setBehavior('idle'), 350);
-        }, 3000 + Math.random() * 1500);
+      animateMove(tgt.x, tgt.y, () => {
+        setMode('stopping');   // play walk-to-stop once
+        setBehavior('stopping');
       });
       return () => stopMove();
     }
 
     if (behavior === 'summon') {
-      animateMove(summonTarget.current.x, summonTarget.current.y, 'running', () => {
-        setMode('idle'); setFrame(0); setBehavior('idle');
-      });
-      return () => stopMove();
+      setFacing(1);
+      setMode('running');      // play run-to-top-left once (motion lives in the clip)
+      return () => {};
     }
+
+    // 'stopping' waits for the clip to end (handleEnded transitions to idle).
+    return () => {};
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [behavior, isOpen, ready]);
 
@@ -262,14 +194,15 @@ export default function BiomeDeer({ isOpen, moodEntries = [], todayTracker }) {
     if (now - lastTap.current < 320) {
       lastTap.current = 0;
       summonTarget.current = { x, y };
+      stopMove();
       setBehavior('summon');
     } else {
       lastTap.current = now;
     }
   };
 
-  const col = frame % COLS;
-  const row = Math.floor(frame / COLS);
+  const videoSrc = mode === 'walking' ? VIDEOS.walk : mode === 'running' ? VIDEOS.run : VIDEOS.stop;
+  const loop = mode === 'walking';
 
   return (
     <div
@@ -280,66 +213,47 @@ export default function BiomeDeer({ isOpen, moodEntries = [], todayTracker }) {
     >
       {ready && (
         <motion.div style={{ x: xMv, y: yMv, position: 'absolute', top: 0, left: 0 }}>
-          <div style={{ transform: `scaleX(${facing})`, position: 'relative' }}>
-            <motion.div
-              animate={POSTURES[posture]}
-              transition={{ type: 'spring', stiffness: 130, damping: 16, mass: 0.8 }}
-              style={{ transformOrigin: 'bottom center' }}
-            >
-              <motion.div style={{ y: hopMv }}>
-                {(posture === 'graze' || posture === 'drink') ? (
-                  <img
-                    src={GRAZE_GIF}
-                    alt="deer grazing"
-                    draggable={false}
-                    onPointerDown={speak}
-                    style={{
-                      width: frameW,
-                      height: FRAME_H,
-                      objectFit: 'contain',
-                      cursor: 'pointer',
-                      display: 'block',
-                      mixBlendMode: 'multiply',
-                      filter: 'drop-shadow(0 6px 8px rgba(0,0,0,0.28))',
-                    }}
-                  />
-                ) : (
-                  <div
-                    onPointerDown={speak}
-                    style={{
-                      width: frameW,
-                      height: FRAME_H,
-                      cursor: 'pointer',
-                      backgroundImage: `url(${SHEET})`,
-                      backgroundSize: `${frameW * COLS}px ${FRAME_H * ROWS}px`,
-                      backgroundPosition: `-${col * frameW}px -${row * FRAME_H}px`,
-                      backgroundRepeat: 'no-repeat',
-                      filter: 'drop-shadow(0 6px 8px rgba(0,0,0,0.28))',
-                    }}
-                  />
-                )}
-              </motion.div>
-            </motion.div>
-          </div>
+          <div style={{ position: 'relative' }}>
+            <video
+              key={videoSrc}
+              src={videoSrc}
+              muted
+              playsInline
+              autoPlay
+              loop={loop}
+              draggable={false}
+              onPointerDown={speak}
+              onEnded={handleEnded}
+              style={{
+                width: FRAME_W,
+                height: FRAME_H,
+                objectFit: 'contain',
+                cursor: 'pointer',
+                display: 'block',
+                transform: `scaleX(${mode === 'walking' ? facing : 1})`,
+                filter: 'drop-shadow(0 6px 8px rgba(0,0,0,0.28))',
+              }}
+            />
 
-          {/* Supportive speech bubble (follows the deer) */}
-          <AnimatePresence>
-            {msg && (
-              <motion.div
-                initial={{ opacity: 0, y: 10, scale: 0.85 }}
-                animate={{ opacity: 1, y: 0, scale: 1 }}
-                exit={{ opacity: 0, y: -6, scale: 0.9 }}
-                transition={{ type: 'spring', bounce: 0.35, duration: 0.5 }}
-                className="pointer-events-none"
-                style={{ position: 'absolute', bottom: FRAME_H + 10, left: frameW / 2, transform: 'translateX(-50%)' }}
-              >
-                <div className="relative rounded-2xl bg-white/95 dark:bg-slate-900/90 backdrop-blur px-4 py-2 shadow-xl border border-primary/30 whitespace-nowrap">
-                  <p className="text-sm font-bold text-foreground">{msg}</p>
-                  <div className="absolute -bottom-1.5 left-1/2 -translate-x-1/2 w-3 h-3 bg-white/95 dark:bg-slate-900/90 rotate-45 border-r border-b border-primary/30" />
-                </div>
-              </motion.div>
-            )}
-          </AnimatePresence>
+            {/* Supportive speech bubble (follows the deer) */}
+            <AnimatePresence>
+              {msg && (
+                <motion.div
+                  initial={{ opacity: 0, y: 10, scale: 0.85 }}
+                  animate={{ opacity: 1, y: 0, scale: 1 }}
+                  exit={{ opacity: 0, y: -6, scale: 0.9 }}
+                  transition={{ type: 'spring', bounce: 0.35, duration: 0.5 }}
+                  className="pointer-events-none"
+                  style={{ position: 'absolute', bottom: FRAME_H + 10, left: FRAME_W / 2, transform: 'translateX(-50%)' }}
+                >
+                  <div className="relative rounded-2xl bg-white/95 dark:bg-slate-900/90 backdrop-blur px-4 py-2 shadow-xl border border-primary/30 whitespace-nowrap">
+                    <p className="text-sm font-bold text-foreground">{msg}</p>
+                    <div className="absolute -bottom-1.5 left-1/2 -translate-x-1/2 w-3 h-3 bg-white/95 dark:bg-slate-900/90 rotate-45 border-r border-b border-primary/30" />
+                  </div>
+                </motion.div>
+              )}
+            </AnimatePresence>
+          </div>
         </motion.div>
       )}
 
