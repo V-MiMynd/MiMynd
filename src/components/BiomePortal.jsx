@@ -4,6 +4,7 @@ import { X } from 'lucide-react';
 import WinEmoji from '@/components/WinEmoji';
 import { getBiome, getBiomeFloatEmojis, getBiomeBackground } from '@/lib/biomeCurrency';
 import { getBiomePet, getPetState, getPetMessage, getPetBadge } from '@/lib/biomePet';
+import BiomeDeer from '@/components/BiomeDeer';
 
 // Full-screen immersive view of the user's current biome.
 // Morphs open from the small BiomePortalWindow via a shared `layoutId`.
@@ -100,13 +101,17 @@ export default function BiomePortal({ isOpen, onClose, themeKey, moodEntries = [
             initial={{ opacity: 0, y: -20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: 0.25 }}
-            className="absolute top-16 left-0 right-0 text-center z-20"
+            className="absolute top-16 left-0 right-0 text-center z-20 pointer-events-none"
             style={{ marginTop: 'env(safe-area-inset-top)' }}
           >
             <p className="text-xs font-black uppercase tracking-[0.25em] text-primary/70">Your Biome</p>
             <h2 className="text-3xl font-black text-primary mt-0.5">{biome.biomeName}</h2>
           </motion.div>
 
+          {bgImage ? (
+            <BiomeDeer isOpen={isOpen} moodEntries={moodEntries} todayTracker={todayTracker} />
+          ) : (
+          <>
           {/* The pet — center stage */}
           <div className="absolute inset-0 flex flex-col items-center justify-center px-6">
             {/* Speech bubble */}
@@ -188,6 +193,8 @@ export default function BiomePortal({ isOpen, onClose, themeKey, moodEntries = [
               Talk to {pet.name}
             </button>
           </div>
+          </>
+          )}
         </motion.div>
       )}
     </AnimatePresence>

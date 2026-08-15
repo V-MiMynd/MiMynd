@@ -52,7 +52,7 @@ export function getBiome(themeKey) {
 // Windows-3D emoji sets used for the themed floating background, keyed by biome.
 export const BIOME_FLOAT_EMOJIS = {
   default:  ['☁️', '⭐', '🌈', '🕊️', '🌟', '☀️'],
-  forest:   ['🌳', '🌲', '🍃', '🌿', '🐦', '🦌'],
+  forest:   ['🌳', '🌲', '🍃', '🌿', '🐦', '🍄'],
   ocean:    ['🌊', '💧', '🐟', '🐙', '⚓', '🐚'],
   lavender: ['🌸', '🌺', '🦋', '🌷', '💎', '🍡'],
   sunrise:  ['☀️', '🌅', '🔥', '🌇', '🪶', '🐤'],
