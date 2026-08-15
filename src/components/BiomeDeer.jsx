@@ -18,7 +18,7 @@ export default function BiomeDeer({ isOpen, moodEntries = [], todayTracker }) {
   const xMv = useMotionValue(0);
   const yMv = useMotionValue(0);
 
-  const [facing, setFacing] = useState(1); // 1 = right, -1 = left
+  const [facing, setFacing] = useState(-1); // -1 = faces right (art drawn facing left)
   const [frame, setFrame] = useState(0);
   const [mode, setMode] = useState('idle'); // 'idle' | 'walking' | 'running'
   const [sheet, setSheet] = useState({ w: 0, h: 0 });
@@ -83,7 +83,7 @@ export default function BiomeDeer({ isOpen, moodEntries = [], todayTracker }) {
     if (!sheet.h) return;
     const curX = xMv.get();
     const curY = yMv.get();
-    const dir = tx > curX ? 1 : -1;
+    const dir = tx > curX ? -1 : 1; // art faces left, so flip to face the travel direction
     setFacing(dir);
     setMode(m);
     const speed = m === 'running' ? 480 : 200; // px per second
