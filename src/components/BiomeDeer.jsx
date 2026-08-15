@@ -7,6 +7,10 @@ import { getPetState, getPetMessage } from '@/lib/biomePet';
 // The art faces LEFT, so we flip horizontally (scaleX -1) to face right.
 const SHEET =
   'https://media.base44.com/images/public/699a08be47a8b2395f1aaece/36f96280c_ChatGPTImageAug14202604_58_57PM.png';
+// Animated GIF used for the grazing + drinking behaviours (rendered with no
+// background wrapper so the scene shows through; the GIF carries the motion).
+const GRAZE_GIF =
+  'https://media.base44.com/images/public/699a08be47a8b2395f1aaece/7498789d9_deer_animation_fixed_1.gif';
 const COLS = 8;
 const ROWS = 2;
 const TOTAL = COLS * ROWS;
@@ -15,9 +19,9 @@ const FRAME_H = 130; // px height of the rendered deer
 // Body postures for natural idle behaviour (pivot from the feet).
 const POSTURES = {
   stand: { scaleY: 1, y: 0 },
-  graze: { scaleY: 0.78, y: 20 },   // head lowered to the grass
-  drink: { scaleY: 0.86, y: 12 },   // gentle dip toward the water
-  rest:  { scaleY: 0.93, y: 6 },    // soft settle while standing
+  graze: { scaleY: 1, y: 0 },   // GIF carries the grazing motion (no body dip)
+  drink: { scaleY: 1, y: 0 },   // GIF carries the drinking motion
+  rest:  { scaleY: 0.93, y: 6 }, // soft settle while standing
 };
 
 // Obstacle layout inferred from the scene: trees frame the edges, pond sits
@@ -283,19 +287,36 @@ export default function BiomeDeer({ isOpen, moodEntries = [], todayTracker }) {
               style={{ transformOrigin: 'bottom center' }}
             >
               <motion.div style={{ y: hopMv }}>
-                <div
-                  onPointerDown={speak}
-                  style={{
-                    width: frameW,
-                    height: FRAME_H,
-                    cursor: 'pointer',
-                    backgroundImage: `url(${SHEET})`,
-                    backgroundSize: `${frameW * COLS}px ${FRAME_H * ROWS}px`,
-                    backgroundPosition: `-${col * frameW}px -${row * FRAME_H}px`,
-                    backgroundRepeat: 'no-repeat',
-                    filter: 'drop-shadow(0 6px 8px rgba(0,0,0,0.28))',
-                  }}
-                />
+                {(posture === 'graze' || posture === 'drink') ? (
+                  <img
+                    src={GRAZE_GIF}
+                    alt="deer grazing"
+                    draggable={false}
+                    onPointerDown={speak}
+                    style={{
+                      width: frameW,
+                      height: FRAME_H,
+                      objectFit: 'contain',
+                      cursor: 'pointer',
+                      display: 'block',
+                      filter: 'drop-shadow(0 6px 8px rgba(0,0,0,0.28))',
+                    }}
+                  />
+                ) : (
+                  <div
+                    onPointerDown={speak}
+                    style={{
+                      width: frameW,
+                      height: FRAME_H,
+                      cursor: 'pointer',
+                      backgroundImage: `url(${SHEET})`,
+                      backgroundSize: `${frameW * COLS}px ${FRAME_H * ROWS}px`,
+                      backgroundPosition: `-${col * frameW}px -${row * FRAME_H}px`,
+                      backgroundRepeat: 'no-repeat',
+                      filter: 'drop-shadow(0 6px 8px rgba(0,0,0,0.28))',
+                    }}
+                  />
+                )}
               </motion.div>
             </motion.div>
           </div>
