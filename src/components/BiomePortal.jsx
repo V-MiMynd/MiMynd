@@ -13,6 +13,7 @@ export default function BiomePortal({ isOpen, onClose, themeKey, moodEntries = [
   const pet = getBiomePet(themeKey);
   const state = getPetState(moodEntries, todayTracker);
   const floatEmojis = getBiomeFloatEmojis(themeKey);
+  const bgImage = getBiomeBackground(themeKey);
 
   // Pick a fresh message each time it opens
   const [message, setMessage] = useState('');
@@ -41,13 +42,33 @@ export default function BiomePortal({ isOpen, onClose, themeKey, moodEntries = [
           initial={{ borderRadius: 28 }}
           exit={{ borderRadius: 28 }}
           className="fixed inset-0 z-[100] overflow-hidden backdrop-blur-2xl"
-          style={(() => {
-            const img = getBiomeBackground(themeKey);
-            return img
-              ? { backgroundImage: `linear-gradient(160deg, hsl(var(--primary) / 0.30), hsl(var(--accent) / 0.20) 55%, hsl(var(--background) / 0.5)), url(${img})`, backgroundSize: 'cover', backgroundPosition: 'center' }
-              : { background: 'linear-gradient(160deg, hsl(var(--primary) / 0.30), hsl(var(--accent) / 0.20) 55%, hsl(var(--background)))' };
-          })()}
+          style={bgImage ? { background: 'hsl(var(--background))' } : { background: 'linear-gradient(160deg, hsl(var(--primary) / 0.30), hsl(var(--accent) / 0.20) 55%, hsl(var(--background)))' }}
         >
+          {/* Animated background artwork (fades + zooms in when the portal opens) */}
+          {bgImage && (
+            <>
+              <motion.div
+                className="absolute inset-0"
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                transition={{ duration: 0.6, ease: 'easeOut' }}
+                style={{ overflow: 'hidden' }}
+              >
+                <motion.div
+                  className="absolute inset-0"
+                  initial={{ scale: 1.18 }}
+                  animate={{ scale: 1 }}
+                  transition={{ duration: 1.6, ease: [0.22, 1, 0.36, 1] }}
+                  style={{ backgroundImage: `url(${bgImage})`, backgroundSize: 'cover', backgroundPosition: 'center' }}
+                />
+              </motion.div>
+              <div
+                className="absolute inset-0 pointer-events-none"
+                style={{ background: 'linear-gradient(160deg, hsl(var(--primary) / 0.28), transparent 40%, hsl(var(--background) / 0.35))' }}
+              />
+            </>
+          )}
+
           {/* Close button */}
           <button
             onClick={onClose}
@@ -58,7 +79,7 @@ export default function BiomePortal({ isOpen, onClose, themeKey, moodEntries = [
             <X className="w-5 h-5" />
           </button>
 
-          {/* Floating ambient emojis */}
+          {!bgImage && (
           <div className="absolute inset-0 pointer-events-none overflow-hidden">
             {drifters.map((d) => (
               <motion.div
@@ -72,6 +93,7 @@ export default function BiomePortal({ isOpen, onClose, themeKey, moodEntries = [
               </motion.div>
             ))}
           </div>
+          )}
 
           {/* Biome name */}
           <motion.div
