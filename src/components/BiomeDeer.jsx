@@ -46,6 +46,7 @@ export default function BiomeDeer({ isOpen, moodEntries = [], todayTracker }) {
   const lastTap = useRef(0);
   const summonTarget = useRef({ x: 0, y: 0 });
   const moveCtrls = useRef([]);
+  const videoRef = useRef(null);
   const moodRef = useRef('calm');
 
   const mood = getPetState(moodEntries, todayTracker) || 'calm';
@@ -79,6 +80,19 @@ export default function BiomeDeer({ isOpen, moodEntries = [], todayTracker }) {
     e?.stopPropagation();
     setMsg(getPetMessage(moodRef.current));
   };
+
+  // When settling, only play the tail of the walk-to-stop clip (the final
+  // ~3 seconds), so we skip the walking preamble and just get the stop.
+  useEffect(() => {
+    if (mode !== 'stopping') return;
+    const v = videoRef.current;
+    if (!v) return;
+    const seek = () => {
+      if (v.duration && isFinite(v.duration)) v.currentTime = Math.max(0, v.duration - 3);
+    };
+    if (v.readyState >= 1) seek();
+    else v.addEventListener('loadedmetadata', seek, { once: true });
+  }, [mode]);
 
   // --- Movement helpers -----------------------------------------------------
 
@@ -215,6 +229,7 @@ export default function BiomeDeer({ isOpen, moodEntries = [], todayTracker }) {
         <motion.div style={{ x: xMv, y: yMv, position: 'absolute', top: 0, left: 0 }}>
           <div style={{ position: 'relative' }}>
             <video
+              ref={videoRef}
               key={videoSrc}
               src={videoSrc}
               muted
