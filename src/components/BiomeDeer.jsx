@@ -21,7 +21,7 @@ const POSTURES = {
   stand: { scaleY: 1, y: 0 },
   graze: { scaleY: 1, y: 0 },   // GIF carries the grazing motion (no body dip)
   drink: { scaleY: 1, y: 0 },   // GIF carries the drinking motion
-  rest:  { scaleY: 0.93, y: 6 }, // soft settle while standing
+  rest:  { scaleY: 1, y: 0 },   // no lean — rest stands neutral
 };
 
 // Obstacle layout inferred from the scene: trees frame the edges, pond sits
@@ -299,6 +299,7 @@ export default function BiomeDeer({ isOpen, moodEntries = [], todayTracker }) {
                       objectFit: 'contain',
                       cursor: 'pointer',
                       display: 'block',
+                      mixBlendMode: 'multiply',
                       filter: 'drop-shadow(0 6px 8px rgba(0,0,0,0.28))',
                     }}
                   />
