@@ -40,7 +40,7 @@ export default function BiomePortal({ isOpen, onClose, themeKey, moodEntries = [
           layoutId="biome-portal-frame"
           initial={{ borderRadius: 28 }}
           exit={{ borderRadius: 28 }}
-          className="fixed inset-0 z-[100] overflow-hidden"
+          className="fixed inset-0 z-[100] overflow-hidden backdrop-blur-2xl"
           style={{ background: 'linear-gradient(160deg, hsl(var(--primary) / 0.30), hsl(var(--accent) / 0.20) 55%, hsl(var(--background)))' }}
         >
           {/* Close button */}
