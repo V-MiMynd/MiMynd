@@ -20,7 +20,7 @@ export default function BiomeDeer({ isOpen, moodEntries = [], todayTracker }) {
 
   const [facing, setFacing] = useState(1); // 1 = right, -1 = left
   const [frame, setFrame] = useState(0);
-  const [running, setRunning] = useState(false);
+  const [mode, setMode] = useState('idle'); // 'idle' | 'walking' | 'running'
   const [sheet, setSheet] = useState({ w: 0, h: 0 });
   const [ready, setReady] = useState(false);
   const [msg, setMsg] = useState('');
@@ -54,12 +54,13 @@ export default function BiomeDeer({ isOpen, moodEntries = [], todayTracker }) {
     return () => window.removeEventListener('resize', place);
   }, [sheet.w, sheet.h, xMv, yMv]);
 
-  // Cycle sprite frames while running; idle freezes on the standing frame.
+  // Cycle sprite frames while moving; idle freezes on the standing frame.
   useEffect(() => {
-    if (!running) return;
-    const id = setInterval(() => setFrame((f) => (f + 1) % TOTAL), 80); // ~12.5 fps
+    if (mode === 'idle') return;
+    const interval = mode === 'running' ? 80 : 140; // run ~12.5fps, walk ~7fps
+    const id = setInterval(() => setFrame((f) => (f + 1) % TOTAL), interval);
     return () => clearInterval(id);
-  }, [running]);
+  }, [mode]);
 
   // Auto-dismiss the supportive comment after a few seconds.
   useEffect(() => {
@@ -73,25 +74,44 @@ export default function BiomeDeer({ isOpen, moodEntries = [], todayTracker }) {
     setMsg(getPetMessage(getPetState(moodEntries, todayTracker)));
   };
 
-  const moveTo = (tx, ty) => {
+  const moveTo = (tx, ty, m = 'running') => {
     if (!sheet.h) return;
     const curX = xMv.get();
     const curY = yMv.get();
     const dir = tx > curX ? 1 : -1;
     setFacing(dir);
-    setRunning(true);
+    setMode(m);
+    const speed = m === 'running' ? 480 : 200; // px per second
     const dist = Math.hypot(tx - curX, ty - curY);
-    const dur = Math.min(3.5, Math.max(0.6, dist / 480));
+    const cap = m === 'running' ? 3.5 : 6;
+    const dur = Math.min(cap, Math.max(0.6, dist / speed));
     animate(xMv, tx, { duration: dur, ease: [0.4, 0, 0.1, 1] });
     animate(yMv, ty, {
       duration: dur,
       ease: [0.4, 0, 0.1, 1],
       onComplete: () => {
-        setRunning(false);
+        setMode('idle');
         setFrame(0);
       },
     });
   };
+
+  // Autonomous wandering — the deer strolls around the scene on its own.
+  useEffect(() => {
+    if (!isOpen || !ready || mode !== 'idle') return;
+    const t = setTimeout(() => {
+      const stage = stageRef.current?.getBoundingClientRect();
+      if (!stage) return;
+      const marginX = frameW + 16;
+      const targetX = marginX + Math.random() * Math.max(0, stage.width - 2 * marginX);
+      const minY = stage.height * 0.42;
+      const maxY = Math.max(minY, stage.height * 0.82 - FRAME_H);
+      const targetY = minY + Math.random() * (maxY - minY);
+      moveTo(targetX, targetY, 'walking');
+    }, 800 + Math.random() * 1200);
+    return () => clearTimeout(t);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [isOpen, ready, mode, frameW]);
 
   // Manual double-tap detection that works for both mouse + touch.
   const handleStageTap = (e) => {
