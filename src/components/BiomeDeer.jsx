@@ -14,8 +14,8 @@ const VIDEOS = {
   run:  'https://media.base44.com/videos/public/699a08be47a8b2395f1aaece/11faa6e80_1db5cd458d784b578a46166ea13dac8b.webm',
 };
 
-const FRAME_H = 150; // rendered deer height (px)
-const FRAME_W = 200; // rendered deer width (px) — object-fit keeps aspect
+const FRAME_H = 215; // rendered deer height (px)
+const FRAME_W = 290; // rendered deer width (px) — object-fit keeps aspect
 
 // Obstacle layout inferred from the scene: pond in the upper-right with rocks,
 // plus a couple scattered rocks. Values are fractions of the stage; safe-walk
@@ -88,7 +88,7 @@ export default function BiomeDeer({ isOpen, moodEntries = [], todayTracker }) {
     const v = videoRef.current;
     if (!v) return;
     const seek = () => {
-      if (v.duration && isFinite(v.duration)) v.currentTime = Math.max(0, v.duration - 3);
+      if (v.duration && isFinite(v.duration)) v.currentTime = Math.max(0, v.duration - 1);
     };
     if (v.readyState >= 1) seek();
     else v.addEventListener('loadedmetadata', seek, { once: true });
