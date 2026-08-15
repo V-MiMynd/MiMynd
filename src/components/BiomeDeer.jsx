@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { motion, AnimatePresence, useMotionValue, animate } from 'framer-motion';
-import { X } from 'lucide-react';
+import { X, Heart } from 'lucide-react';
 import { getPetState, getPetMessage } from '@/lib/biomePet';
 
 // Deer body animation clips (transparent .webm). The old sprite-sheet + grazing
@@ -39,6 +39,8 @@ export default function BiomeDeer({ isOpen, moodEntries = [], todayTracker }) {
   const [msg, setMsg] = useState('');
   const [introClosed, setIntroClosed] = useState(false);
   const [behavior, setBehavior] = useState('idle'); // scheduler state
+  const [showHeart, setShowHeart] = useState(false);
+  const [heartKey, setHeartKey] = useState(0);
 
   const behaviorRef = useRef('idle');
   behaviorRef.current = behavior;
@@ -47,6 +49,7 @@ export default function BiomeDeer({ isOpen, moodEntries = [], todayTracker }) {
   const summonTarget = useRef({ x: 0, y: 0 });
   const moveCtrls = useRef([]);
   const videoRef = useRef(null);
+  const heartTimer = useRef(null);
   const moodRef = useRef('calm');
 
   const mood = getPetState(moodEntries, todayTracker) || 'calm';
@@ -79,6 +82,11 @@ export default function BiomeDeer({ isOpen, moodEntries = [], todayTracker }) {
   const speak = (e) => {
     e?.stopPropagation();
     setMsg(getPetMessage(moodRef.current));
+    // Floating heart reaction above the head.
+    setHeartKey((k) => k + 1);
+    setShowHeart(true);
+    clearTimeout(heartTimer.current);
+    heartTimer.current = setTimeout(() => setShowHeart(false), 1200);
   };
 
   // When settling, only play the tail of the walk-to-stop clip (the final
@@ -142,10 +150,17 @@ export default function BiomeDeer({ isOpen, moodEntries = [], todayTracker }) {
     return { x: stage.width * 0.28, y: stage.height * 0.62 };
   };
 
+  // The shoreline just below-left of the pond, where the deer comes to drink.
+  const drinkPoint = (stage) => ({
+    x: Math.min(stage.width * 0.5, stage.width - FRAME_W - 24),
+    y: Math.min(stage.height * 0.52, stage.height - FRAME_H - 24),
+  });
+
   const weightsFor = (m) => {
-    if (m === 'playful') return { walk: 0.7, idle: 0.3 };
-    if (m === 'sleepy')  return { walk: 0.25, idle: 0.75 };
-    return { walk: 0.55, idle: 0.45 }; // calm (default)
+    if (m === 'playful') return { walk: 0.5, graze: 0.2, drink: 0.1, idle: 0.2 };
+    if (m === 'sleepy')  return { walk: 0.15, graze: 0.35, drink: 0.05, idle: 0.45 };
+    if (m === 'waiting') return { walk: 0.3, graze: 0.35, drink: 0.15, idle: 0.2 };
+    return { walk: 0.4, graze: 0.3, drink: 0.2, idle: 0.1 }; // calm (default)
   };
 
   const pickWeighted = (w) => {
@@ -158,7 +173,7 @@ export default function BiomeDeer({ isOpen, moodEntries = [], todayTracker }) {
   // A clip that isn't the walk loop has finished — settle back to idle/standing.
   const handleEnded = () => {
     const b = behaviorRef.current;
-    if (b === 'stopping' || b === 'summon') {
+    if (b === 'stopping' || b === 'grazing' || b === 'drinking' || b === 'summon') {
       setMode('idle');
       setBehavior('idle');
     }
@@ -173,7 +188,7 @@ export default function BiomeDeer({ isOpen, moodEntries = [], todayTracker }) {
     if (behavior === 'idle') {
       const next = pickWeighted(weightsFor(m));
       const delay = m === 'sleepy' ? (2200 + Math.random() * 2800) : (700 + Math.random() * 1100);
-      const t = setTimeout(() => setBehavior(next === 'walk' ? 'walk' : 'idle'), delay);
+      const t = setTimeout(() => setBehavior(next), delay);
       return () => clearTimeout(t);
     }
 
@@ -184,6 +199,28 @@ export default function BiomeDeer({ isOpen, moodEntries = [], todayTracker }) {
       animateMove(tgt.x, tgt.y, () => {
         setMode('stopping');   // play walk-to-stop once
         setBehavior('stopping');
+      });
+      return () => stopMove();
+    }
+
+    if (behavior === 'graze') {
+      const stage = stageRef.current?.getBoundingClientRect();
+      if (!stage) { setBehavior('idle'); return () => {}; }
+      const tgt = pickSafeTarget(stage);
+      animateMove(tgt.x, tgt.y, () => {
+        setMode('grazing');    // settle on the grass then freeze (grazing)
+        setBehavior('grazing');
+      });
+      return () => stopMove();
+    }
+
+    if (behavior === 'drink') {
+      const stage = stageRef.current?.getBoundingClientRect();
+      if (!stage) { setBehavior('idle'); return () => {}; }
+      const tgt = drinkPoint(stage);
+      animateMove(tgt.x, tgt.y, () => {
+        setMode('drinking');   // settle at the pond shore then freeze (drinking)
+        setBehavior('drinking');
       });
       return () => stopMove();
     }
@@ -245,10 +282,29 @@ export default function BiomeDeer({ isOpen, moodEntries = [], todayTracker }) {
                 objectFit: 'contain',
                 cursor: 'pointer',
                 display: 'block',
-                transform: `scaleX(${mode === 'walking' ? facing : 1})`,
+                transform: `scaleX(${mode === 'walking' || mode === 'grazing' || mode === 'drinking' ? facing : 1})`,
                 filter: 'drop-shadow(0 6px 8px rgba(0,0,0,0.28))',
               }}
             />
+
+            {/* Floating heart reaction when the deer is tapped */}
+            <AnimatePresence>
+              {showHeart && (
+                <motion.div
+                  key={heartKey}
+                  initial={{ opacity: 0, y: 0, scale: 0.4 }}
+                  animate={{ opacity: 1, y: -48, scale: 1.1 }}
+                  exit={{ opacity: 0, y: -72, scale: 0.8 }}
+                  transition={{ duration: 1.2, ease: 'easeOut' }}
+                  className="pointer-events-none absolute"
+                  style={{ left: '50%', bottom: FRAME_H - 6, transform: 'translateX(-50%)' }}
+                >
+                  <div className="rounded-full bg-white/90 dark:bg-pink-200/90 p-1 shadow-lg">
+                    <Heart className="w-6 h-6 fill-pink-500 text-pink-500" />
+                  </div>
+                </motion.div>
+              )}
+            </AnimatePresence>
 
             {/* Supportive speech bubble (follows the deer) */}
             <AnimatePresence>
