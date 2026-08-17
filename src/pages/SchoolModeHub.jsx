@@ -9,6 +9,7 @@ import { addBiomeCurrency } from '@/lib/biomeCurrency';
 import confetti from 'canvas-confetti';
 import ConfirmDoneDialog from '@/components/school/ConfirmDoneDialog';
 import CopingToolRunner from '@/components/CopingToolRunner';
+import ProductivityTools from '@/components/school/ProductivityTools';
 
 // ─── MEMES / ENCOURAGEMENT ───────────────────────────────────────────────────
 const FINALS_MEMES = [
@@ -140,16 +141,14 @@ function EncouragementTab() {
 }
 
 function ProductivityTab({ context = 'normal' }) {
-  const tips = context === 'finals' ? [
+  if (context !== 'finals') {
+    return <ProductivityTools />;
+  }
+  const tips = [
     { Icon: Timer, title: 'Pomodoro Method', desc: 'Study 25 mins → 5 min break. After 4 rounds, take a 20 min break.' },
     { Icon: Pencil, title: 'Brain Dump First', desc: 'Write everything you remember about the topic without looking at notes.' },
     { Icon: Hourglass, title: 'Phone in Another Room', desc: 'Even having it face-down reduces focus. Put it away completely.' },
     { Icon: Sun, title: 'Study in the Morning', desc: 'Your brain consolidates memory overnight — mornings are peak retention time.' },
-  ] : [
-    { Icon: ClipboardList, title: 'Weekly Brain Dump', desc: 'Every Sunday, write ALL tasks for the week then prioritize top 3.' },
-    { Icon: Timer, title: 'Time Blocking', desc: 'Assign specific hours to specific subjects. Unscheduled time gets wasted.' },
-    { Icon: Hourglass, title: 'Deep Work Hours', desc: 'Pick 2 hours each day where you go fully offline and just work.' },
-    { Icon: CheckCircle2, title: 'Two-Minute Rule', desc: 'If something takes less than 2 minutes, do it immediately.' },
   ];
 
   return (
