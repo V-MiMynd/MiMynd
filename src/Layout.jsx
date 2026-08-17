@@ -55,13 +55,13 @@ export default function Layout({ children, currentPageName }) {
     const idx = navItems.findIndex((i) => i.page === currentPageName);
     if (idx === -1) return;
     if (dx > 0) {
-      // swipe right → next tab (e.g. Home → Coping)
-      const next = navItems[idx + 1];
-      if (next) navigate(next.path);
-    } else {
-      // swipe left → previous tab
+      // swipe right → previous tab (e.g. Coping → Home)
       const prev = navItems[idx - 1];
       if (prev) navigate(prev.path);
+    } else {
+      // swipe left → next tab
+      const next = navItems[idx + 1];
+      if (next) navigate(next.path);
     }
   };
   const { data: profile } = useQuery({
