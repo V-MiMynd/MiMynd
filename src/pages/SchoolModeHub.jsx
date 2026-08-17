@@ -941,7 +941,7 @@ const BREAK_REWARD = getBreakReward();
 
 export default function SchoolModeHub() {
   const queryClient = useQueryClient();
-  const [mode, setMode] = useState(() => localStorage.getItem(SCHOOL_STORAGE_KEY) || 'normal');
+  const [mode, setMode] = useState(() => localStorage.getItem(SCHOOL_STORAGE_KEY) || null);
   const [modePicker, setModePicker] = useState(false);
   const [rewardToast, setRewardToast] = useState(false);
 
@@ -1007,6 +1007,36 @@ export default function SchoolModeHub() {
       default: return null;
     }
   };
+
+  if (!mode) {
+    return (
+      <div className="min-h-screen pb-28 max-w-md mx-auto px-6 flex flex-col items-center justify-center" style={{ minHeight: '68vh' }}>
+        <div className="text-center mb-6">
+          <div className="w-20 h-20 rounded-3xl bg-primary flex items-center justify-center mx-auto mb-4 shadow-lg">
+            <BookOpen className="w-10 h-10 text-primary-foreground" />
+          </div>
+          <h1 className="text-2xl font-black text-foreground mb-1">School Mode</h1>
+          <p className="text-sm text-muted-foreground">Pick what kind of week it is to get the right tools.</p>
+        </div>
+        <Button onClick={() => setModePicker(o => !o)} size="lg" className="rounded-full font-bold px-8 mb-5">
+          Enter School Mode
+        </Button>
+        <AnimatePresence>
+          {modePicker ? (
+            <motion.div initial={{ opacity: 0, y: -8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -8 }}
+              className="w-full grid grid-cols-2 gap-2">
+              {MODES.map(m => (
+                <button key={m.id} onClick={() => switchMode(m.id)}
+                  className="flex items-center gap-2 px-3 py-2.5 rounded-xl bg-muted text-foreground text-sm font-bold text-left hover:bg-muted/80 transition-all">
+                  <m.icon className="w-4 h-4 text-primary" /><span>{m.label}</span>
+                </button>
+              ))}
+            </motion.div>
+          ) : null}
+        </AnimatePresence>
+      </div>
+    );
+  }
 
   return (
     <div className="min-h-screen pb-28">
