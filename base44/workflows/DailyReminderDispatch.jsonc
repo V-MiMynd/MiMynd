@@ -32,7 +32,7 @@
           "with": {
             "function_name": "sendDailyReminders",
             "args": {
-              "trigger_token": "FlockMind.wf.trigger.3f9c7b2a1e6d4a8c0b5e7f2d9a1c4e8b3f6a0d2c7e5b8f1a"
+              "trigger_token": "FlockMind.wf.trigger.9b7e4f2a1c8d3650e2a4c6d0b8f3a5e7c1d4f9b2a6e8c04"
             }
           },
           "then": "end",
