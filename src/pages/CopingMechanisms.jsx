@@ -92,6 +92,7 @@ export default function CopingMechanisms() {
   const [showRatingModal, setShowRatingModal] = useState(false);
   const [selectedTool, setSelectedTool] = useState(null);
   const [activeTool, setActiveTool] = useState(null);
+  const [showMore, setShowMore] = useState(false);
 
   // Auto-open tool from URL param (e.g. ?tool=box-breathing)
   useEffect(() => {
@@ -247,12 +248,20 @@ export default function CopingMechanisms() {
 
   const filteredTools = (selectedCategory === "All" ? copingTools : copingTools.filter((t) => t.category === selectedCategory))
     .sort((a, b) => {
-      const aTried = isRatedAndTried(a) && !isSaved(a.id);
-      const bTried = isRatedAndTried(b) && !isSaved(b.id);
-      if (aTried && !bTried) return 1;
-      if (!aTried && bTried) return -1;
+      const aUsed = isRatedAndTried(a);
+      const bUsed = isRatedAndTried(b);
+      if (aUsed && !bUsed) return -1;
+      if (!aUsed && bUsed) return 1;
       return 0;
     });
+
+  const NEW_TOOLS_INITIAL = 4;
+  const usedTools = selectedCategory === "All" ? filteredTools.filter((t) => isRatedAndTried(t)) : [];
+  const newTools = selectedCategory === "All" ? filteredTools.filter((t) => !isRatedAndTried(t)) : [];
+  const hasMoreNew = selectedCategory === "All" && !showMore && newTools.length > NEW_TOOLS_INITIAL;
+  const displayTools = selectedCategory === "All"
+    ? [...usedTools, ...newTools.slice(0, showMore ? newTools.length : NEW_TOOLS_INITIAL)]
+    : filteredTools;
 
   const suggestedTools = getSuggestedTools();
 
@@ -477,7 +486,7 @@ export default function CopingMechanisms() {
         <div className="flex gap-2 overflow-x-auto pb-2 mb-6 scrollbar-hide">
           {categories.map((cat) =>
           <Button key={cat} size="sm" variant={selectedCategory === cat ? "default" : "outline"}
-          onClick={() => setSelectedCategory(cat)}
+          onClick={() => { setSelectedCategory(cat); setShowMore(false); }}
           className={selectedCategory === cat ?
           "bg-primary text-primary-foreground border-0 whitespace-nowrap" :
           "bg-white/70 text-slate-600 border-slate-200 whitespace-nowrap hover:bg-white"}>
@@ -488,12 +497,24 @@ export default function CopingMechanisms() {
 
         {/* All Tools */}
         <div className="grid grid-cols-2 gap-3">
-          {filteredTools.map((tool, index) =>
-          <motion.div key={tool.id} initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.2 + index * 0.03 }}>
+          {displayTools.map((tool, index) =>
+          <motion.div key={tool.id} initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: Math.min(0.2 + index * 0.03, 0.5) }}>
               <ToolCard tool={tool} colorIndex={index} />
             </motion.div>
           )}
         </div>
+
+        {hasMoreNew && (
+          <div className="mt-4">
+            <Button
+              variant="outline"
+              onClick={() => setShowMore(true)}
+              className="w-full bg-white/70 border-slate-200 text-slate-700 hover:bg-white"
+            >
+              See more new tools ({newTools.length - NEW_TOOLS_INITIAL} more)
+            </Button>
+          </div>
+        )}
 
         {/* Active Tool Animation Overlay */}
         <AnimatePresence>
