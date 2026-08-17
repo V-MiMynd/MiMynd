@@ -23,7 +23,9 @@ export async function verifyWorkflowTrigger(
   }
 
   // 1) Internal workflow trigger: body carries the shared secret.
-  const expected = secrets.get('WORKFLOW_TRIGGER_TOKEN');
+  // Prefer the Base44 secret (same store as APP_PUBLIC_URL); fall back to a Deno
+  // env var so rotation keeps working regardless of which store is populated.
+  const expected = secrets.get('WORKFLOW_TRIGGER_TOKEN') || Deno.env.get('WORKFLOW_TRIGGER_TOKEN');
   const token = body?.trigger_token;
   if (expected && token && token === expected) return { ok: true, body };
 
