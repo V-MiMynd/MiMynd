@@ -5,6 +5,7 @@ import { Button } from '@/components/ui/button';
 import { base44 } from '@/api/base44Client';
 import { useMutation } from '@tanstack/react-query';
 import confetti from 'canvas-confetti';
+import useAwardLeaves from '@/hooks/useAwardLeaves';
 
 function todayStr() {
   const d = new Date();
@@ -23,6 +24,7 @@ function BrainDumpModal({ onClose }) {
   const [date, setDate] = useState(todayStr());
   const [text, setText] = useState('');
   const [saved, setSaved] = useState(false);
+  const { awardLeaves } = useAwardLeaves();
 
   const save = useMutation({
     mutationFn: async () => {
@@ -36,6 +38,7 @@ function BrainDumpModal({ onClose }) {
     onSuccess: () => {
       setSaved(true);
       confetti({ particleCount: 60, spread: 50, origin: { y: 0.6 }, colors: ['#a78bfa', '#34d399', '#fbbf24'] });
+      awardLeaves(5);
     },
   });
 
@@ -118,6 +121,16 @@ function TimerModal({ onClose }) {
   const [running, setRunning] = useState(false);
   const [done, setDone] = useState(false);
   const intervalRef = useRef(null);
+  const { awardLeaves } = useAwardLeaves();
+
+  useEffect(() => {
+    if (!done) return;
+    const today = new Date().toDateString();
+    if (localStorage.getItem('school_timer_leaf_date') !== today) {
+      localStorage.setItem('school_timer_leaf_date', today);
+      awardLeaves(5);
+    }
+  }, [done]);
 
   useEffect(() => {
     if (running) {
@@ -233,6 +246,16 @@ function StopwatchModal({ onClose }) {
   const reset = () => { setElapsed(0); setRunning(false); };
   const within = elapsed <= TARGET;
   const reached = elapsed >= TARGET;
+  const { awardLeaves } = useAwardLeaves();
+
+  useEffect(() => {
+    if (!reached) return;
+    const today = new Date().toDateString();
+    if (localStorage.getItem('school_stopwatch_leaf_date') !== today) {
+      localStorage.setItem('school_stopwatch_leaf_date', today);
+      awardLeaves(3);
+    }
+  }, [reached]);
 
   return (
     <motion.div

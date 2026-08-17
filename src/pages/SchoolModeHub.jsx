@@ -10,6 +10,7 @@ import confetti from 'canvas-confetti';
 import ConfirmDoneDialog from '@/components/school/ConfirmDoneDialog';
 import CopingToolRunner from '@/components/CopingToolRunner';
 import ProductivityTools from '@/components/school/ProductivityTools';
+import useAwardLeaves from '@/hooks/useAwardLeaves';
 
 // ─── MEMES / ENCOURAGEMENT ───────────────────────────────────────────────────
 const FINALS_MEMES = [
@@ -394,6 +395,7 @@ function ProjectPlanTab() {
     try { return JSON.parse(localStorage.getItem('project_steps') || '[]'); } catch { return []; }
   });
   const [input, setInput] = useState('');
+  const { awardLeaves } = useAwardLeaves();
 
   const addStep = () => {
     if (!input.trim()) return;
@@ -404,9 +406,17 @@ function ProjectPlanTab() {
   };
 
   const toggleStep = (id) => {
+    const step = steps.find(s => s.id === id);
     const updated = steps.map(s => s.id === id ? { ...s, done: !s.done } : s);
     setSteps(updated);
     localStorage.setItem('project_steps', JSON.stringify(updated));
+    if (step && !step.done) {
+      const leafKey = `school_project_leaf_${id}_${new Date().toDateString()}`;
+      if (!localStorage.getItem(leafKey)) {
+        localStorage.setItem(leafKey, '1');
+        awardLeaves(2);
+      }
+    }
   };
 
   return (
@@ -558,6 +568,7 @@ function HabitsTab() {
       return saved.date === today ? (saved.ids || []) : [];
     } catch { return []; }
   });
+  const { awardLeaves } = useAwardLeaves();
 
   const allDone = done.length === habits.length;
 
@@ -570,6 +581,11 @@ function HabitsTab() {
       updated = [...done, id];
       // Celebrate when a habit is newly checked — little confetti pop
       confetti({ particleCount: 36, spread: 45, startVelocity: 28, origin: { y: 0.7 }, colors: ['#a78bfa', '#34d399', '#fbbf24'] });
+      const leafKey = `school_habit_leaf_${id}_${today}`;
+      if (!localStorage.getItem(leafKey)) {
+        localStorage.setItem(leafKey, '1');
+        awardLeaves(3);
+      }
     }
     setDone(updated);
     localStorage.setItem(HABITS_STORAGE_KEY, JSON.stringify({ date: today, ids: updated }));
