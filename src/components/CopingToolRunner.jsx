@@ -43,7 +43,7 @@ export default function CopingToolRunner({ tool, onClose, onComplete }) {
     },
   });
 
-  const isBreathing = ['box-breathing', '4-7-8-breathing', 'bhf-breathing'].includes(tool.id);
+  const isBreathing = tool ? ['box-breathing', '4-7-8-breathing', 'bhf-breathing'].includes(tool.id) : false;
 
   return (
     <AnimatePresence>
