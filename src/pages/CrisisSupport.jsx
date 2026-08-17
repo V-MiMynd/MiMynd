@@ -12,7 +12,7 @@ const HOTLINES = [
   { name: 'Teen Line', detail: 'Text TEEN to 839863 (6–10pm PT)', text: 'sms:839863?body=TEEN', emoji: '🌙' },
   { name: 'Veterans Crisis Line', detail: 'Call 988 then press 1, or text 838255', call: 'tel:988', text: 'sms:838255', emoji: '🎖️' },
   { name: 'SAMHSA Helpline', detail: '1-800-662-4357 — treatment referral, 24/7', call: 'tel:1-800-662-4357', emoji: '🧑‍⚕️' },
-  { name: 'NEDA Helpline (eating concerns)', detail: 'Text "NEDA" to 741741', text: 'sms:741741?body=NEDA', emoji: '🍽️' },
+  { name: 'National Alliance for Eating Disorders', detail: '1-866-662-1235 — Mon–Fri 9am–7pm ET', call: 'tel:1-866-662-1235', emoji: '🍽️' },
 ];
 
 const QUICK_TOOLS = [
