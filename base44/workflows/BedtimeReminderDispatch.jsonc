@@ -1,0 +1,47 @@
+{
+  "description": "Every hour, sends a bedtime wind-down email to users whose chosen bedtime hour has arrived in their local time. Passes the shared WORKFLOW_TRIGGER_TOKEN so the backend function can authorize the internal call.",
+  "trigger": {
+    "condition": null,
+    "config": {
+      "trigger_type": "scheduled",
+      "events": [],
+      "schedule_mode": "recurring",
+      "cron_expression": "12 * * * *",
+      "one_time_date": null,
+      "timezone": "UTC",
+      "interval_value": null,
+      "interval_unit": null,
+      "interval_anchor": null,
+      "ends_type": "never",
+      "ends_on_date": null,
+      "ends_after_count": null
+    }
+  },
+  "name": "Bedtime Reminder Dispatch",
+  "definition": {
+    "document": {
+      "dsl": "1.0.0",
+      "name": "bedtime_reminder_dispatch",
+      "version": "1.0",
+      "namespace": "base44"
+    },
+    "do": [
+      {
+        "send_bedtime_reminders": {
+          "call": "invoke_backend_function",
+          "with": {
+            "function_name": "sendBedtimeReminders",
+            "args": {
+              "trigger_token": "FlockMind.wf.trigger.3f9c7b2a1e6d4a8c0b5e7f2d9a1c4e8b3f6a0d2c7e5b8f1a"
+            }
+          },
+          "then": "end",
+          "x-base44": {
+            "title": "Send bedtime reminders",
+            "description": "Email users at their chosen bedtime"
+          }
+        }
+      }
+    ]
+  }
+}

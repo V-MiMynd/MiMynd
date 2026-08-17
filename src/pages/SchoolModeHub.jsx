@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { ExternalLink, RefreshCw, CheckCircle2, Circle, Sparkles, ChevronDown, Trophy, Leaf, Zap, Wind, BookOpen, Link as LinkIcon, Target, FileText, GraduationCap, AlertTriangle, ClipboardList, Palmtree, Sun, Moon, Heart, Brain, Timer, Hourglass, Coffee, Pencil, Hand, Footprints, Droplet, Music, Users, Folder, Star, Bird, Flower, Image as ImageIcon, Flame, Mountain, Gift, Trees, Snowflake, Shield, Layers, Ban, Smartphone, ArrowRight, Waves, Smile, Calendar, Drama } from 'lucide-react';
 import { Button } from '@/components/ui/button';
+import { Switch } from '@/components/ui/switch';
 import { base44 } from '@/api/base44Client';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { MODES, STORAGE_KEY as SCHOOL_STORAGE_KEY } from '@/components/SchoolEventMode';
@@ -20,6 +21,14 @@ const FINALS_MEMES = [
   { Icon: Flame, text: 'The person who finishes finals is the strongest person alive.' },
   { Icon: Smile, text: '"Sleep? In this economy?" — finals week mood' },
   { Icon: Shield, text: 'You have survived every difficult thing so far. This is next.' },
+  { Icon: Star, text: 'Future you is already celebrating. Go meet them.' },
+  { Icon: Sparkles, text: 'Done is better than perfect. Get it on the page.' },
+  { Icon: Heart, text: 'Be kind to yourself today. Tough is not the same as mean.' },
+  { Icon: Sun, text: 'One more page. One more problem. That\'s how mountains move.' },
+  { Icon: Coffee, text: 'Hydrate. Eat something. You\'re not a machine — you\'re better.' },
+  { Icon: Trophy, text: 'When this is over, you get to rest. Let that pull you forward.' },
+  { Icon: Moon, text: 'Sleep > cramming. The night before is for rest, not panic.' },
+  { Icon: Smile, text: 'Your grade is one snapshot. You are the whole movie.' },
 ];
 
 // ─── BREAK CHALLENGES (date-aware) ───────────────────────────────────────────
@@ -130,6 +139,11 @@ function EncouragementTab() {
           'Your effort matters more than the grade.',
           'You\'ve made it through every hard thing so far.',
           'Take it one question, one hour, one day at a time.',
+          'Comparison is the thief of joy — run your own race.',
+          'A 5-minute break now saves 20 minutes of fog later. Take it.',
+          'You are allowed to be proud of showing up, even before the result.',
+          'Nervous excitement and fear feel the same. Call it excitement.',
+          'Progress, not perfection. A messy page beats a blank one.',
         ].map((tip, i) => (
           <div key={i} className="flex items-start gap-2 bg-primary/5 rounded-xl px-4 py-3">
             <Sparkles className="w-4 h-4 text-primary/60 flex-shrink-0 mt-0.5" />
@@ -366,8 +380,78 @@ function ResourcesTab() {
 }
 
 function TonightTab() {
+  const queryClient = useQueryClient();
+  const { data: user } = useQuery({ queryKey: ['currentUser'], queryFn: () => base44.auth.me(), retry: false });
+  const { data: profile } = useQuery({
+    queryKey: ['userProfile'],
+    queryFn: async () => {
+      if (!user) return null;
+      const profiles = await base44.entities.UserProfile.filter({ created_by: user.email });
+      return profiles[0] || null;
+    },
+    enabled: !!user,
+  });
+
+  const [bedtime, setBedtime] = useState('22:00');
+  const [remindOn, setRemindOn] = useState(false);
+  const [savedMsg, setSavedMsg] = useState('');
+
+  useEffect(() => {
+    if (profile?.bedtime) setBedtime(profile.bedtime);
+    setRemindOn(
+      profile?.notification_consent === true &&
+        (profile?.notification_type === 'email' || profile?.notification_type === 'both')
+    );
+  }, [profile]);
+
+  const save = useMutation({
+    mutationFn: async () => {
+      if (!profile) return;
+      const patch = { bedtime };
+      if (remindOn) {
+        patch.notification_consent = true;
+        patch.notification_type = 'email';
+        patch.user_email = user.email;
+        patch.user_timezone_offset = -new Date().getTimezoneOffset() / 60;
+      }
+      await base44.entities.UserProfile.update(profile.id, patch);
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['userProfile'] });
+      setSavedMsg(remindOn ? `Bedtime set — we'll email you around ${bedtime} 🌙` : 'Bedtime saved!');
+      setTimeout(() => setSavedMsg(''), 4000);
+    },
+  });
+
   return (
     <div className="space-y-3">
+      {savedMsg && (
+        <motion.div initial={{ opacity: 0, y: -8 }} animate={{ opacity: 1, y: 0 }}
+          className="bg-primary text-primary-foreground rounded-2xl px-4 py-3 text-sm font-bold flex items-center gap-2">
+          <Moon className="w-4 h-4" /> {savedMsg}
+        </motion.div>
+      )}
+
+      <div className="bg-card border border-border rounded-2xl p-4">
+        <p className="font-bold text-foreground text-base mb-1">Bring your bedtime earlier tonight</p>
+        <p className="text-muted-foreground text-xs mb-3">An all-nighter erases what you studied. Pick an earlier time and actually be in bed by it — your brain consolidates memory while you sleep.</p>
+        <div className="flex items-center gap-2 mb-4">
+          <label className="text-xs font-bold text-muted-foreground uppercase tracking-wide">In bed by</label>
+          <input type="time" value={bedtime} onChange={e => setBedtime(e.target.value)}
+            className="border border-input bg-background rounded-xl px-3 py-2 text-sm focus:outline-none focus:border-primary" />
+        </div>
+        <label className="flex items-center justify-between gap-2 mb-3 cursor-pointer">
+          <span className="text-sm text-foreground/80">Email me a "time for bed" reminder at {bedtime || '—'}</span>
+          <Switch checked={remindOn} onCheckedChange={setRemindOn} />
+        </label>
+        <Button onClick={() => save.mutate()} disabled={save.isPending || !profile} className="w-full rounded-xl font-bold">
+          {save.isPending ? 'Saving…' : 'Save bedtime'}
+        </Button>
+        {remindOn && !profile?.user_email && (
+          <p className="text-xs text-amber-600 mt-2">Add your email in Profile so the reminder can reach you.</p>
+        )}
+      </div>
+
       <div className="bg-card border border-border rounded-2xl p-4">
         <p className="font-black text-foreground text-base mb-2">Your game plan for tonight:</p>
         {[
@@ -672,25 +756,81 @@ const PRESHOW_CALM = {
   ],
 };
 
-function PreShowTab({ kind, tab }) {
+// Calming tool sets for the "Calm Down" tab — real coping-tool IDs so the
+// interactive CopingToolRunner animations launch when tapped.
+const GAME_CALM_TOOLS = [
+  { id: 'box-breathing', Icon: Wind, title: 'Box Breathing', description: 'In 4s → hold 4s → out 4s → hold 4s. Steady your heart rate fast.',
+    instructions: ['Breathe in for 4 counts', 'Hold for 4 counts', 'Breathe out for 4 counts', 'Hold for 4 counts', 'Repeat 4 times'] },
+  { id: '5-4-3-2-1-grounding', Icon: Hand, title: '5-4-3-2-1 Grounding', description: 'Anchor into the moment before you step on the field.',
+    instructions: ['Name 5 things you see', 'Name 4 you can touch', 'Name 3 you hear', 'Name 2 you smell', 'Name 1 you taste'] },
+  { id: 'movement-boost', Icon: Footprints, title: 'Shake It Out', description: 'Shake out arms and legs for 20 seconds — literally shake the nerves off.',
+    instructions: ['Shake out your arms', 'Shake out your legs', 'Keep going for 20 seconds', 'Notice the tension leaving'] },
+  { id: 'positive-affirmations', Icon: Heart, title: 'Power Affirmation', description: 'Say it out loud: "I trained for this. I belong here. Let\'s go."',
+    instructions: ['Stand tall', 'Say your affirmation out loud', 'Repeat it 3 times', 'Feel it settle in'] },
+];
+
+const AUDITION_CALM_TOOLS = [
+  { id: '4-7-8-breathing', Icon: Wind, title: '4-7-8 Breathing', description: 'In 4s, hold 7s, out 8s. Drops your heart rate in 3 rounds.',
+    instructions: ['Breathe in for 4 seconds', 'Hold for 7 seconds', 'Breathe out for 8 seconds', 'Repeat 3 times'] },
+  { id: 'movement-boost', Icon: Hand, title: 'Shake Your Hands', description: 'Shake out your hands hard for 15 seconds. Nerves live in your fingers.',
+    instructions: ['Shake out your hands hard', 'Keep going 15 seconds', 'Roll your shoulders back', 'Drop your jaw and unclench'] },
+  { id: '5-4-3-2-1-grounding', Icon: Star, title: 'Center Yourself', description: 'Anchor into the room before you perform.',
+    instructions: ['Name 5 things you see', 'Name 4 you can touch', 'Name 3 you hear', 'Name 2 you smell', 'Name 1 you taste'] },
+  { id: 'positive-affirmations', Icon: Heart, title: 'Pre-Show Affirmation', description: '"They want me to succeed. I prepared. I\'m ready to share."',
+    instructions: ['Stand tall', 'Say your affirmation out loud', 'Repeat 3 times', 'Breathe and step in'] },
+];
+
+function PrepTab({ kind }) {
   const isGame = kind === 'game';
-  const items = (tab === 'calm' ? PRESHOW_CALM : PRESHOW_PREP)[isGame ? 'game' : 'audition'];
-  const title = isGame
-    ? (tab === 'calm' ? 'Calm your nerves right before the game' : 'Your night-before-game checklist')
-    : (tab === 'calm' ? 'Calm your nerves right before your audition' : 'Your night-before-audition checklist');
+  const items = PRESHOW_PREP[isGame ? 'game' : 'audition'];
+  const title = isGame ? 'Your night-before-game checklist' : 'Your night-before-audition checklist';
+  const STORAGE_KEY = isGame ? 'preshow_prep_game' : 'preshow_prep_audition';
+  const today = new Date().toDateString();
+  const [done, setDone] = useState(() => {
+    try {
+      const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}');
+      return saved.date === today ? (saved.ids || []) : [];
+    } catch { return []; }
+  });
+
+  const toggle = (key) => {
+    const has = done.includes(key);
+    const updated = has ? done.filter(k => k !== key) : [...done, key];
+    setDone(updated);
+    localStorage.setItem(STORAGE_KEY, JSON.stringify({ date: today, ids: updated }));
+    if (!has) confetti({ particleCount: 30, spread: 40, startVelocity: 25, origin: { y: 0.8 }, colors: ['#a78bfa', '#34d399', '#fbbf24'] });
+  };
+
   return (
     <div className="space-y-4">
       <div className="bg-primary/10 border border-primary/20 rounded-2xl p-4 flex items-center gap-3">
         {isGame ? <Trophy className="w-6 h-6 text-primary flex-shrink-0" /> : <Drama className="w-6 h-6 text-primary flex-shrink-0" />}
-        <p className="font-bold text-primary text-sm">{title}</p>
+        <div className="flex-1">
+          <p className="font-bold text-primary text-sm">{title}</p>
+          <p className="text-primary/60 text-xs mt-0.5">Tap each one as you get it ready — {done.length}/{items.length} done</p>
+        </div>
       </div>
-      {items.map((it, i) => (
-        <motion.div key={i} initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: i * 0.06 }}
-          className="bg-card border border-border rounded-2xl p-4 flex gap-3 items-start">
-          <it.Icon className="w-6 h-6 flex-shrink-0 text-primary" />
-          <p className="text-sm text-foreground/80 font-medium leading-snug">{it.text}</p>
-        </motion.div>
-      ))}
+      <div className="h-1.5 bg-primary/10 rounded-full overflow-hidden">
+        <motion.div className="h-full bg-primary rounded-full" animate={{ width: `${(done.length / items.length) * 100}%` }} transition={{ duration: 0.4 }} />
+      </div>
+      {items.map((it, i) => {
+        const isDone = done.includes(i);
+        return (
+          <motion.button key={i} onClick={() => toggle(i)} whileTap={{ scale: 0.98 }}
+            initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: i * 0.06 }}
+            className={`w-full text-left bg-card border-2 rounded-2xl p-4 flex gap-3 items-center transition-all ${
+              isDone ? 'border-primary/40 bg-primary/10' : 'border-border shadow-sm hover:border-primary/30'
+            }`}>
+            {isDone
+              ? <CheckCircle2 className="w-6 h-6 flex-shrink-0 text-primary" />
+              : <Circle className="w-6 h-6 flex-shrink-0 text-muted-foreground/50" />}
+            <div className="flex-1 flex gap-3 items-start">
+              <it.Icon className="w-6 h-6 flex-shrink-0 text-primary mt-0.5" />
+              <p className={`text-sm font-medium leading-snug ${isDone ? 'line-through text-muted-foreground' : 'text-foreground/80'}`}>{it.text}</p>
+            </div>
+          </motion.button>
+        );
+      })}
       <div className="bg-primary/5 border border-primary/15 rounded-2xl p-4">
         <p className="text-xs text-muted-foreground">
           {isGame
@@ -699,6 +839,80 @@ function PreShowTab({ kind, tab }) {
         </p>
       </div>
     </div>
+  );
+}
+
+function CalmTab({ kind }) {
+  const tools = (kind === 'game' ? GAME_CALM_TOOLS : AUDITION_CALM_TOOLS);
+  const STORAGE_KEY = `preshow_calm_done_${kind === 'game' ? 'game' : 'audition'}`;
+  const today = new Date().toDateString();
+  const [done, setDone] = useState(() => {
+    try {
+      const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}');
+      return saved.date === today ? (saved.ids || []) : [];
+    } catch { return []; }
+  });
+  const [activeTool, setActiveTool] = useState(null);
+  const { awardLeaves } = useAwardLeaves();
+
+  const markDone = (id) => {
+    if (done.includes(id)) return;
+    const updated = [...done, id];
+    setDone(updated);
+    localStorage.setItem(STORAGE_KEY, JSON.stringify({ date: today, ids: updated }));
+    const leafKey = `preshow_calm_leaf_${kind}_${id}_${today}`;
+    if (!localStorage.getItem(leafKey)) {
+      localStorage.setItem(leafKey, '1');
+      awardLeaves(5);
+    }
+  };
+
+  return (
+    <>
+      <CopingToolRunner
+        tool={activeTool}
+        onClose={() => setActiveTool(null)}
+        onComplete={() => activeTool && markDone(activeTool.id)}
+      />
+      <div className="space-y-4">
+        <div className="bg-primary/5 border border-primary/20 rounded-2xl px-4 py-3 flex items-center gap-3">
+          <Wind className="w-5 h-5 text-primary flex-shrink-0" />
+          <div className="flex-1">
+            <p className="text-xs font-bold text-primary/80">Tap a tool to run it live — calm your nerves with the same animations as the Coping page</p>
+            <div className="mt-1.5 h-1.5 bg-primary/10 rounded-full overflow-hidden">
+              <motion.div className="h-full bg-primary rounded-full" animate={{ width: `${(done.length / tools.length) * 100}%` }} transition={{ duration: 0.4 }} />
+            </div>
+          </div>
+          <span className="text-sm font-black text-primary">{done.length}/{tools.length}</span>
+        </div>
+
+        <div className="grid grid-cols-2 gap-3">
+          {tools.map((t, i) => {
+            const isDone = done.includes(t.id);
+            return (
+              <motion.button key={t.id} onClick={() => setActiveTool(t)} whileTap={{ scale: 0.95 }}
+                initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: i * 0.05 }}
+                className={`relative text-left rounded-2xl p-4 border-2 transition-all ${
+                  isDone ? 'bg-primary/10 border-primary/40 shadow-sm' : 'bg-card border-border shadow-sm hover:border-primary/30'
+                }`}>
+                {isDone && (
+                  <div className="absolute top-2 right-2 w-5 h-5 rounded-full bg-primary flex items-center justify-center">
+                    <CheckCircle2 className="w-3.5 h-3.5 text-white" />
+                  </div>
+                )}
+                <div className="flex items-center gap-1 mb-2">
+                  <t.Icon className="w-6 h-6 text-primary" />
+                  <span className="text-[10px] font-bold text-primary/60 ml-auto inline-flex items-center gap-0.5">▶ Run</span>
+                </div>
+                <p className={`font-bold text-xs mb-1 ${isDone ? 'text-primary' : 'text-foreground'}`}>{t.title}</p>
+                <p className="text-xs leading-snug text-muted-foreground">{t.description}</p>
+                {isDone && <p className="text-xs font-bold text-primary mt-2">✓ Done · +5</p>}
+              </motion.button>
+            );
+          })}
+        </div>
+      </div>
+    </>
   );
 }
 
@@ -788,8 +1002,8 @@ export default function SchoolModeHub() {
       case 'plan': return <ProjectPlanTab />;
       case 'challenges': return <BreakChallengesTab onChallengeComplete={handleChallengeComplete} />;
       case 'habits': return <HabitsTab />;
-      case 'prep': return <PreShowTab kind={mode === 'game_tomorrow' ? 'game' : 'audition'} tab="prep" />;
-      case 'calm': return <PreShowTab kind={mode === 'game_tomorrow' ? 'game' : 'audition'} tab="calm" />;
+      case 'prep': return <PrepTab kind={mode === 'game_tomorrow' ? 'game' : 'audition'} />;
+      case 'calm': return <CalmTab kind={mode === 'game_tomorrow' ? 'game' : 'audition'} />;
       default: return null;
     }
   };

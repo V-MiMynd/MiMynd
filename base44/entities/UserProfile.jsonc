@@ -135,6 +135,15 @@
       "type": "number",
       "default": 0,
       "description": "UTC offset in hours (e.g. -5 for EST)"
+    },
+    "bedtime": {
+      "type": "string",
+      "description": "Chosen wind-down bedtime (HH:MM, 24h) used by the bedtime-reminder workflow (School \u2192 Tonight)."
+    },
+    "bedtime_reminder_date": {
+      "type": "string",
+      "format": "date",
+      "description": "Local date the bedtime reminder was last sent on (yyyy-mm-dd) \u2014 used to dedupe one per day."
     }
   },
   "required": [],
