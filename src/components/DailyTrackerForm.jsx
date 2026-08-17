@@ -463,6 +463,8 @@ export default function DailyTrackerForm({ onClose, existingEntry, todayCount = 
               {saveMutation.isPending ? 'Saving...' : 'Save Entry'}
             </Button>
           </div>
+          {/* Spacer so the Save button can scroll clear of the fixed bottom nav on mobile */}
+          <div aria-hidden="true" className="h-28" />
         </form>
       </CardContent>
     </Card>
