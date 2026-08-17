@@ -96,7 +96,7 @@ function getChallengesForWeek(weekStart) {
   return result;
 }
 
-export default function WeeklyChallenges({ activityLogs = [], toolRatings = [], sleepLogs = [] }) {
+export default function WeeklyChallenges({ activityLogs = [], toolRatings = [], sleepLogs = [], journals = [], dailyTrackers = [] }) {
   const queryClient = useQueryClient();
   const weekStart = format(startOfWeek(new Date(), { weekStartsOn: 1 }), 'yyyy-MM-dd');
   const weekEnd = format(addDays(new Date(weekStart), 6), 'yyyy-MM-dd');
@@ -155,34 +155,43 @@ export default function WeeklyChallenges({ activityLogs = [], toolRatings = [], 
     }
   });
 
-  // Calculate real-time progress for a challenge based on activity logs / tool ratings this week
-  const getProgress = (challenge, joinedRecord) => {
-    const weekLogs = activityLogs.filter(l => {
-      const d = (l.activity_date || l.created_date || '').substring(0, 10);
+  // Calculate real-time progress for a challenge from the actual source records
+  // (journals, daily trackers, sleep logs, coping sessions) created this week —
+  // not from ActivityLog entries, which most flows don't write.
+  const getProgress = (challenge) => {
+    const inWeek = (dStr) => {
+      const d = (dStr || '').substring(0, 10);
       return d >= weekStart && d <= weekEnd;
-    });
+    };
+
+    if (challenge.activity_type === 'journal') {
+      const weekJournals = journals.filter(j => inWeek(j.created_date));
+      return Math.min(weekJournals.length, challenge.target);
+    }
+
+    if (challenge.activity_type === 'daily_tracker') {
+      const weekTrackers = dailyTrackers.filter(t => inWeek(t.date || t.created_date));
+      return Math.min(weekTrackers.length, challenge.target);
+    }
 
     if (challenge.activity_type === 'sleep_log') {
-      const weekSleepLogs = sleepLogs.filter(l => {
-        const d = (l.date || '').substring(0, 10);
-        return d >= weekStart && d <= weekEnd;
-      });
+      const weekSleepLogs = sleepLogs.filter(l => inWeek(l.date || l.created_date));
       return Math.min(weekSleepLogs.length, challenge.target);
     }
 
-    if (challenge.activity_type === 'coping_tool' && challenge.tool_id) {
-      // Count tool ratings created this week for specific tool
-      const weekRatings = toolRatings.filter(r => {
-        const d = (r.created_date || '').substring(0, 10);
-        return r.tool_id === challenge.tool_id && d >= weekStart && d <= weekEnd;
-      });
-      return Math.min(weekRatings.length, challenge.target);
+    if (challenge.activity_type === 'coping_tool') {
+      // CopingToolRunner writes an ActivityLog (activity_type 'coping_tool',
+      // reference_id = tool id) for every session — count those this week.
+      const weekCoping = activityLogs.filter(l =>
+        l.activity_type === 'coping_tool' && inWeek(l.activity_date || l.created_date)
+      );
+      const matched = challenge.tool_id
+        ? weekCoping.filter(l => l.reference_id === challenge.tool_id)
+        : weekCoping;
+      return Math.min(matched.length, challenge.target);
     }
 
-    const matching = weekLogs.filter(l => l.activity_type === challenge.activity_type);
-    // Deduplicate by day
-    const days = new Set(matching.map(l => (l.activity_date || l.created_date || '').substring(0, 10)));
-    return Math.min(days.size, challenge.target);
+    return 0;
   };
 
   // Sync progress and auto-complete in the DB
@@ -200,7 +209,7 @@ export default function WeeklyChallenges({ activityLogs = [], toolRatings = [], 
         }).then(() => queryClient.invalidateQueries({ queryKey: ['weeklyChallenges', weekStart] }));
       }
     });
-  }, [JSON.stringify(activityLogs.map(l => l.id)), JSON.stringify(toolRatings.map(r => r.id)), myChallenges.length]);
+  }, [JSON.stringify(activityLogs.map(l => l.id)), JSON.stringify(sleepLogs.map(s => s.id)), JSON.stringify(journals.map(j => j.id)), JSON.stringify(dailyTrackers.map(t => t.id)), myChallenges.length]);
 
   const getJoined = (challengeId) => myChallenges.find(c => c.challenge_id === challengeId);
 

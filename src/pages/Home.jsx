@@ -399,7 +399,7 @@ export default function Home() {
         {/* Weekly Challenges + Tiny Wins */}
         {user && (
           <motion.div initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.3 }} className="mb-5">
-            <WeeklyChallenges activityLogs={activityLogs} toolRatings={toolRatings} sleepLogs={sleepLogs} />
+            <WeeklyChallenges activityLogs={activityLogs} toolRatings={toolRatings} sleepLogs={sleepLogs} journals={journals} dailyTrackers={dailyTrackers} />
           </motion.div>
         )}
 
