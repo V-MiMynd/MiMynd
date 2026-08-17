@@ -1,3 +1,4 @@
+import { useRef } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { createPageUrl } from '@/utils';
 import BadgeUnlockToast from '@/components/BadgeUnlockToast';
@@ -33,6 +34,36 @@ const PAGE_TITLES = {
 
 export default function Layout({ children, currentPageName }) {
   const navigate = useNavigate();
+  const touchStartX = useRef(0);
+  const touchStartY = useRef(0);
+  const touchActive = useRef(false);
+
+  const onSwipeStart = (e) => {
+    const t = e.touches[0];
+    touchStartX.current = t.clientX;
+    touchStartY.current = t.clientY;
+    touchActive.current = true;
+  };
+  const onSwipeEnd = (e) => {
+    if (!touchActive.current) return;
+    touchActive.current = false;
+    const t = e.changedTouches[0];
+    const dx = t.clientX - touchStartX.current;
+    const dy = t.clientY - touchStartY.current;
+    // Only react to clearly horizontal, deliberate swipes
+    if (Math.abs(dx) < 70 || Math.abs(dx) < Math.abs(dy) * 1.4) return;
+    const idx = navItems.findIndex((i) => i.page === currentPageName);
+    if (idx === -1) return;
+    if (dx > 0) {
+      // swipe right → next tab (e.g. Home → Coping)
+      const next = navItems[idx + 1];
+      if (next) navigate(next.path);
+    } else {
+      // swipe left → previous tab
+      const prev = navItems[idx - 1];
+      if (prev) navigate(prev.path);
+    }
+  };
   const { data: profile } = useQuery({
     queryKey: ['userProfile'],
     queryFn: async () => {
@@ -73,7 +104,7 @@ export default function Layout({ children, currentPageName }) {
 
       <BadgeUnlockToast />
       <LeafRewardToast />
-      <div className="relative z-10" style={!isHome ? { marginTop: 'calc(48px + env(safe-area-inset-top))' } : {}}>
+      <div className="relative z-10" style={!isHome ? { marginTop: 'calc(48px + env(safe-area-inset-top))' } : {}} onTouchStart={onSwipeStart} onTouchEnd={onSwipeEnd}>
       {children}
       </div>
       
