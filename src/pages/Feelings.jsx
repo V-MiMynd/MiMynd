@@ -207,10 +207,10 @@ export default function Feelings() {
         <AnimatePresence>
           {showDailyTracker && (
             <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
-              className="fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4"
+              className="fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-3 sm:p-4"
               onClick={() => setShowDailyTracker(false)}>
-              <motion.div initial={{ scale: 0.9 }} animate={{ scale: 1 }} exit={{ scale: 0.9 }}
-                onClick={e => e.stopPropagation()} className="w-full max-w-lg">
+              <motion.div initial={{ scale: 0.95, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} exit={{ scale: 0.95, opacity: 0 }}
+                onClick={e => e.stopPropagation()} className="w-full max-w-md">
                 <DailyTrackerForm onClose={() => { setShowDailyTracker(false); queryClient.invalidateQueries({ queryKey: ['dailyTrackers'] }); }} existingEntry={null} todayCount={todayTrackers.length} />
               </motion.div>
             </motion.div>
