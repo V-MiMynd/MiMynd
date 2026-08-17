@@ -16,6 +16,7 @@ import StressedCopingHighlight from '@/components/StressedCopingHighlight';
 import { CurrencyIcon, getBiomeBalance, getBiome, ICON_EMOJI } from '@/lib/biomeCurrency';
 import WinEmoji from '@/components/WinEmoji';
 import CrisisAlertCard from '@/components/CrisisAlertCard';
+import NotMedicalAdvice from '@/components/NotMedicalAdvice';
 import BiomePortalWindow from '@/components/BiomePortalWindow';
 import BiomePortal from '@/components/BiomePortal';
 import { detectCrisis } from '@/lib/crisisKeywords';
@@ -465,6 +466,8 @@ export default function Home() {
             </div>
           </div>
         </motion.div>
+
+        <NotMedicalAdvice className="mb-5" />
 
       </div>
 

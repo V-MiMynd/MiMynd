@@ -144,6 +144,20 @@
       "type": "string",
       "format": "date",
       "description": "Local date the bedtime reminder was last sent on (yyyy-mm-dd) \u2014 used to dedupe one per day."
+    },
+    "age_confirmed": {
+      "type": "boolean",
+      "default": false,
+      "description": "Whether the user confirmed their age and agreed to the Privacy Policy and Terms of Use at first login."
+    },
+    "age_range": {
+      "type": "string",
+      "enum": [
+        "13-15",
+        "16-17",
+        "18+"
+      ],
+      "description": "Self-reported age band captured at the age-and-consent gate."
     }
   },
   "required": [],

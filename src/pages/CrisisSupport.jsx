@@ -1,5 +1,6 @@
 import { motion } from 'framer-motion';
 import { Link } from 'react-router-dom';
+import NotMedicalAdvice from '@/components/NotMedicalAdvice';
 import { createPageUrl } from '@/utils';
 import { Card, CardContent } from '@/components/ui/card';
 import { Phone, MessageSquare, LifeBuoy, AlertTriangle, Heart, ArrowRight } from 'lucide-react';
@@ -36,6 +37,8 @@ export default function CrisisSupport() {
             <a href="tel:911" className="font-bold text-primary">911</a>. You are not alone.
           </p>
         </motion.div>
+
+        <NotMedicalAdvice className="mb-4" />
 
         {/* Immediate Emergency */}
         <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} className="mb-6">

@@ -1,4 +1,5 @@
 import { motion } from 'framer-motion';
+import { Link } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import { base44 } from '@/api/base44Client';
 import { Card, CardContent } from '@/components/ui/card';
@@ -53,6 +54,16 @@ export default function PrivacySecurity({ user }) {
                 </div>
               </div>
             ))}
+          </div>
+
+          {/* Full policy links */}
+          <div className="border-t border-border pt-4 mb-4">
+            <p className="text-xs text-muted-foreground">
+              Read the full{' '}
+              <Link to="/PrivacyPolicy" className="font-semibold text-primary underline underline-offset-2">Privacy Policy</Link>
+              {' '}and{' '}
+              <Link to="/TermsOfService" className="font-semibold text-primary underline underline-offset-2">Terms of Use</Link>.
+            </p>
           </div>
 
           {/* Personal audit trail */}

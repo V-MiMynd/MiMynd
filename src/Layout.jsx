@@ -30,6 +30,8 @@ const PAGE_TITLES = {
   SleepTracker: 'Sleep Tracker',
   LeafShop: 'Shop',
   SchoolModeHub: 'School Mode Hub',
+  PrivacyPolicy: 'Privacy Policy',
+  TermsOfService: 'Terms of Use',
 };
 
 export default function Layout({ children, currentPageName }) {

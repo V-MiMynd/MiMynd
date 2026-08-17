@@ -11,6 +11,9 @@ import LeafShop from './pages/LeafShop';
 import SchoolModeHub from './pages/SchoolModeHub';
 import Support from './pages/Support';
 import CrisisSupport from './pages/CrisisSupport';
+import AgeGate from './pages/AgeGate';
+import PrivacyPolicy from './pages/PrivacyPolicy';
+import TermsOfService from './pages/TermsOfService';
 import ThemeProvider from './components/ThemeProvider';
 import BiomeTransitionOverlay from '@/components/BiomeTransitionOverlay';
 import FloatingParticles from '@/components/FloatingParticles';
@@ -29,7 +32,7 @@ const LayoutWrapper = ({ children, currentPageName }) => Layout ?
 
 const AuthenticatedApp = () => {
   const location = useLocation();
-  const { data: themeProfile } = useQuery({
+  const { data: themeProfile, isSuccess: profileReady } = useQuery({
     queryKey: ['userProfile'],
     queryFn: async () => {
       const user = await base44.auth.me();
@@ -37,6 +40,7 @@ const AuthenticatedApp = () => {
       return profiles[0] || null;
     }
   });
+  const ageConfirmed = themeProfile?.age_confirmed === true;
   const activeTheme = themeProfile?.active_theme || 'default';
   // Eagerly apply on profile load so the theme is correct immediately
   React.useEffect(() => {
@@ -64,6 +68,14 @@ const AuthenticatedApp = () => {
       navigateToLogin();
       return null;
     }
+  }
+
+  // Age & consent gate: authenticated users must confirm their age and agree to
+  // the Privacy Policy and Terms of Use before reaching the app. Policy pages
+  // stay reachable so the gate can link to them.
+  const GATE_ALLOWED = ['/AgeGate', '/PrivacyPolicy', '/TermsOfService'];
+  if (profileReady && !ageConfirmed && !GATE_ALLOWED.includes(location.pathname)) {
+    return <Navigate to="/AgeGate" replace />;
   }
 
   // Render the main app
@@ -112,6 +124,21 @@ const AuthenticatedApp = () => {
       <Route path="/CrisisSupport" element={
         <motion.div initial={{ opacity: 0, x: 20 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -20 }} transition={{ duration: 0.2 }}>
           <LayoutWrapper currentPageName="CrisisSupport"><CrisisSupport /></LayoutWrapper>
+        </motion.div>
+      } />
+      <Route path="/AgeGate" element={
+        <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -20 }} transition={{ duration: 0.2 }}>
+          <AgeGate />
+        </motion.div>
+      } />
+      <Route path="/PrivacyPolicy" element={
+        <motion.div initial={{ opacity: 0, x: 20 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -20 }} transition={{ duration: 0.2 }}>
+          <LayoutWrapper currentPageName="PrivacyPolicy"><PrivacyPolicy /></LayoutWrapper>
+        </motion.div>
+      } />
+      <Route path="/TermsOfService" element={
+        <motion.div initial={{ opacity: 0, x: 20 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -20 }} transition={{ duration: 0.2 }}>
+          <LayoutWrapper currentPageName="TermsOfService"><TermsOfService /></LayoutWrapper>
         </motion.div>
       } />
       <Route path="/TextTherapist" element={<Navigate to="/Support" replace />} />
