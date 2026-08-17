@@ -33,7 +33,7 @@ function StarRating({ value, onChange }) {
   return (
     <div className="flex gap-2">
       {[1, 2, 3, 4, 5].map(n => (
-        <button type="button" key={n} onClick={() => onChange(n)} className="focus:outline-none">
+        <button type="button" key={n} onClick={() => onChange(n)} className="p-1.5 focus:outline-none">
           <Star className={`w-7 h-7 transition-colors ${n <= value ? 'fill-amber-400 text-amber-400' : 'text-slate-200'}`} />
         </button>
       ))}
@@ -208,7 +208,7 @@ export default function DailyTrackerForm({ onClose, existingEntry, todayCount = 
   };
 
   return (
-    <Card className="bg-white border-0 shadow-xl max-h-[80vh] overflow-y-auto">
+    <Card className="bg-white border-0 shadow-xl max-h-[88dvh] overflow-y-auto w-full">
       <CardHeader className="border-b sticky top-0 bg-white z-10">
         <div className="flex items-center justify-between">
           <CardTitle className="text-lg">Daily Tracker</CardTitle>
@@ -228,8 +228,8 @@ export default function DailyTrackerForm({ onClose, existingEntry, todayCount = 
           </div>
         </div>
       </CardHeader>
-      <CardContent className="p-6">
-        <form onSubmit={handleSubmit} className="space-y-6">
+      <CardContent className="p-4 sm:p-6">
+        <form onSubmit={handleSubmit} className="space-y-7">
           {/* Date */}
           <div>
             <Label className="text-sm font-semibold">Date (MM/DD/YYYY)</Label>
@@ -253,9 +253,9 @@ export default function DailyTrackerForm({ onClose, existingEntry, todayCount = 
               min={0}
               max={10}
               step={1}
-              className="mb-2"
+              className="my-4"
             />
-            <div className="flex justify-between text-xs text-slate-400">
+            <div className="flex justify-between text-xs text-slate-400 px-1">
               <span className="inline-flex items-center gap-1"><WinEmoji emoji="😢" size={12} className="inline-block align-middle" /> Very Low</span>
               <span className="inline-flex items-center gap-1"><WinEmoji emoji="😊" size={12} className="inline-block align-middle" /> Very High</span>
             </div>
@@ -430,9 +430,9 @@ export default function DailyTrackerForm({ onClose, existingEntry, todayCount = 
               min={0}
               max={10}
               step={1}
-              className="mb-2"
+              className="my-4"
             />
-            <div className="flex justify-between text-xs text-slate-400">
+            <div className="flex justify-between text-xs text-slate-400 px-1">
               <span className="inline-flex items-center gap-1"><WinEmoji emoji="😌" size={12} className="inline-block align-middle" /> Relaxed</span>
               <span className="inline-flex items-center gap-1"><WinEmoji emoji="😰" size={12} className="inline-block align-middle" /> Very Stressed</span>
             </div>
