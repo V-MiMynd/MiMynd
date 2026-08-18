@@ -60,7 +60,7 @@ export default function BiomePortal({ isOpen, onClose, themeKey, moodEntries = [
                   initial={{ scale: 1.18 }}
                   animate={{ scale: 1 }}
                   transition={{ duration: 1.6, ease: [0.22, 1, 0.36, 1] }}
-                  style={{ backgroundImage: `url(${bgImage})`, backgroundSize: 'cover', backgroundPosition: 'center' }}
+                  style={{ backgroundImage: `url(${bgImage})`, backgroundSize: 'cover', backgroundPosition: 'center', filter: 'blur(14px)' }}
                 />
               </motion.div>
               <div

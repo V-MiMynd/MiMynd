@@ -24,13 +24,25 @@ export default function BiomePortalWindow({ themeKey, moodEntries = [], todayTra
       whileTap={{ scale: 0.98 }}
       onClick={onOpen}
       className="relative w-full text-left rounded-3xl overflow-hidden shadow-lg focus:outline-none min-h-[180px]"
-      style={(() => {
-        const img = getBiomeBackground(themeKey);
-        return img
-          ? { backgroundImage: `linear-gradient(160deg, hsl(var(--primary) / 0.25), hsl(var(--accent) / 0.18) 60%, hsl(var(--background) / 0.55)), url(${img})`, backgroundSize: 'cover', backgroundPosition: 'center' }
-          : { background: 'linear-gradient(160deg, hsl(var(--primary) / 0.25), hsl(var(--accent) / 0.18) 60%, transparent), hsl(var(--background))' };
-      })()}
+      style={{ background: 'hsl(var(--background))' }}
     >
+      {/* Blurred background layer — image when available, otherwise the tinted gradient */}
+      <div
+        aria-hidden
+        className="absolute inset-0 pointer-events-none"
+        style={(() => {
+          const img = getBiomeBackground(themeKey);
+          return img
+            ? { backgroundImage: `url(${img})`, backgroundSize: 'cover', backgroundPosition: 'center', filter: 'blur(10px)', transform: 'scale(1.15)' }
+            : { background: 'linear-gradient(160deg, hsl(var(--primary) / 0.25), hsl(var(--accent) / 0.18) 60%, transparent)' };
+        })()}
+      />
+      <div
+        aria-hidden
+        className="absolute inset-0 pointer-events-none"
+        style={{ background: 'linear-gradient(160deg, hsl(var(--primary) / 0.25), hsl(var(--accent) / 0.18) 60%, hsl(var(--background) / 0.55))' }}
+      />
+
       {/* Window frame label */}
       <div className="absolute top-3 left-4 z-20">
         <p className="text-[10px] font-black uppercase tracking-[0.2em] text-primary/70">Biome Window</p>
