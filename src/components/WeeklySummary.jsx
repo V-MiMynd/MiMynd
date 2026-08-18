@@ -80,7 +80,7 @@ export default function WeeklySummary({ moodEntries = [], trackers = [], userEma
       ? topStressors.map(([k, c]) => `${STRESSOR_LABELS[k].emoji} ${STRESSOR_LABELS[k].label} (${c}×)`).join(', ')
       : 'None logged — great week! 🌟';
     const moodLabel = roundedAvg ? `${MOOD_EMOJI[roundedAvg]} ${MOOD_LABEL[roundedAvg]}` : 'Not enough data';
-    const subject = `Your FlockMind 7-Day Summary 🌱`;
+    const subject = `Your Mimynd 7-Day Summary 🌱`;
     const body = `
 <div style="font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;max-width:520px;margin:0 auto;background:#f5f3ff;padding:24px;border-radius:16px;">
   <h1 style="font-size:22px;font-weight:900;color:#7c3aed;margin:0 0 4px;">🌿 Your 7-Day Wellness Summary</h1>
@@ -107,7 +107,7 @@ export default function WeeklySummary({ moodEntries = [], trackers = [], userEma
     <p style="font-size:14px;color:#1e293b;margin:0;">${stressorText}</p>
   </div>
 
-  <p style="font-size:12px;color:#94a3b8;text-align:center;">Sent with 💜 from FlockMind · Keep going, you're doing great!</p>
+  <p style="font-size:12px;color:#94a3b8;text-align:center;">Sent with 💜 from Mimynd · Keep going, you're doing great!</p>
 </div>`;
     try {
       await base44.integrations.Core.SendEmail({ to: userEmail, subject, body });

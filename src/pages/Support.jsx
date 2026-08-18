@@ -74,7 +74,7 @@ export default function Support() {
             <Users className="w-4 h-4 text-indigo-400" />
             External support options
           </h2>
-          <p className="text-xs text-slate-400 mb-3">These are outside FlockMind — we're sharing them as helpful starting points, not as recommendations.</p>
+          <p className="text-xs text-slate-400 mb-3">These are outside Mimynd — we're sharing them as helpful starting points, not as recommendations.</p>
           <div className="space-y-2">
             {EXTERNAL_RESOURCES.map(r => (
               <Card key={r.name} className="border-0 shadow-sm bg-white/80">

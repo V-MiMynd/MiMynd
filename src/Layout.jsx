@@ -21,7 +21,7 @@ const navItems = [
 ];
 
 const PAGE_TITLES = {
-  Home: 'FlockMind',
+  Home: 'Mimynd',
   CopingMechanisms: 'Coping Tools',
   Feelings: 'My Feelings',
   Support: 'Support',

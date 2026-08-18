@@ -380,10 +380,10 @@ export function applyTheme(themeKey) {
   Object.entries(vars).forEach(([k, v]) => root.style.setProperty(k, v));
 
   // Inject override stylesheet
-  let styleEl = document.getElementById('flockmind-theme-override');
+  let styleEl = document.getElementById('mimynd-theme-override');
   if (!styleEl) {
     styleEl = document.createElement('style');
-    styleEl.id = 'flockmind-theme-override';
+    styleEl.id = 'mimynd-theme-override';
     document.head.appendChild(styleEl);
   }
   styleEl.textContent = `
@@ -401,7 +401,7 @@ export default function ThemeProvider({ themeKey, children }) {
     const mq = window.matchMedia('(prefers-color-scheme: dark)');
 
     const resolveIsDark = () => {
-      const stored = localStorage.getItem('flockmind-dark-mode');
+      const stored = localStorage.getItem('mimynd-dark-mode');
       if (stored === 'true') return true;
       if (stored === 'false') return false;
       return mq.matches; // fall back to system
@@ -446,10 +446,10 @@ export default function ThemeProvider({ themeKey, children }) {
         root.style.setProperty('--input', `${hue} 15% 21%`);
 
         // Inject override stylesheet
-        let styleEl = document.getElementById('flockmind-theme-override');
+        let styleEl = document.getElementById('mimynd-theme-override');
         if (!styleEl) {
           styleEl = document.createElement('style');
-          styleEl.id = 'flockmind-theme-override';
+          styleEl.id = 'mimynd-theme-override';
           document.head.appendChild(styleEl);
         }
         styleEl.textContent = `
@@ -463,10 +463,10 @@ export default function ThemeProvider({ themeKey, children }) {
     const handler = () => applyWithDarkAdjust(resolveIsDark());
     applyWithDarkAdjust(resolveIsDark());
     mq.addEventListener('change', handler);
-    window.addEventListener('flockmind-dark-mode-change', handler);
+    window.addEventListener('mimynd-dark-mode-change', handler);
     return () => {
       mq.removeEventListener('change', handler);
-      window.removeEventListener('flockmind-dark-mode-change', handler);
+      window.removeEventListener('mimynd-dark-mode-change', handler);
     };
   }, [themeKey]);
 

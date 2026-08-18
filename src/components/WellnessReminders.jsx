@@ -56,7 +56,7 @@ async function schedulePushReminder({ notifHour, userName, trackerDone }) {
   sw.postMessage({
     type: 'SCHEDULE_REMINDER',
     delay,
-    title: "Don't lose your streak! 🐦 FlockMind",
+    title: "Don't lose your streak! 🐦 Mimynd",
     body: `Hey ${userName || 'there'}! Quick check-in — how are you feeling today?`,
   });
   return true;
@@ -121,14 +121,14 @@ export default function WellnessReminders({ userProfile, onSave, userEmail }) {
     try {
       await base44.integrations.Core.SendEmail({
         to: userEmail,
-        subject: '🐦 FlockMind — Reminder test',
+        subject: '🐦 Mimynd — Reminder test',
         body: `<div style="font-family:sans-serif;max-width:480px;margin:0 auto;padding:24px;">
           <h2 style="color:#7c3aed;">Hey ${userProfile?.username || 'there'}! 👋</h2>
-          <p>This is a test of your FlockMind wellness reminder.</p>
+          <p>This is a test of your Mimynd wellness reminder.</p>
           <p>Your reminder is set for <strong>${hourLabel(hour)}</strong>. Each day, if you haven't checked in by that time, you'll receive an email like this one.</p>
-          <p style="color:#64748b;font-size:13px;">Open FlockMind to log your mood, sleep, and coping tools 💜</p>
+          <p style="color:#64748b;font-size:13px;">Open Mimynd to log your mood, sleep, and coping tools 💜</p>
         </div>`,
-        from_name: 'FlockMind',
+        from_name: 'Mimynd',
       });
       setTestEmailSent(true);
       setTimeout(() => setTestEmailSent(false), 5000);

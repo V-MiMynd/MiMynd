@@ -32,7 +32,7 @@
           "with": {
             "function_name": "sendWeeklyMoodSummaries",
             "args": {
-              "trigger_token": "FlockMind.wf.trigger.f3a91c7e2b4d8065ae2c4f6b8d0a7e9c1b3d5f2a6e8c0d4f"
+              "trigger_token": "Mimynd.wf.trigger.f3a91c7e2b4d8065ae2c4f6b8d0a7e9c1b3d5f2a6e8c0d4f"
             }
           },
           "then": "end",

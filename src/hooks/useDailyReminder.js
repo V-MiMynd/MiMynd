@@ -44,7 +44,7 @@ export default function useDailyReminder({
         sw.postMessage({
           type: 'SCHEDULE_REMINDER',
           delay,
-          title: "Don't lose your streak! FlockMind",
+          title: "Don't lose your streak! Mimynd",
           body: `Hey ${userName}! Quick check-in — how are you feeling today?`,
         });
       } catch {

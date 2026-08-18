@@ -438,7 +438,7 @@ export default function Home() {
                 "{quotes[quoteIdx]}"
               </motion.p>
             </AnimatePresence>
-            <p className="text-accent-foreground/40 text-xs mt-3">FlockMind daily reminder</p>
+            <p className="text-accent-foreground/40 text-xs mt-3">Mimynd daily reminder</p>
           </motion.div>
         </motion.div>
 
