@@ -2,6 +2,7 @@ import { useMemo, useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { X } from 'lucide-react';
 import WinEmoji from '@/components/WinEmoji';
+import BiomePetHearts from '@/components/BiomePetHearts';
 import { getBiome, getBiomeFloatEmojis, getBiomeBackground } from '@/lib/biomeCurrency';
 import { getBiomePet, getPetState, getPetMessage, getPetBadge } from '@/lib/biomePet';
 import BiomeDeer from '@/components/BiomeDeer';
@@ -18,7 +19,10 @@ export default function BiomePortal({ isOpen, onClose, themeKey, moodEntries = [
 
   // Pick a fresh message each time it opens
   const [message, setMessage] = useState('');
-  useEffect(() => { if (isOpen) setMessage(getPetMessage(state)); }, [isOpen, state]);
+  const [talkCount, setTalkCount] = useState(0);
+  useEffect(() => {
+    if (isOpen) { setMessage(getPetMessage(state)); setTalkCount(c => c + 1); }
+  }, [isOpen, state]);
 
   // Subtle ambient drifters for the full-screen background — more numerous and
   // slower than the tiny window, so it feels like a real environment.
@@ -109,11 +113,15 @@ export default function BiomePortal({ isOpen, onClose, themeKey, moodEntries = [
           </motion.div>
 
           {bgImage ? (
-            <BiomeDeer isOpen={isOpen} moodEntries={moodEntries} todayTracker={todayTracker} />
+            <>
+              <BiomeDeer isOpen={isOpen} moodEntries={moodEntries} todayTracker={todayTracker} />
+              <BiomePetHearts trigger={talkCount} size={28} />
+            </>
           ) : (
           <>
           {/* The pet — center stage */}
           <div className="absolute inset-0 flex flex-col items-center justify-center px-6">
+            <BiomePetHearts trigger={talkCount} size={26} />
             {/* Speech bubble */}
             <AnimatePresence mode="wait">
               {message && (
@@ -187,7 +195,7 @@ export default function BiomePortal({ isOpen, onClose, themeKey, moodEntries = [
 
             {/* Tap to get a new message */}
             <button
-              onClick={() => setMessage(getPetMessage(state))}
+              onClick={() => { setMessage(getPetMessage(state)); setTalkCount(c => c + 1); }}
               className="mt-8 px-6 py-3 rounded-full bg-primary text-primary-foreground font-bold text-sm shadow-lg active:scale-95 transition-transform"
             >
               Talk to {pet.name}
