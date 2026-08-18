@@ -1,5 +1,6 @@
 {
-  "description": "Every hour, sends a bedtime wind-down email to users whose chosen bedtime hour has arrived in their local time. Passes the shared WORKFLOW_TRIGGER_TOKEN so the backend function can authorize the internal call.",
+  "description": "Every hour, sends a bedtime wind-down email to users whose chosen bedtime hour has arrived in their local time. The backend function authorizes the call via the platform's internal service-role credential, so no shared secret is needed.",
+  "name": "Bedtime Reminder Dispatch",
   "trigger": {
     "condition": null,
     "config": {
@@ -17,7 +18,6 @@
       "ends_after_count": null
     }
   },
-  "name": "Bedtime Reminder Dispatch",
   "definition": {
     "document": {
       "dsl": "1.0.0",
@@ -30,10 +30,7 @@
         "send_bedtime_reminders": {
           "call": "invoke_backend_function",
           "with": {
-            "function_name": "sendBedtimeReminders",
-            "args": {
-              "trigger_token": "Mimynd.wf.trigger.f3a91c7e2b4d8065ae2c4f6b8d0a7e9c1b3d5f2a6e8c0d4f"
-            }
+            "function_name": "sendBedtimeReminders"
           },
           "then": "end",
           "x-base44": {

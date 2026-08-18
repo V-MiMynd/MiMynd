@@ -1,5 +1,6 @@
 {
-  "description": "Every hour, sends a check-in reminder email to users whose chosen reminder time has arrived and who haven't checked in yet today. Passes the shared WORKFLOW_TRIGGER_TOKEN so the backend function can authorize the internal call.",
+  "description": "Every hour, sends a check-in reminder email to users whose chosen reminder time has arrived and who haven't checked in yet today. The backend function authorizes the call via the platform's internal service-role credential, so no shared secret is needed.",
+  "name": "Daily Check-in Reminder Dispatch",
   "trigger": {
     "condition": null,
     "config": {
@@ -17,7 +18,6 @@
       "ends_after_count": null
     }
   },
-  "name": "Daily Check-in Reminder Dispatch",
   "definition": {
     "document": {
       "dsl": "1.0.0",
@@ -30,10 +30,7 @@
         "send_reminders": {
           "call": "invoke_backend_function",
           "with": {
-            "function_name": "sendDailyReminders",
-            "args": {
-              "trigger_token": "Mimynd.wf.trigger.f3a91c7e2b4d8065ae2c4f6b8d0a7e9c1b3d5f2a6e8c0d4f"
-            }
+            "function_name": "sendDailyReminders"
           },
           "then": "end",
           "x-base44": {

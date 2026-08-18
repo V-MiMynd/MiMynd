@@ -1,20 +1,26 @@
-import { secrets } from 'base44:runtime';
+import { createClientFromRequest } from 'npm:@base44/sdk@0.8.40';
 
-// Shared access guard for backend functions invoked by scheduled workflows.
+// Shared access guard for backend functions invoked by scheduled workflows,
+// entity-trigger workflows, and admins.
 //
-// Scheduled/workflow runs have NO authenticated user context — at the auth
-// layer they look identical to an anonymous external HTTP request — so we
-// distinguish legitimate internal triggers via a shared secret token that the
-// workflow passes in the request body (`args.trigger_token`). The matching
-// value lives in the WORKFLOW_TRIGGER_TOKEN Base44 secret. Admins may
-// still invoke these functions manually for ad-hoc operations.
+// Workflow/scheduled runs carry no end-user identity at the auth layer — to the
+// function they look anonymous — so distinguishing a legitimate internal
+// trigger from a random external HTTP call cannot rely on user auth. Instead
+// the Base44 platform injects a service-role credential
+// (`base44-service-authorization`) on every internal invocation (workflow
+// runs, the test runner), which `base44.asServiceRole` consumes. An external
+// caller cannot forge that credential, so a successful read-only service-role
+// probe proves the call originated from the Base44 platform. Admins may still
+// invoke these functions manually.
+//
+// No shared secret is hardcoded anywhere in the app.
 
 export async function verifyWorkflowTrigger(
   req: Request,
-  base44: any,
+  _base44: any,
 ): Promise<{ ok: boolean; body: any }> {
-  // Parse the request body once and reuse it for both the token check and any
-  // caller-supplied args — the body stream can only be consumed a single time.
+  // Parse the request body once and reuse it for caller-supplied args — the
+  // body stream can only be consumed a single time.
   let body: any = {};
   try {
     body = await req.json();
@@ -22,22 +28,33 @@ export async function verifyWorkflowTrigger(
     /* no JSON body */
   }
 
-  // 1) Internal workflow trigger: body carries the shared secret.
-  // Prefer the Base44 secret (same store as APP_PUBLIC_URL); fall back to a Deno
-  // env var so rotation keeps working regardless of which store is populated.
-  const expected = secrets.get('WORKFLOW_TRIGGER_TOKEN') || Deno.env.get('WORKFLOW_TRIGGER_TOKEN');
-  const token = body?.trigger_token;
-  if (expected && token && token === expected) return { ok: true, body };
+  const base44 = createClientFromRequest(req);
 
-  // 2) Admin manual trigger.
+  // 1) Admin manual trigger.
+  let userPresent = false;
+  let userRole: string | undefined;
   try {
-    const authed = await base44.auth.isAuthenticated();
-    if (authed) {
+    if (await base44.auth.isAuthenticated()) {
+      userPresent = true;
       const u = await base44.auth.me();
-      if (u && u.role === 'admin') return { ok: true, body };
+      userRole = u?.role;
     }
   } catch {
-    /* no user context */
+    /* no user context — treat as anonymous internal invocation */
+  }
+  if (userPresent && userRole === 'admin') return { ok: true, body };
+
+  // 2) Platform-internal trigger (scheduled/entity-trigger workflow runs have
+  //    no end-user): prove provenance by exercising the platform service
+  //    credential with a read-only entity probe. External anonymous callers
+  //    lack a valid service credential, so the probe throws and we reject.
+  if (!userPresent) {
+    try {
+      await base44.asServiceRole.entities.UserProfile.list(undefined, 1);
+      return { ok: true, body };
+    } catch {
+      /* not a valid platform-internal call */
+    }
   }
 
   return { ok: false, body };

@@ -1,15 +1,15 @@
 {
   "name": "Low Mood Coping Suggestion",
-  "description": "When a user logs a struggling or low mood, email them a nudge to try their top-rated coping tool again.",
+  "description": "When a user logs a struggling or low mood, email them a nudge to try their top-rated coping tool again. The backend function authorizes the call via the platform's internal service-role credential, so no shared secret is needed.",
   "trigger": {
-    "condition": "${ .trigger.event_type == \"create\" and (.trigger.data.mood == \"struggling\" or .trigger.data.mood == \"low\") }",
     "config": {
       "trigger_type": "entity",
       "entity_name": "MoodEntry",
       "events": [
         "create"
       ]
-    }
+    },
+    "condition": "${ .trigger.event_type == \"create\" and (.trigger.data.mood == \"struggling\" or .trigger.data.mood == \"low\") }"
   },
   "definition": {
     "document": {
@@ -25,8 +25,7 @@
           "with": {
             "function_name": "lowMoodCopingSuggestion",
             "args": {
-              "mood_entry_id": "${ .trigger.entity_id }",
-              "trigger_token": "Mimynd.wf.trigger.f3a91c7e2b4d8065ae2c4f6b8d0a7e9c1b3d5f2a6e8c0d4f"
+              "mood_entry_id": "${ .trigger.entity_id }"
             }
           },
           "then": "end",
