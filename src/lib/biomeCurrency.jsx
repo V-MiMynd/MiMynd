@@ -78,9 +78,7 @@ export function getBiomeFloatEmojis(themeKey) {
 // Optional per-biome background artwork (top-down isometric scene) shown behind
 // the BiomePortalWindow card and the full-screen BiomePortal. A biome with no
 // entry here falls back to the default tinted gradient.
-export const BIOME_BACKGROUNDS = {
-  forest: 'https://media.base44.com/images/public/699a08be47a8b2395f1aaece/972c5fd2a_ChatGPTImageAug14202611_23_18PM.png',
-};
+export const BIOME_BACKGROUNDS = {};
 
 export function getBiomeBackground(themeKey) {
   return BIOME_BACKGROUNDS[themeKey] || null;
