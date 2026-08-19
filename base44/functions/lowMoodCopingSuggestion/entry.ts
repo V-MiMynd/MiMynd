@@ -85,7 +85,7 @@ Deno.serve(async (req) => {
 
     await base44.asServiceRole.integrations.Core.SendEmail({
       to: userEmail,
-      subject: `Mimynd — a tool that's helped you before`,
+      subject: `MyMind — a tool that's helped you before`,
       body: `<div style="font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;max-width:480px;margin:0 auto;padding:32px 24px;background:#fafafa;border-radius:16px;">
         <div style="text-align:center;margin-bottom:24px;">
           <h1 style="font-size:22px;font-weight:800;color:#1e293b;margin:12px 0 4px;">Hey ${name},</h1>
@@ -95,10 +95,10 @@ Deno.serve(async (req) => {
           <p style="margin:0;font-size:16px;font-weight:600;">Try ${toolName} again</p>
           <p style="margin:8px 0 0;font-size:13px;opacity:.85;">You've rated this tool highly in the past, so it might be just what you need right now. Even a couple of minutes can shift how you feel.</p>
         </div>
-        <p style="color:#475569;font-size:14px;text-align:center;">Open Mimynd → Coping Tools to give it a go.</p>
+        <p style="color:#475569;font-size:14px;text-align:center;">Open MyMind → Coping Tools to give it a go.</p>
         <p style="color:#94a3b8;font-size:12px;text-align:center;margin-top:24px;">You're receiving this because you logged a low mood. If you're in crisis, please call or text 988 (US) anytime.</p>
       </div>`,
-      from_name: 'Mimynd',
+      from_name: 'MyMind',
     });
 
     return Response.json({ sent: true, tool: top.tool_id });

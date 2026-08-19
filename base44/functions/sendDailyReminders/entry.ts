@@ -75,11 +75,11 @@ Deno.serve(async (req) => {
         const name = escapeHtml(p.username || 'there');
         await base44.asServiceRole.integrations.Core.SendEmail({
           to: p.user_email,
-          subject: `Mimynd — you haven't checked in yet today!`,
+          subject: `MyMind — you haven't checked in yet today!`,
           body: `<div style="font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;max-width:480px;margin:0 auto;padding:32px 24px;background:#fafafa;border-radius:16px;">
             <div style="text-align:center;margin-bottom:24px;">
               <h1 style="font-size:22px;font-weight:800;color:#1e293b;margin:12px 0 4px;">Hey ${name}!</h1>
-              <p style="color:#64748b;font-size:15px;margin:0;">Your daily wellness reminder from Mimynd</p>
+              <p style="color:#64748b;font-size:15px;margin:0;">Your daily wellness reminder from MyMind</p>
             </div>
             <div style="background:linear-gradient(135deg,#7c3aed,#a855f7);border-radius:12px;padding:20px;color:white;margin-bottom:20px;">
               <p style="margin:0;font-size:16px;font-weight:600;">You haven't checked in yet today</p>
@@ -89,7 +89,7 @@ Deno.serve(async (req) => {
             <a href="${appUrl}" style="display:inline-block;margin:18px auto 0;padding:12px 28px;background:linear-gradient(135deg,#7c3aed,#a855f7);color:white;font-weight:700;font-size:15px;border-radius:999px;text-decoration:none;text-align:center;">Check in now</a>
             <p style="color:#94a3b8;font-size:12px;text-align:center;margin-top:24px;">You're receiving this because you enabled Wellness Reminders. You can turn them off in your Profile settings.</p>
             </div>`,
-          from_name: 'Mimynd',
+          from_name: 'MyMind',
         });
         sentCount++;
       } catch {
