@@ -14,7 +14,7 @@ export default function HelpAlwaysHere({ hidden = false }) {
       style={{ bottom: 'calc(96px + env(safe-area-inset-bottom))' }}
     >
       <Heart className="w-4 h-4 text-rose-500 fill-rose-500" />
-      <span className="text-xs font-bold text-foreground">Help is always here</span>
+      <span className="text-xs font-bold text-foreground">Get Help</span>
     </Link>
   );
 }
