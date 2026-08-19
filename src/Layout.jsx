@@ -22,7 +22,7 @@ const navItems = [
 ];
 
 const PAGE_TITLES = {
-  Home: 'MyMind',
+  Home: 'MiMynd',
   CopingMechanisms: 'Coping Tools',
   Feelings: 'My Feelings',
   Support: 'Support',

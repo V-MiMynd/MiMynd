@@ -192,7 +192,7 @@ Deno.serve(async (req) => {
         const body = `<div style="font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;max-width:520px;margin:0 auto;padding:32px 24px;background:#fafafa;border-radius:16px;">
           <div style="text-align:center;margin-bottom:20px;">
             <h1 style="font-size:22px;font-weight:800;color:#1e293b;margin:12px 0 4px;">Hey ${name}! \uD83C\uDF3C</h1>
-            <p style="color:#64748b;font-size:15px;margin:0;">Your MyMind week at a glance</p>
+            <p style="color:#64748b;font-size:15px;margin:0;">Your MiMynd week at a glance</p>
           </div>
 
           <div style="background:linear-gradient(135deg,#7c3aed,#a855f7);border-radius:14px;padding:20px;color:white;text-align:center;margin-bottom:16px;">
@@ -259,9 +259,9 @@ Deno.serve(async (req) => {
 
         await base44.asServiceRole.integrations.Core.SendEmail({
           to: p.user_email,
-          subject: `MyMind \u2014 your week's mood & recovery summary`,
+          subject: `MiMynd \u2014 your week's mood & recovery summary`,
           body,
-          from_name: 'MyMind',
+          from_name: 'MiMynd',
         });
         sentCount++;
       } catch {
