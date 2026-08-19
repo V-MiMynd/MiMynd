@@ -8,6 +8,7 @@ import { Heart, Brain, Home, User, Leaf, ChevronLeft, BookOpen, LifeBuoy } from 
 import { useQuery } from '@tanstack/react-query';
 import { base44 } from '@/api/base44Client';
 import { getBiome, ICON_MAP } from '@/lib/biomeCurrency';
+import HelpAlwaysHere from '@/components/HelpAlwaysHere';
 
 
 const navItems = [
@@ -110,6 +111,8 @@ export default function Layout({ children, currentPageName }) {
       {children}
       </div>
       
+      <HelpAlwaysHere hidden={currentPageName === 'CrisisSupport'} />
+
       {/* Bottom Navigation */}
       {!hideNav && (
         <nav className="fixed bottom-0 left-0 right-0 z-50 px-4 pb-safe" style={{ paddingBottom: 'calc(12px + env(safe-area-inset-bottom))' }}>

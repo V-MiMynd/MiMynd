@@ -25,7 +25,9 @@ export default function AIJournalAssistant({ currentContent = '' }) {
 Journal entry:
 "${currentContent.substring(0, 2000)}"
 
-Be warm, concise, and non-judgmental. Use simple language. Format clearly with labeled sections.`;
+Be warm, concise, and non-judgmental. Use simple language.
+
+Format strictly as plain text with three short parts, each starting with its number and a short label in capitals (e.g. "1. WHAT I'M SENSING:"). Do NOT use any markdown — no hashtags (#), no asterisks (**), no bold, no heading symbols, no bullet points. Do not add decorative emojis or stars anywhere. Keep each part to one or two sentences.`;
 
     const response = await base44.integrations.Core.InvokeLLM({ prompt });
     setResult(response);

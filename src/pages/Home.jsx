@@ -312,16 +312,6 @@ export default function Home() {
         {/* Hero */}
         <HeroSection user={user} userProfile={userProfile} todayTracker={todayTracker} journals={journals} />
 
-        {/* Biome Portal Window — companion pet lives here */}
-        <motion.div initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.08 }} className="mb-5">
-          <BiomePortalWindow
-            themeKey={userProfile?.active_theme || 'default'}
-            moodEntries={moodEntries}
-            todayTracker={todayTracker}
-            onOpen={() => setPortalOpen(true)}
-          />
-        </motion.div>
-
         {recentCrisisJournal && !crisisDismissed && (
           <CrisisAlertCard
             onDismiss={() => {
@@ -376,6 +366,16 @@ export default function Home() {
               </motion.div>
             ))}
           </div>
+        </motion.div>
+
+        {/* Biome Portal Window — companion pet, wellness-first ordering */}
+        <motion.div initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.18 }} className="mb-5">
+          <BiomePortalWindow
+            themeKey={userProfile?.active_theme || 'default'}
+            moodEntries={moodEntries}
+            todayTracker={todayTracker}
+            onOpen={() => setPortalOpen(true)}
+          />
         </motion.div>
 
         {/* School Mode */}
