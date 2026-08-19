@@ -8,7 +8,7 @@ import WinEmoji from '@/components/WinEmoji';
 const HEART_EMOJIS = ['❤️', '💜', '💛', '🤍', '💚', '🧡', '💖', '💞'];
 let uid = 0;
 
-export default function BiomePetHearts({ trigger = 0, ambient = true, burstCount = 3, intervalMs = 6000, size = 22 }) {
+export default function BiomePetHearts({ trigger = 0, ambient = true, burstCount = 1, intervalMs = 6000, size = 22 }) {
   const [hearts, setHearts] = useState([]);
   const lastTrigger = useRef(trigger);
 
