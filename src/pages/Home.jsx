@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import useDailyReminder from '@/hooks/useDailyReminder';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Link } from 'react-router-dom';
@@ -20,6 +20,8 @@ import NotMedicalAdvice from '@/components/NotMedicalAdvice';
 import BiomePortalWindow from '@/components/BiomePortalWindow';
 import BiomePortal from '@/components/BiomePortal';
 import { detectCrisis } from '@/lib/crisisKeywords';
+import usePullToRefresh from '@/hooks/usePullToRefresh';
+import PullToRefreshIndicator from '@/components/PullToRefreshIndicator';
 
 const quotes = [
   "You are braver than you believe.",
@@ -215,6 +217,19 @@ export default function Home() {
   const [portalOpen, setPortalOpen] = useState(false);
   const [quoteIdx, setQuoteIdx] = useState(() => Math.floor(Math.random() * quotes.length));
 
+  const queryClient = useQueryClient();
+  const handleRefresh = useCallback(() => {
+    queryClient.invalidateQueries({ queryKey: ['dailyTrackers'] });
+    queryClient.invalidateQueries({ queryKey: ['activityLogs'] });
+    queryClient.invalidateQueries({ queryKey: ['todayTracker'] });
+    queryClient.invalidateQueries({ queryKey: ['moodEntries'] });
+    queryClient.invalidateQueries({ queryKey: ['journalEntries'] });
+    queryClient.invalidateQueries({ queryKey: ['sleepLogs'] });
+    queryClient.invalidateQueries({ queryKey: ['copingToolRatings'] });
+    queryClient.invalidateQueries({ queryKey: ['userProfile'] });
+  }, [queryClient]);
+  const { isPulling, pullDistance, threshold } = usePullToRefresh(handleRefresh);
+
   useEffect(() => {
     const t = setInterval(() => setQuoteIdx(i => (i + 1) % quotes.length), 10000);
     return () => clearInterval(t);
@@ -308,6 +323,8 @@ export default function Home() {
   return (
     <div className="min-h-screen relative">
       <div className="relative z-10 max-w-2xl mx-auto px-4 pt-6 pb-28">
+
+        <PullToRefreshIndicator isPulling={isPulling} pullDistance={pullDistance} threshold={threshold} />
 
         {/* Hero */}
         <HeroSection user={user} userProfile={userProfile} todayTracker={todayTracker} journals={journals} />

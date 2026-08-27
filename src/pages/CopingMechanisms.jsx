@@ -1,4 +1,4 @@
-import { useState, useEffect, useMemo } from 'react';
+import { useState, useEffect, useMemo, useCallback } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -12,6 +12,8 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import CopingAnimation from '@/components/CopingAnimation';
 import { triggerLeafReward } from '@/components/LeafRewardToast';
 import WinEmoji from '@/components/WinEmoji';
+import usePullToRefresh from '@/hooks/usePullToRefresh';
+import PullToRefreshIndicator from '@/components/PullToRefreshIndicator';
 
 const copingTools = [
 { id: '4-7-8-breathing', title: "4-7-8 Breathing", category: "Quick Relief", description: "Calm your nervous system in under 2 minutes", instructions: ["Breathe in through your nose for 4 counts", "Hold your breath for 7 counts", "Breathe out through your mouth for 8 counts", "Repeat 4 times"], evidence: "Reduces cortisol by 23% and calms anxiety within minutes", url: "https://health.clevelandclinic.org/4-7-8-breathing", source: "Cleveland Clinic", color: "from-sky-300 to-blue-400", burnoutTrigger: "high" },
@@ -136,6 +138,13 @@ export default function CopingMechanisms() {
   const [rating, setRating] = useState(0);
   const [notes, setNotes] = useState('');
   const queryClient = useQueryClient();
+
+  const handleRefresh = useCallback(() => {
+    queryClient.invalidateQueries({ queryKey: ['copingToolRatings'] });
+    queryClient.invalidateQueries({ queryKey: ['activityLogs'] });
+    queryClient.invalidateQueries({ queryKey: ['userProfile'] });
+  }, [queryClient]);
+  const { isPulling, pullDistance, threshold } = usePullToRefresh(handleRefresh);
 
   const { data: toolRatings = [] } = useQuery({
     queryKey: ['copingToolRatings'],
@@ -359,6 +368,7 @@ export default function CopingMechanisms() {
   return (
     <div className="min-h-screen">
       <div className="max-w-2xl mx-auto px-4 py-8 pb-24">
+        <PullToRefreshIndicator isPulling={isPulling} pullDistance={pullDistance} threshold={threshold} />
         <motion.div initial={{ opacity: 0, y: -20 }} animate={{ opacity: 1, y: 0 }} className="mb-6">
           <h1 className="text-2xl font-bold text-foreground">Coping Tools</h1>
           <p className="text-muted-foreground mt-1">Evidence-based techniques that work</p>

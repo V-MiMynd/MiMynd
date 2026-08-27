@@ -408,6 +408,9 @@ export default function ThemeProvider({ themeKey, children }) {
     };
 
     const applyWithDarkAdjust = (isDark) => {
+      // Toggle Tailwind's `dark` class so `dark:` utilities respond to system
+      // or manual dark mode (in addition to the CSS-variable overrides below).
+      document.documentElement.classList.toggle('dark', !!isDark);
       const key = themeKey || 'default';
       const vars = THEME_VARS[key] || THEME_VARS.default;
 

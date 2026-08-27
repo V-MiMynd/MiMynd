@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useCallback } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -15,6 +15,8 @@ import { triggerBadge } from '@/components/BadgeUnlockToast';
 import WinEmoji from '@/components/WinEmoji';
 import DailyRewardCard from '@/components/DailyRewardCard';
 import confetti from 'canvas-confetti';
+import usePullToRefresh from '@/hooks/usePullToRefresh';
+import PullToRefreshIndicator from '@/components/PullToRefreshIndicator';
 
 const THEME_ICONS = {
   default: Cloud, forest: TreePine, ocean: Waves, lavender: Flower, sunrise: Sun,
@@ -87,6 +89,12 @@ export const AVATARS = Object.values(getBiomeAvatars('default')).map(a => ({ key
 
 export default function LeafShop() {
   const queryClient = useQueryClient();
+
+  const handleRefresh = useCallback(() => {
+    queryClient.invalidateQueries({ queryKey: ['userProfile'] });
+  }, [queryClient]);
+  const { isPulling, pullDistance, threshold } = usePullToRefresh(handleRefresh);
+
   const [tab, setTab] = useState('avatars');
   const [toast, setToast] = useState(null);
 
@@ -188,6 +196,7 @@ export default function LeafShop() {
 
   return (
     <div className="min-h-screen pb-24">
+      <PullToRefreshIndicator isPulling={isPulling} pullDistance={pullDistance} threshold={threshold} />
       <AnimatePresence>
         {toast && (
           <motion.div initial={{ opacity: 0, y: -20 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -20 }}

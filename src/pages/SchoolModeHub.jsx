@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { ExternalLink, RefreshCw, CheckCircle2, Circle, Sparkles, ChevronDown, Trophy, Leaf, Zap, Wind, BookOpen, Link as LinkIcon, Target, FileText, GraduationCap, AlertTriangle, ClipboardList, Palmtree, Sun, Moon, Heart, Brain, Timer, Hourglass, Coffee, Pencil, Hand, Footprints, Droplet, Music, Users, Folder, Star, Bird, Flower, Image as ImageIcon, Flame, Mountain, Gift, Trees, Snowflake, Shield, Layers, Ban, Smartphone, ArrowRight, Waves, Smile, Calendar, Drama } from 'lucide-react';
 import { Button } from '@/components/ui/button';
@@ -12,6 +12,8 @@ import ConfirmDoneDialog from '@/components/school/ConfirmDoneDialog';
 import CopingToolRunner from '@/components/CopingToolRunner';
 import ProductivityTools from '@/components/school/ProductivityTools';
 import useAwardLeaves from '@/hooks/useAwardLeaves';
+import usePullToRefresh from '@/hooks/usePullToRefresh';
+import PullToRefreshIndicator from '@/components/PullToRefreshIndicator';
 
 // ─── MEMES / ENCOURAGEMENT ───────────────────────────────────────────────────
 const FINALS_MEMES = [
@@ -941,6 +943,12 @@ const BREAK_REWARD = getBreakReward();
 
 export default function SchoolModeHub() {
   const queryClient = useQueryClient();
+
+  const handleRefresh = useCallback(() => {
+    queryClient.invalidateQueries({ queryKey: ['userProfile'] });
+  }, [queryClient]);
+  const { isPulling, pullDistance, threshold } = usePullToRefresh(handleRefresh);
+
   const [mode, setMode] = useState(() => localStorage.getItem(SCHOOL_STORAGE_KEY) || null);
   const [modePicker, setModePicker] = useState(false);
   const [rewardToast, setRewardToast] = useState(false);
@@ -1040,6 +1048,7 @@ export default function SchoolModeHub() {
 
   return (
     <div className="min-h-screen pb-28">
+      <PullToRefreshIndicator isPulling={isPulling} pullDistance={pullDistance} threshold={threshold} />
       {/* Reward toast */}
       <AnimatePresence>
         {rewardToast && (

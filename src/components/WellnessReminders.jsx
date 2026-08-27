@@ -5,6 +5,7 @@ import { Button } from '@/components/ui/button';
 import { base44 } from '@/api/base44Client';
 import { Bell, Mail, Smartphone, CheckCircle, AlertCircle, Loader2 } from 'lucide-react';
 import WinEmoji from '@/components/WinEmoji';
+import { Select, SelectTrigger, SelectValue, SelectContent, SelectItem } from '@/components/ui/select';
 
 const HOURS = [14, 15, 16, 17, 18, 19, 20, 21, 22];
 
@@ -241,17 +242,21 @@ export default function WellnessReminders({ userProfile, onSave, userEmail }) {
           <div>
             <p className="text-xs font-semibold text-slate-600 mb-1">Your timezone</p>
             <p className="text-xs text-slate-400 mb-2">We send reminders at this offset so they land at your local time — even if you travel.</p>
-            <select
-              value={tzOffset}
-              onChange={(e) => { setTzOffset(Number(e.target.value)); setDirty(true); }}
-              className="w-full min-h-[44px] rounded-xl text-sm font-medium border border-slate-200 bg-white px-3 text-slate-700 focus:border-violet-400 focus:outline-none"
+            <Select
+              value={String(tzOffset)}
+              onValueChange={(v) => { setTzOffset(Number(v)); setDirty(true); }}
             >
-              {Array.from({ length: 27 }, (_, i) => i - 12).map((o) => (
-                <option key={o} value={o}>
-                  UTC{o >= 0 ? `+${o}` : o}{o === 0 ? ' · GMT' : o > 0 ? ` · ${o}h ahead` : ` · ${Math.abs(o)}h behind`}
-                </option>
-              ))}
-            </select>
+              <SelectTrigger className="w-full min-h-[44px] h-auto rounded-xl text-sm font-medium border-slate-200 bg-white text-slate-700 focus:border-violet-400">
+                <SelectValue placeholder="Select your timezone" />
+              </SelectTrigger>
+              <SelectContent>
+                {Array.from({ length: 27 }, (_, i) => i - 12).map((o) => (
+                  <SelectItem key={o} value={String(o)}>
+                    UTC{o >= 0 ? `+${o}` : o}{o === 0 ? ' · GMT' : o > 0 ? ` · ${o}h ahead` : ` · ${Math.abs(o)}h behind`}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
           </div>
 
           {/* Actions row */}

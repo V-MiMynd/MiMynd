@@ -1,4 +1,4 @@
-import { useRef } from 'react';
+import { useRef, useEffect } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { createPageUrl } from '@/utils';
 import BadgeUnlockToast from '@/components/BadgeUnlockToast';
@@ -84,6 +84,23 @@ export default function Layout({ children, currentPageName }) {
   const isHome = currentPageName === 'Home';
   const title = PAGE_TITLES[currentPageName] || currentPageName;
 
+  // Scroll restoration: remember each page's scroll position and restore it
+  // when swapping bottom-nav tabs, so users keep their place instead of
+  // snapping back to the top every time.
+  const scrollMemory = useRef({});
+  useEffect(() => {
+    const onScroll = () => { scrollMemory.current[currentPageName] = window.scrollY; };
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => window.removeEventListener('scroll', onScroll);
+  }, [currentPageName]);
+  useEffect(() => {
+    const saved = scrollMemory.current[currentPageName] || 0;
+    const restore = () => window.scrollTo({ top: saved });
+    requestAnimationFrame(restore);
+    const t = setTimeout(restore, 250);
+    return () => clearTimeout(t);
+  }, [currentPageName]);
+
   return (
     <div className="min-h-screen" data-preserve-bg style={{ paddingTop: 'env(safe-area-inset-top)' }}>
 
@@ -127,7 +144,7 @@ export default function Layout({ children, currentPageName }) {
                     to={item.path || createPageUrl(item.page)}
                     aria-label={item.name}
                     className="relative flex-1 flex flex-col items-center justify-center min-h-[44px] md:min-h-[50px] py-1 md:py-1.5 rounded-2xl transition-all"
-                    onClick={e => { if (e.target instanceof SVGElement) e.target.blur(); window.scrollTo({ top: 0 }); }}
+                    onClick={e => { if (e.target instanceof SVGElement) e.target.blur(); }}
                   >
                     {isActive && (
                       <motion.div
