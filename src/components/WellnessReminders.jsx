@@ -9,6 +9,47 @@ import { Select, SelectTrigger, SelectValue, SelectContent, SelectItem } from '@
 
 const HOURS = [14, 15, 16, 17, 18, 19, 20, 21, 22];
 
+// Curated, named timezones keyed by their UTC offset (what we actually store).
+// The reminder workflows dispatch when each user's local hour equals their
+// chosen reminder hour, computed from this offset — so it covers half-hour
+// and quarter-hour zones too. Labels make picking a timezone self-explanatory.
+const TIMEZONES = [
+  { offset: -12, label: '(UTC-12) Baker Island, Howland Island' },
+  { offset: -11, label: '(UTC-11) American Samoa, Niue' },
+  { offset: -10, label: '(UTC-10) Hawaii' },
+  { offset: -9, label: '(UTC-9) Alaska' },
+  { offset: -8, label: '(UTC-8) Pacific Time — Los Angeles, Vancouver' },
+  { offset: -7, label: '(UTC-7) Mountain Time — Denver, Calgary' },
+  { offset: -6, label: '(UTC-6) Central Time — Chicago, Mexico City' },
+  { offset: -5, label: '(UTC-5) Eastern Time — New York, Toronto' },
+  { offset: -4, label: '(UTC-4) Atlantic — Halifax, Caracas' },
+  { offset: -3.5, label: '(UTC-3:30) Newfoundland' },
+  { offset: -3, label: '(UTC-3) Brasilia, Buenos Aires' },
+  { offset: -2, label: '(UTC-2) Mid-Atlantic' },
+  { offset: -1, label: '(UTC-1) Azores, Cape Verde' },
+  { offset: 0, label: '(UTC+0) London, Dublin, Lisbon (GMT)' },
+  { offset: 1, label: '(UTC+1) Berlin, Paris, Madrid, Rome' },
+  { offset: 2, label: '(UTC+2) Athens, Cairo, Johannesburg' },
+  { offset: 3, label: '(UTC+3) Moscow, Istanbul, Nairobi' },
+  { offset: 3.5, label: '(UTC+3:30) Tehran' },
+  { offset: 4, label: '(UTC+4) Dubai, Baku' },
+  { offset: 4.5, label: '(UTC+4:30) Kabul' },
+  { offset: 5, label: '(UTC+5) Karachi, Tashkent' },
+  { offset: 5.5, label: '(UTC+5:30) India, Sri Lanka' },
+  { offset: 5.75, label: '(UTC+5:45) Kathmandu' },
+  { offset: 6, label: '(UTC+6) Dhaka, Almaty' },
+  { offset: 6.5, label: '(UTC+6:30) Yangon' },
+  { offset: 7, label: '(UTC+7) Bangkok, Jakarta, Hanoi' },
+  { offset: 8, label: '(UTC+8) Beijing, Singapore, Perth' },
+  { offset: 9, label: '(UTC+9) Tokyo, Seoul' },
+  { offset: 9.5, label: '(UTC+9:30) Adelaide, Darwin' },
+  { offset: 10, label: '(UTC+10) Sydney, Melbourne, Brisbane' },
+  { offset: 11, label: '(UTC+11) Solomon Islands, Noumea' },
+  { offset: 12, label: '(UTC+12) Auckland, Fiji' },
+  { offset: 13, label: '(UTC+13) Samoa, Tonga' },
+  { offset: 14, label: '(UTC+14) Kiribati' },
+];
+
 function hourLabel(h) {
   return `${h <= 12 ? h : h - 12}:00 ${h < 12 ? 'AM' : 'PM'}`;
 }
@@ -250,9 +291,9 @@ export default function WellnessReminders({ userProfile, onSave, userEmail }) {
                 <SelectValue placeholder="Select your timezone" />
               </SelectTrigger>
               <SelectContent>
-                {Array.from({ length: 27 }, (_, i) => i - 12).map((o) => (
-                  <SelectItem key={o} value={String(o)}>
-                    UTC{o >= 0 ? `+${o}` : o}{o === 0 ? ' · GMT' : o > 0 ? ` · ${o}h ahead` : ` · ${Math.abs(o)}h behind`}
+                {TIMEZONES.map((tz) => (
+                  <SelectItem key={tz.offset} value={String(tz.offset)}>
+                    {tz.label}
                   </SelectItem>
                 ))}
               </SelectContent>
