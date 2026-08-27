@@ -257,7 +257,12 @@ export default function Profile() {
         badges: ['first_flight'],
         profile_pic_level: 1,
         research_mode: false,
-        notification_consent: true
+        notification_consent: true,
+        user_email: user.email,
+        // Default to the browser's current UTC offset so the user's first
+        // reminder lands at a sensible local hour even before they pick a
+        // timezone in Wellness Reminders.
+        user_timezone_offset: -new Date().getTimezoneOffset() / 60,
       });
       return newProfile;
     },
@@ -291,6 +296,16 @@ export default function Profile() {
     mutationFn: (data) => base44.entities.UserProfile.update(userProfile.id, data),
     onSuccess: () => queryClient.invalidateQueries({ queryKey: ['userProfile'] })
   });
+
+  // Ensure the profile carries the user's email so the scheduled reminder
+  // workflows (which read user_email to deliver, and match created_by against
+  // it for check-in detection) can actually work — even for users who never
+  // opened the Wellness Reminders settings card to hit Save.
+  useEffect(() => {
+    if (!userProfile || !user?.email) return;
+    if (userProfile.user_email === user.email) return;
+    updateProfile.mutate({ user_email: user.email });
+  }, [userProfile, user?.email]);
 
 
 
