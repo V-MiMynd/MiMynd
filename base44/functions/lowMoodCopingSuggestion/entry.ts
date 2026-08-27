@@ -66,14 +66,16 @@ Deno.serve(async (req) => {
     if (!userEmail) return Response.json({ skipped: true, reason: 'no email' });
 
     // Find this user's top-rated coping tool (highest rating, then most-used).
-    const ratings: any[] = await base44.asServiceRole.entities.CopingToolRating.list(
+    // Scope the query to this user only — asServiceRole bypasses RLS, so an
+    // unscoped list would pull every other user's ratings into this function.
+    const ratings: any[] = await base44.asServiceRole.entities.CopingToolRating.filter(
+      { created_by: userEmail },
       '-rating',
       500,
     );
-    const mine = ratings
-      .filter((r) => r.created_by === userEmail && (r.rating || 0) >= 1)
-      .sort((a, b) => (b.rating || 0) - (a.rating || 0) || (b.tried_count || 0) - (a.tried_count || 0));
-    const top = mine[0];
+    const top = ratings
+      .filter((r) => (r.rating || 0) >= 1)
+      .sort((a, b) => (b.rating || 0) - (a.rating || 0) || (b.tried_count || 0) - (a.tried_count || 0))[0];
     if (!top) return Response.json({ skipped: true, reason: 'no rated tools' });
 
     // Never render the user-controlled tool_id directly in HTML. Only known,

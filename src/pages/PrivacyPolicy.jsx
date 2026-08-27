@@ -28,7 +28,7 @@ export default function PrivacyPolicy() {
         >
           <Section title="Overview">
             <p>
-              Mimynd ("we", "us", "the app") is a self-help and peer-support wellness app designed for
+              MiMynd ("we", "us", "the app") is a self-help and peer-support wellness app designed for
               teenagers. This policy explains what data we collect, why we collect it, how it's protected, and the
               choices you have. We never sell your data and we do not share it with third parties for advertising.
             </p>
@@ -69,7 +69,7 @@ export default function PrivacyPolicy() {
 
           <Section title="Children and teens">
             <p>
-              Mimynd is intended for users aged 13 and older. Before using the app, you confirm your age band and
+              MiMynd is intended for users aged 13 and older. Before using the app, you confirm your age band and
               agree to this Privacy Policy and our Terms of Use. If you are under 16, please review these terms with a
               parent or guardian. If you believe a child under 13 has registered, please contact us so we can delete the
               account.
@@ -95,7 +95,7 @@ export default function PrivacyPolicy() {
 
           <Section title="Not medical advice">
             <p>
-              Mimynd is a self-help and peer-support tool. It isn't a substitute for therapy, medical care, or
+              MiMynd is a self-help and peer-support tool. It isn't a substitute for therapy, medical care, or
               professional crisis response. If you are in crisis, please use the resources in the Crisis Support section
               of the app.
             </p>
@@ -109,7 +109,7 @@ export default function PrivacyPolicy() {
           </Section>
 
           <Section title="Contact">
-            <p>Questions about your privacy or this policy? Use the in-app support and crisis resources, or contact the Mimynd team through the support channels listed in the app.</p>
+            <p>Questions about your privacy or this policy? Use the in-app support and crisis resources, or contact the MiMynd team through the support channels listed in the app.</p>
           </Section>
         </motion.div>
       </div>

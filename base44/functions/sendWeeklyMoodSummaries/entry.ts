@@ -47,6 +47,13 @@ Deno.serve(async (req) => {
         if (!p.user_email) continue;
         if (p.notification_type !== 'email' && p.notification_type !== 'both') continue;
 
+        // Send the weekly digest on the user's local Monday, ~8am hour, so every
+        // user receives it at their own timezone instead of a single fixed server
+        // time. The workflow runs hourly; only one hourly run matches each user.
+        const offset = p.user_timezone_offset || 0;
+        const localNow = new Date(now.getTime() + offset * 3600 * 1000);
+        if (localNow.getUTCDay() !== 1 || localNow.getUTCHours() !== 8) continue;
+
         const [moods, trackers, journals, activities] = await Promise.all([
           base44.asServiceRole.entities.MoodEntry.filter(
             { created_by: p.user_email, created_date: { $gte: sinceIso } },

@@ -27,14 +27,14 @@ export default function TermsOfService() {
         >
           <Section title="Acceptance of these terms">
             <p>
-              By creating an account or using Mimynd ("the app"), you agree to these Terms of Use. If you don't agree,
+              By creating an account or using MiMynd ("the app"), you agree to these Terms of Use. If you don't agree,
               please don't use the app. You accept these terms as part of the age-and-consent screen at first login.
             </p>
           </Section>
 
           <Section title="Who can use the app">
             <p>
-              Mimynd is intended for users aged 13 and older. You confirm your age band when you sign in. If you're
+              MiMynd is intended for users aged 13 and older. You confirm your age band when you sign in. If you're
               under 16, please review these terms with a parent or guardian. The app isn't directed to children under 13,
               and we don't knowingly accept users under 13.
             </p>
@@ -42,14 +42,14 @@ export default function TermsOfService() {
 
           <Section title="The service we provide">
             <p>
-              Mimynd is a self-help and peer-support tool that offers mood tracking, journaling, coping tools,
+              MiMynd is a self-help and peer-support tool that offers mood tracking, journaling, coping tools,
               reminders, and community support resources. The app is provided for your personal, non-commercial use.
             </p>
           </Section>
 
           <Section title="Not medical or crisis advice">
             <p>
-              Mimynd isn't a medical device and doesn't provide medical advice, diagnosis, or treatment. It isn't a
+              MiMynd isn't a medical device and doesn't provide medical advice, diagnosis, or treatment. It isn't a
               substitute for professional therapy, medical care, or emergency services. Always seek advice from a
               qualified health professional for mental-health concerns. If you're in crisis or in immediate danger,
               contact emergency services (911) or a crisis line such as 988 — see the in-app Crisis Support section.
@@ -97,7 +97,7 @@ export default function TermsOfService() {
           </Section>
 
           <Section title="Contact">
-            <p>Questions about these terms? Reach the Mimynd team through the in-app support resources.</p>
+            <p>Questions about these terms? Reach the MiMynd team through the in-app support resources.</p>
           </Section>
         </motion.div>
       </div>

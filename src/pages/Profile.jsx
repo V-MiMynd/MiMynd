@@ -156,7 +156,7 @@ function exportHtmlChart(trackers) {
 
   const html = `<!DOCTYPE html>
 <html><head><meta charset="UTF-8">
-<title>My Wellness Report — Mimynd</title>
+<title>My Wellness Report — MiMynd</title>
 <style>
   body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; background: #f8fafc; margin: 0; padding: 24px; color: #1e293b; }
   .header { background: linear-gradient(135deg, #6366f1, #38bdf8); color: white; padding: 28px 32px; border-radius: 16px; margin-bottom: 24px; }
@@ -179,7 +179,7 @@ function exportHtmlChart(trackers) {
 <table><thead><tr>
   <th>Date</th><th>Mood 🌤️</th><th>Pressure 💜</th><th>Burnout Risk ⚡</th><th>Sleep 😴</th>
 </tr></thead><tbody>${rows}</tbody></table>
-<div class="footer">Exported from Mimynd — your wellness companion 💙</div>
+<div class="footer">Exported from MiMynd — your wellness companion 💙</div>
 </body></html>`;
 
   const blob = new Blob([html], { type: 'text/html' });
@@ -208,7 +208,7 @@ function exportJournalsAsHtml(journals) {
   }).join('');
 
   const html = `<!DOCTYPE html>
-<html><head><meta charset="UTF-8"><title>My Journal — Mimynd</title>
+<html><head><meta charset="UTF-8"><title>My Journal — MiMynd</title>
 <style>@media print { body { margin: 0; } }</style>
 </head>
 <body style="background:#ffffff;margin:0;padding:0;">${entriesHtml}</body></html>`;

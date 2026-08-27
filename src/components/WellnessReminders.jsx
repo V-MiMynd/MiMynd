@@ -56,7 +56,7 @@ async function schedulePushReminder({ notifHour, userName, trackerDone }) {
   sw.postMessage({
     type: 'SCHEDULE_REMINDER',
     delay,
-    title: "Don't lose your streak! 🐦 Mimynd",
+    title: "Don't lose your streak! 🐦 MiMynd",
     body: `Hey ${userName || 'there'}! Quick check-in — how are you feeling today?`,
   });
   return true;
@@ -66,6 +66,11 @@ export default function WellnessReminders({ userProfile, onSave, userEmail }) {
   const [enabled, setEnabled] = useState(userProfile?.notification_consent ?? false);
   const [notifType, setNotifType] = useState(userProfile?.notification_type ?? 'email');
   const [hour, setHour] = useState(userProfile?.notification_hour ?? 20);
+  const [tzOffset, setTzOffset] = useState(
+    typeof userProfile?.user_timezone_offset === 'number'
+      ? userProfile.user_timezone_offset
+      : -new Date().getTimezoneOffset() / 60
+  );
   const [pushStatus, setPushStatus] = useState(null); // null | 'granted' | 'denied' | 'unsupported'
   const [saving, setSaving] = useState(false);
   const [testEmailSent, setTestEmailSent] = useState(false);
@@ -86,7 +91,6 @@ export default function WellnessReminders({ userProfile, onSave, userEmail }) {
 
   const handleSave = async () => {
     setSaving(true);
-    const tzOffset = -new Date().getTimezoneOffset() / 60;
 
     const updates = {
       notification_consent: enabled,
@@ -121,14 +125,14 @@ export default function WellnessReminders({ userProfile, onSave, userEmail }) {
     try {
       await base44.integrations.Core.SendEmail({
         to: userEmail,
-        subject: '🐦 Mimynd — Reminder test',
+        subject: '🐦 MiMynd — Reminder test',
         body: `<div style="font-family:sans-serif;max-width:480px;margin:0 auto;padding:24px;">
           <h2 style="color:#7c3aed;">Hey ${userProfile?.username || 'there'}! 👋</h2>
-          <p>This is a test of your Mimynd wellness reminder.</p>
+          <p>This is a test of your MiMynd wellness reminder.</p>
           <p>Your reminder is set for <strong>${hourLabel(hour)}</strong>. Each day, if you haven't checked in by that time, you'll receive an email like this one.</p>
-          <p style="color:#64748b;font-size:13px;">Open Mimynd to log your mood, sleep, and coping tools 💜</p>
+          <p style="color:#64748b;font-size:13px;">Open MiMynd to log your mood, sleep, and coping tools 💜</p>
         </div>`,
-        from_name: 'Mimynd',
+        from_name: 'MiMynd',
       });
       setTestEmailSent(true);
       setTimeout(() => setTestEmailSent(false), 5000);
@@ -231,6 +235,23 @@ export default function WellnessReminders({ userProfile, onSave, userEmail }) {
                 </button>
               ))}
             </div>
+          </div>
+
+          {/* Timezone */}
+          <div>
+            <p className="text-xs font-semibold text-slate-600 mb-1">Your timezone</p>
+            <p className="text-xs text-slate-400 mb-2">We send reminders at this offset so they land at your local time — even if you travel.</p>
+            <select
+              value={tzOffset}
+              onChange={(e) => { setTzOffset(Number(e.target.value)); setDirty(true); }}
+              className="w-full min-h-[44px] rounded-xl text-sm font-medium border border-slate-200 bg-white px-3 text-slate-700 focus:border-violet-400 focus:outline-none"
+            >
+              {Array.from({ length: 27 }, (_, i) => i - 12).map((o) => (
+                <option key={o} value={o}>
+                  UTC{o >= 0 ? `+${o}` : o}{o === 0 ? ' · GMT' : o > 0 ? ` · ${o}h ahead` : ` · ${Math.abs(o)}h behind`}
+                </option>
+              ))}
+            </select>
           </div>
 
           {/* Actions row */}

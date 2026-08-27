@@ -57,7 +57,7 @@ export default function AgeGate() {
           <div className="w-16 h-16 rounded-3xl bg-primary/10 flex items-center justify-center mx-auto mb-3">
             <WinEmoji emoji="🐦" size={36} />
           </div>
-          <h1 className="text-2xl font-black text-foreground">Welcome to Mimynd</h1>
+          <h1 className="text-2xl font-black text-foreground">Welcome to MiMynd</h1>
           <p className="text-muted-foreground text-sm mt-1">A quick check before you fly in.</p>
         </div>
 
@@ -119,7 +119,7 @@ export default function AgeGate() {
             </Button>
 
             <p className="text-xs text-muted-foreground text-center leading-relaxed">
-              Mimynd is a self-help and peer-support tool. It isn't a substitute for therapy, medical care, or professional crisis response.
+              MiMynd is a self-help and peer-support tool. It isn't a substitute for therapy, medical care, or professional crisis response.
             </p>
           </CardContent>
         </Card>

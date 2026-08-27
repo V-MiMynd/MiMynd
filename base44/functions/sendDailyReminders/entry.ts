@@ -61,11 +61,28 @@ Deno.serve(async (req) => {
         if (localHour !== notifHour) continue; // not this user's chosen hour yet
 
         const localDate = local.toISOString().split('T')[0];
+        // A "check-in" today counts as either a DailyTracker dated today OR a
+        // MoodEntry created today in this user's local timezone. The reminder's
+        // CTA points to /Feelings (which logs MoodEntry), so a mood check-in must
+        // count — otherwise users who checked in on Feelings still get the email.
         const todays = await getTodaysTrackers(localDate);
-        const alreadyCheckedIn = (todays || []).some(
+        const trackerCheckedIn = (todays || []).some(
           (t) => t.created_by === p.user_email,
         );
-        if (alreadyCheckedIn) continue;
+        let moodCheckedIn = false;
+        if (!trackerCheckedIn) {
+          const since = new Date(now.getTime() - 2 * 24 * 3600 * 1000).toISOString();
+          const recentMoods = await base44.asServiceRole.entities.MoodEntry.filter(
+            { created_by: p.user_email, created_date: { $gte: since } },
+            '-created_date',
+            50,
+          );
+          moodCheckedIn = (recentMoods || []).some((m) => {
+            const entryLocal = new Date(new Date(m.created_date).getTime() + offset * 3600 * 1000);
+            return entryLocal.toISOString().split('T')[0] === localDate;
+          });
+        }
+        if (trackerCheckedIn || moodCheckedIn) continue;
 
         const AMP = String.fromCharCode(38); // '&'
         const escapeHtml = (s: any) =>
