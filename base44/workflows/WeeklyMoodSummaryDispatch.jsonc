@@ -1,5 +1,5 @@
 {
-  "description": "Every Monday at 8am (Phoenix), emails each opted-in user an overview of their past week \u2014 recovery score, dominant mood, mood mix, sleep & pressure, and journals written. The backend function authorizes the call via the platform's internal service-role credential, so no shared secret is needed.",
+  "description": "Runs hourly; the backend function sends each opted-in user their weekly overview (recovery score, dominant mood, mood mix, sleep & pressure, journals) on their local Monday ~8am, so every user receives it at their own timezone. Authorized via the platform's internal service-role credential, so no shared secret is needed.",
   "name": "Weekly Mood Summary Dispatch",
   "trigger": {
     "condition": null,
@@ -7,9 +7,9 @@
       "trigger_type": "scheduled",
       "events": [],
       "schedule_mode": "recurring",
-      "cron_expression": "0 8 * * 1",
+      "cron_expression": "15 * * * *",
       "one_time_date": null,
-      "timezone": "America/Phoenix",
+      "timezone": "UTC",
       "interval_value": null,
       "interval_unit": null,
       "interval_anchor": null,
@@ -22,7 +22,7 @@
     "document": {
       "dsl": "1.0.0",
       "name": "weekly_mood_summary_dispatch",
-      "version": "1.0",
+      "version": "1.1",
       "namespace": "base44"
     },
     "do": [
@@ -35,7 +35,7 @@
           "then": "end",
           "x-base44": {
             "title": "Send weekly mood summaries",
-            "description": "Email each user their week's trends"
+            "description": "Email each user their week's trends at their local Monday morning"
           }
         }
       }
