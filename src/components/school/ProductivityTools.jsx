@@ -1,6 +1,6 @@
 import { useState, useEffect, useRef } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { X, Play, Pause, RotateCcw, ClipboardList, Clock, Moon, Timer as TimerIcon, Check } from 'lucide-react';
+import { X, Play, Pause, RotateCcw, ClipboardList, Clock, Moon, Timer as TimerIcon, Check, ChevronRight } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { base44 } from '@/api/base44Client';
 import { useMutation } from '@tanstack/react-query';
@@ -357,17 +357,28 @@ export default function ProductivityTools() {
           <motion.button
             key={c.key}
             onClick={() => handle(c.key)}
-            whileTap={{ scale: 0.98 }}
-            initial={{ opacity: 0, y: 10 }}
+            initial={{ opacity: 0, y: 12 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: i * 0.07 }}
-            className="w-full text-left bg-card border border-border rounded-2xl p-4 flex gap-3 items-start hover:border-primary/30 transition-all"
+            transition={{ delay: i * 0.07, type: 'spring', stiffness: 320, damping: 22 }}
+            whileHover={{ scale: 1.03, y: -3 }}
+            whileTap={{ scale: 0.98 }}
+            className="group w-full text-left bg-card border border-border rounded-2xl p-4 flex gap-3 items-start hover:border-primary/40 hover:shadow-lg transition-all"
           >
-            <c.Icon className="w-6 h-6 flex-shrink-0 text-primary" />
+            <motion.div
+              initial={{ scale: 1 }}
+              animate={{ scale: [1, 1.14, 1] }}
+              transition={{ duration: 2.4, repeat: Infinity, ease: 'easeInOut', delay: i * 0.2 }}
+              className="w-11 h-11 rounded-2xl bg-primary/12 flex items-center justify-center flex-shrink-0"
+            >
+              <c.Icon className="w-6 h-6 text-primary" />
+            </motion.div>
             <div className="flex-1">
               <div className="flex items-center justify-between">
                 <p className="font-bold text-foreground text-sm">{c.title}</p>
-                <span className="text-[10px] font-bold text-primary/70">{c.cta}</span>
+                <span className="text-[10px] font-bold text-primary/70 inline-flex items-center gap-0.5">
+                  {c.cta}
+                  <ChevronRight className="w-3 h-3 transition-transform group-hover:translate-x-0.5 group-hover:text-primary" />
+                </span>
               </div>
               <p className="text-muted-foreground text-xs mt-0.5">{c.desc}</p>
             </div>
