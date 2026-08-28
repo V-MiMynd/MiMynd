@@ -2,6 +2,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { X } from 'lucide-react';
 import CopingAnimation from '@/components/CopingAnimation';
 import WritingPromptTool from '@/components/WritingPromptTool';
+import WorryDump from '@/components/WorryDump';
 import { base44 } from '@/api/base44Client';
 import { addBiomeCurrency, CurrencyIcon } from '@/lib/biomeCurrency';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
@@ -78,7 +79,7 @@ export default function CopingToolRunner({ tool, onClose, onComplete }) {
 
             <div className="mx-1 my-6 px-2">
               {tool.id && <CopingAnimation toolId={tool.id} />}
-              <WritingPromptTool toolId={tool.id} />
+              {tool.id === 'worry-time' ? <WorryDump /> : <WritingPromptTool toolId={tool.id} />}
               {!isBreathing && tool.instructions && tool.instructions.length > 0 && (
                 <div className="bg-muted rounded-lg p-3 mb-3">
                   <p className="text-xs font-semibold text-foreground mb-2">How to do it:</p>

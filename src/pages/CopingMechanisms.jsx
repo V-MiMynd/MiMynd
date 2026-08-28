@@ -6,6 +6,7 @@ import { Badge } from "@/components/ui/badge";
 import { Textarea } from "@/components/ui/textarea";
 import { Star, Phone, MessageSquare, AlertCircle, Bookmark, BookmarkCheck, X } from 'lucide-react';
 import WritingPromptTool from '@/components/WritingPromptTool';
+import WorryDump from '@/components/WorryDump';
 import { base44 } from '@/api/base44Client';
 import { getBiomeBalance, addBiomeCurrency, CurrencyIcon } from '@/lib/biomeCurrency';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
@@ -550,7 +551,7 @@ export default function CopingMechanisms() {
                 </div>
                 <div className="mx-1 my-6 px-2">
                    <CopingAnimation toolId={activeTool.id} />
-                   <WritingPromptTool toolId={activeTool.id} />
+                   {activeTool.id === 'worry-time' ? <WorryDump /> : <WritingPromptTool toolId={activeTool.id} />}
                    {!['box-breathing', '4-7-8-breathing', 'bhf-breathing'].includes(activeTool.id) &&
                 <div className="bg-muted rounded-lg p-3 mb-3">
                      <p className="text-xs font-semibold text-foreground mb-2">How to do it:</p>
