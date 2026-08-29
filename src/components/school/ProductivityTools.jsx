@@ -313,11 +313,22 @@ function StopwatchModal({ onClose }) {
 function DimOverlay({ onOff }) {
   return (
     <>
-      <div className="fixed inset-0 z-[90] bg-black/50 pointer-events-none" aria-hidden style={{ backdropFilter: 'brightness(0.65)' }} />
-      <div className="fixed top-4 left-1/2 -translate-x-1/2 z-[91] bg-primary text-primary-foreground rounded-full pl-4 pr-2 py-1.5 shadow-xl flex items-center gap-2 text-sm font-bold">
+      <motion.div
+        initial={{ opacity: 0 }}
+        animate={{ opacity: 1 }}
+        exit={{ opacity: 0 }}
+        className="fixed inset-0 z-[120] bg-black/75 pointer-events-none"
+        aria-hidden
+        style={{ backdropFilter: 'brightness(0.4)' }}
+      />
+      <motion.div
+        initial={{ y: -16, opacity: 0 }}
+        animate={{ y: 0, opacity: 1 }}
+        className="fixed top-4 left-1/2 -translate-x-1/2 z-[121] bg-primary text-primary-foreground rounded-full pl-4 pr-2 py-1.5 shadow-xl flex items-center gap-2 text-sm font-bold pointer-events-auto"
+      >
         <Moon className="w-4 h-4" /> Deep work mode
         <button onClick={onOff} className="ml-1 bg-primary-foreground/20 hover:bg-primary-foreground/30 rounded-full px-2 py-1 text-xs">Turn off</button>
-      </div>
+      </motion.div>
     </>
   );
 }
@@ -350,7 +361,9 @@ export default function ProductivityTools() {
         {active === 'stopwatch' && <StopwatchModal onClose={() => setActive(null)} />}
       </AnimatePresence>
 
-      {dimmed && <DimOverlay onOff={() => setDimmed(false)} />}
+      <AnimatePresence>
+        {dimmed && <DimOverlay onOff={() => setDimmed(false)} />}
+      </AnimatePresence>
 
       <div className="space-y-3">
         {cards.map((c, i) => (
