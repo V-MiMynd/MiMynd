@@ -3,6 +3,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import WinEmoji from '@/components/WinEmoji';
 import { getBiome, getBiomeFloatEmojis, getBiomeBackground } from '@/lib/biomeCurrency';
 import { getBiomePet, getPetState, getPetBadge } from '@/lib/biomePet';
+import useWaitingCompanionLines from '@/hooks/useWaitingCompanionLines';
 import BiomePetHearts from '@/components/BiomePetHearts';
 
 // Gentle, supportive words the pet "says," chosen by how the user is doing.
@@ -43,8 +44,13 @@ export default function BiomePortalWindow({ themeKey, moodEntries = [], todayTra
   const state = getPetState(moodEntries, todayTracker);
   const floatEmojis = getBiomeFloatEmojis(themeKey);
 
-  // Rotate a supportive phrase every ~7s so it feels like the pet is checking in.
-  const lines = SUPPORT_LINES[state] || SUPPORT_LINES.neutral;
+  // The "waiting" companion pulls from a tailored pool of up to 50 lines built
+  // from the user's recent journals, daily check-ins, and school-mode signals.
+  const waitingLines = useWaitingCompanionLines(state === 'waiting').data;
+  const baseLines = SUPPORT_LINES[state] || SUPPORT_LINES.neutral;
+  const lines = state === 'waiting'
+    ? (waitingLines && waitingLines.length ? waitingLines : baseLines)
+    : baseLines;
   const [lineIdx, setLineIdx] = useState(0);
   useEffect(() => {
     setLineIdx(0);
