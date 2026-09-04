@@ -158,6 +158,15 @@
         "18+"
       ],
       "description": "Self-reported age band captured at the age-and-consent gate."
+    },
+    "consent_version": {
+      "type": "string",
+      "description": "Version of the Privacy Policy & Terms of Use the user last consented to. Re-consent is required when this differs from the current version."
+    },
+    "consent_date": {
+      "type": "string",
+      "format": "date-time",
+      "description": "Timestamp of the user's most recent age/consent confirmation."
     }
   },
   "required": [],

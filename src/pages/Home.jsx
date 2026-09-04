@@ -255,13 +255,13 @@ export default function Home() {
 
   const { data: dailyTrackers = [] } = useQuery({
     queryKey: ['dailyTrackers'],
-    queryFn: () => base44.entities.DailyTracker.list('-date', 30),
+    queryFn: () => base44.entities.DailyTracker.filter({ created_by: user.email }, '-date', 30),
     enabled: !!user
   });
 
   const { data: sleepLogs = [] } = useQuery({
     queryKey: ['sleepLogs'],
-    queryFn: () => base44.entities.SleepLog.list('-date', 30),
+    queryFn: () => base44.entities.SleepLog.filter({ created_by: user.email }, '-date', 30),
     enabled: !!user
   });
 
@@ -273,20 +273,20 @@ export default function Home() {
 
   const { data: journals = [] } = useQuery({
     queryKey: ['journalEntries'],
-    queryFn: () => base44.entities.JournalEntry.list('-created_date', 100),
+    queryFn: () => base44.entities.JournalEntry.filter({ created_by: user.email }, '-created_date', 100),
     enabled: !!user
   });
 
   const { data: moodEntries = [] } = useQuery({
     queryKey: ['moodEntries'],
-    queryFn: () => base44.entities.MoodEntry.list('-created_date', 30),
+    queryFn: () => base44.entities.MoodEntry.filter({ created_by: user.email }, '-created_date', 30),
     enabled: !!user
   });
 
   const { data: todayTracker } = useQuery({
     queryKey: ['todayTracker'],
     queryFn: async () => {
-      const trackers = await base44.entities.DailyTracker.filter({ date: new Date().toISOString().split('T')[0] });
+      const trackers = await base44.entities.DailyTracker.filter({ created_by: user.email, date: new Date().toISOString().split('T')[0] });
       return trackers.length > 0 ? trackers[0] : null;
     },
     enabled: !!user

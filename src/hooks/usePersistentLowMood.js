@@ -16,10 +16,11 @@ export default function usePersistentLowMood() {
     queryKey: ['persistentLowMood'],
     queryFn: async () => {
       try {
+        const user = await base44.auth.me();
         const sinceMs = Date.now() - WINDOW_DAYS * 86400000;
         const [journals, trackers] = await Promise.all([
-          base44.entities.JournalEntry.filter({}, '-created_date', 50),
-          base44.entities.DailyTracker.filter({}, '-created_date', 50),
+          base44.entities.JournalEntry.filter({ created_by: user.email }, '-created_date', 50),
+          base44.entities.DailyTracker.filter({ created_by: user.email }, '-created_date', 50),
         ]);
         const recentJ = journals.filter((j) => new Date(j.created_date).getTime() >= sinceMs);
         const recentT = trackers.filter((t) => new Date(t.created_date).getTime() >= sinceMs);

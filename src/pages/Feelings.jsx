@@ -74,19 +74,24 @@ export default function Feelings() {
 
   const { isPulling, pullDistance, threshold } = usePullToRefresh(handleRefresh);
 
+  const { data: user } = useQuery({ queryKey: ['currentUser'], queryFn: () => base44.auth.me() });
+
   const { data: moodEntries = [] } = useQuery({
     queryKey: ['moodEntries'],
-    queryFn: () => base44.entities.MoodEntry.list('-created_date', 100)
+    queryFn: () => base44.entities.MoodEntry.filter({ created_by: user.email }, '-created_date', 100),
+    enabled: !!user
   });
 
   const { data: journals = [] } = useQuery({
     queryKey: ['journalEntries'],
-    queryFn: () => base44.entities.JournalEntry.list('-created_date', 50)
+    queryFn: () => base44.entities.JournalEntry.filter({ created_by: user.email }, '-created_date', 50),
+    enabled: !!user
   });
 
   const { data: rawTrackers = [] } = useQuery({
     queryKey: ['dailyTrackers'],
-    queryFn: () => base44.entities.DailyTracker.list('-date', 90)
+    queryFn: () => base44.entities.DailyTracker.filter({ created_by: user.email }, '-date', 90),
+    enabled: !!user
   });
 
   const { data: userProfileData } = useQuery({

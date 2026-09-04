@@ -151,21 +151,26 @@ export default function CopingMechanisms() {
   }, [queryClient]);
   const { isPulling, pullDistance, threshold } = usePullToRefresh(handleRefresh);
 
+  const { data: user } = useQuery({ queryKey: ['currentUser'], queryFn: () => base44.auth.me() });
+
   const { data: toolRatings = [] } = useQuery({
     queryKey: ['copingToolRatings'],
-    queryFn: () => base44.entities.CopingToolRating.list()
+    queryFn: () => base44.entities.CopingToolRating.filter({ created_by: user?.email }),
+    enabled: !!user
   });
 
   const { data: activityLogs = [] } = useQuery({
     queryKey: ['activityLogs'],
-    queryFn: () => base44.entities.ActivityLog.list('-activity_date', 500)
+    queryFn: () => base44.entities.ActivityLog.filter({ created_by: user?.email }, '-activity_date', 500),
+    enabled: !!user
   });
 
   const triedToolIds = new Set(activityLogs.filter(l => l.activity_type === 'coping_tool' && l.reference_id).map(l => l.reference_id));
 
   const { data: dailyTrackers = [] } = useQuery({
     queryKey: ['dailyTrackers'],
-    queryFn: () => base44.entities.DailyTracker.list('-date', 3)
+    queryFn: () => base44.entities.DailyTracker.filter({ created_by: user?.email }, '-date', 3),
+    enabled: !!user
   });
 
   const { data: userProfile } = useQuery({

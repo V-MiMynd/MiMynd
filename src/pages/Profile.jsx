@@ -271,12 +271,13 @@ export default function Profile() {
 
   const { data: dailyTrackers = [] } = useQuery({
     queryKey: ['dailyTrackers'],
-    queryFn: () => base44.entities.DailyTracker.list('-date', 100)
+    queryFn: () => base44.entities.DailyTracker.filter({ created_by: user?.email }, '-date', 100),
+    enabled: !!user
   });
 
   const { data: journals = [] } = useQuery({
     queryKey: ['journals'],
-    queryFn: () => base44.entities.JournalEntry.list('-created_date', 200),
+    queryFn: () => base44.entities.JournalEntry.filter({ created_by: user.email }, '-created_date', 200),
     enabled: !!user
   });
 
@@ -647,36 +648,11 @@ export default function Profile() {
                 className="flex-1 bg-red-500 hover:bg-red-600 text-white"
                 onClick={async () => {
                   setShowDeleteDialog(false);
-                  // Delete all user data before logging out
+                  // Delete all personal data server-side (scoped to this user
+                  // by email, so it can never touch another user's records),
+                  // then log out.
                   try {
-                    const [moods, journals, trackers, activities, sleepLogs, todos, challenges, goals, ratings] = await Promise.all([
-                      base44.entities.MoodEntry.list('-created_date', 500),
-                      base44.entities.JournalEntry.list('-created_date', 500),
-                      base44.entities.DailyTracker.list('-date', 500),
-                      base44.entities.ActivityLog.list('-created_date', 500),
-                      base44.entities.SleepLog.list('-date', 500),
-                      base44.entities.TodoItem.list('order', 500),
-                      base44.entities.WeeklyChallenge.list('-created_date', 200),
-                      base44.entities.WeeklyGoal.list('-created_date', 200),
-                      base44.entities.CopingToolRating.list('-created_date', 200),
-                    ]);
-                    const allDeletes = [
-                      ...moods, ...journals, ...trackers, ...activities,
-                      ...sleepLogs, ...todos, ...challenges, ...goals, ...ratings
-                    ].map(item => {
-                      const entityName = item.activity_type !== undefined ? 'ActivityLog'
-                        : item.mood !== undefined && item.note !== undefined ? 'MoodEntry'
-                        : item.content !== undefined ? 'JournalEntry'
-                        : item.sleep_hours !== undefined && item.bedtime !== undefined ? 'SleepLog'
-                        : item.mood_score !== undefined ? 'DailyTracker'
-                        : item.text !== undefined ? 'TodoItem'
-                        : item.challenge_id !== undefined ? 'WeeklyChallenge'
-                        : item.target !== undefined ? 'WeeklyGoal'
-                        : 'CopingToolRating';
-                      return base44.entities[entityName].delete(item.id);
-                    });
-                    if (userProfile) await base44.entities.UserProfile.delete(userProfile.id);
-                    await Promise.allSettled(allDeletes);
+                    await base44.functions.invoke('deleteAccount');
                   } catch (_) {}
                   base44.auth.logout();
                 }}

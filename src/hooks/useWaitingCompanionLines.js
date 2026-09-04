@@ -10,10 +10,11 @@ export default function useWaitingCompanionLines(enabled = true) {
     queryKey: ['waitingCompanionLines'],
     queryFn: async () => {
       try {
+        const user = await base44.auth.me();
         const [journals, trackers, activityLogs] = await Promise.all([
-          base44.entities.JournalEntry.list('-created_date', 20),
-          base44.entities.DailyTracker.list('-date', 7),
-          base44.entities.ActivityLog.list('-activity_date', 50),
+          base44.entities.JournalEntry.filter({ created_by: user.email }, '-created_date', 20),
+          base44.entities.DailyTracker.filter({ created_by: user.email }, '-date', 7),
+          base44.entities.ActivityLog.filter({ created_by: user.email }, '-activity_date', 50),
         ]);
         const schoolActive = (activityLogs || []).some((l) => l.activity_type === 'study_read');
         return buildWaitingLines({ journals, trackers, schoolActive });

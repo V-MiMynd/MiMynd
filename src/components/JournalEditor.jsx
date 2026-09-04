@@ -210,6 +210,7 @@ export default function JournalEditor({ journal, onClose }) {
             <input
               className="w-full border border-input rounded-md px-3 py-2 text-sm focus:outline-none focus:border-blue-400"
               value={formData.title}
+              maxLength={120}
               onChange={(e) => setFormData(prev => ({ ...prev, title: e.target.value }))}
               placeholder="Give your entry a title..."
             />
@@ -222,6 +223,7 @@ export default function JournalEditor({ journal, onClose }) {
               onChange={(e) => setFormData(prev => ({ ...prev, content: e.target.value }))}
               placeholder="Write freely... this is your space."
               className="min-h-[250px]"
+              maxLength={20000}
               required
             />
           </div>

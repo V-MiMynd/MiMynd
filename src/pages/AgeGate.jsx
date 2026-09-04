@@ -6,6 +6,7 @@ import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import WinEmoji from '@/components/WinEmoji';
+import { CONSENT_VERSION } from '@/lib/consentVersion';
 
 const AGE_OPTIONS = [
   { value: '13-15', label: '13–15' },
@@ -25,16 +26,18 @@ export default function AgeGate() {
   const confirm = useMutation({
     mutationFn: async () => {
       const profiles = await base44.entities.UserProfile.filter({ created_by: user.email });
+      const consentPatch = {
+        age_confirmed: true,
+        age_range: ageRange,
+        consent_version: CONSENT_VERSION,
+        consent_date: new Date().toISOString(),
+      };
       if (profiles.length > 0) {
-        return base44.entities.UserProfile.update(profiles[0].id, {
-          age_confirmed: true,
-          age_range: ageRange,
-        });
+        return base44.entities.UserProfile.update(profiles[0].id, consentPatch);
       }
       return base44.entities.UserProfile.create({
         username: `USER_${String(Math.floor(Math.random() * 90000) + 10000)}`,
-        age_confirmed: true,
-        age_range: ageRange,
+        ...consentPatch,
         notification_consent: false,
       });
     },
@@ -82,9 +85,12 @@ export default function AgeGate() {
               </div>
               {ageRange === '13-15' && (
                 <p className="text-xs text-muted-foreground mt-2">
-                  If you're under 16, please ask a parent or guardian to review these terms with you.
+                  If you're under 16, please ask a parent or guardian to review these terms with you. Choosing your age range and agreeing here confirms you meet the minimum age of 13 — it is not a substitute for parental consent where the law requires it.
                 </p>
               )}
+              <p className="text-xs text-muted-foreground mt-2">
+                MiMynd is not for anyone under 13. If you're under 13, please don't continue.
+              </p>
             </div>
 
             <label className="flex items-start gap-3 cursor-pointer">

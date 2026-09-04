@@ -21,6 +21,7 @@ import { base44 } from '@/api/base44Client';
 import { useQuery } from '@tanstack/react-query';
 import { AuthProvider, useAuth } from '@/lib/AuthContext';
 import UserNotRegisteredError from '@/components/UserNotRegisteredError';
+import { CONSENT_VERSION } from '@/lib/consentVersion';
 
 const { Pages, Layout, mainPage } = pagesConfig;
 const mainPageKey = mainPage ?? Object.keys(Pages)[0];
@@ -40,7 +41,7 @@ const AuthenticatedApp = () => {
       return profiles[0] || null;
     }
   });
-  const ageConfirmed = themeProfile?.age_confirmed === true;
+  const ageConfirmed = themeProfile?.age_confirmed === true && themeProfile?.consent_version === CONSENT_VERSION;
   const activeTheme = themeProfile?.active_theme || 'default';
   // Eagerly apply on profile load so the theme is correct immediately
   React.useEffect(() => {
