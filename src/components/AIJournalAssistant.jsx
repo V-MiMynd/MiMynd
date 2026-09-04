@@ -17,20 +17,8 @@ export default function AIJournalAssistant({ currentContent = '' }) {
     setLoading(true);
     setResult(null);
 
-    const prompt = `You are a compassionate journaling coach. Read the following journal entry and provide:
-1. One key emotional insight about what the person seems to be feeling or processing
-2. Any negative thought patterns you notice (e.g. catastrophizing, self-criticism) with a gentle reframe for each
-3. One affirming statement about the person's strength shown in this entry
-
-Journal entry:
-"${currentContent.substring(0, 2000)}"
-
-Be warm, concise, and non-judgmental. Use simple language.
-
-Format strictly as plain text with three short parts, each starting with its number and a short label in capitals (e.g. "1. WHAT I'M SENSING:"). Do NOT use any markdown — no hashtags (#), no asterisks (**), no bold, no heading symbols, no bullet points. Do not add decorative emojis or stars anywhere. Keep each part to one or two sentences.`;
-
-    const response = await base44.integrations.Core.InvokeLLM({ prompt });
-    setResult(response);
+    const response = await base44.functions.invoke('reflectOnJournal', { content: currentContent });
+    setResult(response.data.reflection);
     setLoading(false);
   };
 
