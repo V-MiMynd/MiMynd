@@ -113,34 +113,6 @@ export default function BiomePortalWindow({ themeKey, moodEntries = [], todayTra
       {/* Pet idling center — tap target circles the pet */}
       <div className="absolute inset-0 flex items-center justify-center">
         <BiomePetHearts ambient size={18} />
-        {/* Supportive words from the pet */}
-        <div className="absolute -top-1 left-1/2 -translate-x-1/2 -translate-y-full z-20 max-w-[85%] w-max">
-          {isWaiting ? (
-            <motion.div
-              initial={{ opacity: 0, y: 6, scale: 0.9 }}
-              animate={{ opacity: 1, y: 0, scale: 1 }}
-              transition={{ type: 'spring', stiffness: 300, damping: 20 }}
-              className="bg-card backdrop-blur rounded-2xl px-3 py-1.5 shadow-lg border border-primary/15"
-            >
-              <TypewriterText key={waitingLine} text={waitingLine} speed={28} className="text-[11px] font-semibold text-foreground text-center leading-snug" />
-              <span className="absolute left-1/2 -bottom-1 -translate-x-1/2 w-2 h-2 rotate-45 bg-card border-r border-b border-primary/15" />
-            </motion.div>
-          ) : (
-            <AnimatePresence mode="wait">
-              <motion.div
-                key={lineIdx}
-                initial={{ opacity: 0, y: 6, scale: 0.9 }}
-                animate={{ opacity: 1, y: 0, scale: 1 }}
-                exit={{ opacity: 0, y: -6, scale: 0.9 }}
-                transition={{ type: 'spring', stiffness: 300, damping: 20 }}
-                className="bg-card backdrop-blur rounded-2xl px-3 py-1.5 shadow-lg border border-primary/15"
-              >
-                <TypewriterText key={lineIdx} text={lines[lineIdx]} speed={28} className="text-[11px] font-semibold text-foreground text-center leading-snug" />
-                <span className="absolute left-1/2 -bottom-1 -translate-x-1/2 w-2 h-2 rotate-45 bg-card border-r border-b border-primary/15" />
-              </motion.div>
-            </AnimatePresence>
-          )}
-        </div>
         <motion.div
           animate={state === 'playful'
             ? { y: [0, -16, 0], x: [0, 6, -4, 0], scale: [1, 1.1, 1], rotate: [0, -5, 5, 0] }
@@ -154,6 +126,38 @@ export default function BiomePortalWindow({ themeKey, moodEntries = [], todayTra
             : { duration: 3.2, repeat: Infinity, ease: 'easeInOut' }}
           className="relative"
         >
+          {/* Supportive words from the pet — placed inside the pet's box so the
+              bubble sits just above the pet. The window has overflow-hidden, so
+              anything positioned above the window's top edge gets clipped;
+              keeping the bubble within the pet's box keeps it (and the
+              typewriter reveal) visible. */}
+          <div className="absolute left-1/2 -translate-x-1/2 bottom-full mb-1.5 z-30 w-max max-w-[170px]">
+            {isWaiting ? (
+              <motion.div
+                initial={{ opacity: 0, y: 6, scale: 0.9 }}
+                animate={{ opacity: 1, y: 0, scale: 1 }}
+                transition={{ type: 'spring', stiffness: 300, damping: 20 }}
+                className="relative bg-card backdrop-blur rounded-2xl px-3 py-1.5 shadow-lg border border-primary/15"
+              >
+                <TypewriterText key={waitingLine} text={waitingLine} speed={28} className="text-[11px] font-semibold text-foreground text-center leading-snug" />
+                <span className="absolute left-1/2 -bottom-1 -translate-x-1/2 w-2 h-2 rotate-45 bg-card border-r border-b border-primary/15" />
+              </motion.div>
+            ) : (
+              <AnimatePresence mode="wait">
+                <motion.div
+                  key={lineIdx}
+                  initial={{ opacity: 0, y: 6, scale: 0.9 }}
+                  animate={{ opacity: 1, y: 0, scale: 1 }}
+                  exit={{ opacity: 0, y: -6, scale: 0.9 }}
+                  transition={{ type: 'spring', stiffness: 300, damping: 20 }}
+                  className="relative bg-card backdrop-blur rounded-2xl px-3 py-1.5 shadow-lg border border-primary/15"
+                >
+                  <TypewriterText key={lineIdx} text={lines[lineIdx]} speed={28} className="text-[11px] font-semibold text-foreground text-center leading-snug" />
+                  <span className="absolute left-1/2 -bottom-1 -translate-x-1/2 w-2 h-2 rotate-45 bg-card border-r border-b border-primary/15" />
+                </motion.div>
+              </AnimatePresence>
+            )}
+          </div>
           <div className="absolute -inset-7 rounded-full blur-xl" style={{ background: 'radial-gradient(circle, hsl(var(--primary) / 0.3), transparent 70%)' }} />
           <WinEmoji emoji={pet.emoji} size={84} className="relative drop-shadow-lg" />
           {state === 'sleepy' && (
