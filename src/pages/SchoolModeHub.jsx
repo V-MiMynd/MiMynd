@@ -33,50 +33,135 @@ const FINALS_MEMES = [
   { Icon: Smile, text: 'Your grade is one snapshot. You are the whole movie.' },
 ];
 
-// ─── BREAK CHALLENGES (date-aware) ───────────────────────────────────────────
+// ─── BREAK CHALLENGES (one unique set per month) ──────────────────────────────
+// Each month gets its own 7-day challenge set so the break tab always feels
+// fresh and seasonal — no two months share the same challenges.
+const MONTHLY_BREAK_CHALLENGES = [
+  // January
+  [
+    { id: 'c1', Icon: Snowflake, text: 'Build a snowman or make paper snowflakes' },
+    { id: 'c2', Icon: Coffee, text: 'Try a new hot drink recipe at home' },
+    { id: 'c3', Icon: Pencil, text: 'Write down 3 goals for the year — just for you' },
+    { id: 'c4', Icon: Flower, text: 'Get a small plant and learn how to care for it' },
+    { id: 'c5', Icon: Star, text: 'Stargaze for 10 minutes one clear night' },
+    { id: 'c6', Icon: Users, text: 'Host a cozy board game night at home' },
+    { id: 'c7', Icon: Moon, text: 'Try one week of screen-free evenings after 8pm' },
+  ],
+  // February
+  [
+    { id: 'c1', Icon: Heart, text: 'Write a kind note to someone you love — and give it to them' },
+    { id: 'c2', Icon: Coffee, text: 'Bake something sweet to share with a friend' },
+    { id: 'c3', Icon: Pencil, text: 'Make a playlist of songs that make you feel loved' },
+    { id: 'c4', Icon: Users, text: 'Reach out to a friend you haven\'t talked to in a month' },
+    { id: 'c5', Icon: Flower, text: 'Press a flower or leaf inside a book' },
+    { id: 'c6', Icon: Moon, text: 'Have a solo movie night with your favorite comfort film' },
+    { id: 'c7', Icon: Sun, text: 'Take a 15-minute walk during the brightest part of the day' },
+  ],
+  // March
+  [
+    { id: 'c1', Icon: Flower, text: 'Spot the first sign of spring and photograph it' },
+    { id: 'c2', Icon: Footprints, text: 'Take a walk somewhere you\'ve never been in your town' },
+    { id: 'c3', Icon: Pencil, text: 'Spring clean one drawer or shelf' },
+    { id: 'c4', Icon: Bird, text: 'Listen for 3 different bird calls this week' },
+    { id: 'c5', Icon: Users, text: 'Plan a picnic with someone for when it warms up' },
+    { id: 'c6', Icon: Sun, text: 'Eat lunch outside one day' },
+    { id: 'c7', Icon: BookOpen, text: 'Read a book outside for 20 minutes' },
+  ],
+  // April
+  [
+    { id: 'c1', Icon: Flower, text: 'Plant a seed or start a small herb garden' },
+    { id: 'c2', Icon: Droplet, text: 'Pick up 5 pieces of litter on a walk' },
+    { id: 'c3', Icon: Footprints, text: 'Explore a new park or trail' },
+    { id: 'c4', Icon: Sun, text: 'Have a picnic or eat a meal outside' },
+    { id: 'c5', Icon: Pencil, text: 'Draw or paint something from nature' },
+    { id: 'c6', Icon: Bird, text: 'Try to identify 3 birds you see this week' },
+    { id: 'c7', Icon: Users, text: 'Do one small Earth-friendly act with a friend' },
+  ],
+  // May
+  [
+    { id: 'c1', Icon: Sun, text: 'Eat breakfast outside one morning' },
+    { id: 'c2', Icon: Flower, text: 'Pick or buy flowers for someone, just because' },
+    { id: 'c3', Icon: Footprints, text: 'Take a "long way home" walk once' },
+    { id: 'c4', Icon: Heart, text: 'Write a thank-you note to a teacher who helped you' },
+    { id: 'c5', Icon: Users, text: 'Plan a small end-of-year hangout with friends' },
+    { id: 'c6', Icon: Pencil, text: 'Make a summer bucket list of 10 things' },
+    { id: 'c7', Icon: Moon, text: 'Watch the sunset one evening, phone-free' },
+  ],
+  // June
+  [
+    { id: 'c1', Icon: Waves, text: 'Go swimming or run through a sprinkler' },
+    { id: 'c2', Icon: Sun, text: 'Watch the sunrise one morning (nap after if you need)' },
+    { id: 'c3', Icon: Footprints, text: 'Go on a bike ride or long walk somewhere new' },
+    { id: 'c4', Icon: Star, text: 'Have a stargazing night with snacks' },
+    { id: 'c5', Icon: Mountain, text: 'Visit a local park and have a picnic' },
+    { id: 'c6', Icon: Users, text: 'Get ice cream with a friend you\'ve missed' },
+    { id: 'c7', Icon: Droplet, text: 'Spend 30 minutes outside with no phone' },
+  ],
+  // July
+  [
+    { id: 'c1', Icon: Sun, text: 'Have a water-balloon or water-gun fight' },
+    { id: 'c2', Icon: Footprints, text: 'Go for a sunset walk' },
+    { id: 'c3', Icon: Bird, text: 'Try to spot 3 different birds this week' },
+    { id: 'c4', Icon: Waves, text: 'Visit a beach, lake, or pool and actually swim' },
+    { id: 'c5', Icon: Users, text: 'Host a small summer snack night with friends' },
+    { id: 'c6', Icon: Pencil, text: 'Write a postcard or letter to someone far away' },
+    { id: 'c7', Icon: Moon, text: 'Camp out in your backyard (or living room) one night' },
+  ],
+  // August
+  [
+    { id: 'c1', Icon: Sun, text: 'Spend a full morning outside before the day gets busy' },
+    { id: 'c2', Icon: Pencil, text: 'Organize your school supplies and bag for the new year' },
+    { id: 'c3', Icon: BookOpen, text: 'Read one book just for fun before school starts' },
+    { id: 'c4', Icon: Users, text: 'Make plans with a friend for the first week of school' },
+    { id: 'c5', Icon: Footprints, text: 'Take a "last days of summer" walk to a favorite spot' },
+    { id: 'c6', Icon: Heart, text: 'Write down one thing you\'re proud of from this summer' },
+    { id: 'c7', Icon: Droplet, text: 'Drink a full glass of water first thing every morning' },
+  ],
+  // September
+  [
+    { id: 'c1', Icon: BookOpen, text: 'Set up a tidy study spot you actually like' },
+    { id: 'c2', Icon: Pencil, text: 'Write down one goal for this school year' },
+    { id: 'c3', Icon: Users, text: 'Introduce yourself to someone new in one class' },
+    { id: 'c4', Icon: Flower, text: 'Press a leaf as the season starts to change' },
+    { id: 'c5', Icon: Footprints, text: 'Walk a new route to school or home' },
+    { id: 'c6', Icon: Coffee, text: 'Try a new focus playlist while studying' },
+    { id: 'c7', Icon: Moon, text: 'Pick a consistent bedtime and stick to it for a week' },
+  ],
+  // October
+  [
+    { id: 'c1', Icon: Leaf, text: 'Go on a walk and collect 5 different colored leaves' },
+    { id: 'c2', Icon: Users, text: 'Help your family prepare a meal from scratch' },
+    { id: 'c3', Icon: Flame, text: 'Carve or decorate a pumpkin' },
+    { id: 'c4', Icon: Pencil, text: 'Write down 10 things you are genuinely thankful for' },
+    { id: 'c5', Icon: Sun, text: 'Visit a local farm, orchard, or farmer\'s market' },
+    { id: 'c6', Icon: BookOpen, text: 'Play a board game with family or friends' },
+    { id: 'c7', Icon: Coffee, text: 'Try a seasonal drink at a coffee shop you\'ve never been to' },
+  ],
+  // November
+  [
+    { id: 'c1', Icon: Heart, text: 'Write a thank-you note to someone you appreciate' },
+    { id: 'c2', Icon: Users, text: 'Help cook a meal for someone at home' },
+    { id: 'c3', Icon: Pencil, text: 'List 3 things you\'re grateful for each day this week' },
+    { id: 'c4', Icon: Flower, text: 'Bring flowers or a small gift to a neighbor' },
+    { id: 'c5', Icon: Footprints, text: 'Take a gratitude walk — think of good things as you go' },
+    { id: 'c6', Icon: BookOpen, text: 'Read a book by a window with a hot drink' },
+    { id: 'c7', Icon: Droplet, text: 'Make a "thankful jar" and add a note each day' },
+  ],
+  // December
+  [
+    { id: 'c1', Icon: Snowflake, text: 'Build a snowman (or make paper snowflakes if no snow)' },
+    { id: 'c2', Icon: Gift, text: 'Write a heartfelt note or make a small gift for someone' },
+    { id: 'c3', Icon: Flame, text: 'Have a cozy movie night with blankets and snacks' },
+    { id: 'c4', Icon: Coffee, text: 'Bake cookies with someone at home' },
+    { id: 'c5', Icon: Star, text: 'Go for a night walk and look at holiday lights' },
+    { id: 'c6', Icon: Users, text: 'Call or FaceTime a relative or friend far away' },
+    { id: 'c7', Icon: Moon, text: 'Have one fully screen-free evening this week' },
+  ],
+];
+
 function getBreakChallenges() {
   const month = new Date().getMonth(); // 0-indexed
-  if (month === 11 || month === 0) {
-    return [
-      { id: 'c1', Icon: Snowflake, text: 'Build a snowman (or snowflake art if no snow!)' },
-      { id: 'c2', Icon: Coffee, text: 'Make hot chocolate from scratch and enjoy it slowly' },
-      { id: 'c3', Icon: Trees, text: 'Decorate a small space in your room for the season' },
-      { id: 'c4', Icon: Gift, text: 'Write a heartfelt note to someone you appreciate' },
-      { id: 'c5', Icon: Flame, text: 'Have a cozy movie night with blankets & snacks' },
-      { id: 'c6', Icon: Coffee, text: 'Bake holiday cookies with someone at home' },
-      { id: 'c7', Icon: Star, text: 'Go for a night walk and look for holiday lights' },
-    ];
-  } else if (month === 9 || month === 10) {
-    return [
-      { id: 'c1', Icon: Leaf, text: 'Go on a walk and collect 5 different colored leaves' },
-      { id: 'c2', Icon: Users, text: 'Help your family prepare a meal from scratch' },
-      { id: 'c3', Icon: Flame, text: 'Carve or decorate a pumpkin' },
-      { id: 'c4', Icon: Pencil, text: 'Write down 10 things you are genuinely thankful for' },
-      { id: 'c5', Icon: Sun, text: "Visit a local farm, orchard, or farmer's market" },
-      { id: 'c6', Icon: BookOpen, text: 'Play a board game with family or friends' },
-      { id: 'c7', Icon: Coffee, text: "Try a seasonal drink at a coffee shop you've never been to" },
-    ];
-  } else if (month >= 5 && month <= 7) {
-    return [
-      { id: 'c1', Icon: Waves, text: 'Go swimming or have a water fight outside' },
-      { id: 'c2', Icon: Mountain, text: 'Visit your nearest park and have a picnic' },
-      { id: 'c3', Icon: Bird, text: 'If you hear a bird, go outside and try to find it' },
-      { id: 'c4', Icon: Sun, text: "Get ice cream with a friend you haven't seen in a while" },
-      { id: 'c5', Icon: Sun, text: 'Wake up early one day just to watch the sunrise' },
-      { id: 'c6', Icon: Footprints, text: 'Go for a bike ride or long walk somewhere new' },
-      { id: 'c7', Icon: Leaf, text: 'Spend 30 uninterrupted minutes outside with no phone' },
-    ];
-  } else {
-    return [
-      { id: 'c1', Icon: Flower, text: "Find and photograph 3 flowers or plants you've never noticed" },
-      { id: 'c2', Icon: BookOpen, text: 'Read 20 pages of a book purely for fun' },
-      { id: 'c3', Icon: ImageIcon, text: "Draw or paint something — doesn't have to be good!" },
-      { id: 'c4', Icon: Footprints, text: 'Take a 20-minute walk with no destination in mind' },
-      { id: 'c5', Icon: Heart, text: 'Text someone you miss and make plans to meet up' },
-      { id: 'c6', Icon: Flame, text: 'Cook yourself a full meal from scratch' },
-      { id: 'c7', Icon: Moon, text: 'Have a screen-free evening starting at 7pm' },
-    ];
-  }
+  return MONTHLY_BREAK_CHALLENGES[month] || MONTHLY_BREAK_CHALLENGES[0];
 }
 
 const BREAK_STORAGE_KEY = 'break_challenges_done';
@@ -546,10 +631,18 @@ function ProjectPlanTab() {
 
 function BreakChallengesTab({ onChallengeComplete }) {
   const challenges = getBreakChallenges();
+  const month = new Date().getMonth();
   const [done, setDone] = useState(() => {
-    try { return JSON.parse(localStorage.getItem(BREAK_STORAGE_KEY) || '[]'); } catch { return []; }
+    try {
+      const saved = JSON.parse(localStorage.getItem(BREAK_STORAGE_KEY) || '{}');
+      return saved.month === month ? (saved.ids || []) : [];
+    } catch { return []; }
   });
-  const [rewardClaimed, setRewardClaimed] = useState(() => localStorage.getItem('break_challenge_reward_claimed') === 'true');
+  const [rewardClaimed, setRewardClaimed] = useState(() => {
+    try {
+      return JSON.parse(localStorage.getItem('break_challenge_reward') || '{}').month === month;
+    } catch { return false; }
+  });
   const [pendingConfirm, setPendingConfirm] = useState(null);
 
   const target = 4;
@@ -560,7 +653,7 @@ function BreakChallengesTab({ onChallengeComplete }) {
     if (done.includes(id)) {
       const updated = done.filter(d => d !== id);
       setDone(updated);
-      localStorage.setItem(BREAK_STORAGE_KEY, JSON.stringify(updated));
+      localStorage.setItem(BREAK_STORAGE_KEY, JSON.stringify({ month, ids: updated }));
     } else {
       setPendingConfirm({ id, label });
     }
@@ -572,11 +665,11 @@ function BreakChallengesTab({ onChallengeComplete }) {
     const wasComplete = done.length >= target;
     const updated = [...done, id];
     setDone(updated);
-    localStorage.setItem(BREAK_STORAGE_KEY, JSON.stringify(updated));
+    localStorage.setItem(BREAK_STORAGE_KEY, JSON.stringify({ month, ids: updated }));
     if (!wasComplete && updated.length >= target && !rewardClaimed) {
       onChallengeComplete?.();
       setRewardClaimed(true);
-      localStorage.setItem('break_challenge_reward_claimed', 'true');
+      localStorage.setItem('break_challenge_reward', JSON.stringify({ month, claimed: true }));
     }
   };
 
