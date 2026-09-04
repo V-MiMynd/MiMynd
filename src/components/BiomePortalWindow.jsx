@@ -4,6 +4,8 @@ import WinEmoji from '@/components/WinEmoji';
 import { getBiome, getBiomeFloatEmojis, getBiomeBackground } from '@/lib/biomeCurrency';
 import { getBiomePet, getPetState, getPetBadge } from '@/lib/biomePet';
 import useWaitingCompanionLines from '@/hooks/useWaitingCompanionLines';
+import useDailyCompanionLine from '@/hooks/useDailyCompanionLine';
+import TypewriterText from '@/components/TypewriterText';
 import BiomePetHearts from '@/components/BiomePetHearts';
 
 // Gentle, supportive words the pet "says," chosen by how the user is doing.
@@ -63,6 +65,11 @@ export default function BiomePortalWindow({ themeKey, moodEntries = [], todayTra
     return () => clearInterval(id);
   }, [state, lines.length]);
 
+  // The waiting companion types its words out and never repeats a line more
+  // than twice in a day.
+  const isWaiting = state === 'waiting';
+  const waitingLine = useDailyCompanionLine(lines, isWaiting);
+
   // A couple of slow ambient emojis so the window looks alive even when tiny
   const drifters = [
     { emoji: floatEmojis[0] || '✨', size: 18, left: '12%', dur: 7, delay: 0, rot: 8 },
@@ -108,19 +115,31 @@ export default function BiomePortalWindow({ themeKey, moodEntries = [], todayTra
         <BiomePetHearts ambient size={18} />
         {/* Supportive words from the pet */}
         <div className="absolute -top-1 left-1/2 -translate-x-1/2 -translate-y-full z-20 max-w-[85%] w-max">
-          <AnimatePresence mode="wait">
+          {isWaiting ? (
             <motion.div
-              key={lineIdx}
               initial={{ opacity: 0, y: 6, scale: 0.9 }}
               animate={{ opacity: 1, y: 0, scale: 1 }}
-              exit={{ opacity: 0, y: -6, scale: 0.9 }}
               transition={{ type: 'spring', stiffness: 300, damping: 20 }}
               className="bg-white/90 dark:bg-black/70 backdrop-blur rounded-2xl px-3 py-1.5 shadow-lg border border-primary/15"
             >
-              <p className="text-[11px] font-semibold text-foreground text-center leading-snug">{lines[lineIdx]}</p>
+              <TypewriterText key={waitingLine} text={waitingLine} speed={28} className="text-[11px] font-semibold text-foreground text-center leading-snug" />
               <span className="absolute left-1/2 -bottom-1 -translate-x-1/2 w-2 h-2 rotate-45 bg-white/90 dark:bg-black/70 border-r border-b border-primary/15" />
             </motion.div>
-          </AnimatePresence>
+          ) : (
+            <AnimatePresence mode="wait">
+              <motion.div
+                key={lineIdx}
+                initial={{ opacity: 0, y: 6, scale: 0.9 }}
+                animate={{ opacity: 1, y: 0, scale: 1 }}
+                exit={{ opacity: 0, y: -6, scale: 0.9 }}
+                transition={{ type: 'spring', stiffness: 300, damping: 20 }}
+                className="bg-white/90 dark:bg-black/70 backdrop-blur rounded-2xl px-3 py-1.5 shadow-lg border border-primary/15"
+              >
+                <p className="text-[11px] font-semibold text-foreground text-center leading-snug">{lines[lineIdx]}</p>
+                <span className="absolute left-1/2 -bottom-1 -translate-x-1/2 w-2 h-2 rotate-45 bg-white/90 dark:bg-black/70 border-r border-b border-primary/15" />
+              </motion.div>
+            </AnimatePresence>
+          )}
         </div>
         <motion.div
           animate={state === 'playful'
