@@ -1,74 +1,18 @@
-import { useState, useEffect } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
+import { motion } from 'framer-motion';
 import WinEmoji from '@/components/WinEmoji';
 import { getBiome, getBiomeFloatEmojis, getBiomeBackground } from '@/lib/biomeCurrency';
 import { getBiomePet, getPetState, getPetBadge } from '@/lib/biomePet';
-import useWaitingCompanionLines from '@/hooks/useWaitingCompanionLines';
-import useDailyCompanionLine from '@/hooks/useDailyCompanionLine';
-import TypewriterText from '@/components/TypewriterText';
 import BiomePetHearts from '@/components/BiomePetHearts';
-
-// Gentle, supportive words the pet "says," chosen by how the user is doing.
-const SUPPORT_LINES = {
-  playful: [
-    "You're amazing — just so you know!",
-    "I'm so proud of you today!",
-    "You're absolutely glowing. Keep it up!",
-    "Look at you go — incredible.",
-    "You're killing it today. For real.",
-    "This energy? Unstoppable. That's you.",
-    "You're a whole ray of sunshine right now.",
-    "The world's better with you in it. Mean it.",
-  ],
-  happy: [
-    "You're doing great. Keep going.",
-    "Little steps still count.",
-    "I'm glad you're here.",
-  ],
-  sleepy: [
-    "Rest is productive too.",
-    "Be gentle with yourself today.",
-    "It's okay to slow down.",
-  ],
-  waiting: [
-    "You've got this — one moment at a time.",
-    "There's light at the end of the tunnel. Keep going.",
-    "The light's coming. I'm here till it does.",
-  ],
-  neutral: [
-    "You matter, exactly as you are.",
-    "Even hard days are valid days.",
-    "Take it one step at a time.",
-  ],
-};
 
 // A small "window" into the user's current biome that lives on the Home tab.
 // Tapping it expands into the full-screen BiomePortal via a shared `layoutId`.
-// The pet companion idles here at a smaller scale.
+// The pet idles here silently — its supportive words only appear once the
+// full portal is open.
 export default function BiomePortalWindow({ themeKey, moodEntries = [], todayTracker, onOpen }) {
   const biome = getBiome(themeKey);
   const pet = getBiomePet(themeKey);
   const state = getPetState(moodEntries, todayTracker);
   const floatEmojis = getBiomeFloatEmojis(themeKey);
-
-  // The "waiting" companion pulls from a tailored pool of up to 50 lines built
-  // from the user's recent journals, daily check-ins, and school-mode signals.
-  const waitingLines = useWaitingCompanionLines(state === 'waiting').data;
-  const baseLines = SUPPORT_LINES[state] || SUPPORT_LINES.neutral;
-  const lines = state === 'waiting'
-    ? (waitingLines && waitingLines.length ? waitingLines : baseLines)
-    : baseLines;
-  const [lineIdx, setLineIdx] = useState(0);
-  useEffect(() => {
-    setLineIdx(0);
-    const id = setInterval(() => setLineIdx((i) => (i + 1) % lines.length), 7000);
-    return () => clearInterval(id);
-  }, [state, lines.length]);
-
-  // The waiting companion types its words out and never repeats a line more
-  // than twice in a day.
-  const isWaiting = state === 'waiting';
-  const waitingLine = useDailyCompanionLine(lines, isWaiting);
 
   // A couple of slow ambient emojis so the window looks alive even when tiny
   const drifters = [
@@ -126,38 +70,6 @@ export default function BiomePortalWindow({ themeKey, moodEntries = [], todayTra
             : { duration: 3.2, repeat: Infinity, ease: 'easeInOut' }}
           className="relative"
         >
-          {/* Supportive words from the pet — placed inside the pet's box so the
-              bubble sits just above the pet. The window has overflow-hidden, so
-              anything positioned above the window's top edge gets clipped;
-              keeping the bubble within the pet's box keeps it (and the
-              typewriter reveal) visible. */}
-          <div className="absolute left-1/2 -translate-x-1/2 bottom-full mb-1.5 z-30 w-max max-w-[170px]">
-            {isWaiting ? (
-              <motion.div
-                initial={{ opacity: 0, y: 6, scale: 0.9 }}
-                animate={{ opacity: 1, y: 0, scale: 1 }}
-                transition={{ type: 'spring', stiffness: 300, damping: 20 }}
-                className="relative bg-card backdrop-blur rounded-2xl px-3 py-1.5 shadow-lg border border-primary/15"
-              >
-                <TypewriterText key={waitingLine} text={waitingLine} speed={28} className="text-[11px] font-semibold text-foreground text-center leading-snug" />
-                <span className="absolute left-1/2 -bottom-1 -translate-x-1/2 w-2 h-2 rotate-45 bg-card border-r border-b border-primary/15" />
-              </motion.div>
-            ) : (
-              <AnimatePresence mode="wait">
-                <motion.div
-                  key={lineIdx}
-                  initial={{ opacity: 0, y: 6, scale: 0.9 }}
-                  animate={{ opacity: 1, y: 0, scale: 1 }}
-                  exit={{ opacity: 0, y: -6, scale: 0.9 }}
-                  transition={{ type: 'spring', stiffness: 300, damping: 20 }}
-                  className="relative bg-card backdrop-blur rounded-2xl px-3 py-1.5 shadow-lg border border-primary/15"
-                >
-                  <TypewriterText key={lineIdx} text={lines[lineIdx]} speed={28} className="text-[11px] font-semibold text-foreground text-center leading-snug" />
-                  <span className="absolute left-1/2 -bottom-1 -translate-x-1/2 w-2 h-2 rotate-45 bg-card border-r border-b border-primary/15" />
-                </motion.div>
-              </AnimatePresence>
-            )}
-          </div>
           <div className="absolute -inset-7 rounded-full blur-xl" style={{ background: 'radial-gradient(circle, hsl(var(--primary) / 0.3), transparent 70%)' }} />
           <WinEmoji emoji={pet.emoji} size={84} className="relative drop-shadow-lg" />
           {state === 'sleepy' && (

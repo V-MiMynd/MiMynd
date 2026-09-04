@@ -6,6 +6,24 @@ import BiomePetHearts from '@/components/BiomePetHearts';
 import { getBiome, getBiomeFloatEmojis, getBiomeBackground } from '@/lib/biomeCurrency';
 import { getBiomePet, getPetState, getPetMessage, getPetBadge } from '@/lib/biomePet';
 import BiomeDeer from '@/components/BiomeDeer';
+import TypewriterText from '@/components/TypewriterText';
+import useWaitingCompanionLines from '@/hooks/useWaitingCompanionLines';
+import useDailyCompanionLine from '@/hooks/useDailyCompanionLine';
+
+// Plain-text fallback lines for the waiting ("calm") companion, used until
+// its tailored journal-aware pool has loaded.
+const SUPPORT_LINES = {
+  waiting: [
+    "You've got this — one moment at a time.",
+    "There's light at the end of the tunnel. Keep going.",
+    "The light's coming. I'm here till it does.",
+  ],
+  neutral: [
+    "You matter, exactly as you are.",
+    "Even hard days are valid days.",
+    "Take it one step at a time.",
+  ],
+};
 
 // Full-screen immersive view of the user's current biome.
 // Morphs open from the small BiomePortalWindow via a shared `layoutId`.
@@ -23,6 +41,18 @@ export default function BiomePortal({ isOpen, onClose, themeKey, moodEntries = [
   useEffect(() => {
     if (isOpen) { setMessage(getPetMessage(state)); setTalkCount(c => c + 1); }
   }, [isOpen, state]);
+
+  // The "calm companion" (waiting state) pulls from a tailored pool of up to
+  // 50 lines built from the user's recent journals/check-ins, with a daily
+  // no-repeat cap. It only runs while the portal is actually open so the
+  // words type out live each time the user expands the biome.
+  const isWaiting = state === 'waiting';
+  const waitingLines = useWaitingCompanionLines(isWaiting && isOpen).data;
+  const waitingLine = useDailyCompanionLine(
+    waitingLines && waitingLines.length ? waitingLines : (SUPPORT_LINES.waiting || SUPPORT_LINES.neutral),
+    isWaiting && isOpen
+  );
+  const displayText = isWaiting ? waitingLine : message;
 
   // Subtle ambient drifters for the full-screen background — more numerous and
   // slower than the tiny window, so it feels like a real environment.
@@ -126,7 +156,7 @@ export default function BiomePortal({ isOpen, onClose, themeKey, moodEntries = [
             <AnimatePresence mode="wait">
               {message && (
                 <motion.div
-                  key={message}
+                  key={isWaiting ? 'waiting-bubble' : message}
                   initial={{ opacity: 0, y: 12, scale: 0.9 }}
                   animate={{ opacity: 1, y: 0, scale: 1 }}
                   exit={{ opacity: 0, y: -8, scale: 0.95 }}
@@ -134,7 +164,7 @@ export default function BiomePortal({ isOpen, onClose, themeKey, moodEntries = [
                   className="mb-6 max-w-[80%]"
                 >
                   <div className="relative bg-white/90 dark:bg-black/70 backdrop-blur rounded-3xl px-5 py-3 shadow-xl border border-primary/20">
-                    <p className="text-sm font-bold text-foreground text-center">{message}</p>
+                    <TypewriterText key={displayText} text={displayText} speed={28} className="text-sm font-bold text-foreground text-center leading-snug" />
                     <div className="absolute -bottom-2 left-1/2 -translate-x-1/2 w-4 h-4 bg-white/90 dark:bg-black/70 rotate-45 border-r border-b border-primary/20" />
                   </div>
                 </motion.div>
@@ -194,12 +224,14 @@ export default function BiomePortal({ isOpen, onClose, themeKey, moodEntries = [
             </motion.div>
 
             {/* Tap to get a new message */}
+            {!isWaiting && (
             <button
               onClick={() => { setMessage(getPetMessage(state)); setTalkCount(c => c + 1); }}
               className="mt-8 px-6 py-3 rounded-full bg-primary text-primary-foreground font-bold text-sm shadow-lg active:scale-95 transition-transform"
             >
               Talk to {pet.name}
             </button>
+            )}
           </div>
           </>
           )}
