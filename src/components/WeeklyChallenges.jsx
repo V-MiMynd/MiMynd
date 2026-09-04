@@ -112,7 +112,7 @@ export default function WeeklyChallenges({ activityLogs = [], toolRatings = [], 
 
   const { data: myChallenges = [], isLoading } = useQuery({
     queryKey: ['weeklyChallenges', weekStart],
-    queryFn: () => base44.entities.WeeklyChallenge.filter({ week_start: weekStart }),
+    queryFn: () => base44.entities.WeeklyChallenge.filter({ created_by: user.email, week_start: weekStart }),
     enabled: !!user
   });
 

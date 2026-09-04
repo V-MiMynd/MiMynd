@@ -47,6 +47,7 @@ Provide 3-4 personalized, practical sleep hygiene recommendations tailored to th
     const text = typeof recs === 'string' ? recs : String(recs ?? '');
     return Response.json({ recommendations: text });
   } catch (error) {
-    return Response.json({ error: error.message }, { status: 500 });
+    console.error('generateSleepRecommendations failed:', error);
+    return Response.json({ error: 'Could not generate sleep recommendations right now. Please try again later.' }, { status: 500 });
   }
 }

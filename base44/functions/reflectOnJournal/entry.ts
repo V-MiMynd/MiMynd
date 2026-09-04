@@ -34,6 +34,7 @@ Format strictly as plain text with three short parts, each starting with its num
     const text = typeof reflection === 'string' ? reflection : String(reflection ?? '');
     return Response.json({ reflection: text });
   } catch (error) {
-    return Response.json({ error: error.message }, { status: 500 });
+    console.error('reflectOnJournal failed:', error);
+    return Response.json({ error: 'Could not generate a reflection right now. Please try again later.' }, { status: 500 });
   }
 }

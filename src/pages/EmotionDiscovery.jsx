@@ -67,9 +67,12 @@ export default function EmotionDiscovery() {
   const [selectedMood, setSelectedMood] = useState(null);
   const [selectedFactor, setSelectedFactor] = useState('sleep_hours');
 
+  const { data: user } = useQuery({ queryKey: ['currentUser'], queryFn: () => base44.auth.me() });
+
   const { data: trackers = [], isLoading } = useQuery({
     queryKey: ['dailyTrackers'],
-    queryFn: () => base44.entities.DailyTracker.list('-date', 90),
+    queryFn: () => base44.entities.DailyTracker.filter({ created_by: user?.email }, '-date', 90),
+    enabled: !!user,
   });
 
   // Build joined data from DailyTracker only

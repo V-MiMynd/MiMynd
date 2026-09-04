@@ -12,7 +12,7 @@ const COMMITMENTS = [
   { emoji: '🛡️', title: 'Access controls', desc: 'You can only ever see your own data — per-user isolation.' },
   { emoji: '📋', title: 'Audit trail', desc: 'Your in-app activity is logged for transparency.' },
   { emoji: '⏳', title: 'Minimal retention', desc: 'Delete your account and all of your data anytime.' },
-  { emoji: '🚫', title: 'No selling or sharing', desc: 'We never sell or share your data with third parties.' },
+  { emoji: '🚫', title: 'No selling your data', desc: 'We never sell your data. Trusted providers (cloud hosting, AI, email) process data only to deliver features — never for advertising.' },
 ];
 
 const ACTIVITY_LABELS = {

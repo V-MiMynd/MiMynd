@@ -135,7 +135,7 @@ export default function DailyTrackerForm({ onClose, existingEntry, todayCount = 
       }));
 
       // Check if sleep log already exists for today
-      const existingSleepLogs = await base44.entities.SleepLog.filter({ date: data.date });
+      const existingSleepLogs = await base44.entities.SleepLog.filter({ created_by: user.email, date: data.date });
       const sleepLogOps = existingSleepLogs.length === 0 && sleepQuality > 0 ? [
         base44.entities.SleepLog.create({
           date: data.date,

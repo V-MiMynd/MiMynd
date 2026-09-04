@@ -22,6 +22,7 @@ export default async function(req: Request): Promise<Response> {
     const text = typeof polished === 'string' ? polished : String(polished ?? '');
     return Response.json({ polished: text });
   } catch (error) {
-    return Response.json({ error: error.message }, { status: 500 });
+    console.error('polishJournalTalk failed:', error);
+    return Response.json({ error: 'Could not polish your entry right now. Please try again later.' }, { status: 500 });
   }
 }

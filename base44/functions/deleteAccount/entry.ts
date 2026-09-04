@@ -39,6 +39,7 @@ export default async function(req: Request): Promise<Response> {
 
     return Response.json({ deleted: counts });
   } catch (error) {
-    return Response.json({ error: error.message }, { status: 500 });
+    console.error('deleteAccount failed:', error);
+    return Response.json({ error: 'Could not delete your account right now. Please try again later.' }, { status: 500 });
   }
 }
