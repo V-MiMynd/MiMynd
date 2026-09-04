@@ -13,6 +13,7 @@ import { getBiomeBalance, addBiomeCurrency } from '@/lib/biomeCurrency';
 import { triggerLeafReward } from '@/components/LeafRewardToast';
 import WinEmoji from '@/components/WinEmoji';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
+import { lockSwipe } from '@/lib/swipeLock';
 
 const DISTURBANCE_OPTIONS = [
   'Stress/anxiety', 'Screen time', 'Caffeine', 'Noise', 'Uncomfortable bed',
@@ -58,6 +59,9 @@ export default function DailyTrackerForm({ onClose, existingEntry, todayCount = 
   const today = new Date().toISOString().split('T')[0];
   const queryClient = useQueryClient();
   const leafRewardRef = React.useRef({ amount: 20, prevLeaves: 0 });
+
+  // While the check-in form is open, disable the swipe-to-change-tab gesture.
+  React.useEffect(() => lockSwipe(), []);
 
   const [formData, setFormData] = useState({
     date: existingEntry?.date || '',

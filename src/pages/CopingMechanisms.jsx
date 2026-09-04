@@ -15,6 +15,7 @@ import { triggerLeafReward } from '@/components/LeafRewardToast';
 import WinEmoji from '@/components/WinEmoji';
 import usePullToRefresh from '@/hooks/usePullToRefresh';
 import PullToRefreshIndicator from '@/components/PullToRefreshIndicator';
+import { lockSwipe } from '@/lib/swipeLock';
 
 const copingTools = [
 { id: '4-7-8-breathing', title: "4-7-8 Breathing", category: "Quick Relief", description: "Calm your nervous system in under 2 minutes", instructions: ["Breathe in through your nose for 4 counts", "Hold your breath for 7 counts", "Breathe out through your mouth for 8 counts", "Repeat 4 times"], evidence: "Reduces cortisol by 23% and calms anxiety within minutes", url: "https://health.clevelandclinic.org/4-7-8-breathing", source: "Cleveland Clinic", color: "from-sky-300 to-blue-400", burnoutTrigger: "high" },
@@ -96,6 +97,9 @@ export default function CopingMechanisms() {
   const [selectedTool, setSelectedTool] = useState(null);
   const [activeTool, setActiveTool] = useState(null);
   const [showMore, setShowMore] = useState(false);
+
+  // While a coping tool overlay or rating modal is open, disable swipe-nav.
+  useEffect(() => { if (activeTool || showRatingModal) return lockSwipe(); }, [activeTool, showRatingModal]);
 
   // Auto-open tool from URL param (e.g. ?tool=box-breathing)
   useEffect(() => {

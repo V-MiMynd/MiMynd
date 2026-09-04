@@ -10,6 +10,7 @@ import { base44 } from '@/api/base44Client';
 import { getBiome, ICON_MAP } from '@/lib/biomeCurrency';
 import HelpAlwaysHere from '@/components/HelpAlwaysHere';
 import LowMoodHelpPrompt from '@/components/LowMoodHelpPrompt';
+import { isSwipeLocked } from '@/lib/swipeLock';
 
 
 const navItems = [
@@ -51,6 +52,8 @@ export default function Layout({ children, currentPageName }) {
   const onSwipeEnd = (e) => {
     if (!touchActive.current) return;
     touchActive.current = false;
+    // Don't swipe-nav while a fullscreen modal (check-in / coping tool) is open.
+    if (isSwipeLocked()) return;
     const t = e.changedTouches[0];
     const dx = t.clientX - touchStartX.current;
     const dy = t.clientY - touchStartY.current;

@@ -1,5 +1,7 @@
+import { useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { X } from 'lucide-react';
+import { lockSwipe } from '@/lib/swipeLock';
 import CopingAnimation from '@/components/CopingAnimation';
 import WritingPromptTool from '@/components/WritingPromptTool';
 import WorryDump from '@/components/WorryDump';
@@ -45,6 +47,9 @@ export default function CopingToolRunner({ tool, onClose, onComplete }) {
   });
 
   const isBreathing = tool ? ['box-breathing', '4-7-8-breathing', 'bhf-breathing'].includes(tool.id) : false;
+
+  // While this tool modal is open, disable the swipe-to-change-tab gesture.
+  useEffect(() => { if (tool) return lockSwipe(); }, [tool]);
 
   return (
     <AnimatePresence>
