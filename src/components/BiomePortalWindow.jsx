@@ -120,10 +120,10 @@ export default function BiomePortalWindow({ themeKey, moodEntries = [], todayTra
               initial={{ opacity: 0, y: 6, scale: 0.9 }}
               animate={{ opacity: 1, y: 0, scale: 1 }}
               transition={{ type: 'spring', stiffness: 300, damping: 20 }}
-              className="bg-white/90 dark:bg-black/70 backdrop-blur rounded-2xl px-3 py-1.5 shadow-lg border border-primary/15"
+              className="bg-card backdrop-blur rounded-2xl px-3 py-1.5 shadow-lg border border-primary/15"
             >
               <TypewriterText key={waitingLine} text={waitingLine} speed={28} className="text-[11px] font-semibold text-foreground text-center leading-snug" />
-              <span className="absolute left-1/2 -bottom-1 -translate-x-1/2 w-2 h-2 rotate-45 bg-white/90 dark:bg-black/70 border-r border-b border-primary/15" />
+              <span className="absolute left-1/2 -bottom-1 -translate-x-1/2 w-2 h-2 rotate-45 bg-card border-r border-b border-primary/15" />
             </motion.div>
           ) : (
             <AnimatePresence mode="wait">
@@ -133,10 +133,10 @@ export default function BiomePortalWindow({ themeKey, moodEntries = [], todayTra
                 animate={{ opacity: 1, y: 0, scale: 1 }}
                 exit={{ opacity: 0, y: -6, scale: 0.9 }}
                 transition={{ type: 'spring', stiffness: 300, damping: 20 }}
-                className="bg-white/90 dark:bg-black/70 backdrop-blur rounded-2xl px-3 py-1.5 shadow-lg border border-primary/15"
+                className="bg-card backdrop-blur rounded-2xl px-3 py-1.5 shadow-lg border border-primary/15"
               >
                 <p className="text-[11px] font-semibold text-foreground text-center leading-snug">{lines[lineIdx]}</p>
-                <span className="absolute left-1/2 -bottom-1 -translate-x-1/2 w-2 h-2 rotate-45 bg-white/90 dark:bg-black/70 border-r border-b border-primary/15" />
+                <span className="absolute left-1/2 -bottom-1 -translate-x-1/2 w-2 h-2 rotate-45 bg-card border-r border-b border-primary/15" />
               </motion.div>
             </AnimatePresence>
           )}

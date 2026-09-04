@@ -187,3 +187,38 @@ html, body {
     font-size: 16px;
   }
 }
+
+/* ─── Dark-biome readability ───────────────────────────────────────────────
+   On dark biomes (ocean, midnight, sakura, jungle, aurora, storm, neon) and
+   when system dark mode darkens a light biome, many components' hardcoded
+   light-theme colors (slate/gray/zinc text, white/slate surfaces) become
+   invisible against the dark background. `.theme-dark` (toggled by
+   ThemeProvider based on the active background lightness) remaps those to the
+   theme tokens so text stays legible. Light biomes are untouched. */
+.theme-dark .text-slate-900,
+.theme-dark .text-slate-800,
+.theme-dark .text-slate-700,
+.theme-dark .text-gray-900,
+.theme-dark .text-gray-800,
+.theme-dark .text-gray-700,
+.theme-dark .text-zinc-900,
+.theme-dark .text-zinc-800,
+.theme-dark .text-zinc-700 { color: hsl(var(--foreground)); }
+
+.theme-dark .text-slate-600,
+.theme-dark .text-slate-500,
+.theme-dark .text-slate-400,
+.theme-dark .text-gray-600,
+.theme-dark .text-gray-500,
+.theme-dark .text-gray-400,
+.theme-dark .text-zinc-600,
+.theme-dark .text-zinc-500,
+.theme-dark .text-zinc-400 { color: hsl(var(--muted-foreground)); }
+
+.theme-dark .bg-white,
+.theme-dark .bg-slate-50,
+.theme-dark .bg-slate-100,
+.theme-dark .bg-gray-50,
+.theme-dark .bg-gray-100,
+.theme-dark .bg-zinc-50,
+.theme-dark .bg-zinc-100 { background-color: hsl(var(--card)); }

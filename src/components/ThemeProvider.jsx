@@ -22,6 +22,18 @@ function hexToHsl(hex) {
 
 function t(hex) { return hexToHsl(hex); }
 
+// Toggle a `theme-dark` class on <html> when the ACTIVE background is dark
+// (either a dark biome, or a light biome darkened by system dark mode). CSS
+// uses this to remap hardcoded light-theme text/surface utilities to the theme
+// tokens so text stays readable on dark backgrounds.
+function syncThemeDarkClass() {
+  const root = document.documentElement;
+  const bg = root.style.getPropertyValue('--background') || '';
+  const m = bg.match(/(\d+(?:\.\d+)?)%\s*$/);
+  const l = m ? parseFloat(m[1]) : 100;
+  root.classList.toggle('theme-dark', l < 40);
+}
+
 // Each theme overrides ALL relevant CSS variables so the entire app changes
 const THEME_VARS = {
   default: {
@@ -378,6 +390,7 @@ export function applyTheme(themeKey) {
 
   // Apply new theme vars
   Object.entries(vars).forEach(([k, v]) => root.style.setProperty(k, v));
+  syncThemeDarkClass();
 
   // Inject override stylesheet
   let styleEl = document.getElementById('mimynd-theme-override');
@@ -458,6 +471,7 @@ export default function ThemeProvider({ themeKey, children }) {
         styleEl.textContent = `
           html, body { background: hsl(var(--background)) !important; }
         `;
+        syncThemeDarkClass();
       } else {
         applyTheme(key);
       }
