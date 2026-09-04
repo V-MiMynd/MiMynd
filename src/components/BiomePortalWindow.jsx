@@ -1,8 +1,38 @@
-import { motion } from 'framer-motion';
+import { useState, useEffect } from 'react';
+import { motion, AnimatePresence } from 'framer-motion';
 import WinEmoji from '@/components/WinEmoji';
 import { getBiome, getBiomeFloatEmojis, getBiomeBackground } from '@/lib/biomeCurrency';
 import { getBiomePet, getPetState, getPetBadge } from '@/lib/biomePet';
 import BiomePetHearts from '@/components/BiomePetHearts';
+
+// Gentle, supportive words the pet "says," chosen by how the user is doing.
+const SUPPORT_LINES = {
+  playful: [
+    "You're glowing today — keep it going!",
+    "So proud of you for showing up.",
+    "Your energy is contagious. 💜",
+  ],
+  happy: [
+    "You're doing great. Keep going.",
+    "Little steps still count.",
+    "I'm glad you're here.",
+  ],
+  sleepy: [
+    "Rest is productive too.",
+    "Be gentle with yourself today.",
+    "It's okay to slow down.",
+  ],
+  waiting: [
+    "I'm here whenever you're ready.",
+    "No rush. Just breathe.",
+    "You've got this — one moment at a time.",
+  ],
+  neutral: [
+    "You matter, exactly as you are.",
+    "Even hard days are valid days.",
+    "Take it one step at a time.",
+  ],
+};
 
 // A small "window" into the user's current biome that lives on the Home tab.
 // Tapping it expands into the full-screen BiomePortal via a shared `layoutId`.
@@ -12,6 +42,15 @@ export default function BiomePortalWindow({ themeKey, moodEntries = [], todayTra
   const pet = getBiomePet(themeKey);
   const state = getPetState(moodEntries, todayTracker);
   const floatEmojis = getBiomeFloatEmojis(themeKey);
+
+  // Rotate a supportive phrase every ~7s so it feels like the pet is checking in.
+  const lines = SUPPORT_LINES[state] || SUPPORT_LINES.neutral;
+  const [lineIdx, setLineIdx] = useState(0);
+  useEffect(() => {
+    setLineIdx(0);
+    const id = setInterval(() => setLineIdx((i) => (i + 1) % lines.length), 7000);
+    return () => clearInterval(id);
+  }, [state, lines.length]);
 
   // A couple of slow ambient emojis so the window looks alive even when tiny
   const drifters = [
@@ -56,6 +95,22 @@ export default function BiomePortalWindow({ themeKey, moodEntries = [], todayTra
       {/* Pet idling center — tap target circles the pet */}
       <div className="absolute inset-0 flex items-center justify-center">
         <BiomePetHearts ambient size={18} />
+        {/* Supportive words from the pet */}
+        <div className="absolute -top-1 left-1/2 -translate-x-1/2 -translate-y-full z-20 max-w-[85%] w-max">
+          <AnimatePresence mode="wait">
+            <motion.div
+              key={lineIdx}
+              initial={{ opacity: 0, y: 6, scale: 0.9 }}
+              animate={{ opacity: 1, y: 0, scale: 1 }}
+              exit={{ opacity: 0, y: -6, scale: 0.9 }}
+              transition={{ type: 'spring', stiffness: 300, damping: 20 }}
+              className="bg-white/90 dark:bg-black/70 backdrop-blur rounded-2xl px-3 py-1.5 shadow-lg border border-primary/15"
+            >
+              <p className="text-[11px] font-semibold text-foreground text-center leading-snug">{lines[lineIdx]}</p>
+              <span className="absolute left-1/2 -bottom-1 -translate-x-1/2 w-2 h-2 rotate-45 bg-white/90 dark:bg-black/70 border-r border-b border-primary/15" />
+            </motion.div>
+          </AnimatePresence>
+        </div>
         <motion.div
           animate={state === 'playful'
             ? { y: [0, -16, 0], x: [0, 6, -4, 0], scale: [1, 1.1, 1], rotate: [0, -5, 5, 0] }
