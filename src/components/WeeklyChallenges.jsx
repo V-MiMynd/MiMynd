@@ -159,8 +159,25 @@ export default function WeeklyChallenges({ activityLogs = [], toolRatings = [], 
   // (journals, daily trackers, sleep logs, coping sessions) created this week —
   // not from ActivityLog entries, which most flows don't write.
   const getProgress = (challenge) => {
+    // Normalize any date value to a LOCAL yyyy-MM-dd string so the comparison
+    // matches the local week boundaries (weekStart/weekEnd are local dates).
+    // Plain date strings ("yyyy-MM-dd") pass through; ISO timestamps
+    // (e.g. created_date "2026-09-05T04:00:00Z") are converted to the user's
+    // local day — otherwise an evening activity lands on the next UTC day and
+    // can slip out of the current week entirely.
+    const toLocalDay = (val) => {
+      if (!val) return '';
+      const s = String(val);
+      if (s.length === 10) return s;
+      const d = new Date(s);
+      if (isNaN(d.getTime())) return s.substring(0, 10);
+      const y = d.getFullYear();
+      const m = String(d.getMonth() + 1).padStart(2, '0');
+      const day = String(d.getDate()).padStart(2, '0');
+      return `${y}-${m}-${day}`;
+    };
     const inWeek = (dStr) => {
-      const d = (dStr || '').substring(0, 10);
+      const d = toLocalDay(dStr);
       return d >= weekStart && d <= weekEnd;
     };
 
@@ -197,11 +214,16 @@ export default function WeeklyChallenges({ activityLogs = [], toolRatings = [], 
   // Sync progress and auto-complete in the DB
   useEffect(() => {
     if (!user || myChallenges.length === 0) return;
+    // On first mount the source arrays are still loading (empty). Don't let
+    // that empty state wipe real stored progress back to 0 — wait until at
+    // least one source array has loaded before syncing.
+    const sourceLoaded = activityLogs.length > 0 || journals.length > 0 || dailyTrackers.length > 0 || sleepLogs.length > 0;
     myChallenges.forEach(async (record) => {
       const challenge = CHALLENGES.find(c => c.id === record.challenge_id);
       if (!challenge || record.reward_claimed) return;
       const realProgress = getProgress(challenge, record);
       const isComplete = realProgress >= challenge.target;
+      if (!sourceLoaded && realProgress === 0 && record.progress > 0) return;
       if (realProgress !== record.progress || (isComplete && !record.completed)) {
         base44.entities.WeeklyChallenge.update(record.id, {
           progress: realProgress,
