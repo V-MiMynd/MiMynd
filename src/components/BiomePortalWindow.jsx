@@ -9,9 +9,14 @@ import BiomePetHearts from '@/components/BiomePetHearts';
 // Gentle, supportive words the pet "says," chosen by how the user is doing.
 const SUPPORT_LINES = {
   playful: [
-    "You're glowing today — keep it going!",
-    "So proud of you for showing up.",
-    "Your energy is contagious. 💜",
+    "You're amazing — just so you know!",
+    "I'm so proud of you today!",
+    "You're absolutely glowing. Keep it up!",
+    "Look at you go — incredible.",
+    "You're killing it today. For real.",
+    "This energy? Unstoppable. That's you.",
+    "You're a whole ray of sunshine right now.",
+    "The world's better with you in it. Mean it.",
   ],
   happy: [
     "You're doing great. Keep going.",
@@ -24,9 +29,9 @@ const SUPPORT_LINES = {
     "It's okay to slow down.",
   ],
   waiting: [
-    "I'm here whenever you're ready.",
-    "No rush. Just breathe.",
     "You've got this — one moment at a time.",
+    "There's light at the end of the tunnel. Keep going.",
+    "The light's coming. I'm here till it does.",
   ],
   neutral: [
     "You matter, exactly as you are.",

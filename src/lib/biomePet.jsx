@@ -46,14 +46,14 @@ export function getPetState(moodEntries = [], todayTracker) {
 
 const STATE_MESSAGES = {
   playful: [
-    "You're glowing today! ✨",
-    "I feel your good energy! 💫",
-    "Let's keep this vibe going! 🎉",
-    "Your smile lit me up 💖",
-    "So happy you're here today 💕",
-    "You did something kind for yourself — proud of you! 💜",
-    "Love this energy! Sending hearts ❤️",
-    "You vs. the world? I've got your back 💞",
+    "You're amazing — just so you know! 💫",
+    "I'm so proud of you today! ✨",
+    "You're absolutely glowing — keep it up! 🌟",
+    "Look at you go — incredible! 🎉",
+    "You're killing it today. For real. 🔥",
+    "This energy? Unstoppable. That's you. 💖",
+    "You're a whole ray of sunshine right now ☀️",
+    "The world's better with you in it. Mean it. 💜",
   ],
   calm: [
     "Just vibing with you 😌",
@@ -76,12 +76,12 @@ const STATE_MESSAGES = {
     "You're not a burden — you're my friend 💞",
   ],
   waiting: [
-    "Hey! Missed you today 🥺",
-    "Let's check in together? ✨",
-    "I'm here when you're ready 💛",
-    "Take your time — no rush 💜",
-    "Glad you're back. Want to check in? 💞",
-    "One small step is enough — I'm with you 💗",
+    "You've got this — I mean it 💪",
+    "There's light at the end of the tunnel. Keep going ✨",
+    "The light's coming. I'm here till it does 💛",
+    "You're stronger than the hard days 💜",
+    "Keep showing up. That's the whole win 💪",
+    "Brighter days are coming. I promise 🌤️",
   ],
 };
 
