@@ -1,4 +1,5 @@
 import { Link } from 'react-router-dom';
+import { motion } from 'framer-motion';
 import { Heart } from 'lucide-react';
 
 // Persistent, low-key reassurance that support is always one tap away.
@@ -10,11 +11,16 @@ export default function HelpAlwaysHere({ hidden = false }) {
     <Link
       to="/CrisisSupport"
       aria-label="Help is always here — crisis support"
-      className="fixed right-4 z-40 flex items-center gap-2 rounded-full bg-white/85 dark:bg-black/60 backdrop-blur border border-primary/20 shadow-xl px-5 py-3 active:scale-95 transition-transform"
-      style={{ bottom: 'calc(100px + env(safe-area-inset-bottom))' }}
+      className="fixed right-3 z-40 flex items-center gap-2.5 rounded-full bg-rose-500/95 dark:bg-rose-600/90 backdrop-blur border-2 border-white/40 shadow-2xl px-7 py-4 active:scale-95 transition-transform hover:scale-105"
+      style={{ bottom: 'calc(108px + env(safe-area-inset-bottom))' }}
     >
-      <Heart className="w-6 h-6 text-rose-500 fill-rose-500" />
-      <span className="text-sm font-bold text-foreground">Get Help</span>
+      <motion.div
+        animate={{ scale: [1, 1.18, 1] }}
+        transition={{ duration: 1.8, repeat: Infinity, ease: 'easeInOut' }}
+      >
+        <Heart className="w-8 h-8 text-white fill-white" />
+      </motion.div>
+      <span className="text-lg font-black text-white tracking-tight">Get Help</span>
     </Link>
   );
 }
