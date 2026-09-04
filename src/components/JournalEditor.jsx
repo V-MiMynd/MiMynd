@@ -98,10 +98,8 @@ export default function JournalEditor({ journal, onClose }) {
   const handlePolish = async () => {
     if (!talkText.trim()) return;
     setPolishing(true);
-    const result = await base44.integrations.Core.InvokeLLM({
-      prompt: `The following is a raw, unfiltered personal journal entry written casually. Rewrite it as a clean, readable, first-person journal entry. Keep the meaning, tone, and personal details intact — just make it flow better, fix grammar, and organize it into paragraphs. Do NOT add anything new or change the meaning.\n\nRaw entry:\n${talkText}`
-    });
-    setFormData(prev => ({ ...prev, content: result }));
+    const result = await base44.functions.invoke('polishJournalTalk', { talkText });
+    setFormData(prev => ({ ...prev, content: result.data.polished }));
     setTalkMode(false);
     setPolishing(false);
   };
