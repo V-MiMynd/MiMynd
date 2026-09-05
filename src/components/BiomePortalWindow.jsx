@@ -83,9 +83,9 @@ export default function BiomePortalWindow({ themeKey, moodEntries = [], todayTra
       </div>
 
       {/* Pet name + status pill */}
-      <div className="absolute bottom-3 left-1/2 -translate-x-1/2 z-20 flex items-center gap-1.5 bg-white/80 dark:bg-black/50 backdrop-blur rounded-full px-3 py-1.5 shadow border border-primary/10">
-        <span className="text-sm font-bold text-foreground">{pet.name}</span>
-        <span className="text-xs">{getPetBadge(state)}</span>
+      <div className="absolute bottom-3 left-1/2 -translate-x-1/2 z-20 flex items-center gap-1.5 bg-card rounded-full px-3 py-1.5 shadow border border-primary/10">
+        <span className="text-sm font-bold text-card-foreground">{pet.name}</span>
+        <span className="text-xs text-card-foreground">{getPetBadge(state)}</span>
         <span className="text-[10px] font-semibold text-muted-foreground capitalize">· {state}</span>
       </div>
 

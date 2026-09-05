@@ -172,9 +172,9 @@ export default function BiomePortal({ isOpen, onClose, themeKey, moodEntries = [
                   transition={{ type: 'spring', bounce: 0.3, duration: 0.5 }}
                   className="mb-6 max-w-[80%]"
                 >
-                  <div className="relative bg-white/90 dark:bg-black/70 backdrop-blur rounded-3xl px-5 py-3 shadow-xl border border-primary/20">
-                    <TypewriterText key={displayText} text={displayText} speed={28} className="text-sm font-bold text-foreground text-center leading-snug" />
-                    <div className="absolute -bottom-2 left-1/2 -translate-x-1/2 w-4 h-4 bg-white/90 dark:bg-black/70 rotate-45 border-r border-b border-primary/20" />
+                  <div className="relative bg-card rounded-3xl px-5 py-3 shadow-xl border border-primary/20">
+                    <TypewriterText key={displayText} text={displayText} speed={28} className="text-sm font-bold text-card-foreground text-center leading-snug" />
+                    <div className="absolute -bottom-2 left-1/2 -translate-x-1/2 w-4 h-4 bg-card rotate-45 border-r border-b border-primary/20" />
                   </div>
                 </motion.div>
               )}
