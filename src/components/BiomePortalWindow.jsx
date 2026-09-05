@@ -1,7 +1,7 @@
 import { motion } from 'framer-motion';
 import WinEmoji from '@/components/WinEmoji';
 import { getBiome, getBiomeFloatEmojis, getBiomeBackground } from '@/lib/biomeCurrency';
-import { getBiomePet, getPetState, getPetBadge, getPetStateLabel } from '@/lib/biomePet';
+import { getBiomePet, getPetState, getPetBadge } from '@/lib/biomePet';
 import BiomePetHearts from '@/components/BiomePetHearts';
 
 // A small "window" into the user's current biome that lives on the Home tab.
@@ -86,7 +86,7 @@ export default function BiomePortalWindow({ themeKey, moodEntries = [], todayTra
       <div className="absolute bottom-3 left-1/2 -translate-x-1/2 z-20 flex items-center gap-1.5 bg-card rounded-full px-3 py-1.5 shadow border border-primary/10">
         <span className="text-sm font-bold text-card-foreground">{pet.name}</span>
         <span className="text-xs text-card-foreground">{getPetBadge(state)}</span>
-        <span className="text-[10px] font-semibold text-muted-foreground capitalize">· {getPetStateLabel(state)}</span>
+        <span className="text-[10px] font-semibold text-muted-foreground">· Companion</span>
       </div>
 
       {/* Tap hint */}
