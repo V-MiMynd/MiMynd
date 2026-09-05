@@ -4,7 +4,7 @@ import { X } from 'lucide-react';
 import WinEmoji from '@/components/WinEmoji';
 import BiomePetHearts from '@/components/BiomePetHearts';
 import { getBiome, getBiomeFloatEmojis, getBiomeBackground } from '@/lib/biomeCurrency';
-import { getBiomePet, getPetState, getPetMessage, getPetBadge } from '@/lib/biomePet';
+import { getBiomePet, getPetState, getPetMessage, getPetBadge, getPetStateLabel } from '@/lib/biomePet';
 import BiomeDeer from '@/components/BiomeDeer';
 import TypewriterText from '@/components/TypewriterText';
 import useWaitingCompanionLines from '@/hooks/useWaitingCompanionLines';
@@ -222,7 +222,7 @@ export default function BiomePortal({ isOpen, onClose, themeKey, moodEntries = [
                 {pet.name}
                 <span className="text-base">{getPetBadge(state)}</span>
               </p>
-              <p className="text-sm font-semibold text-muted-foreground mt-1 capitalize">{state} companion</p>
+              <p className="text-sm font-semibold text-muted-foreground mt-1 capitalize">{getPetStateLabel(state)} companion</p>
               <p className="text-xs text-muted-foreground/80 mt-3 max-w-xs">
                 {state === 'playing' || state === 'playful'
                   ? `Tap the bubble to hear ${pet.name} again. Check in often to keep ${pet.name} happy!`

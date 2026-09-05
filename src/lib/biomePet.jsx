@@ -93,6 +93,19 @@ const STATE_BADGE = {
   waiting: '✨',
 };
 
+// Friendly display labels for each companion state. The "waiting" state (no
+// check-in yet) is shown to users as "loving" rather than "waiting".
+const STATE_LABEL = {
+  playful: 'playful',
+  calm: 'calm',
+  sleepy: 'sleepy',
+  waiting: 'loving',
+};
+
+export function getPetStateLabel(state) {
+  return STATE_LABEL[state] || state || 'calm';
+}
+
 export function getPetMessage(state) {
   const list = STATE_MESSAGES[state] || STATE_MESSAGES.calm;
   return list[Math.floor(Math.random() * list.length)];
