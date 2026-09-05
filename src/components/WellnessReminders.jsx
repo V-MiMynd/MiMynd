@@ -73,35 +73,28 @@ async function registerServiceWorker() {
   }
 }
 
-async function schedulePushReminder({ notifHour, userName, trackerDone }) {
+function urlBase64ToUint8Array(base64String) {
+  const padding = '='.repeat((4 - base64String.length % 4) % 4);
+  const base64 = (base64String + padding).replace(/-/g, '+').replace(/_/g, '/');
+  const rawData = atob(base64);
+  const out = new Uint8Array(rawData.length);
+  for (let i = 0; i < rawData.length; ++i) out[i] = rawData.charCodeAt(i);
+  return out;
+}
+
+async function ensurePushSubscription(vapidPublicKey) {
+  if (!('serviceWorker' in navigator) || !('PushManager' in window)) return null;
   const reg = await registerServiceWorker();
-  if (!reg) return false;
-  const perm = await requestPushPermission();
-  if (perm !== 'granted') return false;
-
-  const now = new Date();
-  const target = new Date();
-  target.setHours(notifHour, 0, 0, 0);
-  if (now >= target) target.setDate(target.getDate() + 1);
-  if (trackerDone && now < target) return true; // already done today
-
-  const delay = target - now;
-  const today = now.toISOString().split('T')[0];
-  const lastKey = `swReminderScheduled_${notifHour}`;
-  if (localStorage.getItem(lastKey) === today) return true;
-  localStorage.setItem(lastKey, today);
-
+  if (!reg) return null;
   await navigator.serviceWorker.ready;
-  const sw = reg.active || (await navigator.serviceWorker.ready).active;
-  if (!sw) return false;
-
-  sw.postMessage({
-    type: 'SCHEDULE_REMINDER',
-    delay,
-    title: "Don't lose your streak! 🐦 MiMynd",
-    body: `Hey ${userName || 'there'}! Quick check-in — how are you feeling today?`,
-  });
-  return true;
+  let sub = await reg.pushManager.getSubscription();
+  if (!sub) {
+    sub = await reg.pushManager.subscribe({
+      userVisibleOnly: true,
+      applicationServerKey: urlBase64ToUint8Array(vapidPublicKey),
+    });
+  }
+  return sub;
 }
 
 export default function WellnessReminders({ userProfile, onSave, userEmail }) {
@@ -144,20 +137,24 @@ export default function WellnessReminders({ userProfile, onSave, userEmail }) {
       user_timezone_offset: tzOffset,
     };
 
-    await onSave(updates);
-
-    // If push is requested, request permission and schedule
+    // If push is requested, request permission and create a Web Push subscription
+    // stored on the profile so the server can deliver reminders even when the
+    // browser is closed.
     if (enabled && wantsPush) {
       const perm = await requestPushPermission();
       setPushStatus(perm);
       if (perm === 'granted') {
-        await schedulePushReminder({
-          notifHour: hour,
-          userName: userProfile?.username,
-          trackerDone: false,
-        });
+        try {
+          const res = await base44.functions.invoke('getVapidPublicKey');
+          const sub = await ensurePushSubscription(res.data?.publicKey);
+          if (sub) updates.push_subscription = JSON.stringify(sub);
+        } catch (e) {
+          console.error(e);
+        }
       }
     }
+
+    await onSave(updates);
 
     setSaving(false);
     setDirty(false);
@@ -196,15 +193,18 @@ export default function WellnessReminders({ userProfile, onSave, userEmail }) {
         setTestPushLoading(false);
         return;
       }
-      const reg = await registerServiceWorker();
-      const title = '🐦 MiMynd — Push test';
-      const body = `Hey ${userProfile?.username || 'there'}! This is a test push reminder. 🔔`;
-      const opts = { body, icon: '/favicon.ico', tag: 'mimynd-test' };
-      if (reg) {
-        await reg.showNotification(title, opts);
-      } else {
-        new Notification(title, opts);
+      const res = await base44.functions.invoke('getVapidPublicKey');
+      const sub = await ensurePushSubscription(res.data?.publicKey);
+      if (!sub) {
+        setTestPushLoading(false);
+        return;
       }
+      // Persist the subscription so the server can reach this device later.
+      await onSave({ push_subscription: JSON.stringify(sub) });
+      await base44.functions.invoke('sendTestPush', {
+        subscription: sub,
+        name: userProfile?.username || 'there',
+      });
       setTestPushSent(true);
       setTimeout(() => setTestPushSent(false), 5000);
     } catch (e) {

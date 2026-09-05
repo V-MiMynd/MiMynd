@@ -1,5 +1,4 @@
 import { useState, useEffect, useCallback } from 'react';
-import useDailyReminder from '@/hooks/useDailyReminder';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Link } from 'react-router-dom';
 import { createPageUrl } from '@/utils';
@@ -297,14 +296,9 @@ export default function Home() {
   threeDaysAgo.setHours(0, 0, 0, 0);
   const recentTrackers = dailyTrackers.filter(t => t.date && new Date(t.date + 'T00:00:00') >= threeDaysAgo);
 
-  useDailyReminder({
-    enabled: userProfile?.notification_consent === true,
-    notifHour: userProfile?.notification_hour ?? 20,
-    notifType: userProfile?.notification_type ?? 'email',
-    trackerDone: !!todayTracker,
-    userName: userProfile?.username || user?.full_name || 'there',
-    userEmail: user?.email,
-  });
+  // Daily push reminders are now delivered server-side by the sendPushReminders
+  // function (invoked hourly by the DailyReminderDispatch workflow), so no
+  // client-side scheduling is needed here.
 
   const recentCrisisJournal = (journals || []).slice(0, 5).find(j =>
     detectCrisis((j.title || '') + ' ' + (j.content || ''))
