@@ -117,6 +117,8 @@ export default function WellnessReminders({ userProfile, onSave, userEmail }) {
   const [saving, setSaving] = useState(false);
   const [testEmailSent, setTestEmailSent] = useState(false);
   const [testEmailLoading, setTestEmailLoading] = useState(false);
+  const [testPushSent, setTestPushSent] = useState(false);
+  const [testPushLoading, setTestPushLoading] = useState(false);
   const [dirty, setDirty] = useState(false);
 
   // Check current push permission on mount
@@ -182,6 +184,33 @@ export default function WellnessReminders({ userProfile, onSave, userEmail }) {
       console.error(e);
     }
     setTestEmailLoading(false);
+  };
+
+  const handleSendTestPush = async () => {
+    if (!('Notification' in window)) return;
+    setTestPushLoading(true);
+    try {
+      const perm = await requestPushPermission();
+      setPushStatus(perm);
+      if (perm !== 'granted') {
+        setTestPushLoading(false);
+        return;
+      }
+      const reg = await registerServiceWorker();
+      const title = '🐦 MiMynd — Push test';
+      const body = `Hey ${userProfile?.username || 'there'}! This is a test push reminder. 🔔`;
+      const opts = { body, icon: '/favicon.ico', tag: 'mimynd-test' };
+      if (reg) {
+        await reg.showNotification(title, opts);
+      } else {
+        new Notification(title, opts);
+      }
+      setTestPushSent(true);
+      setTimeout(() => setTestPushSent(false), 5000);
+    } catch (e) {
+      console.error(e);
+    }
+    setTestPushLoading(false);
   };
 
   const mark = (val, field) => {
@@ -301,15 +330,27 @@ export default function WellnessReminders({ userProfile, onSave, userEmail }) {
           </div>
 
           {/* Actions row */}
-          <div className="flex gap-2 pt-1">
+          <div className="space-y-2 pt-1">
             <Button
               onClick={handleSave}
               disabled={saving || !dirty}
-              className="flex-1 bg-violet-500 hover:bg-violet-600 text-white"
+              className="w-full bg-violet-500 hover:bg-violet-600 text-white"
             >
               {saving ? <Loader2 className="w-4 h-4 animate-spin" /> : 'Save Reminders'}
             </Button>
-            {wantsEmail && (
+            <div className="flex gap-2">
+              <Button
+                variant="outline"
+                onClick={handleSendTestPush}
+                disabled={testPushLoading || testPushSent || pushStatus === 'unsupported'}
+                className="flex-1"
+              >
+                {testPushLoading
+                  ? <Loader2 className="w-4 h-4 animate-spin" />
+                  : testPushSent
+                  ? <><CheckCircle className="w-3.5 h-3.5 mr-1 text-green-500" /> Sent!</>
+                  : <><WinEmoji emoji="🔔" size={14} className="inline-block align-middle" /> Test Push</>}
+              </Button>
               <Button
                 variant="outline"
                 onClick={handleSendTestEmail}
@@ -322,7 +363,7 @@ export default function WellnessReminders({ userProfile, onSave, userEmail }) {
                   ? <><CheckCircle className="w-3.5 h-3.5 mr-1 text-green-500" /> Sent!</>
                   : <><WinEmoji emoji="✉️" size={14} className="inline-block align-middle" /> Test Email</>}
               </Button>
-            )}
+            </div>
           </div>
 
           {!dirty && (
