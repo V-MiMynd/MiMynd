@@ -282,12 +282,6 @@ export default function WellnessReminders({ userProfile, onSave, userEmail }) {
             </div>
           )}
 
-          {wantsPush && pushStatus === 'granted' && (
-            <p className="text-xs text-slate-500 bg-slate-50 rounded-xl px-3 py-2 inline-flex items-center gap-1">
-              <WinEmoji emoji="⚡" size={12} className="inline-block align-middle" /> Push notifications work while your browser is open. For the most reliable reminders when your browser is closed, use Email or Both.
-            </p>
-          )}
-
           {/* Time picker */}
           <div>
             <p className="text-xs font-semibold text-slate-600 mb-2">Reminder time</p>
