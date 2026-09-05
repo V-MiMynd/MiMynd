@@ -52,14 +52,13 @@ Deno.serve(async (req) => {
         if (p.bedtime_reminder_date === localDate) continue;
 
         const name = escapeHtml(p.username || 'there');
-        const bed = escapeHtml(p.bedtime);
         await base44.asServiceRole.integrations.Core.SendEmail({
           to: p.user_email,
-          subject: `MiMynd — it's ${bed}, time to wind down 🌙`,
+          subject: `MiMynd — time to wind down 🌙`,
           body: `<div style="font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;max-width:480px;margin:0 auto;padding:32px 24px;background:#fafafa;border-radius:16px;">
             <div style="text-align:center;margin-bottom:24px;">
               <h1 style="font-size:22px;font-weight:800;color:#1e293b;margin:12px 0 4px;">Hey ${name}!</h1>
-              <p style="color:#64748b;font-size:15px;margin:0;">It's ${bed} — your body needs rest now.</p>
+              <p style="color:#64748b;font-size:15px;margin:0;">Your body needs rest now.</p>
             </div>
             <div style="background:linear-gradient(135deg,#7c3aed,#a855f7);border-radius:12px;padding:20px;color:white;margin-bottom:20px;">
               <p style="margin:0;font-size:16px;font-weight:600;">Phone in another room. You're done for tonight.</p>
