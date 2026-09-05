@@ -76,41 +76,8 @@ export default function WeeklySummary({ moodEntries = [], trackers = [], userEma
   const sendEmailReport = async () => {
     if (!userEmail || sending) return;
     setSending(true);
-    const stressorText = topStressors.length > 0
-      ? topStressors.map(([k, c]) => `${STRESSOR_LABELS[k].emoji} ${STRESSOR_LABELS[k].label} (${c}×)`).join(', ')
-      : 'None logged — great week! 🌟';
-    const moodLabel = roundedAvg ? `${MOOD_EMOJI[roundedAvg]} ${MOOD_LABEL[roundedAvg]}` : 'Not enough data';
-    const subject = `Your Mimynd 7-Day Summary 🌱`;
-    const body = `
-<div style="font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;max-width:520px;margin:0 auto;background:#f5f3ff;padding:24px;border-radius:16px;">
-  <h1 style="font-size:22px;font-weight:900;color:#7c3aed;margin:0 0 4px;">🌿 Your 7-Day Wellness Summary</h1>
-  <p style="color:#94a3b8;font-size:13px;margin:0 0 20px;">Week of ${new Date(Date.now() - 7*86400000).toLocaleDateString('en-US',{month:'short',day:'numeric'})} – ${new Date().toLocaleDateString('en-US',{month:'short',day:'numeric'})}</p>
-
-  <div style="background:white;border-radius:12px;padding:16px;margin-bottom:12px;box-shadow:0 1px 4px rgba(0,0,0,.06)">
-    <p style="font-size:12px;color:#94a3b8;text-transform:uppercase;font-weight:700;margin:0 0 8px;">Average Mood</p>
-    <p style="font-size:28px;margin:0;font-weight:800;color:#1e293b;">${moodLabel}</p>
-  </div>
-
-  <div style="display:flex;gap:12px;margin-bottom:12px;">
-    <div style="flex:1;background:white;border-radius:12px;padding:16px;box-shadow:0 1px 4px rgba(0,0,0,.06)">
-      <p style="font-size:12px;color:#94a3b8;text-transform:uppercase;font-weight:700;margin:0 0 6px;">Check-ins</p>
-      <p style="font-size:26px;font-weight:800;color:#7c3aed;margin:0;">${recentMoods.length + recentTrackers.length}</p>
-    </div>
-    <div style="flex:1;background:white;border-radius:12px;padding:16px;box-shadow:0 1px 4px rgba(0,0,0,.06)">
-      <p style="font-size:12px;color:#94a3b8;text-transform:uppercase;font-weight:700;margin:0 0 6px;">Trend</p>
-      <p style="font-size:18px;font-weight:800;color:${trendDiff > 0.3 ? '#10b981' : trendDiff < -0.3 ? '#f43f5e' : '#64748b'};margin:0;">${trendText}</p>
-    </div>
-  </div>
-
-  <div style="background:white;border-radius:12px;padding:16px;margin-bottom:20px;box-shadow:0 1px 4px rgba(0,0,0,.06)">
-    <p style="font-size:12px;color:#94a3b8;text-transform:uppercase;font-weight:700;margin:0 0 8px;">Top Stressors This Week</p>
-    <p style="font-size:14px;color:#1e293b;margin:0;">${stressorText}</p>
-  </div>
-
-  <p style="font-size:12px;color:#94a3b8;text-align:center;">Sent with 💜 from Mimynd · Keep going, you're doing great!</p>
-</div>`;
     try {
-      await base44.integrations.Core.SendEmail({ to: userEmail, subject, body });
+      await base44.functions.invoke('sendWeeklySummaryEmail');
       setSent(true);
       setTimeout(() => setSent(false), 4000);
     } catch (_) {}
