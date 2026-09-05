@@ -9,6 +9,7 @@ import BiomeDeer from '@/components/BiomeDeer';
 import TypewriterText from '@/components/TypewriterText';
 import useWaitingCompanionLines from '@/hooks/useWaitingCompanionLines';
 import useDailyCompanionLine from '@/hooks/useDailyCompanionLine';
+import { lockSwipe } from '@/lib/swipeLock';
 
 // Plain-text fallback lines for the waiting ("calm") companion, used until
 // its tailored journal-aware pool has loaded.
@@ -41,6 +42,13 @@ export default function BiomePortal({ isOpen, onClose, themeKey, moodEntries = [
   useEffect(() => {
     if (isOpen) { setMessage(getPetMessage(state)); setTalkCount(c => c + 1); }
   }, [isOpen, state]);
+
+  // Block the swipe-to-change-tab gesture while the full-screen portal is open
+  // (ref-counted, safe alongside other open modals).
+  useEffect(() => {
+    if (!isOpen) return;
+    return lockSwipe();
+  }, [isOpen]);
 
   // The "calm companion" (waiting state) pulls from a tailored pool of up to
   // 50 lines built from the user's recent journals/check-ins, with a daily
@@ -150,7 +158,8 @@ export default function BiomePortal({ isOpen, onClose, themeKey, moodEntries = [
           ) : (
           <>
           {/* The pet — center stage */}
-          <div className="absolute inset-0 flex flex-col items-center justify-center px-6">
+          <div className="absolute inset-0 overflow-y-auto px-6 py-10">
+          <div className="min-h-full flex flex-col items-center justify-center">
             <BiomePetHearts trigger={talkCount} size={26} />
             {/* Speech bubble */}
             <AnimatePresence mode="wait">
@@ -226,12 +235,18 @@ export default function BiomePortal({ isOpen, onClose, themeKey, moodEntries = [
             {/* Tap to get a new message */}
             {!isWaiting && (
             <button
-              onClick={() => { setMessage(getPetMessage(state)); setTalkCount(c => c + 1); }}
-              className="mt-8 px-6 py-3 rounded-full bg-primary text-primary-foreground font-bold text-sm shadow-lg active:scale-95 transition-transform"
+              onClick={() => {
+                let next = message;
+                for (let i = 0; i < 8 && next === message; i++) next = getPetMessage(state);
+                setMessage(next);
+                setTalkCount(c => c + 1);
+              }}
+              className="mt-8 px-6 py-3 rounded-full bg-primary text-primary-foreground font-bold text-sm shadow-lg active:scale-95 transition-transform flex-shrink-0"
             >
               Talk to {pet.name}
             </button>
             )}
+          </div>
           </div>
           </>
           )}
