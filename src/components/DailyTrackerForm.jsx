@@ -32,10 +32,10 @@ function calcHours(bed, wake) {
 
 function StarRating({ value, onChange }) {
   return (
-    <div className="flex gap-3">
+    <div className="flex gap-2 sm:gap-3">
       {[1, 2, 3, 4, 5].map(n => (
-        <button type="button" key={n} onClick={() => onChange(n)} className="focus:outline-none">
-          <Star className={`w-9 h-9 transition-colors ${n <= value ? 'fill-amber-400 text-amber-400' : 'text-slate-200'}`} />
+        <button type="button" key={n} onClick={() => onChange(n)} className="focus:outline-none p-0.5">
+          <Star className={`w-8 h-8 sm:w-9 sm:h-9 transition-colors ${n <= value ? 'fill-amber-400 text-amber-400' : 'text-slate-200'}`} />
         </button>
       ))}
     </div>
@@ -212,11 +212,11 @@ export default function DailyTrackerForm({ onClose, existingEntry, todayCount = 
   };
 
   return (
-    <Card className="bg-white border-0 shadow-xl rounded-2xl max-h-[90vh] w-full overflow-y-auto overscroll-contain">
-      <CardHeader className="border-b sticky top-0 bg-white z-10 rounded-t-2xl">
-        <div className="flex items-center justify-between">
-          <CardTitle className="text-lg">Daily Tracker</CardTitle>
-          <div className="flex items-center gap-3">
+    <Card className="bg-white border-0 shadow-xl rounded-2xl max-h-[90vh] w-full max-w-full overflow-y-auto overflow-x-hidden overscroll-contain">
+      <CardHeader className="border-b sticky top-0 bg-white z-10 rounded-t-2xl px-4 sm:px-6">
+        <div className="flex items-center justify-between min-w-0">
+          <CardTitle className="text-lg truncate">Daily Tracker</CardTitle>
+          <div className="flex items-center gap-3 flex-shrink-0">
             {/* Tick marks for today's inputs */}
             {todayCount > 0 && (
               <div className="flex items-center gap-1">
@@ -232,8 +232,8 @@ export default function DailyTrackerForm({ onClose, existingEntry, todayCount = 
           </div>
         </div>
       </CardHeader>
-      <CardContent className="p-5 sm:p-6">
-        <form onSubmit={handleSubmit} className="space-y-5">
+      <CardContent className="p-4 sm:p-6">
+        <form onSubmit={handleSubmit} className="space-y-5 min-w-0">
           {/* Date */}
           <div>
             <Label className="text-sm font-semibold">Date (MM/DD/YYYY)</Label>
