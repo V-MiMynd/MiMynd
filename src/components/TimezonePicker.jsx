@@ -95,7 +95,7 @@ export default function TimezonePicker({ value, onChange }) {
               value={query}
               onChange={(e) => setQuery(e.target.value)}
               placeholder="Type your state or country…"
-              className="flex-1 text-sm outline-none bg-transparent text-slate-700 placeholder:text-slate-400"
+              className="flex-1 text-base md:text-sm outline-none bg-transparent text-slate-700 placeholder:text-slate-400"
             />
           </div>
           <div className="max-h-64 overflow-y-auto scrollbar-hide">
