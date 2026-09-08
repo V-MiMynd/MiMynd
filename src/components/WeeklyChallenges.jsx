@@ -2,7 +2,7 @@ import { useEffect } from 'react';
 import { motion } from 'framer-motion';
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { Trophy, Zap, CheckCircle2, Lock, Plus, Wind, Moon, BookOpen, ClipboardList, Brain, Award } from 'lucide-react';
+import { Trophy, Zap, CheckCircle2, Lock, Plus, Wind, BookOpen, ClipboardList, Brain, Award } from 'lucide-react';
 import { base44 } from '@/api/base44Client';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { format, startOfWeek, addDays } from 'date-fns';
@@ -23,19 +23,6 @@ export const CHALLENGES = [
     badge: { name: 'Breath Challenger', Icon: Wind, icon: '💨', description: 'Completed the Box Breathing weekly challenge' },
     leaves_reward: 50,
     xp_reward: 100,
-  },
-  {
-    id: 'sleep_tracker_5',
-    title: '5 Nights of Sleep Tracking',
-    description: 'Log your sleep 5 times this week',
-    Icon: Moon,
-    target: 5,
-    activity_type: 'sleep_log',
-    tool_id: null,
-    badge_id: 'sleep_tracker_champion',
-    badge: { name: 'Sleep Champion', Icon: Moon, icon: '🌙', description: 'Completed the 5-night sleep tracking challenge' },
-    leaves_reward: 75,
-    xp_reward: 150,
   },
   {
     id: 'journal_3',
@@ -96,7 +83,7 @@ function getChallengesForWeek(weekStart) {
   return result;
 }
 
-export default function WeeklyChallenges({ activityLogs = [], toolRatings = [], sleepLogs = [], journals = [], dailyTrackers = [] }) {
+export default function WeeklyChallenges({ activityLogs = [], toolRatings = [], journals = [], dailyTrackers = [] }) {
   const queryClient = useQueryClient();
   const weekStart = format(startOfWeek(new Date(), { weekStartsOn: 1 }), 'yyyy-MM-dd');
   const weekEnd = format(addDays(new Date(weekStart), 6), 'yyyy-MM-dd');
@@ -191,11 +178,6 @@ export default function WeeklyChallenges({ activityLogs = [], toolRatings = [], 
       return Math.min(weekTrackers.length, challenge.target);
     }
 
-    if (challenge.activity_type === 'sleep_log') {
-      const weekSleepLogs = sleepLogs.filter(l => inWeek(l.date || l.created_date));
-      return Math.min(weekSleepLogs.length, challenge.target);
-    }
-
     if (challenge.activity_type === 'coping_tool') {
       // CopingToolRunner writes an ActivityLog (activity_type 'coping_tool',
       // reference_id = tool id) for every session — count those this week.
@@ -217,7 +199,7 @@ export default function WeeklyChallenges({ activityLogs = [], toolRatings = [], 
     // On first mount the source arrays are still loading (empty). Don't let
     // that empty state wipe real stored progress back to 0 — wait until at
     // least one source array has loaded before syncing.
-    const sourceLoaded = activityLogs.length > 0 || journals.length > 0 || dailyTrackers.length > 0 || sleepLogs.length > 0;
+    const sourceLoaded = activityLogs.length > 0 || journals.length > 0 || dailyTrackers.length > 0;
     myChallenges.forEach(async (record) => {
       const challenge = CHALLENGES.find(c => c.id === record.challenge_id);
       if (!challenge || record.reward_claimed) return;
@@ -231,7 +213,7 @@ export default function WeeklyChallenges({ activityLogs = [], toolRatings = [], 
         }).then(() => queryClient.invalidateQueries({ queryKey: ['weeklyChallenges', weekStart] }));
       }
     });
-  }, [JSON.stringify(activityLogs.map(l => l.id)), JSON.stringify(sleepLogs.map(s => s.id)), JSON.stringify(journals.map(j => j.id)), JSON.stringify(dailyTrackers.map(t => t.id)), myChallenges.length]);
+  }, [JSON.stringify(activityLogs.map(l => l.id)), JSON.stringify(journals.map(j => j.id)), JSON.stringify(dailyTrackers.map(t => t.id)), myChallenges.length]);
 
   const getJoined = (challengeId) => myChallenges.find(c => c.challenge_id === challengeId);
 

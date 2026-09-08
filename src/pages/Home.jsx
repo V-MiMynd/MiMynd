@@ -223,7 +223,6 @@ export default function Home() {
     queryClient.invalidateQueries({ queryKey: ['todayTracker'] });
     queryClient.invalidateQueries({ queryKey: ['moodEntries'] });
     queryClient.invalidateQueries({ queryKey: ['journalEntries'] });
-    queryClient.invalidateQueries({ queryKey: ['sleepLogs'] });
     queryClient.invalidateQueries({ queryKey: ['copingToolRatings'] });
     queryClient.invalidateQueries({ queryKey: ['userProfile'] });
   }, [queryClient]);
@@ -255,12 +254,6 @@ export default function Home() {
   const { data: dailyTrackers = [] } = useQuery({
     queryKey: ['dailyTrackers'],
     queryFn: () => base44.entities.DailyTracker.filter({ created_by: user.email }, '-date', 30),
-    enabled: !!user
-  });
-
-  const { data: sleepLogs = [] } = useQuery({
-    queryKey: ['sleepLogs'],
-    queryFn: () => base44.entities.SleepLog.filter({ created_by: user.email }, '-date', 30),
     enabled: !!user
   });
 
@@ -411,7 +404,7 @@ export default function Home() {
         {/* Weekly Challenges + Tiny Wins */}
         {user && (
           <motion.div initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.3 }} className="mb-5">
-            <WeeklyChallenges activityLogs={activityLogs} toolRatings={toolRatings} sleepLogs={sleepLogs} journals={journals} dailyTrackers={dailyTrackers} />
+            <WeeklyChallenges activityLogs={activityLogs} toolRatings={toolRatings} journals={journals} dailyTrackers={dailyTrackers} />
           </motion.div>
         )}
 
