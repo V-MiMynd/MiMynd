@@ -235,6 +235,13 @@ export default function WeeklyChallenges({ activityLogs = [], toolRatings = [], 
 
   const getJoined = (challengeId) => myChallenges.find(c => c.challenge_id === challengeId);
 
+  // Real-time "done" count — reflects completion the moment the last required
+  // activity is logged, instead of waiting on the DB `completed` flag to sync.
+  const doneCount = weekChallenges.filter(ch => {
+    const joined = getJoined(ch.id);
+    return joined && getProgress(ch) >= ch.target;
+  }).length;
+
   return (
     <div className="border border-slate-200 rounded-2xl overflow-hidden shadow-md">
       <div className="p-4 bg-gradient-to-r from-primary to-primary/80">
@@ -244,7 +251,7 @@ export default function WeeklyChallenges({ activityLogs = [], toolRatings = [], 
             <span className="font-bold text-sm text-primary-foreground">Weekly Challenges</span>
           </div>
           <span className="text-xs bg-white/20 text-primary-foreground px-2 py-0.5 rounded-full font-bold">
-            {myChallenges.filter(c => c.completed).length}/{weekChallenges.length} done
+            {doneCount}/{weekChallenges.length} done
           </span>
         </div>
         <p className="text-primary-foreground/70 text-xs mt-1">Earn exclusive badges + rewards</p>

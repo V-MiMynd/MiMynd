@@ -93,6 +93,15 @@ const BADGE_CATEGORIES = [
     textColor: 'text-yellow-800',
     badges: ['five_hundred', 'golden_feather', 'two_thousand', 'diamond_wings', 'platinum_wings', 'resilient_soul', 'cloud_breaker'],
   },
+  {
+    id: 'weekly_challenges',
+    label: 'Weekly Challenges',
+    color: 'from-violet-500 to-fuchsia-500',
+    bg: 'from-violet-50 to-fuchsia-50',
+    border: 'border-violet-200',
+    textColor: 'text-violet-700',
+    badges: ['breath_challenger', 'sleep_tracker_champion', 'weekly_writer_challenge', 'tracker_challenger', 'coping_challenger'],
+  },
 ];
 
 const ALL_BADGES = {
@@ -183,6 +192,12 @@ const ALL_BADGES = {
   'cold_plunger': { name: 'Cold Plunger', icon: '🧊', description: 'Cold shower 5×' },
   'power_poser': { name: 'Power Poser', icon: '💥', description: 'Power posing 5×' },
   'strengths_finder': { name: 'Strengths Finder', icon: '🌟', description: 'Strengths reflection 5×' },
+  // Weekly challenge reward badges (awarded when a weekly challenge is claimed)
+  'breath_challenger': { name: 'Breath Challenger', icon: '💨', description: 'Completed the Box Breathing weekly challenge' },
+  'sleep_tracker_champion': { name: 'Sleep Champion', icon: '🌙', description: 'Completed the 5-night sleep tracking challenge' },
+  'weekly_writer_challenge': { name: 'Weekly Wordsmith', icon: '✍️', description: 'Completed the 3-journal weekly challenge' },
+  'tracker_challenger': { name: 'Tracker Champion', icon: '📊', description: 'Completed the 5-day tracker weekly challenge' },
+  'coping_challenger': { name: 'Coping Master', icon: '🌿', description: 'Completed the 4-coping-tool weekly challenge' },
 };
 
 function BadgeCard({ badgeKey, earned, onSelect }) {
