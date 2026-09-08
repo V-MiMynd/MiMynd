@@ -32,10 +32,10 @@ function calcHours(bed, wake) {
 
 function StarRating({ value, onChange }) {
   return (
-    <div className="flex gap-2 sm:gap-3">
+    <div className="flex gap-1.5 sm:gap-3">
       {[1, 2, 3, 4, 5].map(n => (
         <button type="button" key={n} onClick={() => onChange(n)} className="focus:outline-none p-0.5">
-          <Star className={`w-8 h-8 sm:w-9 sm:h-9 transition-colors ${n <= value ? 'fill-amber-400 text-amber-400' : 'text-slate-200'}`} />
+          <Star className={`w-7 h-7 sm:w-9 sm:h-9 transition-colors ${n <= value ? 'fill-amber-400 text-amber-400' : 'text-slate-200'}`} />
         </button>
       ))}
     </div>
@@ -212,7 +212,7 @@ export default function DailyTrackerForm({ onClose, existingEntry, todayCount = 
   };
 
   return (
-    <Card className="bg-white border-0 shadow-xl rounded-2xl max-h-[90vh] w-full max-w-full overflow-y-auto overflow-x-hidden overscroll-contain">
+    <Card className="bg-white border-0 shadow-xl rounded-2xl max-h-[90vh] w-full max-w-full min-w-0 overflow-y-auto overflow-x-hidden overscroll-contain">
       <CardHeader className="border-b sticky top-0 bg-white z-10 rounded-t-2xl px-4 sm:px-6">
         <div className="flex items-center justify-between min-w-0">
           <CardTitle className="text-lg truncate">Daily Tracker</CardTitle>
@@ -241,7 +241,7 @@ export default function DailyTrackerForm({ onClose, existingEntry, todayCount = 
               type="date"
               value={formData.date}
               onChange={(e) => setFormData(prev => ({ ...prev, date: e.target.value }))}
-              className="mt-1"
+              className="mt-1 min-w-0"
               required
             />
           </div>
@@ -273,16 +273,16 @@ export default function DailyTrackerForm({ onClose, existingEntry, todayCount = 
             </div>
 
             {/* Bedtime / Wake time */}
-            <div className="grid grid-cols-2 gap-3">
-              <div>
+            <div className="grid grid-cols-2 gap-3 min-w-0">
+              <div className="min-w-0">
                 <Label className="text-xs text-indigo-500 mb-1 block">Bedtime</Label>
                 <input type="time" value={bedtime} onChange={e => setBedtime(e.target.value)}
-                  className="w-full bg-white border border-indigo-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-indigo-400" />
+                  className="w-full min-w-0 bg-white border border-indigo-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-indigo-400" />
               </div>
-              <div>
+              <div className="min-w-0">
                 <Label className="text-xs text-indigo-500 mb-1 block">Wake time</Label>
                 <input type="time" value={wakeTime} onChange={e => setWakeTime(e.target.value)}
-                  className="w-full bg-white border border-indigo-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-indigo-400" />
+                  className="w-full min-w-0 bg-white border border-indigo-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-indigo-400" />
               </div>
             </div>
             <div className="bg-indigo-100 rounded-lg px-4 py-2 text-center">
@@ -308,7 +308,7 @@ export default function DailyTrackerForm({ onClose, existingEntry, todayCount = 
                   { emoji: '😰', label: 'Nightmares', value: false },
                 ].map(opt => (
                   <button type="button" key={String(opt.value)} onClick={() => setHadDreams(opt.value)}
-                    className={`flex-1 px-2 py-1.5 rounded-lg text-xs font-medium border transition-all ${
+                    className={`flex-1 min-w-0 px-2 py-1.5 rounded-lg text-[11px] sm:text-xs font-medium border transition-all ${
                       hadDreams === opt.value
                         ? 'bg-indigo-500 border-indigo-500 text-white'
                         : 'bg-white border-indigo-200 text-indigo-600'
@@ -360,8 +360,9 @@ export default function DailyTrackerForm({ onClose, existingEntry, todayCount = 
                 onChange={(e) => setNewDeadline(e.target.value)}
                 placeholder="Add a deadline..."
                 onKeyPress={(e) => e.key === 'Enter' && (e.preventDefault(), addDeadline())}
+                className="flex-1 min-w-0"
               />
-              <Button type="button" size="icon" onClick={addDeadline}>
+              <Button type="button" size="icon" onClick={addDeadline} className="flex-shrink-0">
                 <Plus className="w-4 h-4" />
               </Button>
             </div>
