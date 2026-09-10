@@ -10,6 +10,11 @@
       "type": "string",
       "format": "date",
       "description": "The date the streak freeze was applied"
+    },
+    "description": {
+      "type": "string",
+      "maxLength": 1000,
+      "description": "Optional free-text description (up to 1000 characters)."
     }
   },
   "required": [
