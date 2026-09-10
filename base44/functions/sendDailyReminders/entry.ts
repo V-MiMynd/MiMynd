@@ -67,13 +67,13 @@ Deno.serve(async (req) => {
         // count — otherwise users who checked in on Feelings still get the email.
         const todays = await getTodaysTrackers(localDate);
         const trackerCheckedIn = (todays || []).some(
-          (t) => t.created_by === p.user_email,
+          (t) => t.created_by_id === p.created_by_id,
         );
         let moodCheckedIn = false;
         if (!trackerCheckedIn) {
           const since = new Date(now.getTime() - 2 * 24 * 3600 * 1000).toISOString();
           const recentMoods = await base44.asServiceRole.entities.MoodEntry.filter(
-            { created_by: p.user_email, created_date: { $gte: since } },
+            { created_by_id: p.created_by_id, created_date: { $gte: since } },
             '-created_date',
             50,
           );
