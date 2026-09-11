@@ -278,18 +278,18 @@ export default function DailyTrackerForm({ onClose, existingEntry, todayCount = 
             {/* Bedtime / Wake time */}
             <div className="grid grid-cols-2 gap-3 min-w-0">
               <div className="min-w-0">
-                <Label className="text-xs text-indigo-500 mb-1 block">Bedtime</Label>
+                <Label className="text-xs text-indigo-500 mb-1 block text-center">Bedtime</Label>
                 <div className="rounded-lg overflow-hidden border border-indigo-200 bg-white">
                   <input type="time" value={bedtime} onChange={e => setBedtime(e.target.value)}
-                    className="w-full block bg-transparent border-0 rounded-none px-3 py-2 text-sm focus:outline-none"
+                    className="w-full block bg-transparent border-0 rounded-none px-3 py-2 text-sm text-center focus:outline-none"
                     style={{ boxSizing: 'border-box', display: 'block', width: '100%', maxWidth: '100%', minWidth: 0 }} />
                 </div>
               </div>
               <div className="min-w-0">
-                <Label className="text-xs text-indigo-500 mb-1 block">Wake time</Label>
+                <Label className="text-xs text-indigo-500 mb-1 block text-center">Wake time</Label>
                 <div className="rounded-lg overflow-hidden border border-indigo-200 bg-white">
                   <input type="time" value={wakeTime} onChange={e => setWakeTime(e.target.value)}
-                    className="w-full block bg-transparent border-0 rounded-none px-3 py-2 text-sm focus:outline-none"
+                    className="w-full block bg-transparent border-0 rounded-none px-3 py-2 text-sm text-center focus:outline-none"
                     style={{ boxSizing: 'border-box', display: 'block', width: '100%', maxWidth: '100%', minWidth: 0 }} />
                 </div>
               </div>
