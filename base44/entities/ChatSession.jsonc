@@ -60,6 +60,11 @@
     "title"
   ],
   "rls": {
+    "create": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
     "read": {
       "$or": [
         {
@@ -74,11 +79,6 @@
           }
         }
       ]
-    },
-    "create": {
-      "user_condition": {
-        "role": "admin"
-      }
     },
     "update": {
       "$or": [
@@ -98,7 +98,10 @@
     "delete": {
       "$or": [
         {
-          "created_by": "{{user.email}}"
+          "data.user1_email": "{{user.email}}"
+        },
+        {
+          "data.user2_email": "{{user.email}}"
         },
         {
           "user_condition": {
