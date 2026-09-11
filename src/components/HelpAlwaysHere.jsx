@@ -1,12 +1,19 @@
+import { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { Heart } from 'lucide-react';
+import { subscribeSwipeLock } from '@/lib/swipeLock';
 
 // Persistent, low-key reassurance that support is always one tap away.
 // Rendered in the Layout so it sits above the bottom nav on every page —
-// universal but never loud. Hidden on the Crisis Support page itself.
+// universal but never loud. Hidden on the Crisis Support page itself, and
+// hidden while a fullscreen modal (e.g. the daily tracker) is open so it
+// never covers the submit button on a phone.
 export default function HelpAlwaysHere({ hidden = false }) {
-  if (hidden) return null;
+  const [modalOpen, setModalOpen] = useState(false);
+  useEffect(() => subscribeSwipeLock(setModalOpen), []);
+
+  if (hidden || modalOpen) return null;
   return (
     <Link
       to="/CrisisSupport"
