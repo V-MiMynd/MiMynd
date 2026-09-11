@@ -241,8 +241,8 @@ export default function DailyTrackerForm({ onClose, existingEntry, todayCount = 
               type="date"
               value={formData.date}
               onChange={(e) => setFormData(prev => ({ ...prev, date: e.target.value }))}
-              className="mt-1 w-full min-w-0 box-border"
-              style={{ boxSizing: 'border-box' }}
+              className="mt-1 w-full max-w-full min-w-0 box-border bg-white border border-input rounded-lg px-3 py-2 text-sm h-auto"
+              style={{ boxSizing: 'border-box', maxWidth: '100%' }}
               required
             />
           </div>
@@ -278,14 +278,14 @@ export default function DailyTrackerForm({ onClose, existingEntry, todayCount = 
               <div className="min-w-0">
                 <Label className="text-xs text-indigo-500 mb-1 block">Bedtime</Label>
                 <input type="time" value={bedtime} onChange={e => setBedtime(e.target.value)}
-                  className="w-full min-w-0 box-border bg-white border border-indigo-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-indigo-400"
-                  style={{ boxSizing: 'border-box' }} />
+                  className="w-full max-w-full min-w-0 box-border bg-white border border-indigo-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-indigo-400"
+                  style={{ boxSizing: 'border-box', maxWidth: '100%' }} />
               </div>
               <div className="min-w-0">
                 <Label className="text-xs text-indigo-500 mb-1 block">Wake time</Label>
                 <input type="time" value={wakeTime} onChange={e => setWakeTime(e.target.value)}
-                  className="w-full min-w-0 box-border bg-white border border-indigo-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-indigo-400"
-                  style={{ boxSizing: 'border-box' }} />
+                  className="w-full max-w-full min-w-0 box-border bg-white border border-indigo-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-indigo-400"
+                  style={{ boxSizing: 'border-box', maxWidth: '100%' }} />
               </div>
             </div>
             <div className="bg-indigo-100 rounded-lg px-4 py-2 text-center">
