@@ -5,6 +5,21 @@
 @tailwind components;
 @tailwind utilities;
 
+/* Center the displayed value inside native time/date inputs (iOS Safari ignores text-align). */
+input[type="time"].time-center,
+input[type="date"].time-center {
+  text-align: center;
+  -webkit-text-align: center;
+}
+input[type="time"].time-center::-webkit-datetime-edit,
+input[type="date"].time-center::-webkit-datetime-edit {
+  text-align: center;
+  -webkit-text-align: center;
+}
+input[type="time"].time-center::-webkit-calendar-picker-indicator {
+  margin-left: auto;
+}
+
 /* Mobile-friendly: lock the horizontal axis app-wide so the app never slides on a phone.
    `overflow-x: clip` (not hidden) keeps the vertical scroller intact and does not break
    `position: sticky`, while `overscroll-behavior-x: none` stops iOS rubber-band drift. */
