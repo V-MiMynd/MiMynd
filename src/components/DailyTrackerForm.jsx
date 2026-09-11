@@ -235,7 +235,7 @@ export default function DailyTrackerForm({ onClose, existingEntry, todayCount = 
       <CardContent className="p-4 sm:p-6">
         <form onSubmit={handleSubmit} className="space-y-5 min-w-0">
           {/* Date */}
-          <div className="overflow-hidden">
+          <div>
             <Label className="text-sm font-semibold">Date (MM/DD/YYYY)</Label>
             <Input
               type="date"
@@ -275,13 +275,13 @@ export default function DailyTrackerForm({ onClose, existingEntry, todayCount = 
 
             {/* Bedtime / Wake time */}
             <div className="grid grid-cols-2 gap-3 min-w-0">
-              <div className="min-w-0 overflow-hidden">
+              <div className="min-w-0">
                 <Label className="text-xs text-indigo-500 mb-1 block">Bedtime</Label>
                 <input type="time" value={bedtime} onChange={e => setBedtime(e.target.value)}
                   className="w-full max-w-full min-w-0 box-border block bg-white border border-indigo-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-indigo-400"
                   style={{ boxSizing: 'border-box', display: 'block', width: '100%', maxWidth: '100%', minWidth: 0 }} />
               </div>
-              <div className="min-w-0 overflow-hidden">
+              <div className="min-w-0">
                 <Label className="text-xs text-indigo-500 mb-1 block">Wake time</Label>
                 <input type="time" value={wakeTime} onChange={e => setWakeTime(e.target.value)}
                   className="w-full max-w-full min-w-0 box-border block bg-white border border-indigo-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-indigo-400"
