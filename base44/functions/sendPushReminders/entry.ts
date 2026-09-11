@@ -2,6 +2,7 @@ import { createClientFromRequest } from 'npm:@base44/sdk@0.8.44';
 import { secrets } from 'base44:runtime';
 import webpush from 'npm:web-push@3.6.7';
 import { verifyWorkflowTrigger } from '../../shared/verifyTriggerToken.ts';
+import { validatePushSubscription } from '../../shared/pushEndpointGuard.ts';
 
 // Scheduled task (invoked by the DailyReminderDispatch workflow, alongside the
 // email sender). For each user who enabled push/both, has a stored Web Push
@@ -72,7 +73,8 @@ export default async function (req) {
 
         let sub;
         try { sub = JSON.parse(p.push_subscription); } catch { continue; }
-        if (!sub || !sub.endpoint) continue;
+        // Guard against SSRF: reject endpoints that aren't a known push service.
+        if (validatePushSubscription(sub)) continue;
 
         const payload = JSON.stringify({
           title: "Don't lose your streak! \uD83D\uDC26 MiMynd",

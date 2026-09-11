@@ -1,6 +1,7 @@
 import { createClientFromRequest } from 'npm:@base44/sdk@0.8.44';
 import { secrets } from 'base44:runtime';
 import webpush from 'npm:web-push@3.6.7';
+import { validatePushSubscription } from '../../shared/pushEndpointGuard.ts';
 
 // Sends a real server-driven Web Push to the calling user's device so they can
 // verify the full push pipeline (subscription -> VAPID -> push service -> SW
@@ -31,7 +32,8 @@ export default async function (req) {
         return Response.json({ error: 'Invalid subscription' }, { status: 400 });
       }
     }
-    if (!sub || !sub.endpoint) return Response.json({ error: 'Invalid subscription' }, { status: 400 });
+    const endpointError = validatePushSubscription(sub);
+    if (endpointError) return Response.json({ error: endpointError }, { status: 400 });
 
     const name = body.name || 'there';
     const payload = JSON.stringify({
