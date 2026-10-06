@@ -1,14 +1,39 @@
 import { createClientFromRequest } from 'npm:@base44/sdk@0.8.52';
 
 // Emails ONE of the signed-in user's own emergency contacts, using the same
-// check-in email the automatic crisis alert sends — so a tap on "Email" reaches
-// the contact for real, the way the alert does, instead of only copying the
-// address. Used by the Email button on the contact card and the contacts popup.
+// check-in email the automatic crisis alert sends, so a tap on "Email" reaches
+// the contact for real. The user may add their own words to it, but only about
+// how they are doing: a note that is not about their mental health is refused
+// rather than sent. Journal and check-in content is never included.
 //
 // Only ever touches the caller's own contact: ownership is verified in the query,
-// never assumed. No journal or check-in content is included.
+// never assumed.
 
 const EMAIL_RE = /^[^@\s]+@[^@\s]+\.[^@\s]+$/;
+
+// Deliberately broad — a note only has to be remotely about how they are doing to
+// go through, so this catches the everyday words a person would use. A miss here
+// means a genuine note is refused, so err on the side of letting it through.
+const MENTAL_HEALTH_RE = /(feel|mood|emotion|mental|anx|stress|overwhelm|panic|depress|sad|unhappy|hopeless|helpless|worthless|self.?harm|suicid|hurt|cry|tears|lonely|alone|isolat|burn.?out|exhaust|tired|sleep|insomnia|nightmare|worr|scare|scary|afraid|fear|nervous|pressure|exam|test|grade|school|college|homework|deadline|bully|fight|argu|friend|family|relationship|breakup|grief|loss|died|death|anger|angry|frustrat|irrita|shame|ashamed|guilt|confiden|self.?esteem|body image|disorder|addict|safe|crisis|support|struggl|therap|counsel|hard time|bad day|rough day|not okay|not ok|numb|empty|lost|stuck|unmotivat|focus|concentrat|motivation|energy|check in|check on me|call me|reach out|talk|listen|help|need you|miss you|over it|meltdown|spiral)/i;
+
+const MAX_NOTE = 300;
+
+// The note goes into the email body as text, so it is escaped rather than treated
+// as markup, and template braces are dropped so it cannot read as a placeholder.
+function cleanNote(value: string): string {
+  return String(value || '')
+    .replace(/[{}]/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim()
+    .slice(0, MAX_NOTE);
+}
+
+function escapeHtml(value: string): string {
+  return value
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;');
+}
 
 export default async function (req: Request): Promise<Response> {
   try {
@@ -18,6 +43,7 @@ export default async function (req: Request): Promise<Response> {
 
     const body = await req.json().catch(() => ({}));
     const contactId = String(body?.contact_id || '').trim();
+    const note = cleanNote(body?.note);
     if (!contactId) {
       return Response.json({ sent: false, error: 'Missing contact.' }, { status: 400 });
     }
@@ -34,10 +60,19 @@ export default async function (req: Request): Promise<Response> {
       return Response.json({ sent: false, error: 'Contact not found.' }, { status: 404 });
     }
 
+    if (note && !MENTAL_HEALTH_RE.test(note)) {
+      return Response.json({
+        sent: false,
+        reason: 'off_topic',
+        error: 'That does not look related to your mental health, so we did not send it. Try writing about how you are doing.',
+      });
+    }
+
     const email = String(contact.email || '').trim();
     if (!EMAIL_RE.test(email)) {
       return Response.json({
         sent: false,
+        reason: 'no_email',
         error: 'Add an email address for this contact to email them.',
       });
     }
@@ -48,6 +83,7 @@ export default async function (req: Request): Promise<Response> {
       variables: {
         contact_name: contact.name || 'there',
         user_name: user.full_name || 'Someone you care about',
+        note_sentence: note ? ` They wanted you to know: \u201c${escapeHtml(note)}\u201d` : '',
       },
       from_name: 'MiMynd',
     });

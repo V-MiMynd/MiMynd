@@ -40,6 +40,8 @@ export default async function(req: Request): Promise<Response> {
             variables: {
               contact_name: contact.name || 'there',
               user_name: userName,
+              // The automatic alert adds no words of its own to the email.
+              note_sentence: '',
             },
             from_name: 'MiMynd',
           });

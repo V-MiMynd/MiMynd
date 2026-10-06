@@ -2,16 +2,18 @@ import { useEffect, useState } from 'react';
 import { Phone, MessageSquare, Mail, Loader2 } from 'lucide-react';
 import { base44 } from '@/api/base44Client';
 import { telHref, smsHref, copyText } from '@/lib/phone';
+import ContactEmailComposer from '@/components/ContactEmailComposer';
 
 // The three ways to reach one emergency contact. A phone or tablet hands tel:
 // straight to the dialer, and Call copies the number on a computer where there is
 // no dialer. Text and Email are sent for real by the app itself, so reaching out
 // works from a desktop too — Email sends the same check-in email the automatic
-// crisis alert sends.
+// crisis alert sends, with the user's own words at the end of it if they add any.
 export default function ContactActions({ contact }) {
   const isTouch = typeof window !== 'undefined' && window.matchMedia?.('(pointer: coarse)')?.matches;
   const [note, setNote] = useState(null); // { text, tone: 'ok' | 'warn' }
   const [sending, setSending] = useState(false);
+  const [writing, setWriting] = useState(false);
 
   useEffect(() => {
     if (!note) return;
@@ -35,13 +37,13 @@ export default function ContactActions({ contact }) {
     return ok ? `${message} ${what} copied.` : message;
   };
 
-  const sendSms = async (kind) => {
+  const sendSms = async () => {
     setSending(true);
     try {
-      const res = await base44.functions.invoke('sendContactSms', { contact_id: contact.id, kind });
+      const res = await base44.functions.invoke('sendContactSms', { contact_id: contact.id });
       const data = res?.data || {};
       if (data.sent) {
-        setNote({ text: kind === 'test' ? 'Test text sent.' : 'Text sent to them.', tone: 'ok' });
+        setNote({ text: 'Text sent to them.', tone: 'ok' });
       } else {
         setNote({ text: await withFallback(contact.phone, data.error || 'Could not send that text.'), tone: 'warn' });
       }
@@ -55,14 +57,19 @@ export default function ContactActions({ contact }) {
   // Email is sent by the app, with the same check-in email the automatic crisis
   // alert uses, so the contact is actually reached rather than the address only
   // copied.
-  const sendEmail = async () => {
+  // Only an email goes out here. If the user added their own words, those have to
+  // be about how they are doing — anything unrelated is refused, not sent.
+  const sendEmail = async (draft = '') => {
     if (sending) return;
     setSending(true);
     try {
-      const res = await base44.functions.invoke('sendContactEmail', { contact_id: contact.id });
+      const res = await base44.functions.invoke('sendContactEmail', { contact_id: contact.id, note: draft });
       const data = res?.data || {};
       if (data.sent) {
         setNote({ text: `Check-in email sent to ${contact.name}.`, tone: 'ok' });
+        setWriting(false);
+      } else if (data.reason) {
+        setNote({ text: data.error || 'Could not send that email.', tone: 'warn' });
       } else {
         setNote({ text: await withFallback(contact.email, data.error || 'Could not send that email.', 'Address'), tone: 'warn' });
       }
@@ -78,7 +85,13 @@ export default function ContactActions({ contact }) {
     if (isTouch) return;
     e.preventDefault();
     if (sending || !contact.phone) return;
-    sendSms('reach_out');
+    sendSms();
+  };
+
+  // Email goes out straight away, carrying the words the user added if any.
+  const handleEmail = () => {
+    if (sending || !contact.email) return;
+    sendEmail('');
   };
 
   const btn = 'flex-1 flex items-center justify-center gap-1.5 py-2.5 rounded-xl text-sm font-bold active:scale-[0.98] transition-transform';
@@ -97,21 +110,29 @@ export default function ContactActions({ contact }) {
           </a>
         )}
         {contact.email && (
-          <button type="button" onClick={sendEmail} disabled={sending} className={`${btn} bg-secondary text-secondary-foreground disabled:opacity-60`}>
+          <button type="button" onClick={handleEmail} disabled={sending} className={`${btn} bg-secondary text-secondary-foreground disabled:opacity-60`}>
             {sending ? <Loader2 className="w-4 h-4 animate-spin" /> : <Mail className="w-4 h-4" />} Email
           </button>
         )}
       </div>
 
-      {contact.phone && (
+      {contact.email && !writing && (
         <button
           type="button"
-          onClick={() => sendSms('test')}
-          disabled={sending}
-          className="mt-2 w-full text-[11px] font-bold text-primary hover:underline disabled:opacity-60"
+          onClick={() => setWriting(true)}
+          className="mt-2 w-full text-[11px] font-bold text-primary hover:underline"
         >
-          Send a test text to {contact.name}
+          Want to add your own words to the email?
         </button>
+      )}
+
+      {contact.email && writing && (
+        <ContactEmailComposer
+          contactName={contact.name}
+          sending={sending}
+          onSend={sendEmail}
+          onCancel={() => setWriting(false)}
+        />
       )}
 
       {note && (
