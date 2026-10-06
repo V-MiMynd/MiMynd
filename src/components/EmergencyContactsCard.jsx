@@ -82,6 +82,8 @@ export default function EmergencyContactsCard({ contacts = [] }) {
       </div>
 
       <div className="p-3 space-y-3">
+        <EmergencyContactNameField />
+
         <div className="rounded-2xl border border-primary/15 bg-primary/5 p-3">
           <p className="text-xs font-bold text-foreground">What this section does</p>
           <ul className="mt-1.5 space-y-1 text-[11px] text-muted-foreground leading-snug">
@@ -234,8 +236,6 @@ export default function EmergencyContactsCard({ contacts = [] }) {
             <Plus className="w-4 h-4" /> Add another contact
           </button>
         )}
-
-        <EmergencyContactNameField />
       </div>
     </div>
   );

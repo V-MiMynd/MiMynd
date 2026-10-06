@@ -52,11 +52,11 @@ export default function EmergencyContactNameField() {
   return (
     <div className="rounded-2xl border border-primary/15 bg-card p-3">
       <Label htmlFor="contact-name" className="text-xs font-bold text-foreground">
-        The name your contacts know you by
+        The name your contacts see
       </Label>
       <p className="text-[11px] text-muted-foreground leading-snug mt-0.5 mb-2">
-        Your contacts don&apos;t know your MiMynd username, so this is the name we use when we alert them.
-        {data?.accountName ? ` Leave it blank to use ${data.accountName}.` : ''} Only used for these alerts.
+        They don&apos;t know your MiMynd username, so this is the name we use in alerts.
+        {data?.accountName ? ` Leave it blank to use ${data.accountName}.` : ''}
       </p>
       <div className="flex gap-2">
         <Input
