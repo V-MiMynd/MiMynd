@@ -7,7 +7,9 @@ import { MessageSquare, Brain, AlertCircle, Phone, Zap, Sparkles, ChevronRight, 
 import SchoolEventMode from '@/components/SchoolEventMode';
 import { base44 } from '@/api/base44Client';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
-import WeeklyChallenges from '@/components/WeeklyChallenges';
+import EmergencyContactsCard from '@/components/EmergencyContactsCard';
+import CrisisBanner from '@/components/CrisisBanner';
+import useCrisisSignals from '@/hooks/useCrisisSignals';
 import BurnoutWarningCard from '@/components/BurnoutWarningCard';
 import RecoveryScore from '@/components/RecoveryScore';
 import WeeklySummary from '@/components/WeeklySummary';
@@ -219,11 +221,10 @@ export default function Home() {
   const queryClient = useQueryClient();
   const handleRefresh = useCallback(() => {
     queryClient.invalidateQueries({ queryKey: ['dailyTrackers'] });
-    queryClient.invalidateQueries({ queryKey: ['activityLogs'] });
     queryClient.invalidateQueries({ queryKey: ['todayTracker'] });
     queryClient.invalidateQueries({ queryKey: ['moodEntries'] });
     queryClient.invalidateQueries({ queryKey: ['journalEntries'] });
-    queryClient.invalidateQueries({ queryKey: ['copingToolRatings'] });
+    queryClient.invalidateQueries({ queryKey: ['emergencyContacts'] });
     queryClient.invalidateQueries({ queryKey: ['userProfile'] });
   }, [queryClient]);
   const { isPulling, pullDistance, threshold } = usePullToRefresh(handleRefresh);
@@ -245,21 +246,9 @@ export default function Home() {
     enabled: !!user
   });
 
-  const { data: activityLogs = [] } = useQuery({
-    queryKey: ['activityLogs'],
-    queryFn: () => base44.entities.ActivityLog.filter({ created_by: user.email }),
-    enabled: !!user
-  });
-
   const { data: dailyTrackers = [] } = useQuery({
     queryKey: ['dailyTrackers'],
     queryFn: () => base44.entities.DailyTracker.filter({ created_by: user.email }, '-date', 30),
-    enabled: !!user
-  });
-
-  const { data: toolRatings = [] } = useQuery({
-    queryKey: ['copingToolRatings'],
-    queryFn: () => base44.entities.CopingToolRating.filter({ created_by: user.email }),
     enabled: !!user
   });
 
@@ -283,6 +272,14 @@ export default function Home() {
     },
     enabled: !!user
   });
+
+  const { data: emergencyContacts = [] } = useQuery({
+    queryKey: ['emergencyContacts'],
+    queryFn: () => base44.entities.EmergencyContact.filter({ created_by: user.email }, 'sort_order', 5),
+    enabled: !!user
+  });
+
+  const { showBanner } = useCrisisSignals({ journals, dailyTrackers, moodEntries, contacts: emergencyContacts });
 
   const threeDaysAgo = new Date();
   threeDaysAgo.setDate(threeDaysAgo.getDate() - 3);
@@ -316,7 +313,9 @@ export default function Home() {
         {/* Hero */}
         <HeroSection user={user} userProfile={userProfile} todayTracker={todayTracker} journals={journals} />
 
-        {recentCrisisJournal && !crisisDismissed && (
+        {showBanner && <CrisisBanner />}
+
+        {!showBanner && recentCrisisJournal && !crisisDismissed && (
           <CrisisAlertCard
             onDismiss={() => {
               localStorage.setItem('crisisAlertDismissed', new Date().toDateString());
@@ -401,10 +400,10 @@ export default function Home() {
           </motion.div>
         )}
 
-        {/* Weekly Challenges + Tiny Wins */}
+        {/* Emergency Contacts */}
         {user && (
           <motion.div initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.3 }} className="mb-5">
-            <WeeklyChallenges activityLogs={activityLogs} toolRatings={toolRatings} journals={journals} dailyTrackers={dailyTrackers} />
+            <EmergencyContactsCard contacts={emergencyContacts} />
           </motion.div>
         )}
 
