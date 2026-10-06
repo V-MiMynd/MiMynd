@@ -109,6 +109,35 @@ export const HOTLINES = [
   },
 ];
 
+// Lines for children rather than teenagers. They belong to the app's age gate —
+// the screens shown to someone MiMynd has to turn away — not to the Crisis
+// Support page, so they are deliberately kept out of HOTLINES; they are in
+// ALL_LINES so that a tap on a computer still opens the copy/chat panel.
+export const KID_LINES = [
+  {
+    id: 'boystown',
+    name: 'Boys Town National Hotline',
+    detail: 'Call 1-800-448-3000 — 24/7, for any problem, big or small',
+    emoji: '🛟',
+    display: '1-800-448-3000',
+    telHref: 'tel:18004483000',
+    numbers: ['18004483000'],
+    desktopNote:
+      'Call 1-800-448-3000 from any phone, any hour. They talk to kids, and to parents too.',
+  },
+  {
+    id: 'childhelp',
+    name: 'Childhelp National Child Abuse Hotline',
+    detail: 'Call or text 1-800-422-4453 — 24/7, confidential',
+    emoji: '🫶',
+    display: '1-800-422-4453',
+    telHref: 'tel:18004224453',
+    textHref: 'sms:18004224453',
+    numbers: ['18004224453'],
+    desktopNote: 'Call or text 1-800-422-4453 — it is free, private and open any hour.',
+  },
+];
+
 // The original Lifeline number still printed on old posters; it now routes to 988.
 const LEGACY_LIFELINE = {
   id: 'lifeline-1800',
@@ -122,7 +151,7 @@ const LEGACY_LIFELINE = {
     'That older number now connects to 988 — calling or texting 988 is the quickest way to reach them. Their chat opens in your browser too.',
 };
 
-const ALL_LINES = [EMERGENCY_911, ...HOTLINES, LEGACY_LIFELINE];
+const ALL_LINES = [EMERGENCY_911, ...HOTLINES, ...KID_LINES, LEGACY_LIFELINE];
 
 const digitsOf = (value) => String(value || '').replace(/\D/g, '');
 
