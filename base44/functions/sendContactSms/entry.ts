@@ -1,10 +1,12 @@
 import { createClientFromRequest } from 'npm:@base44/sdk@0.8.52';
-import { gatewayAddress, smsBody } from '../../shared/smsGateway.ts';
+import { smsBody } from '../../shared/smsGateway.ts';
+import { sendSms } from '../../shared/smsSender.ts';
 
-// Texts ONE of the signed-in user's own emergency contacts, through that
-// contact's carrier email-to-SMS gateway. Used by the "Send a test text" button
-// on the contact card, and by "Text" on a computer — where there is no messages
-// app to hand the number to, so the message is sent for real instead.
+// Texts ONE of the signed-in user's own emergency contacts — through Twilio when
+// the app has Twilio credentials, otherwise through that contact's carrier
+// email-to-SMS gateway. Used by the "Send a test text" button on the contact
+// card, and by "Text" on a computer — where there is no messages app to hand the
+// number to, so the message is sent for real instead.
 //
 // Only ever touches the caller's own contact: ownership is verified in the query,
 // never assumed. The message is a fixed, pre-written line — no user-supplied text
@@ -23,8 +25,8 @@ export default async function (req: Request): Promise<Response> {
       return Response.json({ sent: false, error: 'Missing contact.' }, { status: 400 });
     }
 
-    // Only ever the caller's own contacts, and at most two of them — so resolve
-    // the target from that small owned set instead of trusting an id on its own.
+    // Only ever the caller's own contacts — resolve the target from that small
+    // owned set instead of trusting an id on its own.
     const contacts = await base44.entities.EmergencyContact.filter(
       { created_by: user.email },
       'sort_order',
@@ -35,37 +37,20 @@ export default async function (req: Request): Promise<Response> {
       return Response.json({ sent: false, error: 'Contact not found.' }, { status: 404 });
     }
 
-    const to = gatewayAddress(contact.phone, contact.carrier);
-    if (!to) {
+    if (!String(contact.phone || '').trim()) {
       return Response.json({
         sent: false,
-        error: contact.carrier
-          ? 'We cannot text that number. Check the phone number and carrier.'
-          : 'Add this contact\u2019s mobile carrier to send texts from a computer.',
+        error: 'Add a phone number for this contact to send them a text.',
       });
     }
 
-    try {
-      await base44.asServiceRole.integrations.Core.SendEmail({
-        to,
-        subject: 'MiMynd',
-        text: smsBody(kind, contact.name, user.full_name || 'Your friend'),
-        from_name: 'MiMynd',
-      });
-    } catch (sendError) {
-      console.error('sendContactSms delivery failed', sendError);
-      // The platform only lets an app email someone who is not a registered user —
-      // and an email-to-SMS gateway address is exactly that — once a custom domain
-      // is verified. Say so plainly instead of a vague failure.
-      const needsDomain = /custom domain/i.test(String(sendError?.message || ''));
-      return Response.json({
-        sent: false,
-        error: needsDomain
-          ? 'Texting is not switched on for this app yet, so copy the number and text them from your phone.'
-          : 'Could not send that text right now.',
-      });
-    }
+    const result = await sendSms(base44, {
+      phone: contact.phone,
+      carrier: contact.carrier,
+      text: smsBody(kind, contact.name, user.full_name || 'Your friend'),
+    });
 
+    if (!result.sent) return Response.json({ sent: false, error: result.error });
     return Response.json({ sent: true });
   } catch (error) {
     return Response.json({ sent: false, error: error.message }, { status: 500 });

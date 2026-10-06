@@ -12,7 +12,7 @@ import { CARRIERS, carrierLabel } from '@/lib/carriers';
 
 const MAX_CONTACTS = 3;
 
-// Lets the user save 1-2 trusted people they can call or text in a hard moment.
+// Lets the user save up to 3 trusted people they can call or text in a hard moment.
 // If a contact has no phone number they can add an email instead, which is the
 // channel we use to alert that person when things get extreme.
 export default function EmergencyContactsCard({ contacts = [] }) {
@@ -184,7 +184,7 @@ export default function EmergencyContactsCard({ contacts = [] }) {
             </div>
             {form.phone.trim() && (
               <div>
-                <Label className="text-xs">Mobile carrier</Label>
+                <Label className="text-xs">Mobile carrier (optional)</Label>
                 <Select value={form.carrier || undefined} onValueChange={(v) => setForm((f) => ({ ...f, carrier: v }))}>
                   <SelectTrigger className="mt-1 rounded-xl">
                     <SelectValue placeholder="Select their carrier" />
@@ -195,7 +195,7 @@ export default function EmergencyContactsCard({ contacts = [] }) {
                     ))}
                   </SelectContent>
                 </Select>
-                <p className="text-[11px] text-slate-500 mt-1">Lets MiMynd text them even when you're on a computer.</p>
+                <p className="text-[11px] text-slate-500 mt-1">Only needed if texts don't reach them.</p>
               </div>
             )}
             <div>

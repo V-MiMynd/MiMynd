@@ -1,12 +1,13 @@
 import { createClientFromRequest } from 'npm:@base44/sdk@0.8.52';
-import { gatewayAddress, smsBody } from '../../shared/smsGateway.ts';
+import { smsBody } from '../../shared/smsGateway.ts';
+import { sendSms } from '../../shared/smsSender.ts';
 
-// Called by the app when the signed-in user's recent journal shows an extreme
-// signal (a stated plan / imminent intent). Alerts each of their saved emergency
-// contacts — by email, and by text through the contact's carrier email-to-SMS
-// gateway, so it lands even if they never open email. Runs strictly for the
-// calling user and only touches their own contacts; the journal content itself is
-// never sent.
+// Called by the app when the signed-in user's recent writing shows a worrying
+// signal — a stated plan, a severe journal entry, a crisis phrase in a daily
+// check-in note, or a run of consistently bad moods. Alerts each of their saved
+// emergency contacts, by email and by text, so it lands even if they never open
+// email. Runs strictly for the calling user and only touches their own contacts;
+// the journal content itself is never sent.
 
 const EMAIL_RE = /^[^@\s]+@[^@\s]+\.[^@\s]+$/;
 
@@ -48,19 +49,13 @@ export default async function(req: Request): Promise<Response> {
         }
       }
 
-      const to = gatewayAddress(contact.phone, contact.carrier);
-      if (to) {
-        try {
-          await base44.asServiceRole.integrations.Core.SendEmail({
-            to,
-            subject: 'MiMynd',
-            text: smsBody('alert', contact.name, userName),
-            from_name: 'MiMynd',
-          });
-          texted++;
-        } catch {
-          /* skip this contact and continue with the rest */
-        }
+      if (String(contact.phone || '').trim()) {
+        const result = await sendSms(base44, {
+          phone: contact.phone,
+          carrier: contact.carrier,
+          text: smsBody('alert', contact.name, userName),
+        });
+        if (result.sent) texted++;
       }
     }
 

@@ -5,8 +5,8 @@ import { telHref, smsHref, copyText } from '@/lib/phone';
 
 // The three ways to reach one emergency contact. A phone or tablet hands tel:/sms:
 // straight to the dialer. A computer has no dialer or messages app, so Call and
-// Email copy the details, and Text is sent for real through the contact's carrier
-// email-to-SMS gateway — so reaching out works from a desktop too.
+// Email copy the details, and Text is sent for real by the app — so reaching out
+// works from a desktop too.
 export default function ContactActions({ contact }) {
   const isTouch = typeof window !== 'undefined' && window.matchMedia?.('(pointer: coarse)')?.matches;
   const [note, setNote] = useState(null); // { text, tone: 'ok' | 'warn' }
@@ -30,16 +30,26 @@ export default function ContactActions({ contact }) {
     if (!isTouch && contact.email) copy(contact.email, 'Address copied. Email them from your phone or mail app.');
   };
 
+  // If the app cannot send the text itself, hand the number over so they can
+  // still reach their contact from their own phone.
+  const withFallback = async (message) => {
+    if (isTouch || !contact.phone) return message;
+    const ok = await copyText(contact.phone);
+    return ok ? `${message} Number copied.` : message;
+  };
+
   const sendSms = async (kind) => {
     setSending(true);
     try {
       const res = await base44.functions.invoke('sendContactSms', { contact_id: contact.id, kind });
       const data = res?.data || {};
-      setNote(data.sent
-        ? { text: kind === 'test' ? 'Test text sent.' : 'Text sent to them.', tone: 'ok' }
-        : { text: data.error || 'Could not send that text.', tone: 'warn' });
+      if (data.sent) {
+        setNote({ text: kind === 'test' ? 'Test text sent.' : 'Text sent to them.', tone: 'ok' });
+      } else {
+        setNote({ text: await withFallback(data.error || 'Could not send that text.'), tone: 'warn' });
+      }
     } catch (e) {
-      setNote({ text: e?.response?.data?.error || 'Could not send that text.', tone: 'warn' });
+      setNote({ text: await withFallback(e?.response?.data?.error || 'Could not send that text.'), tone: 'warn' });
     } finally {
       setSending(false);
     }
@@ -49,11 +59,7 @@ export default function ContactActions({ contact }) {
   const handleText = (e) => {
     if (isTouch) return;
     e.preventDefault();
-    if (sending) return;
-    if (!contact.carrier) {
-      copy(contact.phone, 'Number copied. Add this contact\u2019s carrier to text from a computer.');
-      return;
-    }
+    if (sending || !contact.phone) return;
     sendSms('reach_out');
   };
 
@@ -79,7 +85,7 @@ export default function ContactActions({ contact }) {
         )}
       </div>
 
-      {contact.phone && contact.carrier && (
+      {contact.phone && (
         <button
           type="button"
           onClick={() => sendSms('test')}
