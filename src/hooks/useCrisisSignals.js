@@ -1,13 +1,14 @@
 import { useEffect } from 'react';
 import { base44 } from '@/api/base44Client';
-import { detectPlan, detectSevere } from '@/lib/crisisKeywords';
+import { detectCrisis, detectPlan, detectSevere } from '@/lib/crisisKeywords';
 
 // Decides whether the home page should show the big "reach out right now"
 // banner, based on the user's own recent writing and check-ins:
 //   1. a recent journal entry showing signs of loneliness, self-harm or suicide
 //   2. 4 or more bad-mood days in the last week
-// When a journal shows a stated plan (something extreme), the user's emergency
-// contacts are alerted once a day so they can check in.
+// The user's emergency contacts are alerted once a day when any of these is
+// worrying: a stated plan, a severe journal entry, a crisis phrase in a daily
+// check-in note, or a run of consistently bad moods.
 
 const BAD_MOODS = ['low', 'struggling'];
 const BAD_TRACKER_CEILING = 4; // mood_score <= 4 counts as a bad day
@@ -44,15 +45,27 @@ export default function useCrisisSignals({ journals = [], dailyTrackers = [], mo
   });
   const badMoodDays = badDays.size;
 
+  // "Bad notes" in a daily check-in: the note field is short, so a crisis phrase
+  // in it is a strong signal in its own right.
+  const worryingNote = dailyTrackers.some((t) => {
+    const when = t.date || t.created_date;
+    const ts = t.date ? new Date(`${t.date}T00:00:00`).getTime() : new Date(when).getTime();
+    return ts >= sinceMs && detectCrisis(t.notes || '');
+  });
+
   const showBanner = severe || plan || badMoodDays >= BAD_DAY_THRESHOLD;
 
+  // Alert every saved contact at most once a day — for the most serious journal
+  // entries, a worrying note, or a week that has been consistently bad.
+  const shouldAlert = plan || severe || worryingNote || badMoodDays >= BAD_DAY_THRESHOLD;
+
   useEffect(() => {
-    if (!plan || contacts.length === 0) return;
+    if (!shouldAlert || contacts.length === 0) return;
     const today = dayKey(new Date());
     if (localStorage.getItem(NOTIFY_KEY) === today) return;
     localStorage.setItem(NOTIFY_KEY, today);
     base44.functions.invoke('notifyEmergencyContacts', {}).catch(() => {});
-  }, [plan, contacts.length]);
+  }, [shouldAlert, contacts.length]);
 
   return { showBanner, plan, severe, badMoodDays };
 }

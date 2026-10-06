@@ -29,7 +29,7 @@ export default function EmergencyContactsButton({ hidden = false }) {
           >
             <Phone className="w-8 h-8 text-white" />
           </motion.div>
-          <span className="text-lg font-black text-white tracking-tight">My Contacts</span>
+          <span className="text-lg font-black text-white tracking-tight">Contacts</span>
         </button>
       )}
 

@@ -10,7 +10,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import ContactActions from '@/components/ContactActions';
 import { CARRIERS, carrierLabel } from '@/lib/carriers';
 
-const MAX_CONTACTS = 2;
+const MAX_CONTACTS = 3;
 
 // Lets the user save 1-2 trusted people they can call or text in a hard moment.
 // If a contact has no phone number they can add an email instead, which is the
@@ -85,7 +85,7 @@ export default function EmergencyContactsCard({ contacts = [] }) {
           <div className="rounded-2xl border-2 border-dashed border-primary/30 bg-primary/5 p-5 text-center">
             <p className="text-sm font-semibold text-slate-700">Add someone you trust</p>
             <p className="text-xs text-slate-500 mt-1 mb-3">
-              Save up to 2 people. If you're ever in crisis, we'll let them know to check in on you.
+              Save up to 3 people. If you're ever in crisis, we'll let them know to check in on you.
             </p>
             <Button onClick={startAdd} className="rounded-xl font-bold">
               <Plus className="w-4 h-4 mr-1.5" /> Add a contact
