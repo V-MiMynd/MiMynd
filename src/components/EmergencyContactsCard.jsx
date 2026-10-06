@@ -6,6 +6,7 @@ import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
+import { telHref, smsHref } from '@/lib/phone';
 
 const MAX_CONTACTS = 2;
 
@@ -89,7 +90,10 @@ export default function EmergencyContactsCard({ contacts = [] }) {
           </div>
         )}
 
-        {contacts.map((c, i) => (
+        {contacts.map((c, i) => {
+          const tel = telHref(c.phone);
+          const sms = smsHref(c.phone);
+          return (
           <motion.div
             key={c.id}
             initial={{ opacity: 0, y: 8 }}
@@ -131,13 +135,13 @@ export default function EmergencyContactsCard({ contacts = [] }) {
             </div>
 
             <div className="flex gap-2 mt-3">
-              {c.phone && (
-                <a href={`tel:${c.phone}`} className="flex-1 flex items-center justify-center gap-1.5 py-2.5 rounded-xl bg-primary text-primary-foreground text-sm font-bold active:scale-[0.98] transition-transform">
+              {tel && (
+                <a href={tel} className="flex-1 flex items-center justify-center gap-1.5 py-2.5 rounded-xl bg-primary text-primary-foreground text-sm font-bold active:scale-[0.98] transition-transform">
                   <Phone className="w-4 h-4" /> Call
                 </a>
               )}
-              {c.phone && (
-                <a href={`sms:${c.phone}`} className="flex-1 flex items-center justify-center gap-1.5 py-2.5 rounded-xl bg-accent text-accent-foreground text-sm font-bold active:scale-[0.98] transition-transform">
+              {sms && (
+                <a href={sms} className="flex-1 flex items-center justify-center gap-1.5 py-2.5 rounded-xl bg-accent text-accent-foreground text-sm font-bold active:scale-[0.98] transition-transform">
                   <MessageSquare className="w-4 h-4" /> Text
                 </a>
               )}
@@ -165,7 +169,8 @@ export default function EmergencyContactsCard({ contacts = [] }) {
               </div>
             )}
           </motion.div>
-        ))}
+          );
+        })}
 
         {editing && (
           <form onSubmit={submit} className="rounded-2xl border border-rose-200 bg-rose-50/60 p-3 space-y-2.5">

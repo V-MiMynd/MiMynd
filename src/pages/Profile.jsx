@@ -21,6 +21,7 @@ import BadgesSection from '@/components/BadgesSection';
 import WellnessReminders from '@/components/WellnessReminders';
 import { BiomeAvatar, CurrencyIcon, getBiome, getBiomeBalance, getAvatarEmoji, ICON_EMOJI } from '@/lib/biomeCurrency';
 import PrivacySecurity from '@/components/PrivacySecurity';
+import EmergencyContactsCard from '@/components/EmergencyContactsCard';
 import WinEmoji from '@/components/WinEmoji';
 
 const BADGES = {
@@ -290,6 +291,12 @@ export default function Profile() {
   const { data: toolRatings = [] } = useQuery({
     queryKey: ['copingToolRatings'],
     queryFn: () => base44.entities.CopingToolRating.filter({ created_by: user?.email }),
+    enabled: !!user
+  });
+
+  const { data: emergencyContacts = [] } = useQuery({
+    queryKey: ['emergencyContacts'],
+    queryFn: () => base44.entities.EmergencyContact.filter({ created_by: user?.email }, 'sort_order', 5),
     enabled: !!user
   });
 
@@ -599,6 +606,10 @@ export default function Profile() {
           </Card>
         </motion.div>
 
+        {/* Emergency Contacts */}
+        <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.4 }} className="mb-6">
+          <EmergencyContactsCard contacts={emergencyContacts} />
+        </motion.div>
 
         {/* Privacy & Security */}
         <PrivacySecurity user={user} />
