@@ -66,8 +66,8 @@ export default function EmergencyContactsCard({ contacts = [] }) {
   const canAddMore = contacts.length < MAX_CONTACTS;
 
   return (
-    <div className="rounded-3xl overflow-hidden shadow-lg border border-rose-200/70 bg-card">
-      <div className="bg-gradient-to-r from-rose-500 to-pink-500 p-4">
+    <div className="rounded-3xl overflow-hidden shadow-lg border border-primary/20 bg-card">
+      <div className="bg-gradient-to-r from-primary to-accent p-4">
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-2">
             <Heart className="w-5 h-5 text-white fill-white" />
@@ -82,7 +82,7 @@ export default function EmergencyContactsCard({ contacts = [] }) {
 
       <div className="p-3 space-y-3">
         {contacts.length === 0 && editing !== 'new' && (
-          <div className="rounded-2xl border-2 border-dashed border-rose-200 bg-rose-50/50 p-5 text-center">
+          <div className="rounded-2xl border-2 border-dashed border-primary/30 bg-primary/5 p-5 text-center">
             <p className="text-sm font-semibold text-slate-700">Add someone you trust</p>
             <p className="text-xs text-slate-500 mt-1 mb-3">
               Save up to 2 people. If you're ever in crisis, we'll let them know to check in on you.
@@ -103,7 +103,7 @@ export default function EmergencyContactsCard({ contacts = [] }) {
             className="rounded-2xl border border-slate-200 bg-slate-50 p-3"
           >
             <div className="flex items-start gap-3">
-              <div className="w-10 h-10 rounded-full bg-rose-100 text-rose-600 flex items-center justify-center font-black flex-shrink-0">
+              <div className="w-10 h-10 rounded-full bg-primary/15 text-primary flex items-center justify-center font-black flex-shrink-0">
                 {(c.name || '?').trim().charAt(0).toUpperCase()}
               </div>
               <div className="flex-1 min-w-0">
@@ -162,7 +162,7 @@ export default function EmergencyContactsCard({ contacts = [] }) {
         })}
 
         {editing && (
-          <form onSubmit={submit} className="rounded-2xl border border-rose-200 bg-rose-50/60 p-3 space-y-2.5">
+          <form onSubmit={submit} className="rounded-2xl border border-primary/25 bg-primary/5 p-3 space-y-2.5">
             <div className="flex items-center justify-between">
               <p className="text-sm font-bold text-slate-800">{editing === 'new' ? 'Add a contact' : 'Edit contact'}</p>
               <button type="button" onClick={reset} className="text-slate-400 hover:text-slate-600" aria-label="Cancel">
@@ -213,7 +213,7 @@ export default function EmergencyContactsCard({ contacts = [] }) {
         {!editing && contacts.length > 0 && canAddMore && (
           <button
             onClick={startAdd}
-            className="w-full flex items-center justify-center gap-1.5 py-2.5 rounded-2xl border-2 border-dashed border-rose-300 text-rose-600 text-sm font-bold hover:bg-rose-50 transition-colors"
+            className="w-full flex items-center justify-center gap-1.5 py-2.5 rounded-2xl border-2 border-dashed border-primary/40 text-primary text-sm font-bold hover:bg-primary/10 transition-colors"
           >
             <Plus className="w-4 h-4" /> Add another contact
           </button>

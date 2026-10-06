@@ -9,6 +9,7 @@ import { useQuery } from '@tanstack/react-query';
 import { base44 } from '@/api/base44Client';
 import { getBiome, ICON_MAP } from '@/lib/biomeCurrency';
 import HelpAlwaysHere from '@/components/HelpAlwaysHere';
+import EmergencyContactsButton from '@/components/EmergencyContactsButton';
 import LowMoodHelpPrompt from '@/components/LowMoodHelpPrompt';
 import { isSwipeLocked } from '@/lib/swipeLock';
 
@@ -133,6 +134,7 @@ export default function Layout({ children, currentPageName }) {
       </div>
       
       <HelpAlwaysHere hidden={currentPageName === 'CrisisSupport'} />
+      <EmergencyContactsButton hidden={currentPageName === 'CrisisSupport'} />
       <LowMoodHelpPrompt hidden={currentPageName === 'CrisisSupport'} />
 
       {/* Bottom Navigation */}
