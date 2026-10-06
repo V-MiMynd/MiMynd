@@ -38,7 +38,8 @@ export default function EmergencyContactsPopup({ open, onOpenChange }) {
             Your emergency contacts
           </DialogTitle>
           <DialogDescription className="text-left">
-            Reach someone you trust, right from here.
+            Call, text, or email someone you trust right from here. If your check-ins or writing show you might be in
+            crisis, we ask them to check in on you.
           </DialogDescription>
         </DialogHeader>
 

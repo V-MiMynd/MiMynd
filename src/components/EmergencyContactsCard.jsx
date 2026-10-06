@@ -77,10 +77,25 @@ export default function EmergencyContactsCard({ contacts = [] }) {
             {contacts.length}/{MAX_CONTACTS}
           </span>
         </div>
-        <p className="text-white/85 text-xs mt-1">People you can call or text whenever things feel heavy.</p>
+        <p className="text-white/85 text-xs mt-1">People you can call, text, or email whenever things feel heavy.</p>
       </div>
 
       <div className="p-3 space-y-3">
+        <div className="rounded-2xl border border-primary/15 bg-primary/5 p-3">
+          <p className="text-xs font-bold text-foreground">What this section does</p>
+          <ul className="mt-1.5 space-y-1 text-[11px] text-muted-foreground leading-snug">
+            <li>
+              <span className="font-bold text-foreground">Reach them fast.</span> Call, text, or email them any time things feel heavy.
+            </li>
+            <li>
+              <span className="font-bold text-foreground">Crisis check-in.</span> If your check-ins or writing show you might be in crisis, we email and text them to ask them to check in on you.
+            </li>
+            <li>
+              <span className="font-bold text-foreground">Nothing private is shared.</span> What you write is never sent — they only get a nudge to reach out.
+            </li>
+          </ul>
+        </div>
+
         {contacts.length === 0 && editing !== 'new' && (
           <div className="rounded-2xl border-2 border-dashed border-primary/30 bg-primary/5 p-5 text-center">
             <p className="text-sm font-semibold text-slate-700">Add someone you trust</p>
