@@ -298,10 +298,17 @@ export default function Home() {
   );
 
   const quickActions = [
-    { label: 'How I feel', emoji: '💭', page: 'Feelings', color: 'bg-primary', textColor: 'text-primary-foreground' },
-    { label: 'Chill out', emoji: '🧘', page: 'CopingMechanisms', color: 'bg-accent', textColor: 'text-accent-foreground' },
-    { label: 'Vent it', emoji: '✍️', page: 'Feelings', color: 'bg-primary', textColor: 'text-primary-foreground' },
-    { label: 'Get help', emoji: '💬', page: 'CrisisSupport', color: 'bg-accent', textColor: 'text-accent-foreground' },
+    { label: 'How I feel', emoji: '💭', href: createPageUrl('Feelings'), color: 'bg-primary', textColor: 'text-primary-foreground' },
+    { label: 'Chill out', emoji: '🧘', href: createPageUrl('CopingMechanisms'), color: 'bg-accent', textColor: 'text-accent-foreground' },
+    { label: 'Vent it', emoji: '✍️', href: createPageUrl('Feelings'), color: 'bg-primary', textColor: 'text-primary-foreground' },
+    { label: 'Get help', emoji: '💬', href: createPageUrl('CrisisSupport'), color: 'bg-accent', textColor: 'text-accent-foreground' },
+    {
+      label: 'Emergency',
+      emoji: '📞',
+      color: 'bg-rose-500',
+      textColor: 'text-white',
+      onClick: () => document.getElementById('emergency-contacts')?.scrollIntoView({ behavior: 'smooth', block: 'center' }),
+    },
   ];
 
   return (
@@ -352,22 +359,31 @@ export default function Home() {
         {/* Quick Actions */}
         <motion.div initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.15 }} className="mb-5">
           <p className="text-xs font-bold text-muted-foreground uppercase tracking-widest mb-3">Quick Actions</p>
-          <div className="grid grid-cols-4 gap-2.5 max-md:gap-3">
-            {quickActions.map((action, i) => (
-              <motion.div key={action.label} initial={{ opacity: 0, scale: 0.8 }} animate={{ opacity: 1, scale: 1 }} transition={{ delay: 0.15 + i * 0.06 }}>
-                <Link to={createPageUrl(action.page)}>
-                  <motion.div
-                    whileHover={{ scale: 1.1, y: -3 }}
-                    whileTap={{ scale: 0.93 }}
-                    transition={{ type: 'spring', stiffness: 450, damping: 18 }}
-                    className={`rounded-2xl p-3 max-md:py-4 max-md:min-h-[64px] max-md:flex max-md:flex-col max-md:justify-center text-center cursor-pointer shadow-md hover:shadow-lg ${action.color}`}
-                  >
-                    <WinEmoji emoji={action.emoji} size={28} className="block mb-1 mx-auto" />
-                    <p className={`text-xs font-bold leading-tight ${action.textColor}`}>{action.label}</p>
-                  </motion.div>
-                </Link>
-              </motion.div>
-            ))}
+          <div className="grid grid-cols-3 md:grid-cols-5 gap-2.5 max-md:gap-3">
+            {quickActions.map((action, i) => {
+              const tile = (
+                <motion.div
+                  whileHover={{ scale: 1.1, y: -3 }}
+                  whileTap={{ scale: 0.93 }}
+                  transition={{ type: 'spring', stiffness: 450, damping: 18 }}
+                  className={`rounded-2xl p-3 max-md:py-4 max-md:min-h-[64px] max-md:flex max-md:flex-col max-md:justify-center text-center cursor-pointer shadow-md hover:shadow-lg ${action.color}`}
+                >
+                  <WinEmoji emoji={action.emoji} size={28} className="block mb-1 mx-auto" />
+                  <p className={`text-xs font-bold leading-tight ${action.textColor}`}>{action.label}</p>
+                </motion.div>
+              );
+              return (
+                <motion.div key={action.label} initial={{ opacity: 0, scale: 0.8 }} animate={{ opacity: 1, scale: 1 }} transition={{ delay: 0.15 + i * 0.06 }}>
+                  {action.href ? (
+                    <Link to={action.href}>{tile}</Link>
+                  ) : (
+                    <button type="button" onClick={action.onClick} className="w-full" aria-label={action.label}>
+                      {tile}
+                    </button>
+                  )}
+                </motion.div>
+              );
+            })}
           </div>
         </motion.div>
 
@@ -402,7 +418,7 @@ export default function Home() {
 
         {/* Emergency Contacts */}
         {user && (
-          <motion.div initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.3 }} className="mb-5">
+          <motion.div id="emergency-contacts" initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.3 }} className="mb-5 scroll-mt-6">
             <EmergencyContactsCard contacts={emergencyContacts} />
           </motion.div>
         )}

@@ -12,6 +12,7 @@ import SchoolModeHub from './pages/SchoolModeHub';
 import Support from './pages/Support';
 import CrisisSupport from './pages/CrisisSupport';
 import AgeGate from './pages/AgeGate';
+import EmergencyContactSetup from './pages/EmergencyContactSetup';
 import PrivacyPolicy from './pages/PrivacyPolicy';
 import TermsOfService from './pages/TermsOfService';
 import ThemeProvider from './components/ThemeProvider';
@@ -39,6 +40,13 @@ const AuthenticatedApp = () => {
       const user = await base44.auth.me();
       const profiles = await base44.entities.UserProfile.filter({ created_by: user.email });
       return profiles[0] || null;
+    }
+  });
+  const { data: emergencyContacts = [], isSuccess: contactsReady } = useQuery({
+    queryKey: ['emergencyContacts'],
+    queryFn: async () => {
+      const user = await base44.auth.me();
+      return base44.entities.EmergencyContact.filter({ created_by: user.email }, 'sort_order', 5);
     }
   });
   const ageConfirmed = themeProfile?.age_confirmed === true && themeProfile?.consent_version === CONSENT_VERSION;
@@ -74,9 +82,13 @@ const AuthenticatedApp = () => {
   // Age & consent gate: authenticated users must confirm their age and agree to
   // the Privacy Policy and Terms of Use before reaching the app. Policy pages
   // stay reachable so the gate can link to them.
-  const GATE_ALLOWED = ['/AgeGate', '/PrivacyPolicy', '/TermsOfService'];
+  const GATE_ALLOWED = ['/AgeGate', '/PrivacyPolicy', '/TermsOfService', '/EmergencyContactSetup'];
   if (profileReady && !ageConfirmed && !GATE_ALLOWED.includes(location.pathname)) {
     return <Navigate to="/AgeGate" replace />;
+  }
+  // An emergency contact is required before using the app.
+  if (profileReady && ageConfirmed && contactsReady && emergencyContacts.length === 0 && !GATE_ALLOWED.includes(location.pathname)) {
+    return <Navigate to="/EmergencyContactSetup" replace />;
   }
 
   // Render the main app
@@ -140,6 +152,11 @@ const AuthenticatedApp = () => {
       <Route path="/TermsOfService" element={
         <motion.div initial={{ opacity: 0, x: 20 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -20 }} transition={{ duration: 0.2 }}>
           <LayoutWrapper currentPageName="TermsOfService"><TermsOfService /></LayoutWrapper>
+        </motion.div>
+      } />
+      <Route path="/EmergencyContactSetup" element={
+        <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -20 }} transition={{ duration: 0.2 }}>
+          <EmergencyContactSetup />
         </motion.div>
       } />
       <Route path="/TextTherapist" element={<Navigate to="/Support" replace />} />
