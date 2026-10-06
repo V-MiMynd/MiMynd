@@ -3,18 +3,9 @@ import { Link } from 'react-router-dom';
 import NotMedicalAdvice from '@/components/NotMedicalAdvice';
 import { createPageUrl } from '@/utils';
 import { Card, CardContent } from '@/components/ui/card';
-import { Phone, MessageSquare, LifeBuoy, AlertTriangle, Heart, ArrowRight } from 'lucide-react';
+import { Phone, MessageSquare, LifeBuoy, AlertTriangle, Heart, ArrowRight, ExternalLink } from 'lucide-react';
 import WinEmoji from '@/components/WinEmoji';
-
-const HOTLINES = [
-  { name: '988 Suicide & Crisis Lifeline', detail: 'Call or text 988 — 24/7, free, confidential', call: 'tel:988', text: 'sms:988', emoji: '📞' },
-  { name: 'Crisis Text Line', detail: 'Text HELLO to 741741', text: 'sms:741741?body=HELLO', emoji: '💬' },
-  { name: 'Trevor Project (LGBTQ+)', detail: 'Text START to 678-678 — 24/7', call: 'tel:1-866-488-7386', text: 'sms:678-678?body=START', emoji: '🌈' },
-  { name: 'Teen Line', detail: 'Text TEEN to 839863 (6–10pm PT)', text: 'sms:839863?body=TEEN', emoji: '🌙' },
-  { name: 'Veterans Crisis Line', detail: 'Call 988 then press 1, or text 838255', call: 'tel:988', text: 'sms:838255', emoji: '🎖️' },
-  { name: 'SAMHSA Helpline', detail: '1-800-662-4357 — treatment referral, 24/7', call: 'tel:1-800-662-4357', emoji: '🧑‍⚕️' },
-  { name: 'National Alliance for Eating Disorders', detail: '1-866-662-1235 — Mon–Fri 9am–7pm ET', call: 'tel:1-866-662-1235', emoji: '🍽️' },
-];
+import { HOTLINES } from '@/lib/crisisLines';
 
 const QUICK_TOOLS = [
   { id: 'box-breathing', label: 'Box Breathing', emoji: '🌬️' },
@@ -36,6 +27,9 @@ export default function CrisisSupport() {
             If you're in immediate danger, call{' '}
             <a href="tel:911" className="font-bold text-primary">911</a>. You are not alone.
           </p>
+          <p className="text-[11px] text-muted-foreground mt-2">
+            On a computer? Tapping a number copies it for you — and any line with an online chat can be reached right here.
+          </p>
         </motion.div>
 
         <NotMedicalAdvice className="mb-4" />
@@ -52,6 +46,9 @@ export default function CrisisSupport() {
               <a href="tel:911" className="flex items-center justify-center gap-2 bg-primary-foreground text-primary rounded-xl p-3 font-bold hover:opacity-90 transition-opacity">
                 <Phone className="w-5 h-5" /> Call 911 now
               </a>
+              <p className="text-primary-foreground/80 text-xs mt-2.5 text-center">
+                911 works from any phone — even one with no plan or SIM card. If there's no phone near you, ask someone nearby to call for you.
+              </p>
             </CardContent>
           </Card>
         </motion.div>
@@ -60,7 +57,7 @@ export default function CrisisSupport() {
         <h2 className="text-sm font-bold text-muted-foreground mb-2 flex items-center gap-2"><Phone className="w-4 h-4 text-primary" /> Crisis hotlines &amp; text lines</h2>
         <div className="grid gap-2 mb-6">
           {HOTLINES.map((h, i) => (
-            <motion.div key={h.name} initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.05 * i }}>
+            <motion.div key={h.id} initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.05 * i }}>
               <Card className="border border-border bg-card shadow-sm">
                 <CardContent className="p-4">
                   <div className="flex items-start gap-3">
@@ -69,14 +66,19 @@ export default function CrisisSupport() {
                       <p className="text-sm font-semibold text-foreground">{h.name}</p>
                       <p className="text-xs text-muted-foreground mb-2">{h.detail}</p>
                       <div className="flex gap-2 flex-wrap">
-                        {h.call && (
-                          <a href={h.call} className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-primary text-primary-foreground text-xs font-semibold hover:opacity-90 transition-opacity">
+                        {h.telHref && (
+                          <a href={h.telHref} className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-primary text-primary-foreground text-xs font-semibold hover:opacity-90 transition-opacity">
                             <Phone className="w-3 h-3" /> Call
                           </a>
                         )}
-                        {h.text && (
-                          <a href={h.text} className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-muted text-muted-foreground text-xs font-semibold hover:bg-muted/80 transition-colors">
+                        {h.textHref && (
+                          <a href={h.textHref} className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-muted text-muted-foreground text-xs font-semibold hover:bg-muted/80 transition-colors">
                             <MessageSquare className="w-3 h-3" /> Text
+                          </a>
+                        )}
+                        {h.web && (
+                          <a href={h.web} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg border border-primary/40 text-primary text-xs font-semibold hover:bg-primary/10 transition-colors">
+                            <ExternalLink className="w-3 h-3" /> {h.webLabel || 'Chat online'}
                           </a>
                         )}
                       </div>

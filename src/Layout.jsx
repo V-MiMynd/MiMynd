@@ -11,6 +11,7 @@ import { getBiome, ICON_MAP } from '@/lib/biomeCurrency';
 import HelpAlwaysHere from '@/components/HelpAlwaysHere';
 import EmergencyContactsButton from '@/components/EmergencyContactsButton';
 import LowMoodHelpPrompt from '@/components/LowMoodHelpPrompt';
+import CrisisDialGuard from '@/components/CrisisDialGuard';
 import { isSwipeLocked } from '@/lib/swipeLock';
 
 
@@ -136,6 +137,7 @@ export default function Layout({ children, currentPageName }) {
       <HelpAlwaysHere hidden={currentPageName === 'CrisisSupport'} />
       <EmergencyContactsButton hidden={currentPageName === 'CrisisSupport'} />
       <LowMoodHelpPrompt hidden={currentPageName === 'CrisisSupport'} />
+      <CrisisDialGuard />
 
       {/* Bottom Navigation */}
       {!hideNav && (
