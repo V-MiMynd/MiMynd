@@ -7,9 +7,9 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import WinEmoji from '@/components/WinEmoji';
 import AgeGateAdultNotice from '@/components/AgeGateAdultNotice';
-import AgeGateYoungerHelp from '@/components/AgeGateYoungerHelp';
+import AgeGateYoungerNotice from '@/components/AgeGateYoungerNotice';
 import { CONSENT_VERSION } from '@/lib/consentVersion';
-import { AGE_GROUP_LABEL, MIN_AGE, ageGroupFromYear } from '@/lib/age';
+import { AGE_GROUP_LABEL, MIN_AGE, YOUNGER_BAND, ageGroupFromYear } from '@/lib/age';
 
 // The age gate asks for one number — the year someone was born — and works their
 // age group out from it, rather than letting people pick a group outright.
@@ -18,7 +18,8 @@ import { AGE_GROUP_LABEL, MIN_AGE, ageGroupFromYear } from '@/lib/age';
 // group stays accurate as the person gets older and can't simply be swapped for
 // a different one. It is still their own word — no app can check an age without
 // asking for private details — but nothing here invites an easy wrong click, and
-// anyone under 13 is turned away honestly instead of being funnelled through.
+// anyone under 13 lands on the younger path instead: inside the app, but only
+// the smaller, safer side of it.
 export default function AgeGate() {
   const navigate = useNavigate();
   const qc = useQueryClient();
@@ -40,7 +41,7 @@ export default function AgeGate() {
   const effectiveYear = declaredYear || (year.length === 4 ? Number(year) : null);
   const derived = effectiveYear ? ageGroupFromYear(effectiveYear) : null;
   const group = derived?.band || null;
-  const tooYoung = !!derived && !group;
+  const younger = group === YOUNGER_BAND;
   const badYear = !declaredYear && year.length === 4 && !derived;
 
   const confirm = useMutation({
@@ -130,12 +131,12 @@ export default function AgeGate() {
               </div>
             )}
 
-            {tooYoung ? (
-              <AgeGateYoungerHelp />
-            ) : group === '18+' ? (
+            {group === '18+' ? (
               <AgeGateAdultNotice />
             ) : (
               <>
+                {younger && <AgeGateYoungerNotice />}
+
                 <label className="flex items-start gap-3 cursor-pointer">
                   <input
                     type="checkbox"
@@ -157,7 +158,11 @@ export default function AgeGate() {
                   </span>
                 </label>
 
-                {(group === '13-15' || group === '16-17') && (
+                {younger ? (
+                  <p className="text-xs text-muted-foreground">
+                    Because you're under {MIN_AGE}, please go through these with a parent or carer before you continue, and let them know you're using MiMynd.
+                  </p>
+                ) : (
                   <p className="text-xs text-muted-foreground">
                     If you're under 18, please ask a parent or guardian to review these terms with you. Choosing your age and agreeing here confirms you meet the minimum age of {MIN_AGE} — it is not a substitute for parental consent where the law requires it.
                   </p>

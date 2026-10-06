@@ -3,9 +3,12 @@ import { Link } from 'react-router-dom';
 import NotMedicalAdvice from '@/components/NotMedicalAdvice';
 import { createPageUrl } from '@/utils';
 import { Card, CardContent } from '@/components/ui/card';
-import { Phone, MessageSquare, LifeBuoy, AlertTriangle, Heart, ArrowRight, ExternalLink } from 'lucide-react';
+import { Phone, MessageSquare, LifeBuoy, AlertTriangle, Heart, ArrowRight, ExternalLink, Users } from 'lucide-react';
 import WinEmoji from '@/components/WinEmoji';
 import { HOTLINES } from '@/lib/crisisLines';
+import { base44 } from '@/api/base44Client';
+import { useQuery } from '@tanstack/react-query';
+import { isYoungerProfile } from '@/lib/age';
 
 const QUICK_TOOLS = [
   { id: 'box-breathing', label: 'Box Breathing', emoji: '🌬️' },
@@ -14,6 +17,17 @@ const QUICK_TOOLS = [
 ];
 
 export default function CrisisSupport() {
+  const { data: profile } = useQuery({
+    queryKey: ['userProfile'],
+    queryFn: async () => {
+      const u = await base44.auth.me();
+      const rows = await base44.entities.UserProfile.filter({ created_by: u.email });
+      return rows[0] || null;
+    },
+    retry: false,
+  });
+  const isYounger = isYoungerProfile(profile);
+
   return (
     <div className="min-h-screen">
       <div className="max-w-2xl mx-auto px-4 pt-6 pb-24">
@@ -101,15 +115,30 @@ export default function CrisisSupport() {
           ))}
         </div>
 
-        {/* Talk to someone / in-app support */}
-        <h2 className="text-sm font-bold text-muted-foreground mb-2 flex items-center gap-2"><MessageSquare className="w-4 h-4 text-primary" /> Talk to someone</h2>
-        <Link to={createPageUrl('Support')} className="flex items-center justify-between p-4 bg-card border border-border rounded-xl hover:bg-muted/50 transition-colors mb-6">
-          <div>
-            <p className="text-sm font-semibold text-foreground">Support &amp; resources</p>
-            <p className="text-xs text-muted-foreground">More ways to reach out — school counselor, therapists, apps.</p>
+        {/* Talk to someone. The younger path never points at the anonymous peer
+            chat, so under-13 users get the trusted-adult nudge instead. */}
+        {isYounger ? (
+          <div className="rounded-xl border border-border bg-muted/40 p-4 mb-6">
+            <p className="text-sm font-semibold text-foreground flex items-center gap-2">
+              <Users className="w-4 h-4 text-primary" /> Tell a grown-up you trust
+            </p>
+            <p className="text-xs text-muted-foreground mt-1.5">
+              Saying it out loud helps — a parent, carer, or someone at school. The numbers above are there any
+              hour if you need someone right now.
+            </p>
           </div>
-          <ArrowRight className="w-4 h-4 text-muted-foreground flex-shrink-0" />
-        </Link>
+        ) : (
+          <>
+            <h2 className="text-sm font-bold text-muted-foreground mb-2 flex items-center gap-2"><MessageSquare className="w-4 h-4 text-primary" /> Talk to someone</h2>
+            <Link to={createPageUrl('Support')} className="flex items-center justify-between p-4 bg-card border border-border rounded-xl hover:bg-muted/50 transition-colors mb-6">
+              <div>
+                <p className="text-sm font-semibold text-foreground">Support &amp; resources</p>
+                <p className="text-xs text-muted-foreground">More ways to reach out — school counselor, therapists, apps.</p>
+              </div>
+              <ArrowRight className="w-4 h-4 text-muted-foreground flex-shrink-0" />
+            </Link>
+          </>
+        )}
 
         {/* Affirmation */}
         <Card className="border-0 shadow-sm bg-gradient-to-r from-primary/5 to-primary/10">

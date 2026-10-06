@@ -24,6 +24,9 @@ import { AuthProvider, useAuth } from '@/lib/AuthContext';
 import UserNotRegisteredError from '@/components/UserNotRegisteredError';
 import { CONSENT_VERSION } from '@/lib/consentVersion';
 import CrisisDialGuard from '@/components/CrisisDialGuard';
+import HomeYounger from './pages/HomeYounger';
+import { isYoungerProfile } from '@/lib/age';
+import { isYoungerPathAllowed } from '@/lib/youngerPath';
 
 const { Pages, Layout, mainPage } = pagesConfig;
 const mainPageKey = mainPage ?? Object.keys(Pages)[0];
@@ -52,6 +55,7 @@ const AuthenticatedApp = () => {
   });
   const ageConfirmed = themeProfile?.age_confirmed === true && themeProfile?.consent_version === CONSENT_VERSION;
   const activeTheme = themeProfile?.active_theme || 'default';
+  const isYounger = isYoungerProfile(themeProfile);
   // Eagerly apply on profile load so the theme is correct immediately
   React.useEffect(() => {
     if (themeProfile?.active_theme) {
@@ -91,6 +95,11 @@ const AuthenticatedApp = () => {
   if (profileReady && ageConfirmed && contactsReady && emergencyContacts.length === 0 && !GATE_ALLOWED.includes(location.pathname)) {
     return <Navigate to="/EmergencyContactSetup" replace />;
   }
+  // The younger path: under-13 users stay inside MiMynd, but only the smaller,
+  // safer side of it. Anything else sends them back to their own dashboard.
+  if (profileReady && isYounger && !isYoungerPathAllowed(location.pathname)) {
+    return <Navigate to="/" replace />;
+  }
 
   // Render the main app
   return (
@@ -103,7 +112,7 @@ const AuthenticatedApp = () => {
       <Route path="/" element={
         <motion.div initial={{ opacity: 0, x: 20 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -20 }} transition={{ duration: 0.2 }}>
           <LayoutWrapper currentPageName={mainPageKey}>
-            <MainPage />
+            {isYounger ? <HomeYounger /> : <MainPage />}
           </LayoutWrapper>
         </motion.div>
       } />

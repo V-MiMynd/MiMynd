@@ -157,11 +157,12 @@
     "age_range": {
       "type": "string",
       "enum": [
+        "under-13",
         "13-15",
         "16-17",
         "18+"
       ],
-      "description": "Age group worked out from the birth year declared at the age gate. Self-declared: no name, full date of birth, photo, ID or document is ever requested or stored."
+      "description": "Age group worked out from the birth year declared at the age gate. 'under-13' is the younger path: a simplified, safer version of the app. Self-declared: no name, full date of birth, photo, ID or document is ever requested or stored."
     },
     "age_declared_year": {
       "type": "number",

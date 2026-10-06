@@ -12,6 +12,7 @@ import HelpAlwaysHere from '@/components/HelpAlwaysHere';
 import EmergencyContactsButton from '@/components/EmergencyContactsButton';
 import LowMoodHelpPrompt from '@/components/LowMoodHelpPrompt';
 import { isSwipeLocked } from '@/lib/swipeLock';
+import { isYoungerProfile } from '@/lib/age';
 
 
 const navItems = [
@@ -22,6 +23,17 @@ const navItems = [
   { name: 'Shop', icon: Leaf, page: 'LeafShop', path: '/LeafShop' },
   { name: 'Crisis', icon: LifeBuoy, page: 'CrisisSupport', path: '/CrisisSupport' },
   { name: 'Profile', icon: User, page: 'Profile', path: '/Profile' },
+];
+
+// The younger path (under 13) keeps only the small, safe set of tabs: check in,
+// calm down, get help, and their own account. No shop, no school tools, no
+// chats with strangers.
+const youngerNavItems = [
+  { name: 'Home', icon: Home, page: 'Home', path: '/' },
+  { name: 'Calm', icon: Brain, page: 'CopingMechanisms', path: '/CopingMechanisms' },
+  { name: 'Mood', icon: Heart, page: 'Feelings', path: '/Feelings' },
+  { name: 'Help', icon: LifeBuoy, page: 'CrisisSupport', path: '/CrisisSupport' },
+  { name: 'Me', icon: User, page: 'Profile', path: '/Profile' },
 ];
 
 const PAGE_TITLES = {
@@ -60,15 +72,15 @@ export default function Layout({ children, currentPageName }) {
     const dy = t.clientY - touchStartY.current;
     // Only react to clearly horizontal, deliberate swipes
     if (Math.abs(dx) < 70 || Math.abs(dx) < Math.abs(dy) * 1.4) return;
-    const idx = navItems.findIndex((i) => i.page === currentPageName);
+    const idx = items.findIndex((i) => i.page === currentPageName);
     if (idx === -1) return;
     if (dx > 0) {
       // swipe right → previous tab (e.g. Coping → Home)
-      const prev = navItems[idx - 1];
+      const prev = items[idx - 1];
       if (prev) navigate(prev.path);
     } else {
       // swipe left → next tab
-      const next = navItems[idx + 1];
+      const next = items[idx + 1];
       if (next) navigate(next.path);
     }
   };
@@ -85,6 +97,8 @@ export default function Layout({ children, currentPageName }) {
     staleTime: 30000,
   });
   const shopIcon = ICON_MAP[getBiome(profile?.active_theme || 'default').icon] || Leaf;
+  const isYounger = isYoungerProfile(profile);
+  const items = isYounger ? youngerNavItems : navItems;
   const hideNav = false;
   const isHome = currentPageName === 'Home';
   const title = PAGE_TITLES[currentPageName] || currentPageName;
@@ -142,7 +156,7 @@ export default function Layout({ children, currentPageName }) {
         <nav className="fixed bottom-0 left-0 right-0 z-50 px-4 pb-safe" style={{ paddingBottom: 'calc(12px + env(safe-area-inset-bottom))' }}>
           <div className="max-w-md md:max-w-lg mx-auto">
             <div className="flex items-center gap-1 md:gap-1.5 rounded-3xl px-1.5 py-1.5 md:px-2.5 md:py-2 shadow-2xl border border-primary/20" style={{ background: 'hsl(var(--primary) / 0.08)', backdropFilter: 'blur(20px)', WebkitBackdropFilter: 'blur(20px)' }}>
-              {navItems.map((item) => {
+              {items.map((item) => {
                 const isActive = currentPageName === item.page;
                 const Icon = item.name === 'Shop' ? shopIcon : item.icon;
                 return (
