@@ -4,7 +4,7 @@ import { X } from 'lucide-react';
 import WinEmoji from '@/components/WinEmoji';
 import BiomePetHearts from '@/components/BiomePetHearts';
 import { getBiome, getBiomeFloatEmojis, getBiomeBackground } from '@/lib/biomeCurrency';
-import { getBiomePet, getPetState, getPetMessage, getPetBadge } from '@/lib/biomePet';
+import { getBiomePet, getPetState, getPetMessage, getComfortMessage, getPetBadge } from '@/lib/biomePet';
 import BiomeDeer from '@/components/BiomeDeer';
 import TypewriterText from '@/components/TypewriterText';
 import useWaitingCompanionLines from '@/hooks/useWaitingCompanionLines';
@@ -39,9 +39,27 @@ export default function BiomePortal({ isOpen, onClose, themeKey, moodEntries = [
   // Pick a fresh message each time it opens
   const [message, setMessage] = useState('');
   const [talkCount, setTalkCount] = useState(0);
+  // A word for the moment someone reaches for the pet itself — always the
+  // softest lines it has, fading back to its usual voice after a while.
+  const [comfort, setComfort] = useState('');
   useEffect(() => {
-    if (isOpen) { setMessage(getPetMessage(state)); setTalkCount(c => c + 1); }
+    if (isOpen) { setMessage(getPetMessage(state)); setComfort(''); setTalkCount(c => c + 1); }
   }, [isOpen, state]);
+
+  useEffect(() => {
+    if (!comfort) return;
+    const t = setTimeout(() => setComfort(''), 12000);
+    return () => clearTimeout(t);
+  }, [comfort]);
+
+  const giveComfort = () => {
+    setComfort((prev) => {
+      let next = getComfortMessage();
+      for (let i = 0; i < 6 && next === prev; i++) next = getComfortMessage();
+      return next;
+    });
+    setTalkCount((c) => c + 1);
+  };
 
   // Block the swipe-to-change-tab gesture while the full-screen portal is open
   // (ref-counted, safe alongside other open modals).
@@ -60,7 +78,7 @@ export default function BiomePortal({ isOpen, onClose, themeKey, moodEntries = [
     waitingLines && waitingLines.length ? waitingLines : (SUPPORT_LINES.waiting || SUPPORT_LINES.neutral),
     isWaiting && isOpen
   );
-  const displayText = isWaiting ? waitingLine : message;
+  const displayText = comfort || (isWaiting ? waitingLine : message);
 
   // Subtle ambient drifters for the full-screen background — more numerous and
   // slower than the tiny window, so it feels like a real environment.
@@ -196,7 +214,11 @@ export default function BiomePortal({ isOpen, onClose, themeKey, moodEntries = [
                 ? { duration: 3.5, repeat: Infinity, ease: 'easeInOut' }
                 : { duration: 2.8, repeat: Infinity, ease: 'easeInOut' }
               }
-              className="relative"
+              onClick={giveComfort}
+              whileTap={{ scale: 0.94 }}
+              role="button"
+              aria-label={`Tap ${pet.name} for a kind word`}
+              className="relative cursor-pointer"
             >
               <div className="absolute -inset-10 rounded-full blur-2xl" style={{ background: 'radial-gradient(circle, hsl(var(--primary) / 0.35), transparent 70%)' }} />
               <WinEmoji emoji={pet.emoji} size={140} className="relative drop-shadow-xl" />
@@ -224,10 +246,10 @@ export default function BiomePortal({ isOpen, onClose, themeKey, moodEntries = [
               </p>
               <p className="text-sm font-semibold text-muted-foreground mt-1">Companion</p>
               <p className="text-xs text-muted-foreground/80 mt-3 max-w-xs">
-                {state === 'playing' || state === 'playful'
-                  ? `Tap the bubble to hear ${pet.name} again. Check in often to keep ${pet.name} happy!`
+                {state === 'playful'
+                  ? `Tap ${pet.name} any time you'd like a kind word. Nothing you have to do.`
                   : state === 'waiting'
-                  ? `Log today's check-in so ${pet.name} knows how you're doing.`
+                  ? `Tap ${pet.name} for a kind word any time. No check-in needed.`
                   : `${pet.name} is here with you. Take all the time you need.`}
               </p>
             </motion.div>

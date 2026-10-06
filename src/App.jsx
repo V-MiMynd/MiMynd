@@ -23,6 +23,7 @@ import { useQuery } from '@tanstack/react-query';
 import { AuthProvider, useAuth } from '@/lib/AuthContext';
 import UserNotRegisteredError from '@/components/UserNotRegisteredError';
 import { CONSENT_VERSION } from '@/lib/consentVersion';
+import CrisisDialGuard from '@/components/CrisisDialGuard';
 
 const { Pages, Layout, mainPage } = pagesConfig;
 const mainPageKey = mainPage ?? Object.keys(Pages)[0];
@@ -175,6 +176,7 @@ function App() {
       <QueryClientProvider client={queryClientInstance}>
         <Router>
           <NavigationTracker />
+          <CrisisDialGuard />
           <AuthenticatedApp />
         </Router>
         <Toaster />

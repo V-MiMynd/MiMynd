@@ -11,7 +11,6 @@
     },
     "leaves": {
       "type": "number",
-      "default": 0,
       "description": "Legacy global currency. Per-biome balances now live in `balances`."
     },
     "balances": {
@@ -157,7 +156,11 @@
         "16-17",
         "18+"
       ],
-      "description": "Self-reported age band captured at the age-and-consent gate."
+      "description": "Age group worked out from the birth year declared at the age gate. Self-declared: no name, full date of birth, photo, ID or document is ever requested or stored."
+    },
+    "age_declared_year": {
+      "type": "number",
+      "description": "The birth year the user typed at the age gate. Asked once, then used to keep their age group accurate as they get older. Nothing else about their age is stored."
     },
     "consent_version": {
       "type": "string",

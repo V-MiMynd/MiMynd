@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { motion, AnimatePresence, useMotionValue, animate } from 'framer-motion';
 import { X, Heart } from 'lucide-react';
-import { getPetState, getPetMessage } from '@/lib/biomePet';
+import { getPetState, getComfortMessage } from '@/lib/biomePet';
 
 // Deer body animation clips (transparent .webm). The old sprite-sheet + grazing
 // GIF system has been replaced with these three videos:
@@ -81,7 +81,7 @@ export default function BiomeDeer({ isOpen, moodEntries = [], todayTracker }) {
 
   const speak = (e) => {
     e?.stopPropagation();
-    setMsg(getPetMessage(moodRef.current));
+    setMsg(getComfortMessage());
     // Floating heart reaction above the head.
     setHeartKey((k) => k + 1);
     setShowHeart(true);
@@ -347,7 +347,7 @@ export default function BiomeDeer({ isOpen, moodEntries = [], todayTracker }) {
               <p className="text-xs font-black uppercase tracking-[0.25em] text-primary/70 mb-1.5">Your companion</p>
               <h3 className="text-lg font-black text-foreground">A friendly deer lives here 🌿</h3>
               <ul className="mt-2.5 space-y-1.5 text-sm text-muted-foreground">
-                <li className="flex gap-2"><span>👆</span><span>Tap the deer for a kind, supportive word.</span></li>
+                <li className="flex gap-2"><span>👆</span><span>Tap the deer whenever you'd like a kind word.</span></li>
                 <li className="flex gap-2"><span>✌️</span><span>Double-tap anywhere to call the deer over.</span></li>
               </ul>
             </div>

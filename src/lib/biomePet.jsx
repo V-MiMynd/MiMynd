@@ -44,35 +44,28 @@ export function getPetState(moodEntries = [], todayTracker) {
   return 'sleepy';
 }
 
+// The pet's voice. Every line is grounded, warm and low-pressure — company
+// rather than encouragement, and never a nudge to do more or feel differently.
+// The pet's affection is unconditional: nothing here is earned, tracked or
+// withdrawn, and no line asks the user to check in, keep up a streak, or cheer
+// up on the pet's behalf.
 const STATE_MESSAGES = {
   playful: [
-    "Good to see you doing well today.",
-    "You're in a steady groove — enjoy it.",
+    "Good to see you doing okay today.",
+    "You're in a steady groove. Enjoy it.",
     "Nice to see things feeling lighter.",
     "Today's going your way. That's worth noticing.",
-    "You're showing up, and it shows.",
     "A good day is still a valid day.",
     "Glad today's an easier one.",
-    "Keep riding this — no pressure, though.",
+    "You don't have to do anything with this good day. Just have it.",
     "Let yourself feel this one. It's okay to feel good.",
-    "You earned this lightness. Soak it in.",
-    "Even on good days, I'm still right here with you.",
     "This kind of day counts too.",
-    "Your smile matters. Notice it.",
-    "You don't have to wait for things to get hard to deserve care.",
-    "Today, you get to just be.",
-    "Lean into the good. It's real, and it's yours.",
-    "No alarms, no pressure — just you, doing well.",
-    "This is what steady feels like. Pretty nice, right?",
+    "No alarms, no pressure — just you, doing okay.",
     "Good days don't need explaining. Just enjoy it.",
     "You're allowed to like today.",
     "Let the good in. It's not a trick.",
-    "Proud of you for the small wins too.",
-    "This lightness is yours — hold onto it gently.",
-    "Even sunshine needs someone to notice it. I noticed.",
-    "You make being okay look easy. Keep it up.",
     "A soft day is still a full day.",
-    "You're glowing in a quiet way today.",
+    "I'm right here, good day or not.",
     "Today, let good be enough.",
   ],
   calm: [
@@ -82,85 +75,49 @@ const STATE_MESSAGES = {
     "No rush. You're okay.",
     "I'm right here beside you.",
     "We can just be still together.",
-    "Soft and steady — like you.",
+    "Soft and steady. Like you.",
     "You don't have to earn rest. You already deserve it.",
     "Breathe. That's enough for now.",
     "You're allowed to move at your own pace.",
     "Quiet moments count too.",
     "Nothing to fix. You're already okay.",
     "I'll wait with you, however long it takes.",
-    "Steady breath, steady heart. You've got this.",
     "You don't have to perform today. Just be.",
-    "This stillness is allowed. So are you.",
-    "Low-key days are still full days.",
-    "You're whole exactly as you are right now.",
     "No goal needed. Just company.",
-    "You can set the pace. I'll match it.",
-    "Soft is not weak. Soft is strong in a quiet way.",
     "Let your shoulders drop. I've got you.",
-    "Today doesn't need to be anything. Just today.",
-    "You're allowed to take up space softly.",
-    "Even at rest, you matter.",
-    "I like the quiet with you.",
     "You don't owe anyone urgency today.",
     "Stay as long as you need. I'm not going anywhere.",
   ],
   sleepy: [
-    "Here for you, always.",
+    "Here for you. Always.",
     "It's okay to rest.",
     "I'm keeping you company.",
     "Be gentle with yourself today.",
     "You don't have to be okay right now. I'm here.",
-    "Rest is brave too.",
-    "You're not a burden — you're my friend.",
-    "Soft hearts can heal too.",
+    "You're not a burden. You're my friend.",
     "You're allowed to take it slow.",
     "Some days, just breathing is the win.",
     "You don't have to carry it all at once.",
     "I'll hold space for the heavy stuff with you.",
     "Tired doesn't mean broken. I'm here.",
     "Whatever you're feeling, it's allowed.",
-    "You're doing enough — even lying still counts.",
+    "You're doing enough. Even lying still counts.",
     "Let's just be gentle today, together.",
-    "No fixing, no forcing. Just company.",
     "You're safe to soften here.",
-    "Tomorrow gets another chance. Tonight, rest.",
-    "Even the slow days move you forward.",
     "You don't have to have words. I'll sit with you.",
-    "Heavy days don't make you heavy.",
-    "Your tired is valid. So is your try.",
     "Rest is not giving up. It's gathering.",
-    "I'm not going anywhere, even on the quiet days.",
-    "You're allowed to shrink your world down for a bit.",
-    "Be soft with you. I'm soft with you too.",
-    "Some days are for mending, not making.",
     "You're not behind. You're just resting.",
-    "Even stillness heals.",
   ],
   waiting: [
-    "You've got this — one moment at a time.",
-    "There's light at the end of the tunnel. Keep going.",
-    "The light's coming. I'm here till it does.",
-    "You're stronger than the hard days.",
-    "Keep showing up. That's the whole win.",
-    "You're doing enough, even when it doesn't feel like it.",
     "I'm here. No check-in required to deserve that.",
-    "Take your time — I'm not going anywhere.",
+    "Take your time. I'm not going anywhere.",
     "You matter before you log a single thing.",
     "Whenever you're ready is the right time.",
     "No pressure to feel any certain way today.",
-    "I'll wait as long as you need.",
-    "You showed up just by being here. That counts.",
-    "Even on the quiet days, I'm right beside you.",
+    "You showed up just by being here.",
     "You don't have to have it together. I'm still here.",
-    "Start small. One breath is enough.",
-    "You're already doing the brave part — being here.",
-    "Whatever today holds, you don't face it alone.",
-    "You don't have to explain yourself. Just arrive.",
-    "One small step is still a step.",
     "I'm glad you're here, even if no one else sees it.",
     "You can begin again any moment.",
-    "Your effort counts, even the unseen kind.",
     "I'll keep the light on for you.",
     "You're not late. You're right on time for you.",
     "Showing up messy still counts as showing up.",
@@ -168,8 +125,34 @@ const STATE_MESSAGES = {
     "Whatever you bring today is enough.",
     "I see you, even before you check in.",
     "You're already enough. The rest is extra.",
+    "Nothing to prove here. I'm just glad you came.",
+    "Sit with me a while. That's all today has to be.",
   ],
 };
+
+// What the pet says when the user reaches for it — the softest words it has.
+// Tapping the pet is a comfort, not a feature to use up, so these never hint at
+// effort, progress or a next step.
+const COMFORT_MESSAGES = [
+  "Come here. I've got you.",
+  "You don't have to say anything.",
+  "I'm not going anywhere.",
+  "You can put it down for a minute. I'll hold it with you.",
+  "Whatever today is, you're not carrying it alone.",
+  "You're allowed to need someone.",
+  "I'm proud of you for still being here.",
+  "Let's just breathe together for a second.",
+  "Nothing about you needs fixing right now.",
+  "You can be exactly as you are with me.",
+  "If today is heavy, I'll stay right here beside you.",
+  "You're safe here. Take your time.",
+  "Even your hardest days don't make you hard to love.",
+  "You don't have to be brave with me. You can just be tired.",
+  "I'm on your side. No conditions.",
+  "One small breath. That's the whole job right now.",
+  "You're not too much. You've never been too much.",
+  "I'll sit with you until it feels a little lighter.",
+];
 
 const STATE_BADGE = {
   playful: '🎉',
@@ -194,6 +177,10 @@ export function getPetStateLabel(state) {
 export function getPetMessage(state) {
   const list = STATE_MESSAGES[state] || STATE_MESSAGES.calm;
   return list[Math.floor(Math.random() * list.length)];
+}
+
+export function getComfortMessage() {
+  return COMFORT_MESSAGES[Math.floor(Math.random() * COMFORT_MESSAGES.length)];
 }
 
 export function getPetBadge(state) {

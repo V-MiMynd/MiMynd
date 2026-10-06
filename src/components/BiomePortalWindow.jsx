@@ -63,11 +63,11 @@ export default function BiomePortalWindow({ themeKey, moodEntries = [], todayTra
             : state === 'sleepy'
             ? { y: [0, -3, 0], rotate: [-2, 2, -2], scale: [1, 1.02, 1] }
             : state === 'waiting'
-            ? { x: [-3, 3, -3], y: [0, -2, 0] }
+            ? { y: [0, -4, 0], scale: [1, 1.02, 1] }
             : { y: [0, -5, 0], rotate: [-2, 2, -2], scale: [1, 1.03, 1] }}
           transition={state === 'playful'
             ? { duration: 1.3, repeat: Infinity, ease: 'easeInOut' }
-            : { duration: 3.2, repeat: Infinity, ease: 'easeInOut' }}
+            : { duration: 4.2, repeat: Infinity, ease: 'easeInOut' }}
           className="relative"
         >
           <div className="absolute -inset-7 rounded-full blur-xl" style={{ background: 'radial-gradient(circle, hsl(var(--primary) / 0.3), transparent 70%)' }} />
