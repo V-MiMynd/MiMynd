@@ -88,12 +88,12 @@ Deno.serve(async (req) => {
     await base44.asServiceRole.integrations.Core.SendEmail({
       to: userEmail,
       subject: `MiMynd — a tool that's helped you before`,
-      body: `<div style="font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;max-width:480px;margin:0 auto;padding:32px 24px;background:#fdf6e8;border-radius:16px;">
+      body: `<div style="font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;max-width:480px;margin:0 auto;padding:32px 24px;background:#f2f0ed;border-radius:16px;">
         <div style="text-align:center;margin-bottom:24px;">
           <h1 style="font-size:22px;font-weight:800;color:#1e293b;margin:12px 0 4px;">Hey ${name},</h1>
           <p style="color:#64748b;font-size:15px;margin:0;">You logged a tough mood today — and that's okay.</p>
         </div>
-        <div style="background:linear-gradient(135deg,#8fb0d4,#b0c4de);border-radius:12px;padding:20px;color:#1f3a55;margin-bottom:20px;">
+        <div style="background:linear-gradient(135deg,#a9bbdb,#c8d1e6);border-radius:12px;padding:20px;color:#1f3a55;margin-bottom:20px;">
           <p style="margin:0;font-size:16px;font-weight:600;">Try ${toolName} again</p>
           <p style="margin:8px 0 0;font-size:13px;opacity:.85;">You've rated this tool highly in the past, so it might be just what you need right now. Even a couple of minutes can shift how you feel.</p>
         </div>

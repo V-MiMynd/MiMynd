@@ -19,7 +19,7 @@ export default async function (req: Request): Promise<Response> {
     const username = (profile && profile.username) || 'there';
     const hourLabel = `${hour <= 12 ? hour : hour - 12}:00 ${hour < 12 ? 'AM' : 'PM'}`;
 
-    const body = `<div style="font-family:sans-serif;max-width:480px;margin:0 auto;padding:24px;background:#fdf6e8;border-radius:16px;">
+    const body = `<div style="font-family:sans-serif;max-width:480px;margin:0 auto;padding:24px;background:#f2f0ed;border-radius:16px;">
       <h2 style="color:#24405c;">Hey ${username}! 👋</h2>
       <p>This is a test of your MiMynd wellness reminder.</p>
       <p>Your reminder is set for <strong>${hourLabel}</strong>. Each day, if you haven't checked in by that time, you'll receive an email like this one.</p>

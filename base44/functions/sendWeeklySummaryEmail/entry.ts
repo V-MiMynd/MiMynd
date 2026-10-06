@@ -71,10 +71,10 @@ export default async function (req: Request): Promise<Response> {
       : 'None logged — great week! 🌟';
     const weekStart = new Date(Date.now() - 7 * 86400000).toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
     const weekEnd = new Date().toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
-    const trendColor = trendDiff === null ? '#64748b' : trendDiff > 0.3 ? '#4a739e' : trendDiff < -0.3 ? '#24405c' : '#64748b';
+    const trendColor = trendDiff === null ? '#64748b' : trendDiff > 0.3 ? '#8398c8' : trendDiff < -0.3 ? '#24405c' : '#64748b';
 
     const body = `
-<div style="font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;max-width:520px;margin:0 auto;background:#fdf6e8;padding:24px;border-radius:16px;">
+<div style="font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;max-width:520px;margin:0 auto;background:#f2f0ed;padding:24px;border-radius:16px;">
   <h1 style="font-size:22px;font-weight:900;color:#24405c;margin:0 0 4px;">🌿 Your 7-Day Wellness Summary</h1>
   <p style="color:#94a3b8;font-size:13px;margin:0 0 20px;">Week of ${weekStart} – ${weekEnd}</p>
   <div style="background:white;border-radius:12px;padding:16px;margin-bottom:12px;box-shadow:0 1px 4px rgba(0,0,0,.06)">
