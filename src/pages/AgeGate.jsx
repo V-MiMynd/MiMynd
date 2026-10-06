@@ -6,6 +6,8 @@ import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import WinEmoji from '@/components/WinEmoji';
+import AgeGateAdultNotice from '@/components/AgeGateAdultNotice';
+import AgeGateYoungerHelp from '@/components/AgeGateYoungerHelp';
 import { CONSENT_VERSION } from '@/lib/consentVersion';
 import { AGE_GROUP_LABEL, MIN_AGE, ageGroupFromYear } from '@/lib/age';
 
@@ -112,9 +114,11 @@ export default function AgeGate() {
                   aria-label="Year you were born"
                   className="w-full rounded-2xl border border-input bg-background px-4 py-3 text-lg font-bold tracking-[0.3em] text-center focus:outline-none focus:ring-2 focus:ring-ring"
                 />
-                {group && (
+                {derived && (
                   <motion.p initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="text-sm font-semibold text-primary mt-3">
-                    That makes you about {derived.age} — your group is {AGE_GROUP_LABEL[group]}.
+                    {group && group !== '18+'
+                      ? `That makes you about ${derived.age} — your group is ${AGE_GROUP_LABEL[group]}.`
+                      : `That makes you about ${derived.age}.`}
                   </motion.p>
                 )}
                 {badYear && (
@@ -127,17 +131,9 @@ export default function AgeGate() {
             )}
 
             {tooYoung ? (
-              <div className="rounded-2xl bg-muted p-4 space-y-3">
-                <p className="font-bold text-foreground text-sm">MiMynd is for ages {MIN_AGE} and up</p>
-                <p className="text-sm text-muted-foreground">
-                  Thank you for being honest about your age — that matters more than you know. This app isn't built for anyone younger, so we can't let you in yet.
-                </p>
-                <p className="text-sm text-muted-foreground">
-                  If things feel heavy, please talk to a parent, carer, or another adult you trust. And if you ever feel unsafe, call{' '}
-                  <a href="tel:911" className="font-bold text-primary">911</a>, or call or text{' '}
-                  <a href="tel:988" className="font-bold text-primary">988</a> any hour — free and confidential.
-                </p>
-              </div>
+              <AgeGateYoungerHelp />
+            ) : group === '18+' ? (
+              <AgeGateAdultNotice />
             ) : (
               <>
                 <label className="flex items-start gap-3 cursor-pointer">

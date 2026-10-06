@@ -3,7 +3,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { Phone, AlertTriangle, Heart } from 'lucide-react';
 import CrisisLineButton from '@/components/CrisisLineButton';
 import WinEmoji from '@/components/WinEmoji';
-import { EMERGENCY_911, HOTLINES, KID_LINES } from '@/lib/crisisLines';
+import { HOTLINES, KID_LINES } from '@/lib/crisisLines';
 import { KID_REASONS } from '@/lib/altSupport';
 import { MIN_AGE } from '@/lib/age';
 
@@ -103,8 +103,9 @@ export default function AgeGateYoungerHelp() {
         <p className="text-xs text-muted-foreground flex gap-1.5">
           <AlertTriangle className="w-3.5 h-3.5 text-destructive flex-shrink-0 mt-0.5" />
           <span>
-            If you are in danger right now, call 911. In immediate trouble of any kind, call{' '}
-            <a href={EMERGENCY_911.telHref || 'tel:911'} className="font-bold text-primary">911</a>.
+            If you are in danger right now, call{' '}
+            <a href="tel:911" className="font-bold text-primary">911</a> — it works from any phone, even one
+            with no plan or SIM card.
           </span>
         </p>
       )}
