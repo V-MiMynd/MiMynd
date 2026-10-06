@@ -4,16 +4,24 @@ import { base44 } from '@/api/base44Client';
 import { telHref, smsHref, copyText } from '@/lib/phone';
 import ContactEmailComposer from '@/components/ContactEmailComposer';
 
-// The three ways to reach one emergency contact. A phone or tablet hands tel:
-// straight to the dialer, and Call copies the number on a computer where there is
-// no dialer. Text and Email are sent for real by the app itself, so reaching out
-// works from a desktop too — Email sends the same check-in email the automatic
-// crisis alert sends, with the user's own words at the end of it if they add any.
+// The three ways to reach one emergency contact. On a phone or tablet Call and
+// Text hand the number to the default dialer and messaging app, so both go out
+// through Google Voice when it is set as the default there. A computer has no
+// dialer, so Call and Text copy the number and open the matching Google Voice tab
+// ready to paste. Email is sent by the app itself — the same check-in email the
+// automatic crisis alert sends, with the user's own words at the end of it if
+// they add any.
+
+// Google Voice web tabs: where a computer calls or texts from the user's own
+// number. Neither accepts a number in the URL, so the number is copied first.
+const VOICE_CALLS_URL = 'https://voice.google.com/u/0/calls';
+const VOICE_MESSAGES_URL = 'https://voice.google.com/u/0/messages';
+
 export default function ContactActions({ contact }) {
   const isTouch = typeof window !== 'undefined' && window.matchMedia?.('(pointer: coarse)')?.matches;
   const [note, setNote] = useState(null); // { text, tone: 'ok' | 'warn' }
-  // Which reach-out is mid-flight: 'sms' | 'email' | null. Tracked per action so
-  // tapping one button only shows loading on that button, never on its siblings.
+  // Email is the only reach-out the app sends itself, so this tracks that one
+  // send and nothing else: tapping Email only shows loading on Email.
   const [busy, setBusy] = useState(null);
   const [writing, setWriting] = useState(false);
 
@@ -23,12 +31,18 @@ export default function ContactActions({ contact }) {
     return () => clearTimeout(t);
   }, [note]);
 
-  const copy = (value, text) => {
-    copyText(value).then((ok) => { if (ok) setNote({ text, tone: 'ok' }); });
+  // Copy the number, then open the Google Voice tab it belongs in, so a computer
+  // user can paste it and reach the contact from their own number.
+  const openGoogleVoice = async (url, what) => {
+    const ok = await copyText(contact.phone);
+    window.open(url, '_blank', 'noopener,noreferrer');
+    setNote(ok
+      ? { text: `${what} copied. Paste it into Google Voice.`, tone: 'ok' }
+      : { text: 'Opening Google Voice…', tone: 'warn' });
   };
 
   const handleCall = () => {
-    if (!isTouch && contact.phone) copy(contact.phone, 'Number copied. Dial it from your phone.');
+    if (!isTouch && contact.phone) openGoogleVoice(VOICE_CALLS_URL, 'Number');
   };
 
   // If the app cannot send it itself, hand the details over so they can still
@@ -37,24 +51,6 @@ export default function ContactActions({ contact }) {
     if (isTouch || !value) return message;
     const ok = await copyText(value);
     return ok ? `${message} ${what} copied.` : message;
-  };
-
-  const sendSms = async () => {
-    if (busy) return;
-    setBusy('sms');
-    try {
-      const res = await base44.functions.invoke('sendContactSms', { contact_id: contact.id });
-      const data = res?.data || {};
-      if (data.sent) {
-        setNote({ text: 'Text sent to them.', tone: 'ok' });
-      } else {
-        setNote({ text: await withFallback(contact.phone, data.error || 'Could not send that text.'), tone: 'warn' });
-      }
-    } catch (e) {
-      setNote({ text: await withFallback(contact.phone, e?.response?.data?.error || 'Could not send that text.'), tone: 'warn' });
-    } finally {
-      setBusy(null);
-    }
   };
 
   // Email is sent by the app, with the same check-in email the automatic crisis
@@ -83,12 +79,13 @@ export default function ContactActions({ contact }) {
     }
   };
 
-  // On a computer the sms: link goes nowhere, so Text sends the message instead.
+  // On a computer the sms: link goes nowhere, so Text hands the number to Google
+  // Voice instead of the phone's own messaging app.
   const handleText = (e) => {
     if (isTouch) return;
     e.preventDefault();
-    if (busy || !contact.phone) return;
-    sendSms();
+    if (!contact.phone) return;
+    openGoogleVoice(VOICE_MESSAGES_URL, 'Number');
   };
 
   // Email goes out straight away, carrying the words the user added if any.
@@ -109,7 +106,7 @@ export default function ContactActions({ contact }) {
         )}
         {contact.phone && (
           <a href={smsHref(contact.phone)} onClick={handleText} className={`${btn} bg-accent text-accent-foreground`}>
-            {busy === 'sms' ? <Loader2 className="w-4 h-4 animate-spin" /> : <MessageSquare className="w-4 h-4" />} Text
+            <MessageSquare className="w-4 h-4" /> Text
           </a>
         )}
         {contact.email && (
