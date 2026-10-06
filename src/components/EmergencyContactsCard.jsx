@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { motion } from 'framer-motion';
 import { Heart, Phone, MessageSquare, Mail, Plus, Pencil, Trash2, X } from 'lucide-react';
 import { base44 } from '@/api/base44Client';
@@ -6,7 +6,7 @@ import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { telHref, smsHref } from '@/lib/phone';
+import { telHref, smsHref, copyText } from '@/lib/phone';
 
 const MAX_CONTACTS = 2;
 
@@ -19,6 +19,23 @@ export default function EmergencyContactsCard({ contacts = [] }) {
   const [confirmId, setConfirmId] = useState(null);
   const [error, setError] = useState('');
   const [form, setForm] = useState({ name: '', relationship: '', phone: '', email: '' });
+  const [copied, setCopied] = useState(null); // { id, channel } just copied
+
+  // A phone or tablet hands tel:/sms: straight to the dialer. A computer has no
+  // dialer, so there we copy the number instead — that's what actually lets
+  // someone reach the person from a desktop.
+  const isTouch = typeof window !== 'undefined' && window.matchMedia?.('(pointer: coarse)')?.matches;
+
+  const handleReach = (contact, channel) => {
+    if (isTouch || !contact.phone) return;
+    copyText(contact.phone).then((ok) => { if (ok) setCopied({ id: contact.id, channel }); });
+  };
+
+  useEffect(() => {
+    if (!copied) return;
+    const t = setTimeout(() => setCopied(null), 2600);
+    return () => clearTimeout(t);
+  }, [copied]);
 
   const invalidate = () => queryClient.invalidateQueries({ queryKey: ['emergencyContacts'] });
   const reset = () => { setForm({ name: '', relationship: '', phone: '', email: '' }); setError(''); setEditing(null); };
@@ -136,12 +153,12 @@ export default function EmergencyContactsCard({ contacts = [] }) {
 
             <div className="flex gap-2 mt-3">
               {tel && (
-                <a href={tel} className="flex-1 flex items-center justify-center gap-1.5 py-2.5 rounded-xl bg-primary text-primary-foreground text-sm font-bold active:scale-[0.98] transition-transform">
+                <a href={tel} onClick={() => handleReach(c, 'call')} className="flex-1 flex items-center justify-center gap-1.5 py-2.5 rounded-xl bg-primary text-primary-foreground text-sm font-bold active:scale-[0.98] transition-transform">
                   <Phone className="w-4 h-4" /> Call
                 </a>
               )}
               {sms && (
-                <a href={sms} className="flex-1 flex items-center justify-center gap-1.5 py-2.5 rounded-xl bg-accent text-accent-foreground text-sm font-bold active:scale-[0.98] transition-transform">
+                <a href={sms} onClick={() => handleReach(c, 'text')} className="flex-1 flex items-center justify-center gap-1.5 py-2.5 rounded-xl bg-accent text-accent-foreground text-sm font-bold active:scale-[0.98] transition-transform">
                   <MessageSquare className="w-4 h-4" /> Text
                 </a>
               )}
@@ -151,6 +168,12 @@ export default function EmergencyContactsCard({ contacts = [] }) {
                 </a>
               )}
             </div>
+
+            {copied?.id === c.id && (
+              <p className="text-[11px] font-bold text-emerald-600 mt-1.5 text-center">
+                {copied.channel === 'call' ? 'Number copied. Dial it from your phone.' : 'Number copied. Text it from your phone.'}
+              </p>
+            )}
 
             {confirmId === c.id && (
               <div className="mt-2 flex items-center justify-between gap-2 rounded-xl bg-red-50 border border-red-200 px-3 py-2">

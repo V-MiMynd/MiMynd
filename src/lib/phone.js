@@ -18,3 +18,28 @@ export function smsHref(phone) {
   const n = normalize(phone);
   return n ? `sms:${n}` : null;
 }
+
+// Copying is the only thing that actually gets a computer user in touch: a
+// desktop browser has no dialer to hand a tel: link to.
+export async function copyText(value) {
+  const text = String(value || '').trim();
+  if (!text) return false;
+  try {
+    await navigator.clipboard.writeText(text);
+    return true;
+  } catch {
+    // Fallback for browsers or embedded frames without the async clipboard API.
+    const ta = document.createElement('textarea');
+    ta.value = text;
+    ta.setAttribute('readonly', '');
+    ta.style.position = 'fixed';
+    ta.style.top = '0';
+    ta.style.opacity = '0';
+    document.body.appendChild(ta);
+    ta.select();
+    let ok = false;
+    try { ok = document.execCommand('copy'); } catch { ok = false; }
+    document.body.removeChild(ta);
+    return ok;
+  }
+}
