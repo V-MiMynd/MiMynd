@@ -54,7 +54,16 @@ export default async function (req: Request): Promise<Response> {
       });
     } catch (sendError) {
       console.error('sendContactSms delivery failed', sendError);
-      return Response.json({ sent: false, error: 'Could not send that text right now.' });
+      // The platform only lets an app email someone who is not a registered user —
+      // and an email-to-SMS gateway address is exactly that — once a custom domain
+      // is verified. Say so plainly instead of a vague failure.
+      const needsDomain = /custom domain/i.test(String(sendError?.message || ''));
+      return Response.json({
+        sent: false,
+        error: needsDomain
+          ? 'Texting is not switched on for this app yet, so copy the number and text them from your phone.'
+          : 'Could not send that text right now.',
+      });
     }
 
     return Response.json({ sent: true });
