@@ -4,18 +4,12 @@ import { base44 } from '@/api/base44Client';
 import { telHref, smsHref, copyText } from '@/lib/phone';
 import ContactEmailComposer from '@/components/ContactEmailComposer';
 
-// The three ways to reach one emergency contact. On a phone or tablet Call and
-// Text hand the number to the default dialer and messaging app, so both go out
-// through Google Voice when it is set as the default there. A computer has no
-// dialer, so Call and Text copy the number and open the matching Google Voice tab
-// ready to paste. Email is sent by the app itself — the same check-in email the
-// automatic crisis alert sends, with the user's own words at the end of it if
-// they add any.
-
-// Google Voice web tabs: where a computer calls or texts from the user's own
-// number. Neither accepts a number in the URL, so the number is copied first.
-const VOICE_CALLS_URL = 'https://voice.google.com/u/0/calls';
-const VOICE_MESSAGES_URL = 'https://voice.google.com/u/0/messages';
+// The ways to reach one emergency contact. A phone or tablet shows all three:
+// Call and Text hand the number to the default dialer and messaging app, so both
+// go out through Google Voice when it is set as the default there. A computer has
+// no dialer, so it shows Email only — sent by the app itself, the same check-in
+// email the automatic crisis alert sends, with the user's own words at the end of
+// it if they add any.
 
 export default function ContactActions({ contact }) {
   const isTouch = typeof window !== 'undefined' && window.matchMedia?.('(pointer: coarse)')?.matches;
@@ -30,20 +24,6 @@ export default function ContactActions({ contact }) {
     const t = setTimeout(() => setNote(null), 3400);
     return () => clearTimeout(t);
   }, [note]);
-
-  // Copy the number, then open the Google Voice tab it belongs in, so a computer
-  // user can paste it and reach the contact from their own number.
-  const openGoogleVoice = async (url, what) => {
-    const ok = await copyText(contact.phone);
-    window.open(url, '_blank', 'noopener,noreferrer');
-    setNote(ok
-      ? { text: `${what} copied. Paste it into Google Voice.`, tone: 'ok' }
-      : { text: 'Opening Google Voice…', tone: 'warn' });
-  };
-
-  const handleCall = () => {
-    if (!isTouch && contact.phone) openGoogleVoice(VOICE_CALLS_URL, 'Number');
-  };
 
   // If the app cannot send it itself, hand the details over so they can still
   // reach their contact from their own phone or mail app.
@@ -79,15 +59,6 @@ export default function ContactActions({ contact }) {
     }
   };
 
-  // On a computer the sms: link goes nowhere, so Text hands the number to Google
-  // Voice instead of the phone's own messaging app.
-  const handleText = (e) => {
-    if (isTouch) return;
-    e.preventDefault();
-    if (!contact.phone) return;
-    openGoogleVoice(VOICE_MESSAGES_URL, 'Number');
-  };
-
   // Email goes out straight away, carrying the words the user added if any.
   const handleEmail = () => {
     if (busy || !contact.email) return;
@@ -99,13 +70,13 @@ export default function ContactActions({ contact }) {
   return (
     <div className="mt-3">
       <div className="flex gap-2">
-        {contact.phone && (
-          <a href={telHref(contact.phone)} onClick={handleCall} className={`${btn} bg-primary text-primary-foreground`}>
+        {isTouch && contact.phone && (
+          <a href={telHref(contact.phone)} className={`${btn} bg-primary text-primary-foreground`}>
             <Phone className="w-4 h-4" /> Call
           </a>
         )}
-        {contact.phone && (
-          <a href={smsHref(contact.phone)} onClick={handleText} className={`${btn} bg-accent text-accent-foreground`}>
+        {isTouch && contact.phone && (
+          <a href={smsHref(contact.phone)} className={`${btn} bg-accent text-accent-foreground`}>
             <MessageSquare className="w-4 h-4" /> Text
           </a>
         )}
