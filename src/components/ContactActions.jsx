@@ -12,7 +12,9 @@ import ContactEmailComposer from '@/components/ContactEmailComposer';
 export default function ContactActions({ contact }) {
   const isTouch = typeof window !== 'undefined' && window.matchMedia?.('(pointer: coarse)')?.matches;
   const [note, setNote] = useState(null); // { text, tone: 'ok' | 'warn' }
-  const [sending, setSending] = useState(false);
+  // Which reach-out is mid-flight: 'sms' | 'email' | null. Tracked per action so
+  // tapping one button only shows loading on that button, never on its siblings.
+  const [busy, setBusy] = useState(null);
   const [writing, setWriting] = useState(false);
 
   useEffect(() => {
@@ -38,7 +40,8 @@ export default function ContactActions({ contact }) {
   };
 
   const sendSms = async () => {
-    setSending(true);
+    if (busy) return;
+    setBusy('sms');
     try {
       const res = await base44.functions.invoke('sendContactSms', { contact_id: contact.id });
       const data = res?.data || {};
@@ -50,7 +53,7 @@ export default function ContactActions({ contact }) {
     } catch (e) {
       setNote({ text: await withFallback(contact.phone, e?.response?.data?.error || 'Could not send that text.'), tone: 'warn' });
     } finally {
-      setSending(false);
+      setBusy(null);
     }
   };
 
@@ -60,8 +63,8 @@ export default function ContactActions({ contact }) {
   // Only an email goes out here. If the user added their own words, those have to
   // be about how they are doing — anything unrelated is refused, not sent.
   const sendEmail = async (draft = '') => {
-    if (sending) return;
-    setSending(true);
+    if (busy) return;
+    setBusy('email');
     try {
       const res = await base44.functions.invoke('sendContactEmail', { contact_id: contact.id, note: draft });
       const data = res?.data || {};
@@ -76,7 +79,7 @@ export default function ContactActions({ contact }) {
     } catch (e) {
       setNote({ text: await withFallback(contact.email, e?.response?.data?.error || 'Could not send that email.', 'Address'), tone: 'warn' });
     } finally {
-      setSending(false);
+      setBusy(null);
     }
   };
 
@@ -84,13 +87,13 @@ export default function ContactActions({ contact }) {
   const handleText = (e) => {
     if (isTouch) return;
     e.preventDefault();
-    if (sending || !contact.phone) return;
+    if (busy || !contact.phone) return;
     sendSms();
   };
 
   // Email goes out straight away, carrying the words the user added if any.
   const handleEmail = () => {
-    if (sending || !contact.email) return;
+    if (busy || !contact.email) return;
     sendEmail('');
   };
 
@@ -106,12 +109,12 @@ export default function ContactActions({ contact }) {
         )}
         {contact.phone && (
           <a href={smsHref(contact.phone)} onClick={handleText} className={`${btn} bg-accent text-accent-foreground`}>
-            {sending ? <Loader2 className="w-4 h-4 animate-spin" /> : <MessageSquare className="w-4 h-4" />} Text
+            {busy === 'sms' ? <Loader2 className="w-4 h-4 animate-spin" /> : <MessageSquare className="w-4 h-4" />} Text
           </a>
         )}
         {contact.email && (
-          <button type="button" onClick={handleEmail} disabled={sending} className={`${btn} bg-secondary text-secondary-foreground disabled:opacity-60`}>
-            {sending ? <Loader2 className="w-4 h-4 animate-spin" /> : <Mail className="w-4 h-4" />} Email
+          <button type="button" onClick={handleEmail} disabled={busy === 'email'} className={`${btn} bg-secondary text-secondary-foreground disabled:opacity-60`}>
+            {busy === 'email' ? <Loader2 className="w-4 h-4 animate-spin" /> : <Mail className="w-4 h-4" />} Email
           </button>
         )}
       </div>
@@ -129,7 +132,7 @@ export default function ContactActions({ contact }) {
       {contact.email && writing && (
         <ContactEmailComposer
           contactName={contact.name}
-          sending={sending}
+          sending={busy === 'email'}
           onSend={sendEmail}
           onCancel={() => setWriting(false)}
         />
