@@ -27,8 +27,16 @@ export default function EmergencyContactsCard({ contacts = [] }) {
   const isTouch = typeof window !== 'undefined' && window.matchMedia?.('(pointer: coarse)')?.matches;
 
   const handleReach = (contact, channel) => {
-    if (isTouch || !contact.phone) return;
-    copyText(contact.phone).then((ok) => { if (ok) setCopied({ id: contact.id, channel }); });
+    if (isTouch) return;
+    const value = channel === 'email' ? contact.email : contact.phone;
+    if (!value) return;
+    copyText(value).then((ok) => { if (ok) setCopied({ id: contact.id, channel }); });
+  };
+
+  const COPIED_MESSAGE = {
+    call: 'Number copied. Dial it from your phone.',
+    text: 'Number copied. Text it from your phone.',
+    email: 'Address copied. Email them from your phone or mail app.',
   };
 
   useEffect(() => {
@@ -162,8 +170,8 @@ export default function EmergencyContactsCard({ contacts = [] }) {
                   <MessageSquare className="w-4 h-4" /> Text
                 </a>
               )}
-              {!c.phone && c.email && (
-                <a href={`mailto:${c.email}`} className="flex-1 flex items-center justify-center gap-1.5 py-2.5 rounded-xl bg-primary text-primary-foreground text-sm font-bold active:scale-[0.98] transition-transform">
+              {c.email && (
+                <a href={`mailto:${c.email}`} onClick={() => handleReach(c, 'email')} className="flex-1 flex items-center justify-center gap-1.5 py-2.5 rounded-xl bg-secondary text-secondary-foreground text-sm font-bold active:scale-[0.98] transition-transform">
                   <Mail className="w-4 h-4" /> Email
                 </a>
               )}
@@ -171,7 +179,7 @@ export default function EmergencyContactsCard({ contacts = [] }) {
 
             {copied?.id === c.id && (
               <p className="text-[11px] font-bold text-emerald-600 mt-1.5 text-center">
-                {copied.channel === 'call' ? 'Number copied. Dial it from your phone.' : 'Number copied. Text it from your phone.'}
+                {COPIED_MESSAGE[copied.channel]}
               </p>
             )}
 
