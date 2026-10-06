@@ -3,10 +3,11 @@ import { Phone, MessageSquare, Mail, Loader2 } from 'lucide-react';
 import { base44 } from '@/api/base44Client';
 import { telHref, smsHref, copyText } from '@/lib/phone';
 
-// The three ways to reach one emergency contact. A phone or tablet hands tel:/sms:
-// straight to the dialer. A computer has no dialer or messages app, so Call and
-// Email copy the details, and Text is sent for real by the app — so reaching out
-// works from a desktop too.
+// The three ways to reach one emergency contact. A phone or tablet hands tel:
+// straight to the dialer, and Call copies the number on a computer where there is
+// no dialer. Text and Email are sent for real by the app itself, so reaching out
+// works from a desktop too — Email sends the same check-in email the automatic
+// crisis alert sends.
 export default function ContactActions({ contact }) {
   const isTouch = typeof window !== 'undefined' && window.matchMedia?.('(pointer: coarse)')?.matches;
   const [note, setNote] = useState(null); // { text, tone: 'ok' | 'warn' }
@@ -26,16 +27,12 @@ export default function ContactActions({ contact }) {
     if (!isTouch && contact.phone) copy(contact.phone, 'Number copied. Dial it from your phone.');
   };
 
-  const handleEmail = () => {
-    if (!isTouch && contact.email) copy(contact.email, 'Address copied. Email them from your phone or mail app.');
-  };
-
-  // If the app cannot send the text itself, hand the number over so they can
-  // still reach their contact from their own phone.
-  const withFallback = async (message) => {
-    if (isTouch || !contact.phone) return message;
-    const ok = await copyText(contact.phone);
-    return ok ? `${message} Number copied.` : message;
+  // If the app cannot send it itself, hand the details over so they can still
+  // reach their contact from their own phone or mail app.
+  const withFallback = async (value, message, what = 'Number') => {
+    if (isTouch || !value) return message;
+    const ok = await copyText(value);
+    return ok ? `${message} ${what} copied.` : message;
   };
 
   const sendSms = async (kind) => {
@@ -46,10 +43,31 @@ export default function ContactActions({ contact }) {
       if (data.sent) {
         setNote({ text: kind === 'test' ? 'Test text sent.' : 'Text sent to them.', tone: 'ok' });
       } else {
-        setNote({ text: await withFallback(data.error || 'Could not send that text.'), tone: 'warn' });
+        setNote({ text: await withFallback(contact.phone, data.error || 'Could not send that text.'), tone: 'warn' });
       }
     } catch (e) {
-      setNote({ text: await withFallback(e?.response?.data?.error || 'Could not send that text.'), tone: 'warn' });
+      setNote({ text: await withFallback(contact.phone, e?.response?.data?.error || 'Could not send that text.'), tone: 'warn' });
+    } finally {
+      setSending(false);
+    }
+  };
+
+  // Email is sent by the app, with the same check-in email the automatic crisis
+  // alert uses, so the contact is actually reached rather than the address only
+  // copied.
+  const sendEmail = async () => {
+    if (sending) return;
+    setSending(true);
+    try {
+      const res = await base44.functions.invoke('sendContactEmail', { contact_id: contact.id });
+      const data = res?.data || {};
+      if (data.sent) {
+        setNote({ text: `Check-in email sent to ${contact.name}.`, tone: 'ok' });
+      } else {
+        setNote({ text: await withFallback(contact.email, data.error || 'Could not send that email.', 'Address'), tone: 'warn' });
+      }
+    } catch (e) {
+      setNote({ text: await withFallback(contact.email, e?.response?.data?.error || 'Could not send that email.', 'Address'), tone: 'warn' });
     } finally {
       setSending(false);
     }
@@ -79,9 +97,9 @@ export default function ContactActions({ contact }) {
           </a>
         )}
         {contact.email && (
-          <a href={`mailto:${contact.email}`} onClick={handleEmail} className={`${btn} bg-secondary text-secondary-foreground`}>
-            <Mail className="w-4 h-4" /> Email
-          </a>
+          <button type="button" onClick={sendEmail} disabled={sending} className={`${btn} bg-secondary text-secondary-foreground disabled:opacity-60`}>
+            {sending ? <Loader2 className="w-4 h-4 animate-spin" /> : <Mail className="w-4 h-4" />} Email
+          </button>
         )}
       </div>
 
