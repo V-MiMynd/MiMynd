@@ -20,16 +20,15 @@ export default function EmergencyContactsButton({ hidden = false }) {
           type="button"
           onClick={() => setOpen(true)}
           aria-label="Emergency contacts — reach someone you trust"
-          className="fixed right-3 z-40 flex items-center gap-2.5 rounded-full bg-rose-500/95 dark:bg-rose-600/90 backdrop-blur border-2 border-white/40 shadow-2xl px-6 py-4 active:scale-95 transition-transform hover:scale-105"
-          style={{ bottom: 'calc(184px + env(safe-area-inset-bottom))' }}
+          className="fixed right-3 z-40 flex items-center gap-1.5 md:gap-2.5 rounded-full bg-rose-500/95 dark:bg-rose-600/90 backdrop-blur border-2 border-white/40 shadow-2xl px-4 py-2.5 md:px-6 md:py-4 active:scale-95 transition-transform hover:scale-105 bottom-[calc(150px_+_env(safe-area-inset-bottom))] md:bottom-[calc(184px_+_env(safe-area-inset-bottom))]"
         >
           <motion.div
             animate={{ rotate: [0, -14, 11, -8, 6, 0] }}
             transition={{ duration: 1.1, repeat: Infinity, repeatDelay: 1.5, ease: 'easeInOut' }}
           >
-            <Phone className="w-8 h-8 text-white" />
+            <Phone className="w-5 h-5 md:w-8 md:h-8 text-white" />
           </motion.div>
-          <span className="text-lg font-black text-white tracking-tight">Contacts</span>
+          <span className="text-sm md:text-lg font-black text-white tracking-tight">Contacts</span>
         </button>
       )}
 
