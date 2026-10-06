@@ -19,11 +19,11 @@ export default async function (req: Request): Promise<Response> {
     const username = (profile && profile.username) || 'there';
     const hourLabel = `${hour <= 12 ? hour : hour - 12}:00 ${hour < 12 ? 'AM' : 'PM'}`;
 
-    const body = `<div style="font-family:sans-serif;max-width:480px;margin:0 auto;padding:24px;">
-      <h2 style="color:#7c3aed;">Hey ${username}! 👋</h2>
+    const body = `<div style="font-family:sans-serif;max-width:480px;margin:0 auto;padding:24px;background:#fdf6e8;border-radius:16px;">
+      <h2 style="color:#24405c;">Hey ${username}! 👋</h2>
       <p>This is a test of your MiMynd wellness reminder.</p>
       <p>Your reminder is set for <strong>${hourLabel}</strong>. Each day, if you haven't checked in by that time, you'll receive an email like this one.</p>
-      <p style="color:#64748b;font-size:13px;">Open MiMynd to log your mood, sleep, and coping tools 💜</p>
+      <p style="color:#64748b;font-size:13px;">Open MiMynd to log your mood, sleep, and coping tools 💙</p>
     </div>`;
 
     await base44.asServiceRole.integrations.Core.SendEmail({

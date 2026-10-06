@@ -173,10 +173,10 @@ Deno.serve(async (req) => {
           const c = dist[key];
           const w = Math.round((c / maxDist) * 100);
           const color =
-            key === 'great' ? '#16a34a' :
-            key === 'good' ? '#65a30d' :
-            key === 'okay' ? '#eab308' :
-            key === 'low' ? '#f97316' : '#dc2626';
+            key === 'great' ? '#9db6d5' :
+            key === 'good' ? '#86a3c9' :
+            key === 'okay' ? '#6f90bd' :
+            key === 'low' ? '#587dab' : '#3f628f';
           return `<tr>
             <td style="padding:4px 0;color:#475569;font-size:13px;width:90px">${moodEmoji(key)} ${moodLabel(key)}</td>
             <td style="padding:4px 8px;width:60px;color:#94a3b8;font-size:13px">${c}</td>
@@ -196,13 +196,13 @@ Deno.serve(async (req) => {
         const insightText = bits.length ? `You ${bits.join(', ')}.` : 'No data logged this week yet \u2014 a new week is a fresh start.';
 
         const name = escapeHtml(p.username || 'there');
-        const body = `<div style="font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;max-width:520px;margin:0 auto;padding:32px 24px;background:#fafafa;border-radius:16px;">
+        const body = `<div style="font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;max-width:520px;margin:0 auto;padding:32px 24px;background:#fdf6e8;border-radius:16px;">
           <div style="text-align:center;margin-bottom:20px;">
             <h1 style="font-size:22px;font-weight:800;color:#1e293b;margin:12px 0 4px;">Hey ${name}! \uD83C\uDF3C</h1>
             <p style="color:#64748b;font-size:15px;margin:0;">Your MiMynd week at a glance</p>
           </div>
 
-          <div style="background:linear-gradient(135deg,#7c3aed,#a855f7);border-radius:14px;padding:20px;color:white;text-align:center;margin-bottom:16px;">
+          <div style="background:linear-gradient(135deg,#8fb0d4,#b0c4de);border-radius:14px;padding:20px;color:#1f3a55;text-align:center;margin-bottom:16px;">
             <p style="margin:0;font-size:13px;opacity:.85;font-weight:600;letter-spacing:.04em">RECOVERY SCORE</p>
             <p style="margin:6px 0 2px;font-size:44px;font-weight:900;line-height:1">${recovery}<span style="font-size:20px;opacity:.7">/100</span></p>
             <p style="margin:0;font-size:15px;font-weight:600">${status}</p>

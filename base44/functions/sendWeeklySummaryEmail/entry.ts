@@ -71,11 +71,11 @@ export default async function (req: Request): Promise<Response> {
       : 'None logged — great week! 🌟';
     const weekStart = new Date(Date.now() - 7 * 86400000).toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
     const weekEnd = new Date().toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
-    const trendColor = trendDiff === null ? '#64748b' : trendDiff > 0.3 ? '#10b981' : trendDiff < -0.3 ? '#f43f5e' : '#64748b';
+    const trendColor = trendDiff === null ? '#64748b' : trendDiff > 0.3 ? '#4a739e' : trendDiff < -0.3 ? '#24405c' : '#64748b';
 
     const body = `
-<div style="font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;max-width:520px;margin:0 auto;background:#f5f3ff;padding:24px;border-radius:16px;">
-  <h1 style="font-size:22px;font-weight:900;color:#7c3aed;margin:0 0 4px;">🌿 Your 7-Day Wellness Summary</h1>
+<div style="font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;max-width:520px;margin:0 auto;background:#fdf6e8;padding:24px;border-radius:16px;">
+  <h1 style="font-size:22px;font-weight:900;color:#24405c;margin:0 0 4px;">🌿 Your 7-Day Wellness Summary</h1>
   <p style="color:#94a3b8;font-size:13px;margin:0 0 20px;">Week of ${weekStart} – ${weekEnd}</p>
   <div style="background:white;border-radius:12px;padding:16px;margin-bottom:12px;box-shadow:0 1px 4px rgba(0,0,0,.06)">
     <p style="font-size:12px;color:#94a3b8;text-transform:uppercase;font-weight:700;margin:0 0 8px;">Average Mood</p>
@@ -84,7 +84,7 @@ export default async function (req: Request): Promise<Response> {
   <div style="display:flex;gap:12px;margin-bottom:12px;">
     <div style="flex:1;background:white;border-radius:12px;padding:16px;box-shadow:0 1px 4px rgba(0,0,0,.06)">
       <p style="font-size:12px;color:#94a3b8;text-transform:uppercase;font-weight:700;margin:0 0 6px;">Check-ins</p>
-      <p style="font-size:26px;font-weight:800;color:#7c3aed;margin:0;">${recentMoods.length + recentTrackers.length}</p>
+      <p style="font-size:26px;font-weight:800;color:#24405c;margin:0;">${recentMoods.length + recentTrackers.length}</p>
     </div>
     <div style="flex:1;background:white;border-radius:12px;padding:16px;box-shadow:0 1px 4px rgba(0,0,0,.06)">
       <p style="font-size:12px;color:#94a3b8;text-transform:uppercase;font-weight:700;margin:0 0 6px;">Trend</p>
@@ -95,7 +95,7 @@ export default async function (req: Request): Promise<Response> {
     <p style="font-size:12px;color:#94a3b8;text-transform:uppercase;font-weight:700;margin:0 0 8px;">Top Stressors This Week</p>
     <p style="font-size:14px;color:#1e293b;margin:0;">${stressorText}</p>
   </div>
-  <p style="font-size:12px;color:#94a3b8;text-align:center;">Sent with 💜 from Mimynd · Keep going, you're doing great!</p>
+  <p style="font-size:12px;color:#94a3b8;text-align:center;">Sent with 💙 from Mimynd · Keep going, you're doing great!</p>
 </div>`;
 
     await base44.asServiceRole.integrations.Core.SendEmail({
