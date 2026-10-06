@@ -77,12 +77,17 @@ export default async function (req: Request): Promise<Response> {
       });
     }
 
+    // Contacts know the person, not their MiMynd username, so the name they set
+    // on the emergency contacts card is what the email uses.
+    const profiles = await base44.entities.UserProfile.filter({ created_by: user.email }, '-created_date', 1);
+    const displayName = (profiles?.[0]?.contact_name || '').trim() || user.full_name || 'Someone you care about';
+
     await base44.asServiceRole.integrations.Core.SendEmail({
       to: email,
       template_name: 'EmergencyCheckIn',
       variables: {
         contact_name: contact.name || 'there',
-        user_name: user.full_name || 'Someone you care about',
+        user_name: displayName,
         note_sentence: note ? ` They wanted you to know: \u201c${escapeHtml(note)}\u201d` : '',
       },
       from_name: 'MiMynd',

@@ -5,6 +5,11 @@
     "username": {
       "type": "string"
     },
+    "contact_name": {
+      "type": "string",
+      "maxLength": 60,
+      "description": "The name the user's emergency contacts know them by. Shown to those contacts in check-in emails and texts. Optional: falls back to the name on the user's account."
+    },
     "points": {
       "type": "number",
       "default": 0

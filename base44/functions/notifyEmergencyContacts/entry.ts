@@ -26,7 +26,10 @@ export default async function(req: Request): Promise<Response> {
       return Response.json({ notified: 0, texted: 0, total: 0 });
     }
 
-    const userName = user.full_name || 'Someone you care about';
+    // The name the user chose on their emergency contacts card is what their
+    // contacts see in the email and the text; the account name is the fallback.
+    const profiles = await base44.entities.UserProfile.filter({ created_by: user.email }, '-created_date', 1);
+    const userName = (profiles?.[0]?.contact_name || '').trim() || user.full_name || 'Someone you care about';
     let notified = 0;
     let texted = 0;
 

@@ -8,6 +8,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import ContactActions from '@/components/ContactActions';
+import EmergencyContactNameField from '@/components/EmergencyContactNameField';
 import { CARRIERS, carrierLabel } from '@/lib/carriers';
 
 const MAX_CONTACTS = 3;
@@ -233,6 +234,8 @@ export default function EmergencyContactsCard({ contacts = [] }) {
             <Plus className="w-4 h-4" /> Add another contact
           </button>
         )}
+
+        <EmergencyContactNameField />
       </div>
     </div>
   );

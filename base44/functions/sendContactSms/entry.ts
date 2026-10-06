@@ -44,10 +44,15 @@ export default async function (req: Request): Promise<Response> {
       });
     }
 
+    // Their contacts know the name they chose on the emergency contacts card,
+    // not their MiMynd username or the name on their account.
+    const profiles = await base44.entities.UserProfile.filter({ created_by: user.email }, '-created_date', 1);
+    const displayName = (profiles?.[0]?.contact_name || '').trim() || user.full_name || 'Your friend';
+
     const result = await sendSms(base44, {
       phone: contact.phone,
       carrier: contact.carrier,
-      text: smsBody(kind, contact.name, user.full_name || 'Your friend'),
+      text: smsBody(kind, contact.name, displayName),
     });
 
     if (!result.sent) return Response.json({ sent: false, error: result.error });
