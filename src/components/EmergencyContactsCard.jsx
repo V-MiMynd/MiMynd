@@ -1,12 +1,14 @@
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { motion } from 'framer-motion';
-import { Heart, Phone, MessageSquare, Mail, Plus, Pencil, Trash2, X } from 'lucide-react';
+import { Heart, Mail, Plus, Pencil, Trash2, X } from 'lucide-react';
 import { base44 } from '@/api/base44Client';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { telHref, smsHref, copyText } from '@/lib/phone';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import ContactActions from '@/components/ContactActions';
+import { CARRIERS, carrierLabel } from '@/lib/carriers';
 
 const MAX_CONTACTS = 2;
 
@@ -18,35 +20,10 @@ export default function EmergencyContactsCard({ contacts = [] }) {
   const [editing, setEditing] = useState(null); // null | 'new' | contact id
   const [confirmId, setConfirmId] = useState(null);
   const [error, setError] = useState('');
-  const [form, setForm] = useState({ name: '', relationship: '', phone: '', email: '' });
-  const [copied, setCopied] = useState(null); // { id, channel } just copied
-
-  // A phone or tablet hands tel:/sms: straight to the dialer. A computer has no
-  // dialer, so there we copy the number instead — that's what actually lets
-  // someone reach the person from a desktop.
-  const isTouch = typeof window !== 'undefined' && window.matchMedia?.('(pointer: coarse)')?.matches;
-
-  const handleReach = (contact, channel) => {
-    if (isTouch) return;
-    const value = channel === 'email' ? contact.email : contact.phone;
-    if (!value) return;
-    copyText(value).then((ok) => { if (ok) setCopied({ id: contact.id, channel }); });
-  };
-
-  const COPIED_MESSAGE = {
-    call: 'Number copied. Dial it from your phone.',
-    text: 'Number copied. Text it from your phone.',
-    email: 'Address copied. Email them from your phone or mail app.',
-  };
-
-  useEffect(() => {
-    if (!copied) return;
-    const t = setTimeout(() => setCopied(null), 2600);
-    return () => clearTimeout(t);
-  }, [copied]);
+  const [form, setForm] = useState({ name: '', relationship: '', phone: '', email: '', carrier: '' });
 
   const invalidate = () => queryClient.invalidateQueries({ queryKey: ['emergencyContacts'] });
-  const reset = () => { setForm({ name: '', relationship: '', phone: '', email: '' }); setError(''); setEditing(null); };
+  const reset = () => { setForm({ name: '', relationship: '', phone: '', email: '', carrier: '' }); setError(''); setEditing(null); };
 
   const saveMutation = useMutation({
     mutationFn: async () => {
@@ -55,6 +32,7 @@ export default function EmergencyContactsCard({ contacts = [] }) {
         relationship: form.relationship.trim(),
         phone: form.phone.trim(),
         email: form.email.trim(),
+        carrier: form.phone.trim() ? form.carrier : '',
       };
       if (editing === 'new') {
         return base44.entities.EmergencyContact.create({ ...payload, sort_order: contacts.length });
@@ -70,9 +48,9 @@ export default function EmergencyContactsCard({ contacts = [] }) {
     onSuccess: () => { invalidate(); setConfirmId(null); },
   });
 
-  const startAdd = () => { setForm({ name: '', relationship: '', phone: '', email: '' }); setError(''); setEditing('new'); };
+  const startAdd = () => { setForm({ name: '', relationship: '', phone: '', email: '', carrier: '' }); setError(''); setEditing('new'); };
   const startEdit = (c) => {
-    setForm({ name: c.name || '', relationship: c.relationship || '', phone: c.phone || '', email: c.email || '' });
+    setForm({ name: c.name || '', relationship: c.relationship || '', phone: c.phone || '', email: c.email || '', carrier: c.carrier || '' });
     setError('');
     setEditing(c.id);
   };
@@ -116,8 +94,6 @@ export default function EmergencyContactsCard({ contacts = [] }) {
         )}
 
         {contacts.map((c, i) => {
-          const tel = telHref(c.phone);
-          const sms = smsHref(c.phone);
           return (
           <motion.div
             key={c.id}
@@ -133,7 +109,11 @@ export default function EmergencyContactsCard({ contacts = [] }) {
               <div className="flex-1 min-w-0">
                 <p className="text-sm font-bold text-slate-800 leading-tight truncate">{c.name}</p>
                 {c.relationship && <p className="text-xs text-slate-500">{c.relationship}</p>}
-                {c.phone && <p className="text-sm font-semibold text-slate-700 mt-1">{c.phone}</p>}
+                {c.phone && (
+                  <p className="text-sm font-semibold text-slate-700 mt-1">
+                    {c.phone}{c.carrier ? ` · ${carrierLabel(c.carrier)}` : ''}
+                  </p>
+                )}
                 {c.email && <p className="text-xs text-slate-500 truncate">{c.email}</p>}
                 {!c.email && (
                   <p className="text-[11px] text-amber-600 mt-1 flex items-center gap-1">
@@ -159,29 +139,7 @@ export default function EmergencyContactsCard({ contacts = [] }) {
               </div>
             </div>
 
-            <div className="flex gap-2 mt-3">
-              {tel && (
-                <a href={tel} onClick={() => handleReach(c, 'call')} className="flex-1 flex items-center justify-center gap-1.5 py-2.5 rounded-xl bg-primary text-primary-foreground text-sm font-bold active:scale-[0.98] transition-transform">
-                  <Phone className="w-4 h-4" /> Call
-                </a>
-              )}
-              {sms && (
-                <a href={sms} onClick={() => handleReach(c, 'text')} className="flex-1 flex items-center justify-center gap-1.5 py-2.5 rounded-xl bg-accent text-accent-foreground text-sm font-bold active:scale-[0.98] transition-transform">
-                  <MessageSquare className="w-4 h-4" /> Text
-                </a>
-              )}
-              {c.email && (
-                <a href={`mailto:${c.email}`} onClick={() => handleReach(c, 'email')} className="flex-1 flex items-center justify-center gap-1.5 py-2.5 rounded-xl bg-secondary text-secondary-foreground text-sm font-bold active:scale-[0.98] transition-transform">
-                  <Mail className="w-4 h-4" /> Email
-                </a>
-              )}
-            </div>
-
-            {copied?.id === c.id && (
-              <p className="text-[11px] font-bold text-emerald-600 mt-1.5 text-center">
-                {COPIED_MESSAGE[copied.channel]}
-              </p>
-            )}
+            <ContactActions contact={c} />
 
             {confirmId === c.id && (
               <div className="mt-2 flex items-center justify-between gap-2 rounded-xl bg-red-50 border border-red-200 px-3 py-2">
@@ -224,6 +182,22 @@ export default function EmergencyContactsCard({ contacts = [] }) {
               <Label className="text-xs">Phone number</Label>
               <Input type="tel" value={form.phone} onChange={(e) => setForm((f) => ({ ...f, phone: e.target.value }))} placeholder="e.g. (555) 123-4567" className="mt-1 rounded-xl" />
             </div>
+            {form.phone.trim() && (
+              <div>
+                <Label className="text-xs">Mobile carrier</Label>
+                <Select value={form.carrier || undefined} onValueChange={(v) => setForm((f) => ({ ...f, carrier: v }))}>
+                  <SelectTrigger className="mt-1 rounded-xl">
+                    <SelectValue placeholder="Select their carrier" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {CARRIERS.map((c) => (
+                      <SelectItem key={c.key} value={c.key}>{c.label}</SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+                <p className="text-[11px] text-slate-500 mt-1">Lets MiMynd text them even when you're on a computer.</p>
+              </div>
+            )}
             <div>
               <Label className="text-xs">Email</Label>
               <Input type="email" value={form.email} onChange={(e) => setForm((f) => ({ ...f, email: e.target.value }))} placeholder="name@example.com" className="mt-1 rounded-xl" />

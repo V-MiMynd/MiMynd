@@ -14,6 +14,10 @@
       "type": "string",
       "description": "Phone number used for one-tap call / text"
     },
+    "carrier": {
+      "type": "string",
+      "description": "Mobile carrier key (e.g. verizon, tmobile, att) used to text this contact through the carrier's email-to-SMS gateway."
+    },
     "email": {
       "type": "string",
       "format": "email",
