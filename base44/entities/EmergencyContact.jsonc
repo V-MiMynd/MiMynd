@@ -27,6 +27,34 @@
       "type": "number",
       "default": 0,
       "description": "Display order (0 = first)"
+    },
+    "consent_status": {
+      "type": "string",
+      "enum": [
+        "pending",
+        "ok",
+        "declined"
+      ],
+      "default": "pending",
+      "description": "How the contact answered the check-in email MiMynd sends when they are added. No reply counts as okay; 'declined' means they asked not to be contacted through MiMynd."
+    },
+    "consent_token": {
+      "type": "string",
+      "description": "Random token in the links of the email asking them if this is okay. The link itself is the check, so it never leaves the server except inside that email."
+    },
+    "consent_email": {
+      "type": "string",
+      "description": "The address the check was sent to. An answer only counts for that same address."
+    },
+    "consent_requested_date": {
+      "type": "string",
+      "format": "date-time",
+      "description": "When the check-in email asking if this is okay was sent."
+    },
+    "consent_response_date": {
+      "type": "string",
+      "format": "date-time",
+      "description": "When the contact answered the check-in email, if they did."
     }
   },
   "required": [

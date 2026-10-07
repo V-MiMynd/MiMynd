@@ -1,25 +1,20 @@
 import { cleanTemplateName } from './emailText.ts';
+import { reserveEmailSlot } from './emailSendLog.ts';
+import { CONSENT_DECLINED, contactEmail, hasOptedOut, isContactEmail } from './contactConsent.ts';
 
-// Shared gate for manual and automatic alerts. Address-based limits survive
-// deleting/recreating a contact; failures in bookkeeping must prevent delivery.
+export const NO_CONTACT_MESSAGE =
+  'This contact asked not to be contacted through MiMynd. Call or text them from your own phone instead.';
+
+// Shared gate for manual and automatic alerts: the caller's own contact, a real
+// address, and no request from that person to be left alone.
 export async function sendEmergencyEmail(base44: any, user: any, contact: any, displayName: string, noteSentence = '') {
   if (!user?.id || contact.created_by_id !== user.id) throw new Error('Contact not found.');
-  const email = String(contact.email || '').trim().toLowerCase();
-  if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) throw new Error('Invalid contact email.');
-  const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(email));
-  const recipientHash = Array.from(new Uint8Array(digest), b => b.toString(16).padStart(2, '0')).join('');
-  const since = new Date(Date.now() - 24 * 3600 * 1000).toISOString();
-  // This privileged log is abuse-control data, inaccessible to regular users.
-  const logs = base44.asServiceRole.entities.EmergencyEmailSendLog;
-  const [ownerCount, recipientCount] = await Promise.all([
-    logs.count({ owner_id: user.id, created_date: { $gte: since } }),
-    logs.count({ recipient_hash: recipientHash, created_date: { $gte: since } }),
-  ]);
-  if (ownerCount >= 15 || recipientCount >= 3) {
-    throw new Error('The check-in email limit has been reached. Call or text this contact from your phone instead.');
+  const email = contactEmail(contact);
+  if (!isContactEmail(email)) throw new Error('Invalid contact email.');
+  if (contact.consent_status === CONSENT_DECLINED || (await hasOptedOut(base44, user.id, email))) {
+    throw new Error(NO_CONTACT_MESSAGE);
   }
-  // Reserve an attempt before delivery; rejected sends also consume the limit.
-  await logs.create({ owner_id: user.id, recipient_hash: recipientHash });
+  await reserveEmailSlot(base44, user, email);
   await base44.asServiceRole.integrations.Core.SendEmail({
     to: email,
     template_name: 'EmergencyCheckIn',

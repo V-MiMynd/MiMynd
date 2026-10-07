@@ -1,0 +1,48 @@
+<mjml>
+  <mj-head>
+    <mj-title>Are you okay being {{user_name}}'s emergency contact?</mj-title>
+    <mj-preview>MiMynd checks with you first. If we do not hear back, we will take that as a yes.</mj-preview>
+    <mj-attributes>
+      <mj-all font-family="'Plus Jakarta Sans', Arial, sans-serif" />
+      <mj-text color="#14141f" font-size="15px" line-height="1.65" padding="0" />
+      <mj-button background-color="#c8d1e6" color="#1f3a55" border-radius="16px" font-weight="700" font-size="15px" inner-padding="15px 30px" align="center" />
+    </mj-attributes>
+  </mj-head>
+  <mj-body background-color="#f2f0ed">
+    <mj-section background-color="#c8d1e6" padding="30px 32px">
+      <mj-column>
+        <mj-image src="https://media.base44.com/images/public/699a08be47a8b2395f1aaece/ea03e0734_MiMyndlogo2.png" width="70px" alt="MiMynd" />
+        <mj-text align="center" color="#1f3a55" font-size="22px" font-weight="800" padding="12px 0 0">MiMynd</mj-text>
+        <mj-text align="center" color="#2f4a63" font-size="13px" padding="3px 0 0">Support for teenage mental health</mj-text>
+      </mj-column>
+    </mj-section>
+
+    <mj-section background-color="#ffffff" padding="36px 36px 4px">
+      <mj-column>
+        <mj-text color="#24405c" font-size="25px" font-weight="800" line-height="1.3" padding="0 0 12px">{{contact_name}}, {{user_name}} listed you as their emergency contact</mj-text>
+        <mj-text color="#5c6b80" padding="0">MiMynd is a wellbeing app {{user_name}} uses to keep track of how they are doing. They chose you as someone who can be there for them, so we are checking with you before we ever get in touch.</mj-text>
+      </mj-column>
+    </mj-section>
+
+    <mj-section background-color="#ffffff" padding="20px 36px 8px">
+      <mj-column background-color="#f2f0ed" border-radius="16px" padding="22px" border="1px solid #c8d1e6">
+        <mj-text font-size="15px" padding="0 0 12px"><strong>What that means.</strong> If their check-ins or their writing ever show they may be in crisis, we may email or text you and ask you to check in on them.</mj-text>
+        <mj-text font-size="13px" color="#5c6b80" padding="0">What they write stays private. You would only ever get a nudge to reach out, never their journal or their answers.</mj-text>
+      </mj-column>
+    </mj-section>
+
+    <mj-section background-color="#ffffff" padding="22px 36px 36px">
+      <mj-column>
+        <mj-text color="#14141f" font-weight="700" padding="0 0 14px">Is that okay with you?</mj-text>
+        <mj-button href="{{consent_yes_url}}">Yes, that's okay</mj-button>
+        <mj-text align="center" color="#5c6b80" font-size="13px" padding="16px 0 0">If you would rather not, <a href="{{consent_no_url}}" style="color:#2f4a63;font-weight:700;text-decoration:underline">let us know</a> and we will not contact you again.</mj-text>
+      </mj-column>
+    </mj-section>
+
+    <mj-section background-color="#c8d1e6" padding="24px 36px">
+      <mj-column>
+        <mj-text align="center" color="#2f4a63" font-size="12px" padding="0">You are getting this because {{user_name}} entered this address as their emergency contact in MiMynd. If we do not hear back, we will take that as a yes. If this message was not meant for you, use the second link to tell us.</mj-text>
+      </mj-column>
+    </mj-section>
+  </mj-body>
+</mjml>

@@ -8,6 +8,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import ContactActions from '@/components/ContactActions';
+import ContactConsentStatus from '@/components/ContactConsentStatus';
 import EmergencyContactNameField from '@/components/EmergencyContactNameField';
 import { CARRIERS, carrierLabel } from '@/lib/carriers';
 
@@ -35,10 +36,19 @@ export default function EmergencyContactsCard({ contacts = [] }) {
         email: form.email.trim(),
         carrier: form.phone.trim() ? form.carrier : '',
       };
+      let saved;
       if (editing === 'new') {
-        return base44.entities.EmergencyContact.create({ ...payload, sort_order: contacts.length });
+        saved = await base44.entities.EmergencyContact.create({ ...payload, sort_order: contacts.length });
+      } else {
+        saved = await base44.entities.EmergencyContact.update(editing, payload);
       }
-      return base44.entities.EmergencyContact.update(editing, payload);
+      // Ask them first: MiMynd emails the contact to check they are okay being
+      // this person's emergency contact. No reply counts as a yes.
+      if (payload.email) {
+        try { await base44.functions.invoke('sendContactConsent', { contact_id: saved.id }); }
+        catch { /* contact is saved; the card offers to send the message again */ }
+      }
+      return saved;
     },
     onSuccess: () => { invalidate(); reset(); },
     onError: (e) => setError(e?.message || 'Could not save that contact. Please try again.'),
@@ -89,6 +99,9 @@ export default function EmergencyContactsCard({ contacts = [] }) {
           <ul className="mt-1.5 space-y-1 text-[11px] text-muted-foreground leading-snug">
             <li>
               <span className="font-bold text-foreground">Reach them fast.</span> Call, text, or email them any time things feel heavy.
+            </li>
+            <li>
+              <span className="font-bold text-foreground">We ask them first.</span> Adding someone emails them to check they are okay with it. No reply counts as a yes, and they can say no any time.
             </li>
             <li>
               <span className="font-bold text-foreground">Crisis check-in.</span> If your check-ins or writing show you might be in crisis, we email and text them to ask them to check in on you.
@@ -158,6 +171,7 @@ export default function EmergencyContactsCard({ contacts = [] }) {
             </div>
 
             <ContactActions contact={c} />
+            <ContactConsentStatus contact={c} />
 
             {confirmId === c.id && (
               <div className="mt-2 flex items-center justify-between gap-2 rounded-xl bg-red-50 border border-red-200 px-3 py-2">

@@ -1,5 +1,6 @@
 import { createClientFromRequest } from 'npm:@base44/sdk@0.8.52';
 import { smsBody } from '../../shared/smsGateway.ts';
+import { canTextContact } from '../../shared/contactConsent.ts';
 import { sendSms } from '../../shared/smsSender.ts';
 
 // Texts ONE of the signed-in user's own emergency contacts — through Twilio when
@@ -55,6 +56,7 @@ export default async function (req: Request): Promise<Response> {
       text: smsBody(kind, contact.name, displayName),
       userEmail: user.email,
       kind,
+      consent: await canTextContact(base44, user.id, contact),
     });
 
     if (!result.sent) return Response.json({ sent: false, error: result.error });

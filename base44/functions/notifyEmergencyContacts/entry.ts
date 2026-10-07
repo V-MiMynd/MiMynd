@@ -2,6 +2,7 @@ import { createClientFromRequest } from 'npm:@base44/sdk@0.8.52';
 import { sendEmergencyEmail } from '../../shared/emergencyEmail.ts';
 import { smsBody } from '../../shared/smsGateway.ts';
 import { sendSms } from '../../shared/smsSender.ts';
+import { canTextContact } from '../../shared/contactConsent.ts';
 
 // Called by the app when the signed-in user's recent writing shows a worrying
 // signal — a stated plan, a severe journal entry, a crisis phrase in a daily
@@ -52,6 +53,7 @@ export default async function(req: Request): Promise<Response> {
           text: smsBody('alert', contact.name, userName),
           userEmail: user.email,
           kind: 'alert',
+          consent: await canTextContact(base44, user.id, contact),
         });
         if (result.sent) texted++;
       }

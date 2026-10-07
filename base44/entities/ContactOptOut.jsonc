@@ -1,0 +1,40 @@
+{
+  "name": "ContactOptOut",
+  "type": "object",
+  "properties": {
+    "owner_id": {
+      "type": "string",
+      "description": "The user whose emergency contact said no."
+    },
+    "recipient_hash": {
+      "type": "string",
+      "description": "Hashed address that asked not to be contacted. Kept here because the user can edit their own contact record, so an opt-out written only there could be cleared."
+    }
+  },
+  "required": [
+    "owner_id",
+    "recipient_hash"
+  ],
+  "rls": {
+    "read": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "create": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "update": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "delete": {
+      "user_condition": {
+        "role": "admin"
+      }
+    }
+  }
+}
