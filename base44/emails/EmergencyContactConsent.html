@@ -5,7 +5,7 @@
     <mj-attributes>
       <mj-all font-family="'Plus Jakarta Sans', Arial, sans-serif" />
       <mj-text color="#14141f" font-size="15px" line-height="1.65" padding="0" />
-      <mj-button background-color="#c8d1e6" color="#1f3a55" border-radius="16px" font-weight="700" font-size="15px" inner-padding="15px 30px" align="center" />
+      <mj-button background-color="#c8d1e6" color="#1f3a55" border-radius="16px" font-weight="700" font-size="15px" inner-padding="15px 22px" align="center" width="100%" />
     </mj-attributes>
   </mj-head>
   <mj-body background-color="#f2f0ed">
@@ -31,17 +31,26 @@
       </mj-column>
     </mj-section>
 
-    <mj-section background-color="#ffffff" padding="22px 36px 36px">
+    <mj-section background-color="#ffffff" padding="22px 36px 6px">
       <mj-column>
-        <mj-text color="#14141f" font-weight="700" padding="0 0 14px">Is that okay with you?</mj-text>
-        <mj-button href="{{consent_yes_url}}">Yes, that's okay</mj-button>
-        <mj-text align="center" color="#5c6b80" font-size="13px" padding="16px 0 0">If you would rather not, <a href="{{consent_no_url}}" style="color:#2f4a63;font-weight:700;text-decoration:underline">let us know</a> and we will not contact you again.</mj-text>
+        <mj-text color="#14141f" font-weight="700" padding="0">Is that okay with you?</mj-text>
       </mj-column>
+    </mj-section>
+
+    <mj-section background-color="#ffffff" padding="14px 36px 30px">
+      <mj-group>
+        <mj-column padding-right="6px">
+          <mj-button href="{{consent_yes_url}}">Yes, that's okay</mj-button>
+        </mj-column>
+        <mj-column padding-left="6px">
+          <mj-button href="{{consent_no_url}}" background-color="#f2f0ed" color="#5c6b80" border="1px solid #c8d1e6">No, please don't</mj-button>
+        </mj-column>
+      </mj-group>
     </mj-section>
 
     <mj-section background-color="#c8d1e6" padding="24px 36px">
       <mj-column>
-        <mj-text align="center" color="#2f4a63" font-size="12px" padding="0">You are getting this because {{user_name}} entered this address as their emergency contact in MiMynd. If we do not hear back, we will take that as a yes. If this message was not meant for you, use the second link to tell us.</mj-text>
+        <mj-text align="center" color="#2f4a63" font-size="12px" padding="0">You are getting this because {{user_name}} entered this address as their emergency contact in MiMynd. If we do not hear back, we will take that as a yes. If this message was not meant for you, choose No and we will leave you alone.</mj-text>
       </mj-column>
     </mj-section>
   </mj-body>
