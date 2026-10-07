@@ -24,6 +24,7 @@ import BurnoutInsights from '@/components/BurnoutInsights';
 import BurnoutAnalysis from '@/components/BurnoutAnalysis';
 import MoodPressureChart from '@/components/MoodPressureChart';
 import WellnessTrends from '@/components/WellnessTrends';
+import WeeklyRhythm from '@/components/WeeklyRhythm';
 import { averageTrackersByDate, getMoodEmoji } from '@/utils/trackerUtils';
 import WinEmoji from '@/components/WinEmoji';
 import EmotionDiscovery from './EmotionDiscovery';
@@ -38,6 +39,7 @@ import {
   BurnoutAnalysisExplainer,
   WellnessTrendsExplainer,
   PatternDetectionExplainer,
+  WeeklyRhythmExplainer,
 } from '@/components/AnalyticsExplainers';
 
 const moodEmojis = {
@@ -285,6 +287,8 @@ export default function Feelings() {
             <RecoveryScoreExplainer trackers={averaged} journals={journals} />
             <WeeklyReflection trackers={rawTrackers} journals={journals} />
             <WeeklyReflectionExplainer trackers={rawTrackers} journals={journals} />
+            <WeeklyRhythm trackers={averaged} />
+            <WeeklyRhythmExplainer trackers={averaged} />
             <AcademicPressureMap trackers={rawTrackers} />
             <AcademicPressureMapExplainer trackers={rawTrackers} />
             <BurnoutAnalysis trackers={averaged} />

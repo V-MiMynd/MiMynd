@@ -1,6 +1,7 @@
 import { useMemo } from 'react';
 import { subDays } from 'date-fns';
 import { calcBurnoutScore, getBurnoutWeather } from '@/utils/trackerUtils';
+import { buildWeeklyRhythm, WEEKLY_RHYTHM_MEANING } from '@/lib/weeklyRhythm';
 import WinEmoji from '@/components/WinEmoji';
 
 // Small shared card that renders "what this chart shows" + "what your data says".
@@ -201,6 +202,18 @@ export function WellnessTrendsExplainer({ trackers = [] }) {
       dataSays={dataSays}
     />
   );
+}
+
+export function WeeklyRhythmExplainer({ trackers = [] }) {
+  const dataSays = useMemo(() => {
+    const { insights, ready, loggedDays } = buildWeeklyRhythm(trackers);
+    if (!ready) {
+      return `You've logged ${loggedDays} day${loggedDays === 1 ? '' : 's'} so far — around a week of check-ins is enough to start reading your weekly rhythm.`;
+    }
+    if (insights.length === 0) return 'Your week looks even so far — no day stands out as clearly lighter or heavier yet.';
+    return insights.map(i => i.text).join(' ');
+  }, [trackers]);
+  return <Box meaning={WEEKLY_RHYTHM_MEANING} dataSays={dataSays} />;
 }
 
 export function PatternDetectionExplainer({ trackers = [] }) {
