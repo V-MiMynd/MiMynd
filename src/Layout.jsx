@@ -12,6 +12,7 @@ import HelpAlwaysHere from '@/components/HelpAlwaysHere';
 import EmergencyContactsButton from '@/components/EmergencyContactsButton';
 import LowMoodHelpPrompt from '@/components/LowMoodHelpPrompt';
 import PushSubscriptionSync from '@/components/PushSubscriptionSync';
+import NotificationPermissionPrompt from '@/components/NotificationPermissionPrompt';
 import { isSwipeLocked } from '@/lib/swipeLock';
 import { isYoungerProfile } from '@/lib/age';
 
@@ -145,6 +146,7 @@ export default function Layout({ children, currentPageName }) {
       <BadgeUnlockToast />
       <LeafRewardToast />
       <PushSubscriptionSync />
+      <NotificationPermissionPrompt />
       <div className="relative z-10" style={!isHome ? { marginTop: 'calc(48px + env(safe-area-inset-top))' } : {}} onTouchStart={onSwipeStart} onTouchEnd={onSwipeEnd}>
       {children}
       </div>
