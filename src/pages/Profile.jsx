@@ -6,7 +6,7 @@ import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
 import { 
   Flame, TrendingDown, TrendingUp, LogOut,
-  Trophy, Trash2, Moon, Sun
+  Trophy, Trash2, Moon, Sun, Mail, ChevronRight
 } from 'lucide-react';
 import { base44 } from '@/api/base44Client';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
@@ -613,6 +613,24 @@ export default function Profile() {
 
         {/* Privacy & Security */}
         <PrivacySecurity user={user} />
+
+        {/* Email templates — builders only */}
+        {user?.role === 'admin' && (
+          <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.41 }} className="mt-6">
+            <Link to="/EmailTemplates">
+              <Card className="border-0 shadow-md bg-card cursor-pointer hover:shadow-lg transition-all">
+                <CardContent className="p-5 flex items-center gap-3">
+                  <Mail className="w-5 h-5 text-primary" />
+                  <div className="flex-1">
+                    <p className="font-semibold text-foreground text-sm">Email templates</p>
+                    <p className="text-xs text-muted-foreground">Download any MiMynd email as a reusable file</p>
+                  </div>
+                  <ChevronRight className="w-4 h-4 text-muted-foreground" />
+                </CardContent>
+              </Card>
+            </Link>
+          </motion.div>
+        )}
 
         {/* Appearance */}
         <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.42 }} className="mb-6">
