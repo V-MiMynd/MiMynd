@@ -6,54 +6,12 @@ import { base44 } from '@/api/base44Client';
 import { Bell, Mail, Smartphone, CheckCircle, AlertCircle, Loader2 } from 'lucide-react';
 import WinEmoji from '@/components/WinEmoji';
 import TimezonePicker from '@/components/TimezonePicker';
+import { requestPushPermission, ensurePushSubscription } from '@/lib/pushSubscription';
 
 const HOURS = [14, 15, 16, 17, 18, 19, 20, 21, 22];
 
 function hourLabel(h) {
   return `${h <= 12 ? h : h - 12}:00 ${h < 12 ? 'AM' : 'PM'}`;
-}
-
-async function requestPushPermission() {
-  if (!('Notification' in window)) return 'unsupported';
-  if (Notification.permission === 'granted') return 'granted';
-  if (Notification.permission === 'denied') return 'denied';
-  const result = await Notification.requestPermission();
-  return result;
-}
-
-async function registerServiceWorker() {
-  if (!('serviceWorker' in navigator)) return null;
-  try {
-    const reg = await navigator.serviceWorker.register('/sw.js');
-    await navigator.serviceWorker.ready;
-    return reg;
-  } catch {
-    return null;
-  }
-}
-
-function urlBase64ToUint8Array(base64String) {
-  const padding = '='.repeat((4 - base64String.length % 4) % 4);
-  const base64 = (base64String + padding).replace(/-/g, '+').replace(/_/g, '/');
-  const rawData = atob(base64);
-  const out = new Uint8Array(rawData.length);
-  for (let i = 0; i < rawData.length; ++i) out[i] = rawData.charCodeAt(i);
-  return out;
-}
-
-async function ensurePushSubscription(vapidPublicKey) {
-  if (!('serviceWorker' in navigator) || !('PushManager' in window)) return null;
-  const reg = await registerServiceWorker();
-  if (!reg) return null;
-  await navigator.serviceWorker.ready;
-  let sub = await reg.pushManager.getSubscription();
-  if (!sub) {
-    sub = await reg.pushManager.subscribe({
-      userVisibleOnly: true,
-      applicationServerKey: urlBase64ToUint8Array(vapidPublicKey),
-    });
-  }
-  return sub;
 }
 
 export default function WellnessReminders({ userProfile, onSave, userEmail }) {
@@ -104,8 +62,9 @@ export default function WellnessReminders({ userProfile, onSave, userEmail }) {
       setPushStatus(perm);
       if (perm === 'granted') {
         try {
-          const res = await base44.functions.invoke('getVapidPublicKey');
-          const sub = await ensurePushSubscription(res.data?.publicKey);
+          // forceFresh when the profile has no stored subscription: a leftover
+          // local one may be bound to old push keys and would be rejected.
+          const sub = await ensurePushSubscription({ forceFresh: !userProfile?.push_subscription });
           if (sub) updates.push_subscription = JSON.stringify(sub);
         } catch (e) {
           console.error(e);
@@ -142,8 +101,7 @@ export default function WellnessReminders({ userProfile, onSave, userEmail }) {
         setTestPushLoading(false);
         return;
       }
-      const res = await base44.functions.invoke('getVapidPublicKey');
-      const sub = await ensurePushSubscription(res.data?.publicKey);
+      const sub = await ensurePushSubscription({ forceFresh: !userProfile?.push_subscription });
       if (!sub) {
         setTestPushLoading(false);
         return;

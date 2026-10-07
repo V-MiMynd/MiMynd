@@ -41,6 +41,7 @@ export default async function (req) {
     };
 
     let sentCount = 0;
+    let failedCount = 0;
     for (const p of profiles) {
       try {
         if (!p.user_email) continue;
@@ -84,10 +85,15 @@ export default async function (req) {
           await webpush.sendNotification(sub, payload);
           sentCount++;
         } catch (err) {
-          // 410 Gone / 404 → subscription expired or user cancelled it: clear it
-          // so we stop retrying a dead endpoint.
+          failedCount++;
+          // Any 4xx means the push service refused this subscription: 404/410 is
+          // one that expired or was cancelled, while 400/401/403 usually means
+          // the app's push keys were replaced, which leaves every older
+          // subscription unusable. Either way it is dead, so clear it — the
+          // device registers a fresh one the next time the app is opened, rather
+          // than the reminder being quietly thrown away forever.
           const status = err && err.statusCode;
-          if (status === 404 || status === 410) {
+          if (typeof status === 'number' && status >= 400 && status < 500) {
             await base44.asServiceRole.entities.UserProfile.update(p.id, { push_subscription: '' });
           }
         }
@@ -96,7 +102,7 @@ export default async function (req) {
       }
     }
 
-    return Response.json({ sent: sentCount });
+    return Response.json({ sent: sentCount, failed: failedCount });
   } catch (error) {
     return Response.json({ error: error.message }, { status: 500 });
   }
