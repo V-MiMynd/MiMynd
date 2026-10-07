@@ -41,8 +41,8 @@ export default async function (req: Request): Promise<Response> {
         recipient_hash: await hashRecipient(String(contact.consent_email || contact.email || '')),
       });
       return page(
-        "We will not contact you",
-        'MiMynd will not email or text you again about this person. They can still call or text you themselves.',
+        'Thank you',
+        'Thanks for letting us know. MiMynd will not email or text you again about this person. They can still call or text you themselves.',
         200,
       );
     }
@@ -51,7 +51,7 @@ export default async function (req: Request): Promise<Response> {
       owner_id: contact.created_by_id,
       recipient_hash: await hashRecipient(String(contact.consent_email || contact.email || '')),
     });
-    return page('Thank you', 'Thanks for being someone they can turn to.', 200);
+    return page('Thank you', 'Thanks for being someone they can turn to. We would only ever get in touch if it looks like they need you.', 200);
   } catch (error: any) {
     return page('Something went wrong', 'Please open the link from the MiMynd email again.', 500);
   }
