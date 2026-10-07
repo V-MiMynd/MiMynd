@@ -10,6 +10,18 @@ export const CONSENT_PENDING = 'pending';
 export const CONSENT_OK = 'ok';
 export const CONSENT_DECLINED = 'declined';
 
+// The consent link is opened by someone who is not signed in, on their own
+// device, so it has to point at the app's public web address. A function
+// request's own origin can be an internal or preview host, and a link to one of
+// those is why the buttons used to land on an error page. APP_PUBLIC_URL (when
+// the app has a custom domain) wins; otherwise the published app is used.
+const PUBLISHED_APP_URL = 'https://mimynd.base44.app';
+
+export function consentAppUrl(configured?: string): string {
+  const value = String(configured || '').trim().replace(/\/+$/, '');
+  return /^https:\/\/[a-z0-9-]+(\.[a-z0-9-]+)+$/i.test(value) ? value : PUBLISHED_APP_URL;
+}
+
 const EMAIL_RE = /^[^@\s]+@[^@\s]+\.[^@\s]+$/;
 
 export function contactEmail(contact: any): string {
@@ -68,7 +80,7 @@ export async function requestContactConsent(
   }
 
   const token = crypto.randomUUID();
-  const base = `${String(appUrl || '').replace(/\/+$/, '')}/functions/contactConsentResponse`;
+  const base = `${consentAppUrl(appUrl)}/functions/contactConsentResponse`;
   const link = (answer: string) => `${base}?token=${token}&answer=${answer}`;
 
   await reserveEmailSlot(base44, user, email);
