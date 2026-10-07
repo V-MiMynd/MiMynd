@@ -1,6 +1,7 @@
 import { motion } from 'framer-motion';
 import { Link } from 'react-router-dom';
 import NotMedicalAdvice from '@/components/NotMedicalAdvice';
+import ComputerCallingHelp from '@/components/ComputerCallingHelp';
 import { createPageUrl } from '@/utils';
 import { Card, CardContent } from '@/components/ui/card';
 import { Phone, MessageSquare, LifeBuoy, AlertTriangle, Heart, ArrowRight, ExternalLink, Users } from 'lucide-react';
@@ -41,11 +42,6 @@ export default function CrisisSupport() {
             If you're in immediate danger, call{' '}
             <a href="tel:911" className="font-bold text-primary">911</a>. You are not alone.
           </p>
-          <p className="text-[11px] text-muted-foreground mt-2">
-            On a computer? Any line with an online chat opens right here, and long numbers like 1-800-662-4357
-            can be called through a free browser service — tap the line and we'll show you how. 911, 988 and text
-            codes can't be dialled from a computer: for those, use a phone or the chat.
-          </p>
         </motion.div>
 
         <NotMedicalAdvice className="mb-4" />
@@ -69,6 +65,8 @@ export default function CrisisSupport() {
             </CardContent>
           </Card>
         </motion.div>
+
+        <ComputerCallingHelp />
 
         {/* Hotlines */}
         <h2 className="text-sm font-bold text-muted-foreground mb-2 flex items-center gap-2"><Phone className="w-4 h-4 text-primary" /> Crisis hotlines &amp; text lines</h2>

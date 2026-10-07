@@ -14,7 +14,8 @@ export default function CrisisLineButton({ line, emoji }) {
           <WinEmoji emoji={line.emoji || emoji || '📞'} size={24} className="flex-shrink-0" />
           <div className="flex-1">
             <p className="text-sm font-semibold text-foreground">{line.name}</p>
-            <p className="text-xs text-muted-foreground mb-2">{line.detail || line.display}</p>
+            {line.purpose && <p className="text-xs text-muted-foreground">{line.purpose}</p>}
+            <p className="text-xs text-muted-foreground/80 mb-2">{line.detail || line.display}</p>
             <div className="flex gap-2 flex-wrap">
               {line.telHref && (
                 <a href={line.telHref} className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-primary text-primary-foreground text-xs font-semibold hover:opacity-90 transition-opacity">
