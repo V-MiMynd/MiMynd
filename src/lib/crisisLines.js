@@ -5,6 +5,14 @@
 // user (desktopNote), what it is there for in plain words (purpose), what to
 // send if it is a text line (smsInstruction), and — where the organisation
 // offers one — an online chat that works in any browser.
+//
+// Two more things a line can carry:
+//   dialFromBrowser — the full number for the same service, for a line whose
+//     advertised number is a short code (988, 741741) that no computer can dial.
+//     It is what a browser calling service can actually reach.
+//   topics — set only on lines that serve one specific problem. The Crisis
+//     Support page shows those only to a user whose own entries point at that
+//     topic; a line without topics is always listed.
 
 // The one browser calling service we point at. Google Voice holds up: it opens
 // its dialer in the browser and calls US numbers for free. Skype was dropped —
@@ -46,6 +54,7 @@ export const HOTLINES = [
     web: 'https://988lifeline.org/chat/',
     webLabel: 'Chat online',
     numbers: ['988'],
+    dialFromBrowser: '1-800-273-8255',
     desktopNote:
       'Prefer typing? The Lifeline chat opens right here in your browser — no phone needed. Calling or texting 988 works too, from any phone.',
   },
@@ -76,6 +85,8 @@ export const HOTLINES = [
     web: 'https://www.thetrevorproject.org/get-help/',
     webLabel: 'Chat online',
     numbers: ['18664887386', '678678'],
+    dialFromBrowser: '1-866-488-7386',
+    topics: ['lgbtq'],
     desktopNote:
       'TrevorChat opens in your browser — counselors are there 24/7, no phone needed. You can also call 1-866-488-7386 or text START to 678-678 from a phone.',
   },
@@ -102,6 +113,8 @@ export const HOTLINES = [
     telHref: 'tel:18006624357',
     web: null,
     numbers: ['18006624357'],
+    dialFromBrowser: '1-800-662-4357',
+    topics: ['substance'],
     desktopNote: 'Call 1-800-662-4357 from any phone — free, confidential, 24/7.',
   },
   {
@@ -114,9 +127,15 @@ export const HOTLINES = [
     telHref: 'tel:18666621235',
     web: null,
     numbers: ['18666621235'],
+    dialFromBrowser: '1-866-662-1235',
+    topics: ['body_image'],
     desktopNote: 'Call 1-866-662-1235 from any phone during their hours.',
   },
 ];
+
+// The chat any browser can open, used wherever a text-only line needs a route a
+// computer can actually use.
+export const LIFELINE_CHAT = HOTLINES.find((line) => line.id === '988');
 
 // Lines for children rather than teenagers. They belong to the app's age gate —
 // the screens shown to someone MiMynd has to turn away — not to the Crisis
@@ -132,6 +151,7 @@ export const KID_LINES = [
     display: '1-800-448-3000',
     telHref: 'tel:18004483000',
     numbers: ['18004483000'],
+    dialFromBrowser: '1-800-448-3000',
     desktopNote:
       'Call 1-800-448-3000 from any phone, any hour. They talk to kids, and to parents too.',
   },
@@ -145,6 +165,7 @@ export const KID_LINES = [
     telHref: 'tel:18004224453',
     textHref: 'sms:18004224453',
     numbers: ['18004224453'],
+    dialFromBrowser: '1-800-422-4453',
     desktopNote: 'Call or text 1-800-422-4453 — it is free, private and open any hour.',
   },
 ];
@@ -156,6 +177,7 @@ const LEGACY_LIFELINE = {
   purpose: 'For suicidal thoughts or any crisis — this old number still reaches the Lifeline.',
   display: '1-800-273-8255',
   numbers: ['18002738255'],
+  dialFromBrowser: '1-800-273-8255',
   web: 'https://988lifeline.org/chat/',
   webLabel: 'Chat online',
   smsInstruction: null,
@@ -175,9 +197,9 @@ export function crisisLineFor(number) {
   return ALL_LINES.find((line) => line.numbers.includes(digits)) || null;
 }
 
-// A computer can only dial full numbers through an internet calling service.
-// Short codes (911, 988, 741741, 839863, 678678) have no such route, so for
-// those the honest answer is a phone or the online chat.
+// True when the same service also answers on a full number a browser calling
+// service can reach. Short codes (911, 988, 741741, 839863, 678678) have no such
+// route, so for those the honest answer is a phone or the online chat.
 export function canDialFromBrowser(line) {
-  return digitsOf(line?.display || line?.numbers?.[0]).length >= 10;
+  return Boolean(line?.dialFromBrowser);
 }

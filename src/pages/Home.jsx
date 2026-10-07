@@ -9,6 +9,7 @@ import { base44 } from '@/api/base44Client';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import EmergencyContactsCard from '@/components/EmergencyContactsCard';
 import CrisisBanner from '@/components/CrisisBanner';
+import { detectTopics } from '@/lib/crisisTopics';
 import useCrisisSignals from '@/hooks/useCrisisSignals';
 import BurnoutWarningCard from '@/components/BurnoutWarningCard';
 import RecoveryScore from '@/components/RecoveryScore';
@@ -293,6 +294,11 @@ export default function Home() {
   const recentCrisisJournal = (journals || []).slice(0, 5).find(j =>
     detectCrisis((j.title || '') + ' ' + (j.content || ''))
   );
+  // Topics the recent writing points at, so the banner only offers a line for a
+  // specific problem when that problem is actually what is going on.
+  const crisisTopics = detectTopics(
+    (journals || []).slice(0, 10).map(j => `${j.title || ''} ${j.content || ''}`).join(' ')
+  );
   const [crisisDismissed, setCrisisDismissed] = useState(() =>
     localStorage.getItem('crisisAlertDismissed') === new Date().toDateString()
   );
@@ -320,7 +326,7 @@ export default function Home() {
         {/* Hero */}
         <HeroSection user={user} userProfile={userProfile} todayTracker={todayTracker} journals={journals} />
 
-        {showBanner && <CrisisBanner />}
+        {showBanner && <CrisisBanner topics={crisisTopics} />}
 
         {!showBanner && recentCrisisJournal && !crisisDismissed && (
           <CrisisAlertCard

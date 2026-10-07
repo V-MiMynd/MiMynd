@@ -28,10 +28,17 @@ const LINES = [
     sms: '678678',
     smsLabel: 'Text START',
     smsBody: 'START',
+    topics: ['lgbtq'],
   },
 ];
 
-export default function CrisisBanner() {
+// A line tagged with topics only shows when the user's own writing points at
+// that topic. 911 and 988 are untagged, so they are here for everyone.
+const shownLines = (topics) =>
+  LINES.filter((line) => !line.topics || line.topics.some((topic) => topics.includes(topic)));
+
+export default function CrisisBanner({ topics = [] }) {
+  const lines = shownLines(topics);
   return (
     <motion.div
       initial={{ opacity: 0, y: 16, scale: 0.98 }}
@@ -55,7 +62,7 @@ export default function CrisisBanner() {
         </div>
 
         <div className="mt-4 space-y-3">
-          {LINES.map((line) => (
+          {lines.map((line) => (
             <div
               key={line.name}
               className="flex items-center gap-3 rounded-2xl bg-white/10 border border-white/25 p-3"

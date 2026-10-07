@@ -12,6 +12,7 @@ import { createPageUrl } from '@/utils';
 
 // Detect distress signals in recent journal entries (no AI — pure keyword analysis)
 import { detectCrisis } from '@/lib/crisisKeywords';
+import { detectTopics } from '@/lib/crisisTopics';
 const NEGATIVE_RE = /overwhelm|too much|can't cope|falling apart|breaking down|drowning|exhausted|anxious|anxiety|worry|worried|scared|nervous|panic|alone|lonely|no one|isolated|struggling|can't do this|giving up|hopeless|pointless|don't see the point|need help|talk to someone|please help/i;
 
 function detectJournalThemes(journals = []) {
@@ -263,6 +264,11 @@ export default function PersonalizedCoping({ todayTracker, journals = [] }) {
 
   const crisisInTracker = !!(todayTracker?.notes && detectCrisis(todayTracker.notes));
   const crisisDetected = journalThemes.crisis || crisisInTracker;
+  // The Trevor Project is for LGBTQ+ young people, so it is only offered when the
+  // user's own writing points that way. 988 and the text lines cover anything.
+  const lgbtqSupport = detectTopics(
+    (journals || []).map((j) => `${j.title || ''} ${j.content || ''}`).join(' ')
+  ).includes('lgbtq');
   // Only gently suggest talking to someone when tough feelings show up repeatedly
   // across multiple recent journal entries — not on a single heavy entry.
   const showSupportNudge = !crisisDetected && journalThemes.negativeCount >= 3;
@@ -301,7 +307,9 @@ export default function PersonalizedCoping({ todayTracker, journals = [] }) {
                 <a href="tel:988" className="flex items-center gap-2 p-2.5 bg-white rounded-xl text-sm font-semibold text-red-700 hover:bg-red-100 transition-colors"><Phone className="w-4 h-4" /> Call 988 — Suicide & Crisis Lifeline</a>
                 <a href="sms:988" className="flex items-center gap-2 p-2.5 bg-white rounded-xl text-sm font-semibold text-red-700 hover:bg-red-100 transition-colors"><MessageSquare className="w-4 h-4" /> Text 988</a>
                 <a href="sms:741741?body=HELLO" className="flex items-center gap-2 p-2.5 bg-white rounded-xl text-sm font-semibold text-red-700 hover:bg-red-100 transition-colors"><MessageSquare className="w-4 h-4" /> Text 741741 — Crisis Text Line</a>
-                <a href="tel:18002738255" className="flex items-center gap-2 p-2.5 bg-white rounded-xl text-sm font-semibold text-red-700 hover:bg-red-100 transition-colors"><Phone className="w-4 h-4" /> Trevor Project (LGBTQ+) — 1-866-488-7386</a>
+                {lgbtqSupport && (
+                  <a href="tel:18664887386" className="flex items-center gap-2 p-2.5 bg-white rounded-xl text-sm font-semibold text-red-700 hover:bg-red-100 transition-colors"><Phone className="w-4 h-4" /> Trevor Project (LGBTQ+) — 1-866-488-7386</a>
+                )}
               </div>
               <p className="text-xs text-red-600 mt-3">If you're in immediate danger, call 911. You don't have to go through this alone.</p>
             </CardContent>

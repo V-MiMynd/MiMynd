@@ -4,9 +4,11 @@ import NotMedicalAdvice from '@/components/NotMedicalAdvice';
 import ComputerCallingHelp from '@/components/ComputerCallingHelp';
 import { createPageUrl } from '@/utils';
 import { Card, CardContent } from '@/components/ui/card';
-import { Phone, MessageSquare, LifeBuoy, AlertTriangle, Heart, ArrowRight, ExternalLink, Users } from 'lucide-react';
+import { Phone, MessageSquare, LifeBuoy, AlertTriangle, Heart, ArrowRight, Users } from 'lucide-react';
 import WinEmoji from '@/components/WinEmoji';
 import { HOTLINES } from '@/lib/crisisLines';
+import CrisisLineCard from '@/components/CrisisLineCard';
+import useSuggestedCrisisLines from '@/hooks/useSuggestedCrisisLines';
 import { base44 } from '@/api/base44Client';
 import { useQuery } from '@tanstack/react-query';
 import { isYoungerProfile } from '@/lib/age';
@@ -28,6 +30,11 @@ export default function CrisisSupport() {
     retry: false,
   });
   const isYounger = isYoungerProfile(profile);
+
+  // The lines that are always here, and the ones this user's own writing points
+  // at: a line that serves one specific problem only appears when it fits.
+  const alwaysLines = HOTLINES.filter((line) => !line.topics?.length);
+  const suggestedLines = useSuggestedCrisisLines();
 
   return (
     <div className="min-h-screen">
@@ -68,43 +75,33 @@ export default function CrisisSupport() {
 
         <ComputerCallingHelp />
 
-        {/* Hotlines */}
+        {/* Hotlines — the three that are always here, whatever is going on */}
         <h2 className="text-sm font-bold text-muted-foreground mb-2 flex items-center gap-2"><Phone className="w-4 h-4 text-primary" /> Crisis hotlines &amp; text lines</h2>
         <div className="grid gap-2 mb-6">
-          {HOTLINES.map((h, i) => (
+          {alwaysLines.map((h, i) => (
             <motion.div key={h.id} initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.05 * i }}>
-              <Card className="border border-border bg-card shadow-sm">
-                <CardContent className="p-4">
-                  <div className="flex items-start gap-3">
-                    <WinEmoji emoji={h.emoji} size={26} className="flex-shrink-0" />
-                    <div className="flex-1">
-                      <p className="text-sm font-semibold text-foreground">{h.name}</p>
-                      <p className="text-xs text-muted-foreground">{h.purpose}</p>
-                      <p className="text-xs text-muted-foreground/80 mb-2">{h.detail}</p>
-                      <div className="flex gap-2 flex-wrap">
-                        {h.telHref && (
-                          <a href={h.telHref} className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-primary text-primary-foreground text-xs font-semibold hover:opacity-90 transition-opacity">
-                            <Phone className="w-3 h-3" /> Call
-                          </a>
-                        )}
-                        {h.textHref && (
-                          <a href={h.textHref} className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-muted text-muted-foreground text-xs font-semibold hover:bg-muted/80 transition-colors">
-                            <MessageSquare className="w-3 h-3" /> Text
-                          </a>
-                        )}
-                        {h.web && (
-                          <a href={h.web} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg border border-primary/40 text-primary text-xs font-semibold hover:bg-primary/10 transition-colors">
-                            <ExternalLink className="w-3 h-3" /> {h.webLabel || 'Chat online'}
-                          </a>
-                        )}
-                      </div>
-                    </div>
-                  </div>
-                </CardContent>
-              </Card>
+              <CrisisLineCard line={h} />
             </motion.div>
           ))}
         </div>
+
+        {/* Lines for a specific problem: offered only when the user's own recent
+            writing points at it, so the list above stays short. */}
+        {suggestedLines.length > 0 && (
+          <>
+            <h2 className="text-sm font-bold text-muted-foreground mb-2 flex items-center gap-2"><Heart className="w-4 h-4 text-primary" /> Suggested for you</h2>
+            <p className="text-xs text-muted-foreground mb-2">
+              Because of what you've written lately. The lines above work for anything.
+            </p>
+            <div className="grid gap-2 mb-6">
+              {suggestedLines.map((h, i) => (
+                <motion.div key={h.id} initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.05 * i }}>
+                  <CrisisLineCard line={h} />
+                </motion.div>
+              ))}
+            </div>
+          </>
+        )}
 
         {/* Quick coping */}
         <h2 className="text-sm font-bold text-muted-foreground mb-2 flex items-center gap-2"><Heart className="w-4 h-4 text-primary" /> Quick coping tools</h2>
