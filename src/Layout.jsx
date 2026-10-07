@@ -13,6 +13,7 @@ import EmergencyContactsButton from '@/components/EmergencyContactsButton';
 import LowMoodHelpPrompt from '@/components/LowMoodHelpPrompt';
 import PushSubscriptionSync from '@/components/PushSubscriptionSync';
 import NotificationPermissionPrompt from '@/components/NotificationPermissionPrompt';
+import EmergencyContactsSync from '@/components/EmergencyContactsSync';
 import { isSwipeLocked } from '@/lib/swipeLock';
 import { isYoungerProfile } from '@/lib/age';
 
@@ -147,6 +148,7 @@ export default function Layout({ children, currentPageName }) {
       <LeafRewardToast />
       <PushSubscriptionSync />
       <NotificationPermissionPrompt />
+      <EmergencyContactsSync />
       <div className="relative z-10" style={!isHome ? { marginTop: 'calc(48px + env(safe-area-inset-top))' } : {}} onTouchStart={onSwipeStart} onTouchEnd={onSwipeEnd}>
       {children}
       </div>
