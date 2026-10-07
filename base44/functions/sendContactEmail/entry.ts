@@ -1,5 +1,6 @@
 import { createClientFromRequest } from 'npm:@base44/sdk@0.8.52';
-import { cleanTemplateName, escapeHtml } from '../../shared/emailText.ts';
+import { LINK_RE, escapeHtml } from '../../shared/emailText.ts';
+import { sendEmergencyEmail } from '../../shared/emergencyEmail.ts';
 
 // Emails ONE of the signed-in user's own emergency contacts, using the same
 // check-in email the automatic crisis alert sends, so a tap on "Email" reaches
@@ -19,12 +20,14 @@ const MENTAL_HEALTH_RE = /(feel|mood|emotion|mental|anx|stress|overwhelm|panic|d
 
 const MAX_NOTE = 300;
 
-const LINK_RE = /(https?:\/\/|www\.|\b[a-z0-9-]+\.(com|net|org|io|co|ru|xyz|info|link|me|app|site|online|shop)\b)/i;
+
 
 // The note goes into the email body as text, so it is escaped rather than treated
 // as markup, and template braces are dropped so it cannot read as a placeholder.
 function cleanNote(value: string): string {
   return String(value || '')
+    .normalize('NFKC')
+    .replace(/[\u0000-\u001f\u007f-\u009f\u200b-\u200f\u202a-\u202e\u2060-\u206f]/g, '')
     .replace(/[{}]/g, ' ')
     .replace(/\s+/g, ' ')
     .trim()
@@ -51,7 +54,7 @@ export default async function (req: Request): Promise<Response> {
     // Only ever the caller's own contacts — resolve the target from that small
     // owned set instead of trusting an id on its own.
     const contacts = await base44.entities.EmergencyContact.filter(
-      { created_by: user.email },
+      { created_by_id: user.id },
       'sort_order',
       10,
     );
@@ -90,19 +93,11 @@ export default async function (req: Request): Promise<Response> {
 
     // Contacts know the person, not their MiMynd username, so the name they set
     // on the emergency contacts card is what the email uses.
-    const profiles = await base44.entities.UserProfile.filter({ created_by: user.email }, '-created_date', 1);
+    const profiles = await base44.entities.UserProfile.filter({ created_by_id: user.id }, '-created_date', 1);
     const displayName = (profiles?.[0]?.contact_name || '').trim() || user.full_name || 'Someone you care about';
 
-    await base44.asServiceRole.integrations.Core.SendEmail({
-      to: email,
-      template_name: 'EmergencyCheckIn',
-      variables: {
-        contact_name: cleanTemplateName(contact.name, 'there'),
-        user_name: cleanTemplateName(displayName, 'Someone you care about'),
-        note_sentence: note ? ` They wanted you to know: \u201c${escapeHtml(note)}\u201d` : '',
-      },
-      from_name: 'MiMynd',
-    });
+    await sendEmergencyEmail(base44, user, contact, displayName,
+      note ? ` They wanted you to know: \u201c${escapeHtml(note)}\u201d` : '');
 
     return Response.json({ sent: true });
   } catch (error) {

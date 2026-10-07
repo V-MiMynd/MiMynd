@@ -16,13 +16,15 @@ export function escapeHtml(value: any): string {
 
 export const MAX_TEMPLATE_NAME = 60;
 
-// For names passed to SendEmail as template variables: trimmed, brace-stripped
-// and escaped, falling back to a safe label when nothing usable is left.
+// Shared by notes and names; include arbitrary domain suffixes, not a TLD list.
+export const LINK_RE = /(?:[a-z][a-z0-9+.-]*:\/\/|www\.|@|[\p{L}\p{N}][\p{L}\p{N}-]*[.\u3002\uff0e\uff61][\p{L}\p{N}-]+)/iu;
+
+// Name-only text, never a URL, instruction, markup or template placeholder.
+// Reject the entire unsafe value rather than leave a partial phishing sentence.
 export function cleanTemplateName(value: any, fallback: string): string {
-  const cleaned = String(value ?? '')
-    .replace(/[{}]/g, ' ')
-    .replace(/\s+/g, ' ')
-    .trim()
-    .slice(0, MAX_TEMPLATE_NAME);
-  return escapeHtml(cleaned || fallback);
+  const cleaned = String(value ?? '').normalize('NFKC').trim();
+  const safe = cleaned.length <= MAX_TEMPLATE_NAME
+    && !LINK_RE.test(cleaned)
+    && /^[\p{L}\p{M}]+(?:[ '\u2019-][\p{L}\p{M}]+)*$/u.test(cleaned);
+  return escapeHtml(safe ? cleaned : fallback);
 }

@@ -1,5 +1,5 @@
 import { createClientFromRequest } from 'npm:@base44/sdk@0.8.52';
-import { cleanTemplateName } from '../../shared/emailText.ts';
+import { sendEmergencyEmail } from '../../shared/emergencyEmail.ts';
 import { smsBody } from '../../shared/smsGateway.ts';
 import { sendSms } from '../../shared/smsSender.ts';
 
@@ -19,7 +19,7 @@ export default async function(req: Request): Promise<Response> {
     if (!user) return Response.json({ error: 'Unauthorized' }, { status: 401 });
 
     const contacts = await base44.entities.EmergencyContact.filter(
-      { created_by: user.email },
+      { created_by_id: user.id },
       'sort_order',
       10,
     );
@@ -29,7 +29,7 @@ export default async function(req: Request): Promise<Response> {
 
     // The name the user chose on their emergency contacts card is what their
     // contacts see in the email and the text; the account name is the fallback.
-    const profiles = await base44.entities.UserProfile.filter({ created_by: user.email }, '-created_date', 1);
+    const profiles = await base44.entities.UserProfile.filter({ created_by_id: user.id }, '-created_date', 1);
     const userName = (profiles?.[0]?.contact_name || '').trim() || user.full_name || 'Someone you care about';
     let notified = 0;
     let texted = 0;
@@ -38,17 +38,7 @@ export default async function(req: Request): Promise<Response> {
       const email = String(contact.email || '').trim();
       if (EMAIL_RE.test(email)) {
         try {
-          await base44.asServiceRole.integrations.Core.SendEmail({
-            to: email,
-            template_name: 'EmergencyCheckIn',
-            variables: {
-              contact_name: cleanTemplateName(contact.name, 'there'),
-              user_name: cleanTemplateName(userName, 'Someone you care about'),
-              // The automatic alert adds no words of its own to the email.
-              note_sentence: '',
-            },
-            from_name: 'MiMynd',
-          });
+          await sendEmergencyEmail(base44, user, contact, userName);
           notified++;
         } catch {
           /* skip this contact and continue with the rest */
