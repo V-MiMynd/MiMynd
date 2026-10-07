@@ -42,7 +42,9 @@ export default function CrisisSupport() {
             <a href="tel:911" className="font-bold text-primary">911</a>. You are not alone.
           </p>
           <p className="text-[11px] text-muted-foreground mt-2">
-            On a computer? Tapping a number copies it for you — and any line with an online chat can be reached right here.
+            On a computer? Any line with an online chat opens right here, and long numbers like 1-800-662-4357
+            can be called through a free browser service — tap the line and we'll show you how. 911, 988 and text
+            codes can't be dialled from a computer: for those, use a phone or the chat.
           </p>
         </motion.div>
 
@@ -61,7 +63,8 @@ export default function CrisisSupport() {
                 <Phone className="w-5 h-5" /> Call 911 now
               </a>
               <p className="text-primary-foreground/80 text-xs mt-2.5 text-center">
-                911 works from any phone — even one with no plan or SIM card. If there's no phone near you, ask someone nearby to call for you.
+                911 works from any phone — even one with no plan or SIM card. A computer has no dialer, so if there's
+                no phone near you, ask someone nearby to call for you.
               </p>
             </CardContent>
           </Card>
@@ -78,7 +81,8 @@ export default function CrisisSupport() {
                     <WinEmoji emoji={h.emoji} size={26} className="flex-shrink-0" />
                     <div className="flex-1">
                       <p className="text-sm font-semibold text-foreground">{h.name}</p>
-                      <p className="text-xs text-muted-foreground mb-2">{h.detail}</p>
+                      <p className="text-xs text-muted-foreground">{h.purpose}</p>
+                      <p className="text-xs text-muted-foreground/80 mb-2">{h.detail}</p>
                       <div className="flex gap-2 flex-wrap">
                         {h.telHref && (
                           <a href={h.telHref} className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-primary text-primary-foreground text-xs font-semibold hover:opacity-90 transition-opacity">

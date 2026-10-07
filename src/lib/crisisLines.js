@@ -2,12 +2,32 @@
 //
 // A phone or tablet can hand a tel:/sms: link straight to the dialer. A computer
 // has nowhere to send it, so each line also carries the words we show a desktop
-// user (desktopNote), what to send if it is a text line (smsInstruction), and —
-// where the organisation offers one — an online chat that works in any browser.
+// user (desktopNote), what it is there for in plain words (purpose), what to
+// send if it is a text line (smsInstruction), and — where the organisation
+// offers one — an online chat that works in any browser.
+
+// Free browser calling services a computer user can dial a full 10-digit number
+// through. They cannot dial short codes (911, 988, text codes), which is why the
+// dialog says so explicitly rather than pretending a laptop can call for help.
+export const BROWSER_CALL_SERVICES = [
+  {
+    id: 'google-voice',
+    name: 'Google Voice',
+    url: 'https://voice.google.com/',
+    note: 'Free US calling from your browser — needs a free Google account.',
+  },
+  {
+    id: 'skype',
+    name: 'Skype',
+    url: 'https://web.skype.com/',
+    note: 'Calling from your browser — needs a free account.',
+  },
+];
 
 export const EMERGENCY_911 = {
   id: '911',
   name: '911 emergency services',
+  purpose: 'For immediate danger — if you or someone else could be hurt right now.',
   display: '911',
   numbers: ['911'],
   web: null,
@@ -20,6 +40,7 @@ export const HOTLINES = [
   {
     id: '988',
     name: '988 Suicide & Crisis Lifeline',
+    purpose: 'For suicidal thoughts, a crisis, or any time you need someone to talk to — any age.',
     detail: 'Call or text 988 — 24/7, free, confidential',
     emoji: '📞',
     display: '988',
@@ -35,6 +56,7 @@ export const HOTLINES = [
   {
     id: 'crisis-text-line',
     name: 'Crisis Text Line',
+    purpose: 'For texting a trained counselor about anything — anxiety, bullying, relationships, self-harm.',
     detail: 'Text HELLO to 741741',
     emoji: '💬',
     display: '741741',
@@ -48,6 +70,7 @@ export const HOTLINES = [
   {
     id: 'trevor',
     name: 'Trevor Project (LGBTQ+)',
+    purpose: 'For LGBTQ+ young people — questioning your identity, coming out, or feeling unsafe.',
     detail: 'Call 1-866-488-7386, or text START to 678-678 — 24/7',
     emoji: '🌈',
     display: '1-866-488-7386',
@@ -63,6 +86,7 @@ export const HOTLINES = [
   {
     id: 'teen-line',
     name: 'Teen Line',
+    purpose: 'For talking it through with another teen — trained and supervised — about anything on your mind.',
     detail: 'Text TEEN to 839863 (6–10pm PT)',
     emoji: '🌙',
     display: '839863',
@@ -75,6 +99,7 @@ export const HOTLINES = [
   {
     id: 'samhsa',
     name: 'SAMHSA Helpline',
+    purpose: 'For finding mental health or substance use treatment and support — for you or someone you care about.',
     detail: '1-800-662-4357 — treatment referral, 24/7',
     emoji: '🧑‍⚕️',
     display: '1-800-662-4357',
@@ -86,6 +111,7 @@ export const HOTLINES = [
   {
     id: 'neda',
     name: 'National Alliance for Eating Disorders',
+    purpose: 'For eating disorder support, body image worries, or asking how to help a friend.',
     detail: '1-866-662-1235 — Mon–Fri 9am–7pm ET',
     emoji: '🍽️',
     display: '1-866-662-1235',
@@ -104,6 +130,7 @@ export const KID_LINES = [
   {
     id: 'boystown',
     name: 'Boys Town National Hotline',
+    purpose: 'For kids and teens with any problem at all — family, school, friends, or how you are feeling.',
     detail: 'Call 1-800-448-3000 — 24/7, for any problem, big or small',
     emoji: '🛟',
     display: '1-800-448-3000',
@@ -115,6 +142,7 @@ export const KID_LINES = [
   {
     id: 'childhelp',
     name: 'Childhelp National Child Abuse Hotline',
+    purpose: 'For abuse or neglect, if you feel unsafe at home, or to get help for a friend.',
     detail: 'Call or text 1-800-422-4453 — 24/7, confidential',
     emoji: '🫶',
     display: '1-800-422-4453',
@@ -129,6 +157,7 @@ export const KID_LINES = [
 const LEGACY_LIFELINE = {
   id: 'lifeline-1800',
   name: 'the Suicide & Crisis Lifeline',
+  purpose: 'For suicidal thoughts or any crisis — this old number still reaches the Lifeline.',
   display: '1-800-273-8255',
   numbers: ['18002738255'],
   web: 'https://988lifeline.org/chat/',
@@ -148,4 +177,11 @@ export function crisisLineFor(number) {
   const digits = digitsOf(number);
   if (!digits) return null;
   return ALL_LINES.find((line) => line.numbers.includes(digits)) || null;
+}
+
+// A computer can only dial full numbers through an internet calling service.
+// Short codes (911, 988, 741741, 839863, 678678) have no such route, so for
+// those the honest answer is a phone or the online chat.
+export function canDialFromBrowser(line) {
+  return digitsOf(line?.display || line?.numbers?.[0]).length >= 10;
 }

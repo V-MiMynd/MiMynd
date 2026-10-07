@@ -4,6 +4,7 @@ import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } f
 import { Button } from '@/components/ui/button';
 import { copyText } from '@/lib/phone';
 import { lockSwipe } from '@/lib/swipeLock';
+import { BROWSER_CALL_SERVICES, canDialFromBrowser } from '@/lib/crisisLines';
 
 // Shown when a crisis number is tapped on a computer. A desktop browser has
 // nowhere to send a tel: or sms: link, so rather than a tap that quietly does
@@ -19,6 +20,7 @@ export default function CrisisReachDialog({ line, onClose }) {
 
   if (!line) return null;
   const isText = line.kind === 'sms';
+  const dialable = canDialFromBrowser(line);
   const copy = async () => setCopied(await copyText(line.display));
 
   return (
@@ -33,6 +35,10 @@ export default function CrisisReachDialog({ line, onClose }) {
             You're on a computer, so this page can't call or text for you. Here's how to reach them right now.
           </DialogDescription>
         </DialogHeader>
+
+        {line.purpose && (
+          <p className="text-xs text-muted-foreground leading-relaxed -mt-1">{line.purpose}</p>
+        )}
 
         <div className="rounded-2xl border border-border bg-muted/40 p-4 text-center">
           <p className="text-[11px] font-bold text-muted-foreground uppercase tracking-wide">
@@ -49,6 +55,36 @@ export default function CrisisReachDialog({ line, onClose }) {
             {copied ? 'Number copied' : 'Copy number'}
           </Button>
         </div>
+
+        {dialable ? (
+          <div className="rounded-2xl border border-border p-3">
+            <p className="text-xs font-bold text-foreground">Want to talk out loud from this computer?</p>
+            <p className="text-xs text-muted-foreground mt-1 leading-relaxed">
+              Open a free calling service below and type or paste the number in. Both need a free account.
+            </p>
+            <div className="flex gap-2 mt-2.5">
+              {BROWSER_CALL_SERVICES.map((service) => (
+                <a
+                  key={service.id}
+                  href={service.url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="flex-1 flex items-center justify-center gap-1.5 rounded-xl border border-primary/40 text-primary p-2.5 text-xs font-bold hover:bg-primary/10 transition-colors"
+                >
+                  <ExternalLink className="w-3.5 h-3.5" /> {service.name}
+                </a>
+              ))}
+            </div>
+          </div>
+        ) : (
+          <div className="rounded-2xl border border-border bg-muted/40 p-3">
+            <p className="text-xs text-muted-foreground leading-relaxed">
+              {line.id === '911'
+                ? "911 can't be dialled from a computer — it has no dialer. Use any phone (even one with no plan or SIM card), or ask someone nearby to call for you."
+                : `${line.display} is a short code, and computers can't dial short codes. ${line.web ? 'Use the chat above' : 'Use any phone'} — or ask someone nearby to help you call.`}
+            </p>
+          </div>
+        )}
 
         {line.web && (
           <a
