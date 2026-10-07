@@ -9,6 +9,7 @@ import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import ContactActions from '@/components/ContactActions';
 import ContactConsentStatus from '@/components/ContactConsentStatus';
+import ComputerCallNote from '@/components/ComputerCallNote';
 import EmergencyContactNameField from '@/components/EmergencyContactNameField';
 import { CARRIERS, carrierLabel } from '@/lib/carriers';
 
@@ -192,6 +193,8 @@ export default function EmergencyContactsCard({ contacts = [] }) {
           </motion.div>
           );
         })}
+
+        <ComputerCallNote contacts={contacts} />
 
         {editing && (
           <form onSubmit={submit} className="rounded-2xl border border-primary/25 bg-primary/5 p-3 space-y-2.5">
