@@ -1,4 +1,5 @@
 import { createClientFromRequest } from 'npm:@base44/sdk@0.8.44';
+import { escapeHtml } from '../../shared/emailText.ts';
 
 // Sends the calling user a fixed wellness-reminder test email so they can
 // verify their reminder settings. Auth required. Narrow + app-specific: the
@@ -6,13 +7,6 @@ import { createClientFromRequest } from 'npm:@base44/sdk@0.8.44';
 // fixed template built from their stored reminder hour/username — the client
 // cannot supply a recipient or message, so this can't be abused as a generic
 // mailer to burn integration credits.
-// The username is a client-writable profile field, so it is escaped before it is
-// interpolated into the HTML body rather than being treated as markup.
-const escapeHtml = (s: any) =>
-  String(s ?? '').replace(/[&<>"']/g, (ch) => ({
-    '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;',
-  })[ch]!);
-
 export default async function (req: Request): Promise<Response> {
   try {
     const base44 = createClientFromRequest(req);

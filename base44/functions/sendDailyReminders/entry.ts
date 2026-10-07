@@ -1,6 +1,7 @@
 import { createClientFromRequest } from 'npm:@base44/sdk@0.8.40';
 import { secrets } from 'base44:runtime';
 import { verifyWorkflowTrigger } from '../../shared/verifyTriggerToken.ts';
+import { escapeHtml } from '../../shared/emailText.ts';
 
 // Scheduled task (invoked by the DailyReminderDispatch workflow).
 // For each user who enabled email/both reminders: if their local current hour
@@ -84,11 +85,6 @@ Deno.serve(async (req) => {
         }
         if (trackerCheckedIn || moodCheckedIn) continue;
 
-        const AMP = String.fromCharCode(38); // '&'
-        const escapeHtml = (s: any) =>
-          String(s ?? '').replace(/[&<>"']/g, (ch) => ({
-            '&': AMP + 'amp;', '<': AMP + 'lt;', '>': AMP + 'gt;', '"': AMP + 'quot;', "'": AMP + '#39;',
-          })[ch]!);
         const name = escapeHtml(p.username || 'there');
         await base44.asServiceRole.integrations.Core.SendEmail({
           to: p.user_email,

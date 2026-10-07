@@ -1,4 +1,5 @@
 import { createClientFromRequest } from 'npm:@base44/sdk@0.8.52';
+import { cleanTemplateName } from '../../shared/emailText.ts';
 import { smsBody } from '../../shared/smsGateway.ts';
 import { sendSms } from '../../shared/smsSender.ts';
 
@@ -41,8 +42,8 @@ export default async function(req: Request): Promise<Response> {
             to: email,
             template_name: 'EmergencyCheckIn',
             variables: {
-              contact_name: contact.name || 'there',
-              user_name: userName,
+              contact_name: cleanTemplateName(contact.name, 'there'),
+              user_name: cleanTemplateName(userName, 'Someone you care about'),
               // The automatic alert adds no words of its own to the email.
               note_sentence: '',
             },
@@ -59,6 +60,8 @@ export default async function(req: Request): Promise<Response> {
           phone: contact.phone,
           carrier: contact.carrier,
           text: smsBody('alert', contact.name, userName),
+          userEmail: user.email,
+          kind: 'alert',
         });
         if (result.sent) texted++;
       }

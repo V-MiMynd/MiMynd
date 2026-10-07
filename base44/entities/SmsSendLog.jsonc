@@ -1,0 +1,48 @@
+{
+  "name": "SmsSendLog",
+  "type": "object",
+  "properties": {
+    "owner_email": {
+      "type": "string",
+      "description": "Email of the user whose emergency contact was texted. Used to apply the per-user daily texting cap."
+    },
+    "recipient": {
+      "type": "string",
+      "description": "Last 4 digits of the number that was texted (never the full number)."
+    },
+    "kind": {
+      "type": "string",
+      "enum": [
+        "alert",
+        "test",
+        "reach_out"
+      ],
+      "description": "Which fixed message was sent."
+    }
+  },
+  "required": [
+    "owner_email"
+  ],
+  "rls": {
+    "read": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "create": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "update": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "delete": {
+      "user_condition": {
+        "role": "admin"
+      }
+    }
+  }
+}

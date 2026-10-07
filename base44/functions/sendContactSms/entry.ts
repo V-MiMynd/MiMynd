@@ -53,6 +53,8 @@ export default async function (req: Request): Promise<Response> {
       phone: contact.phone,
       carrier: contact.carrier,
       text: smsBody(kind, contact.name, displayName),
+      userEmail: user.email,
+      kind,
     });
 
     if (!result.sent) return Response.json({ sent: false, error: result.error });

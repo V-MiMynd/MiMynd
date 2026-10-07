@@ -21,21 +21,25 @@ export default async function (req) {
 
     let body = {};
     try { body = await req.json(); } catch { /* no body */ }
-    let sub = body.subscription;
+
+    // Always prefer the subscription stored on the caller's own profile. A
+    // client-supplied one is only a fallback for the moment right after push is
+    // switched on, before that profile save has landed — so the device pushed to
+    // is the caller's own, not one they merely handed in.
+    const profiles = await base44.entities.UserProfile.filter({ created_by: user.email });
+    const profile = profiles && profiles[0];
+    let stored: any = null;
+    if (profile && profile.push_subscription) {
+      try { stored = JSON.parse(profile.push_subscription); } catch { stored = null; }
+    }
+    const sub = stored || body.subscription;
     if (!sub) {
-      const profiles = await base44.entities.UserProfile.filter({ created_by: user.email });
-      const profile = profiles && profiles[0];
-      if (!profile || !profile.push_subscription) {
-        return Response.json({ error: 'No push subscription. Enable push in Wellness Reminders first.' }, { status: 400 });
-      }
-      try { sub = JSON.parse(profile.push_subscription); } catch {
-        return Response.json({ error: 'Invalid subscription' }, { status: 400 });
-      }
+      return Response.json({ error: 'No push subscription. Enable push in Wellness Reminders first.' }, { status: 400 });
     }
     const endpointError = validatePushSubscription(sub);
     if (endpointError) return Response.json({ error: endpointError }, { status: 400 });
 
-    const name = body.name || 'there';
+    const name = String(profile?.username || '').slice(0, 40) || 'there';
     const payload = JSON.stringify({
       title: '\uD83D\uDC26 MiMynd — Push test',
       body: `Hey ${name}! Server push is working \uD83D\uDD14`,

@@ -1,4 +1,5 @@
 import { createClientFromRequest } from 'npm:@base44/sdk@0.8.52';
+import { cleanTemplateName, escapeHtml } from '../../shared/emailText.ts';
 
 // Emails ONE of the signed-in user's own emergency contacts, using the same
 // check-in email the automatic crisis alert sends, so a tap on "Email" reaches
@@ -30,27 +31,9 @@ function cleanNote(value: string): string {
     .slice(0, MAX_NOTE);
 }
 
-function escapeHtml(value: string): string {
-  return value
-    .replace(/&/g, '&amp;')
-    .replace(/</g, '&lt;')
-    .replace(/>/g, '&gt;')
-    .replace(/"/g, '&quot;')
-    .replace(/'/g, '&#39;');
-}
 
-// Names written into the check-in email come from records the user can edit
-// (EmergencyContact.name, UserProfile.contact_name), so they are trimmed,
-// brace-stripped (so they cannot read as a template placeholder) and escaped
-// rather than treated as markup.
-function cleanName(value: string, fallback: string): string {
-  const cleaned = String(value || '')
-    .replace(/[{}]/g, ' ')
-    .replace(/\s+/g, ' ')
-    .trim()
-    .slice(0, 60);
-  return escapeHtml(cleaned || fallback);
-}
+
+
 
 export default async function (req: Request): Promise<Response> {
   try {
@@ -114,8 +97,8 @@ export default async function (req: Request): Promise<Response> {
       to: email,
       template_name: 'EmergencyCheckIn',
       variables: {
-        contact_name: cleanName(contact.name, 'there'),
-        user_name: cleanName(displayName, 'Someone you care about'),
+        contact_name: cleanTemplateName(contact.name, 'there'),
+        user_name: cleanTemplateName(displayName, 'Someone you care about'),
         note_sentence: note ? ` They wanted you to know: \u201c${escapeHtml(note)}\u201d` : '',
       },
       from_name: 'MiMynd',

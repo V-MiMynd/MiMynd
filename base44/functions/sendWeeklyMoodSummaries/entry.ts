@@ -1,5 +1,6 @@
 import { createClientFromRequest } from 'npm:@base44/sdk@0.8.40';
 import { verifyWorkflowTrigger } from '../../shared/verifyTriggerToken.ts';
+import { escapeHtml } from '../../shared/emailText.ts';
 
 // Scheduled task (invoked by the WeeklyMoodSummaryDispatch workflow every Monday).
 // For each opted-in user, compiles their past 7 days of moods, daily trackers and
@@ -38,12 +39,6 @@ Deno.serve(async (req) => {
       ({ great: 'Great', good: 'Good', okay: 'Okay', low: 'Low', struggling: 'Struggling' } as Record<string, string>)[m]
       ?? escapeHtml(String(m ?? '').slice(0, 40));
     const clamp = (n: number, lo: number, hi: number) => Math.max(lo, Math.min(hi, n));
-
-    // Escape user-controlled strings before interpolating into HTML email bodies.
-    const escapeHtml = (s: any) =>
-      String(s ?? '').replace(/[&<>"']/g, (ch) => ({
-        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;',
-      })[ch]!);
 
     let sentCount = 0;
     for (const p of profiles) {

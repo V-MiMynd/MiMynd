@@ -1,6 +1,7 @@
 import { createClientFromRequest } from 'npm:@base44/sdk@0.8.40';
 import { secrets } from 'base44:runtime';
 import { verifyWorkflowTrigger } from '../../shared/verifyTriggerToken.ts';
+import { escapeHtml } from '../../shared/emailText.ts';
 
 // Scheduled task (invoked by the BedtimeReminderDispatch workflow).
 // For each user who set a bedtime and enabled email reminders: when their local
@@ -28,12 +29,6 @@ Deno.serve(async (req) => {
       req.headers.get('Base44-Api-Url') ||
       (() => { try { return new URL(req.url).origin; } catch { return ''; } })();
     const appUrl = `${baseUrl.replace(/\/+$/, '')}/SchoolModeHub`;
-
-    const AMP = String.fromCharCode(38); // '&'
-    const escapeHtml = (s: any) =>
-      String(s ?? '').replace(/[&<>"']/g, (ch) => ({
-        '&': AMP + 'amp;', '<': AMP + 'lt;', '>': AMP + 'gt;', '"': AMP + 'quot;', "'": AMP + '#39;',
-      })[ch]!);
 
     let sentCount = 0;
     for (const p of profiles) {
