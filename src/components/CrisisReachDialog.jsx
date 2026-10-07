@@ -60,7 +60,8 @@ export default function CrisisReachDialog({ line, onClose }) {
           <div className="rounded-2xl border border-border p-3">
             <p className="text-xs font-bold text-foreground">Want to talk out loud from this computer?</p>
             <p className="text-xs text-muted-foreground mt-1 leading-relaxed">
-              Open a free calling service below and type or paste the number in. Both need a free account.
+              Open Google Voice below and paste the number in — it calls free, and it needs a free Google account to
+              set up. If you'd rather not set anything up, the call still reaches them in one tap from any phone.
             </p>
             <div className="flex gap-2 mt-2.5">
               {BROWSER_CALL_SERVICES.map((service) => (

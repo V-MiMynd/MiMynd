@@ -6,21 +6,17 @@
 // send if it is a text line (smsInstruction), and — where the organisation
 // offers one — an online chat that works in any browser.
 
-// Free browser calling services a computer user can dial a full 10-digit number
-// through. They cannot dial short codes (911, 988, text codes), which is why the
-// dialog says so explicitly rather than pretending a laptop can call for help.
+// The one browser calling service we point at. Google Voice holds up: it opens
+// its dialer in the browser and calls US numbers for free. Skype was dropped —
+// its web dialer now redirects to Teams, which can't place the call. These
+// services also cannot dial short codes (911, 988, text codes), which is why the
+// page says so explicitly rather than pretending a laptop can call for help.
 export const BROWSER_CALL_SERVICES = [
   {
     id: 'google-voice',
     name: 'Google Voice',
     url: 'https://voice.google.com/',
-    note: 'Free US calling from your browser — needs a free Google account.',
-  },
-  {
-    id: 'skype',
-    name: 'Skype',
-    url: 'https://web.skype.com/',
-    note: 'Calling from your browser — needs a free account.',
+    note: 'Free calling in your browser — needs a free Google account to set up.',
   },
 ];
 
