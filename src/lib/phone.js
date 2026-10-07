@@ -19,6 +19,14 @@ export function smsHref(phone) {
   return n ? `sms:${n}` : null;
 }
 
+// True on a device with no dialer: a real computer. Phones and tablets report a
+// coarse pointer, so anything explaining how to reach a helpline from a computer
+// is only shown where it is actually needed. Matches CrisisDialGuard's rule.
+export function isComputer() {
+  if (typeof window === 'undefined' || !window.matchMedia) return false;
+  return !window.matchMedia('(pointer: coarse)').matches;
+}
+
 // Copying is the only thing that actually gets a computer user in touch: a
 // desktop browser has no dialer to hand a tel: link to.
 export async function copyText(value) {

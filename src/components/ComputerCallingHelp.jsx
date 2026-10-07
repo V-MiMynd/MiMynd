@@ -1,6 +1,7 @@
 import { MessageSquare, ExternalLink } from 'lucide-react';
 import { Card, CardContent } from '@/components/ui/card';
 import { BROWSER_CALL_SERVICES } from '@/lib/crisisLines';
+import { isComputer } from '@/lib/phone';
 
 const CHAT_988 = 'https://988lifeline.org/chat/';
 
@@ -8,8 +9,10 @@ const CHAT_988 = 'https://988lifeline.org/chat/';
 // explains that, but it only appears if the tap is caught — so the same answer
 // sits here on the page. It leads with the chat, because a chat is the one route
 // that needs no account, no phone and no explaining: nothing to set up before
-// reaching out.
+// reaching out. Only shown on a computer: a phone can just dial.
 export default function ComputerCallingHelp() {
+  if (!isComputer()) return null;
+
   return (
     <Card className="border border-border bg-card shadow-sm mb-6">
       <CardContent className="p-4">
