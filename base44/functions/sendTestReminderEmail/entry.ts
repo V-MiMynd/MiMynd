@@ -6,6 +6,13 @@ import { createClientFromRequest } from 'npm:@base44/sdk@0.8.44';
 // fixed template built from their stored reminder hour/username — the client
 // cannot supply a recipient or message, so this can't be abused as a generic
 // mailer to burn integration credits.
+// The username is a client-writable profile field, so it is escaped before it is
+// interpolated into the HTML body rather than being treated as markup.
+const escapeHtml = (s: any) =>
+  String(s ?? '').replace(/[&<>"']/g, (ch) => ({
+    '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;',
+  })[ch]!);
+
 export default async function (req: Request): Promise<Response> {
   try {
     const base44 = createClientFromRequest(req);
@@ -16,7 +23,7 @@ export default async function (req: Request): Promise<Response> {
     const profiles = await base44.asServiceRole.entities.UserProfile.filter({ created_by_id: user.id });
     const profile = profiles && profiles[0];
     const hour = (profile && typeof profile.notification_hour === 'number') ? profile.notification_hour : 20;
-    const username = (profile && profile.username) || 'there';
+    const username = escapeHtml((profile && profile.username) || 'there');
     const hourLabel = `${hour <= 12 ? hour : hour - 12}:00 ${hour < 12 ? 'AM' : 'PM'}`;
 
     const body = `<div style="font-family:sans-serif;max-width:480px;margin:0 auto;padding:24px;background:#f2f0ed;border-radius:16px;">

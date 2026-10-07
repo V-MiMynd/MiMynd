@@ -18,6 +18,8 @@ const MENTAL_HEALTH_RE = /(feel|mood|emotion|mental|anx|stress|overwhelm|panic|d
 
 const MAX_NOTE = 300;
 
+const LINK_RE = /(https?:\/\/|www\.|\b[a-z0-9-]+\.(com|net|org|io|co|ru|xyz|info|link|me|app|site|online|shop)\b)/i;
+
 // The note goes into the email body as text, so it is escaped rather than treated
 // as markup, and template braces are dropped so it cannot read as a placeholder.
 function cleanNote(value: string): string {
@@ -32,7 +34,22 @@ function escapeHtml(value: string): string {
   return value
     .replace(/&/g, '&amp;')
     .replace(/</g, '&lt;')
-    .replace(/>/g, '&gt;');
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+}
+
+// Names written into the check-in email come from records the user can edit
+// (EmergencyContact.name, UserProfile.contact_name), so they are trimmed,
+// brace-stripped (so they cannot read as a template placeholder) and escaped
+// rather than treated as markup.
+function cleanName(value: string, fallback: string): string {
+  const cleaned = String(value || '')
+    .replace(/[{}]/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim()
+    .slice(0, 60);
+  return escapeHtml(cleaned || fallback);
 }
 
 export default async function (req: Request): Promise<Response> {
@@ -58,6 +75,17 @@ export default async function (req: Request): Promise<Response> {
     const contact = (contacts || []).find((c) => c.id === contactId);
     if (!contact) {
       return Response.json({ sent: false, error: 'Contact not found.' }, { status: 404 });
+    }
+
+    // A note is about how the user is doing — links are never needed, and the
+    // check-in email is a trusted safety notification, so anything link-like is
+    // refused instead of delivered under the MiMynd brand.
+    if (note && LINK_RE.test(note)) {
+      return Response.json({
+        sent: false,
+        reason: 'link',
+        error: 'Notes to your contact cannot include links. Try writing about how you are doing instead.',
+      });
     }
 
     if (note && !MENTAL_HEALTH_RE.test(note)) {
@@ -86,8 +114,8 @@ export default async function (req: Request): Promise<Response> {
       to: email,
       template_name: 'EmergencyCheckIn',
       variables: {
-        contact_name: contact.name || 'there',
-        user_name: displayName,
+        contact_name: cleanName(contact.name, 'there'),
+        user_name: cleanName(displayName, 'Someone you care about'),
         note_sentence: note ? ` They wanted you to know: \u201c${escapeHtml(note)}\u201d` : '',
       },
       from_name: 'MiMynd',

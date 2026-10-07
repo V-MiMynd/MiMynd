@@ -31,8 +31,12 @@ Deno.serve(async (req) => {
       ({ great: 5, good: 4, okay: 3, low: 2, struggling: 1 } as Record<string, number>)[m] ?? 3;
     const moodEmoji = (m: string): string =>
       ({ great: '\uD83D\uDE04', good: '\uD83D\uDE42', okay: '\uD83D\uDE10', low: '\uD83D\uDE41', struggling: '\uD83D\uDE22' } as Record<string, string>)[m] ?? '\uD83D\uDE10';
+    // A mood outside the five known values falls through as the raw stored string,
+    // so that fallback is escaped before it reaches the email HTML. The known
+    // labels are fixed literals.
     const moodLabel = (m: string): string =>
-      ({ great: 'Great', good: 'Good', okay: 'Okay', low: 'Low', struggling: 'Struggling' } as Record<string, string>)[m] ?? m;
+      ({ great: 'Great', good: 'Good', okay: 'Okay', low: 'Low', struggling: 'Struggling' } as Record<string, string>)[m]
+      ?? escapeHtml(String(m ?? '').slice(0, 40));
     const clamp = (n: number, lo: number, hi: number) => Math.max(lo, Math.min(hi, n));
 
     // Escape user-controlled strings before interpolating into HTML email bodies.
