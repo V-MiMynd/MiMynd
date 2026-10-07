@@ -13,7 +13,6 @@ import Support from './pages/Support';
 import CrisisSupport from './pages/CrisisSupport';
 import AgeGate from './pages/AgeGate';
 import EmergencyContactSetup from './pages/EmergencyContactSetup';
-import EmailTemplates from './pages/EmailTemplates';
 import PrivacyPolicy from './pages/PrivacyPolicy';
 import TermsOfService from './pages/TermsOfService';
 import ThemeProvider from './components/ThemeProvider';
@@ -168,11 +167,6 @@ const AuthenticatedApp = () => {
       <Route path="/EmergencyContactSetup" element={
         <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -20 }} transition={{ duration: 0.2 }}>
           <EmergencyContactSetup />
-        </motion.div>
-      } />
-      <Route path="/EmailTemplates" element={
-        <motion.div initial={{ opacity: 0, x: 20 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -20 }} transition={{ duration: 0.2 }}>
-          <LayoutWrapper currentPageName="EmailTemplates"><EmailTemplates /></LayoutWrapper>
         </motion.div>
       } />
       <Route path="/TextTherapist" element={<Navigate to="/Support" replace />} />
