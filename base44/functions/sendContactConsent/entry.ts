@@ -1,5 +1,4 @@
 import { createClientFromRequest } from 'npm:@base44/sdk@0.8.52';
-import { secrets } from 'base44:runtime';
 import { requestContactConsent } from '../../shared/contactConsent.ts';
 
 // Emails one of the signed-in user's own contacts to check they are okay being
@@ -33,10 +32,10 @@ export default async function (req: Request): Promise<Response> {
     const displayName = (profiles?.[0]?.contact_name || '').trim() || user.full_name || 'Someone you care about';
 
     try {
-      // The link has to come back to the app's own public address, not to the
-      // address this call happened to arrive on (an internal or preview host
-      // makes the buttons land on an error page for the contact).
-      await requestContactConsent(base44, user, contact, displayName, secrets.get('APP_PUBLIC_URL') || '');
+      // The consent link is always built from the app's public address, never
+      // from the host this call happened to arrive on (an internal or preview
+      // host makes the buttons land on an error page for the contact).
+      await requestContactConsent(base44, user, contact, displayName);
     } catch (e: any) {
       return Response.json({ sent: false, error: e?.message || 'Could not send that message.' });
     }

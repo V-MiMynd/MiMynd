@@ -5,6 +5,7 @@ import { base44 } from '@/api/base44Client';
 import { Card, CardContent } from '@/components/ui/card';
 import { Shield, ScrollText } from 'lucide-react';
 import WinEmoji from '@/components/WinEmoji';
+import { SUPPORT_EMAIL, SUPPORT_MAILTO } from '@/lib/support';
 
 // Grounded commitments, each tied to something the app actually does.
 const COMMITMENTS = [
@@ -63,6 +64,14 @@ export default function PrivacySecurity({ user }) {
               <Link to="/PrivacyPolicy" className="font-semibold text-primary underline underline-offset-2">Privacy Policy</Link>
               {' '}and{' '}
               <Link to="/TermsOfService" className="font-semibold text-primary underline underline-offset-2">Terms of Use</Link>.
+            </p>
+          </div>
+
+          {/* Contact */}
+          <div className="border-t border-border pt-4 mb-4">
+            <p className="text-xs text-muted-foreground">
+              Questions, worries, or want your data removed? Email us at{' '}
+              <a href={SUPPORT_MAILTO} className="font-semibold text-primary underline underline-offset-2">{SUPPORT_EMAIL}</a>.
             </p>
           </div>
 

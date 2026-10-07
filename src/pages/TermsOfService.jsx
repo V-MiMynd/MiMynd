@@ -1,4 +1,5 @@
 import { motion } from 'framer-motion';
+import { SUPPORT_EMAIL, SUPPORT_MAILTO } from '@/lib/support';
 
 const UPDATED = 'August 2026';
 
@@ -97,7 +98,11 @@ export default function TermsOfService() {
           </Section>
 
           <Section title="Contact">
-            <p>Questions about these terms? Reach the MiMynd team through the in-app support resources.</p>
+            <p>
+              Questions about these terms? Email the MiMynd team at{' '}
+              <a href={SUPPORT_MAILTO} className="font-semibold text-primary underline underline-offset-2">{SUPPORT_EMAIL}</a>,
+              or use the in-app support resources.
+            </p>
           </Section>
         </motion.div>
       </div>

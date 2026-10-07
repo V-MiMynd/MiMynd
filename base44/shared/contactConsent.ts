@@ -11,15 +11,15 @@ export const CONSENT_OK = 'ok';
 export const CONSENT_DECLINED = 'declined';
 
 // The consent link is opened by someone who is not signed in, on their own
-// device, so it has to point at the app's public web address. A function
+// device, so it must point at the app's public web address. A function
 // request's own origin can be an internal or preview host, and a link to one of
-// those is why the buttons used to land on an error page. APP_PUBLIC_URL (when
-// the app has a custom domain) wins; otherwise the published app is used.
+// those is why the buttons used to land on an error page. MiMynd has no custom
+// domain, so the published address is always the right one — it is written here
+// rather than read from configuration, so the link can never come out wrong.
 const PUBLISHED_APP_URL = 'https://mimynd.base44.app';
 
-export function consentAppUrl(configured?: string): string {
-  const value = String(configured || '').trim().replace(/\/+$/, '');
-  return /^https:\/\/[a-z0-9-]+(\.[a-z0-9-]+)+$/i.test(value) ? value : PUBLISHED_APP_URL;
+export function consentAppUrl(): string {
+  return PUBLISHED_APP_URL;
 }
 
 const EMAIL_RE = /^[^@\s]+@[^@\s]+\.[^@\s]+$/;
@@ -69,7 +69,6 @@ export async function requestContactConsent(
   user: any,
   contact: any,
   displayName: string,
-  appUrl: string,
 ) {
   const email = contactEmail(contact);
   if (!isContactEmail(email)) {
@@ -79,8 +78,13 @@ export async function requestContactConsent(
     throw new Error('They asked not to be contacted through MiMynd.');
   }
 
-  const token = crypto.randomUUID();
-  const base = `${consentAppUrl(appUrl)}/functions/contactConsentResponse`;
+  // Reuse the token when we are asking the same address again, so a link in an
+  // earlier email still works instead of going dead. A new address always gets
+  // a fresh token, so an old link can never answer for a new address.
+  const alreadyAskedThisAddress = Boolean(contact.consent_token)
+    && String(contact.consent_email || '').trim().toLowerCase() === email;
+  const token = alreadyAskedThisAddress ? String(contact.consent_token) : crypto.randomUUID();
+  const base = `${consentAppUrl()}/functions/contactConsentResponse`;
   const link = (answer: string) => `${base}?token=${token}&answer=${answer}`;
 
   await reserveEmailSlot(base44, user, email);

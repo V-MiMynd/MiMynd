@@ -1,4 +1,5 @@
 import { motion } from 'framer-motion';
+import { SUPPORT_EMAIL, SUPPORT_MAILTO } from '@/lib/support';
 
 // Last updated date is generated at render so it always reflects the build.
 const UPDATED = 'August 2026';
@@ -129,7 +130,12 @@ export default function PrivacyPolicy() {
           </Section>
 
           <Section title="Contact">
-            <p>Questions about your privacy or this policy? Use the in-app support and crisis resources, or contact the MiMynd team through the support channels listed in the app.</p>
+            <p>
+              Questions about your privacy or this policy? Email the MiMynd team at{' '}
+              <a href={SUPPORT_MAILTO} className="font-semibold text-primary underline underline-offset-2">{SUPPORT_EMAIL}</a>,
+              or use the in-app support and crisis resources. You can also write to that address if you received an
+              emergency-contact email from us and want to talk about it.
+            </p>
           </Section>
         </motion.div>
       </div>

@@ -7,6 +7,9 @@
       <mj-text color="#14141f" font-size="15px" line-height="1.65" padding="0" />
       <mj-button background-color="#c8d1e6" color="#1f3a55" border-radius="16px" font-weight="700" font-size="15px" inner-padding="15px 22px" align="center" width="100%" />
     </mj-attributes>
+    <mj-style inline="inline">
+      .consent-url { word-break: break-all; }
+    </mj-style>
   </mj-head>
   <mj-body background-color="#f2f0ed">
     <mj-section background-color="#c8d1e6" padding="30px 32px">
@@ -37,7 +40,7 @@
       </mj-column>
     </mj-section>
 
-    <mj-section background-color="#ffffff" padding="14px 36px 30px">
+    <mj-section background-color="#ffffff" padding="14px 36px 18px">
       <mj-group>
         <mj-column padding-right="6px">
           <mj-button href="{{consent_yes_url}}">Yes, that's okay</mj-button>
@@ -48,9 +51,20 @@
       </mj-group>
     </mj-section>
 
+    <mj-section background-color="#ffffff" padding="0 36px 30px">
+      <mj-column>
+        <mj-text font-size="12px" color="#73738c" line-height="1.7" padding="0">
+          If a button doesn't open on your phone, copy the link for your answer into a browser.<br />
+          Yes: <span class="consent-url">{{consent_yes_url}}</span><br />
+          No: <span class="consent-url">{{consent_no_url}}</span>
+        </mj-text>
+      </mj-column>
+    </mj-section>
+
     <mj-section background-color="#c8d1e6" padding="24px 36px">
       <mj-column>
         <mj-text align="center" color="#2f4a63" font-size="12px" padding="0">You are getting this because {{user_name}} entered this address as their emergency contact in MiMynd. If we do not hear back, we will take that as a yes. If this message was not meant for you, choose No and we will leave you alone.</mj-text>
+        <mj-text align="center" color="#2f4a63" font-size="12px" padding="8px 0 0">Questions about this email? Write to admin.mimynd@gmail.com.</mj-text>
       </mj-column>
     </mj-section>
   </mj-body>
