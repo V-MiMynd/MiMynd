@@ -16,7 +16,8 @@ export default function ContactConsentStatus({ contact }) {
   const askedForThisAddress = Boolean(contact.consent_requested_date)
     && (contact.consent_email || '').trim().toLowerCase() === email.toLowerCase();
   const declined = contact.consent_status === 'declined';
-  const answeredYes = contact.consent_status === 'ok' && askedForThisAddress;
+  const answeredYes = contact.consent_status === 'ok' && Boolean(contact.consent_response_date)
+    && (contact.consent_email || '').trim().toLowerCase() === email.toLowerCase();
 
   const ask = async () => {
     setBusy(true);
@@ -50,7 +51,7 @@ export default function ContactConsentStatus({ contact }) {
   } else if (answeredYes) {
     note = (
       <p className="text-[11px] text-emerald-600 flex items-center gap-1">
-        <CheckCircle2 className="w-3 h-3" /> They said it's okay to be contacted.
+        <CheckCircle2 className="w-3 h-3" /> <strong>Responded</strong> · They received the email and clicked Yes.
       </p>
     );
   } else if (askedForThisAddress) {

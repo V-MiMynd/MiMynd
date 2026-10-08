@@ -10,6 +10,7 @@ import {
 } from '@/components/ui/dialog';
 import ContactActions from '@/components/ContactActions';
 import ComputerCallNote from '@/components/ComputerCallNote';
+import ContactConsentStatus from '@/components/ContactConsentStatus';
 import { lockSwipe } from '@/lib/swipeLock';
 import { Heart } from 'lucide-react';
 
@@ -67,6 +68,7 @@ export default function EmergencyContactsPopup({ open, onOpenChange }) {
                 </div>
               </div>
               <ContactActions contact={c} />
+              <ContactConsentStatus contact={c} />
             </div>
           ))}
 

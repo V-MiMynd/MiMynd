@@ -12,7 +12,10 @@ export default async function (req: Request): Promise<Response> {
     // The link carries both values; a JSON body is accepted for the same call.
     const body = await req.json().catch(() => null);
     const token = String(params.get('token') || body?.token || '').trim();
-    const answer = (params.get('answer') || body?.answer) === 'no' ? 'no' : 'yes';
+    const answer = params.get('answer') || body?.answer;
+    if (answer !== 'yes' && answer !== 'no') {
+      return page('That link is incomplete', 'Use the Yes or No link from the MiMynd email.', 400);
+    }
 
     if (!token) {
       return page('That link is incomplete', 'Open the link from the MiMynd email again.', 400);
@@ -28,11 +31,17 @@ export default async function (req: Request): Promise<Response> {
       return page('That link no longer works', 'Ask them to send a new MiMynd email if you need to change your answer.', 404);
     }
 
+    const email = String(contact.email || '').trim().toLowerCase();
+    if (!email || email !== String(contact.consent_email || '').trim().toLowerCase()) {
+      return page('That link no longer works', 'This contact address changed. Please use the latest MiMynd email.', 409);
+    }
     const declined = answer === 'no';
-    await base44.asServiceRole.entities.EmergencyContact.update(contact.id, {
-      consent_status: declined ? CONSENT_DECLINED : CONSENT_OK,
-      consent_response_date: new Date().toISOString(),
-    });
+    const status = declined ? CONSENT_DECLINED : CONSENT_OK;
+    if (contact.consent_status === status && contact.consent_response_date) {
+      return page('Response recorded', declined
+        ? 'You have declined. MiMynd will not email or text you about this person.'
+        : 'Your Yes response is saved. They can now see that you responded.', 200);
+    }
 
     if (declined) {
       // Kept where the user cannot clear it by editing their contact back to "ok".
@@ -40,8 +49,12 @@ export default async function (req: Request): Promise<Response> {
         owner_id: contact.created_by_id,
         recipient_hash: await hashRecipient(String(contact.consent_email || contact.email || '')),
       });
+      await base44.asServiceRole.entities.EmergencyContact.update(contact.id, {
+        consent_status: CONSENT_DECLINED,
+        consent_response_date: new Date().toISOString(),
+      });
       return page(
-        'Thank you',
+        'Response recorded',
         'Thanks for letting us know. MiMynd will not email or text you again about this person. They can still call or text you themselves.',
         200,
       );
@@ -51,9 +64,14 @@ export default async function (req: Request): Promise<Response> {
       owner_id: contact.created_by_id,
       recipient_hash: await hashRecipient(String(contact.consent_email || contact.email || '')),
     });
-    return page('Thank you', 'Thanks for being someone they can turn to. We would only ever get in touch if it looks like they need you.', 200);
+    await base44.asServiceRole.entities.EmergencyContact.update(contact.id, {
+      consent_status: CONSENT_OK,
+      consent_response_date: new Date().toISOString(),
+    });
+    return page('Response recorded', 'Your Yes response is saved. They can now see that you responded. Thanks for being someone they can turn to.', 200);
   } catch (error: any) {
-    return page('Something went wrong', 'Please open the link from the MiMynd email again.', 500);
+    console.error('Contact consent response failed:', error?.message);
+    return page('Could not save your response', 'Please try the link again. If it still fails, ask them to resend the MiMynd email.', 500);
   }
 }
 

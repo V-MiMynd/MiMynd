@@ -88,6 +88,13 @@ export async function requestContactConsent(
   const link = (answer: string) => `${base}?token=${token}&answer=${answer}`;
 
   await reserveEmailSlot(base44, user, email);
+  // The link must exist before email delivery: a fast click must not arrive
+  // before its token is saved. Resending to the same address keeps its answer.
+  await base44.asServiceRole.entities.EmergencyContact.update(contact.id, {
+    consent_token: token,
+    consent_email: email,
+    consent_status: alreadyAskedThisAddress ? (contact.consent_status || CONSENT_PENDING) : CONSENT_PENDING,
+  });
   await base44.asServiceRole.integrations.Core.SendEmail({
     to: email,
     template_name: 'EmergencyContactConsent',
@@ -102,9 +109,6 @@ export async function requestContactConsent(
   // Recorded only once the email is away, so the card never claims we asked
   // when nothing left the app.
   await base44.asServiceRole.entities.EmergencyContact.update(contact.id, {
-    consent_token: token,
-    consent_email: email,
-    consent_status: CONSENT_PENDING,
     consent_requested_date: new Date().toISOString(),
   });
 }
