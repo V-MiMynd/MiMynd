@@ -66,7 +66,7 @@ export const SMS_DAILY_CAP = 15;
 // Every send is recorded so the cap can be counted. Both helpers are
 // best-effort: bookkeeping must never be the reason a check-in text fails.
 async function overDailyCap(base44: any, userEmail: string): Promise<boolean> {
-  if (!userEmail) return false;
+  if (!userEmail) return true;
   try {
     const since = new Date(Date.now() - 24 * 3600 * 1000).toISOString();
     const recent = await base44.asServiceRole.entities.SmsSendLog.filter(
@@ -76,7 +76,7 @@ async function overDailyCap(base44: any, userEmail: string): Promise<boolean> {
     );
     return (recent || []).length >= SMS_DAILY_CAP;
   } catch {
-    return false;
+    return true;
   }
 }
 

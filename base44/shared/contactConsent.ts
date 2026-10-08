@@ -44,8 +44,7 @@ export async function hasOptedOut(base44: any, ownerId: string, email: string): 
     );
     return (rows || []).length > 0;
   } catch {
-    // The contact's own answer is still honoured when this lookup cannot run.
-    return false;
+    throw new Error('Could not verify this contact’s preferences. No message was sent.');
   }
 }
 

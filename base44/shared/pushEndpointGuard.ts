@@ -9,8 +9,7 @@ const ALLOWED_HOST_SUFFIXES = [
   'push.apple.com',               // Apple Push Notification service
   'push.sandbox.apple.com',       // APNs sandbox
   'updates.push.services.mozilla.com', // Mozilla Firefox
-  'windows.com',                  // Microsoft Edge / Windows push
-  'notify.windows.com',
+  'notify.windows.com',          // Microsoft Edge / Windows push
   'chrome.googleapis.com',        // newer Chrome push
 ];
 
@@ -31,6 +30,7 @@ export function validatePushSubscription(sub: any): string | null {
     return 'Malformed endpoint';
   }
   if (url.protocol !== 'https:') return 'Endpoint must be HTTPS';
+  if (url.username || url.password || (url.port && url.port !== '443')) return 'Invalid endpoint authority';
   const host = url.hostname;
   if (!host) return 'Missing endpoint host';
   // Block obvious local/private/metadata targets even if a suffix slipped through.
