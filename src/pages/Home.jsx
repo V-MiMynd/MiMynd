@@ -12,6 +12,7 @@ import CrisisBanner from '@/components/CrisisBanner';
 import { detectTopics } from '@/lib/crisisTopics';
 import useCrisisSignals from '@/hooks/useCrisisSignals';
 import BurnoutWarningCard from '@/components/BurnoutWarningCard';
+import SchoolCheckCard from '@/components/SchoolCheckCard';
 import RecoveryScore from '@/components/RecoveryScore';
 import WeeklySummary from '@/components/WeeklySummary';
 import StressedCopingHighlight from '@/components/StressedCopingHighlight';
@@ -407,6 +408,9 @@ export default function Home() {
         <motion.div initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.2 }} className="mb-5">
           <SchoolEventMode />
         </motion.div>
+
+        {/* School calendar nudge — shows about once a month, when due */}
+        <SchoolCheckCard profile={userProfile} />
 
         {/* Stressed Coping Highlight — contextual, show when relevant */}
         {moodEntries.length > 0 && (

@@ -18,6 +18,12 @@ export const SCHOOL_WEEK_MODES = [
 
 export const SCHOOL_WEEK_STORAGE_KEY = 'school_event_mode';
 
+// How often the app asks a user to look at their school calendar again: the Home
+// card appears, and the monthly reminder goes out, once this many days have passed
+// since they last checked. Kept in step with NUDGE_GAP_DAYS in
+// base44/functions/sendSchoolCheckReminders.
+export const SCHOOL_CHECK_NUDGE_DAYS = 28;
+
 // The week the user is having, or null before they have picked one.
 export function getActiveSchoolWeek() {
   if (typeof window === 'undefined') return null;

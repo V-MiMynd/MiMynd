@@ -26,6 +26,7 @@ export default function AgeGate() {
   const [year, setYear] = useState('');
   const [agreed, setAgreed] = useState(false);
   const [error, setError] = useState(null);
+  const [district, setDistrict] = useState('');
 
   const { data: user } = useQuery({ queryKey: ['currentUser'], queryFn: () => base44.auth.me() });
   const { data: profile } = useQuery({
@@ -59,6 +60,9 @@ export default function AgeGate() {
         consent_version: CONSENT_VERSION,
         consent_date: new Date().toISOString(),
       };
+      // Optional, and only asked once: naming a school is what lets the monthly
+      // nudge point at the right calendar. Nothing is checked against it.
+      if (district.trim()) patch.school_district = district.trim();
       if (existing) return base44.entities.UserProfile.update(existing.id, patch);
       return base44.entities.UserProfile.create({
         username: `USER_${String(Math.floor(Math.random() * 90000) + 10000)}`,
@@ -166,6 +170,27 @@ export default function AgeGate() {
                   <p className="text-xs text-muted-foreground">
                     If you're under 18, please ask a parent or guardian to review these terms with you. Choosing your age and agreeing here confirms you meet the minimum age of {MIN_AGE} — it is not a substitute for parental consent where the law requires it.
                   </p>
+                )}
+
+                {!younger && !profile?.school_district && (
+                  <div>
+                    <label htmlFor="school-district" className="font-bold text-foreground text-sm">
+                      Which school district are you in?{' '}
+                      <span className="text-muted-foreground font-medium">Optional</span>
+                    </label>
+                    <input
+                      id="school-district"
+                      type="text"
+                      value={district}
+                      onChange={(e) => setDistrict(e.target.value)}
+                      placeholder="e.g. Seattle Public Schools"
+                      className="mt-2 w-full rounded-2xl border border-input bg-background px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-ring"
+                    />
+                    <p className="text-xs text-muted-foreground mt-2">
+                      Skip it if you'd rather not say. It only lets MiMynd remind you now and then to look at your school
+                      calendar (breaks, days off, exam weeks) and update School Mode.
+                    </p>
+                  </div>
                 )}
 
                 {error && <p className="text-xs text-destructive">{error}</p>}

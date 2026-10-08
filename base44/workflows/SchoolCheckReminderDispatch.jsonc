@@ -1,0 +1,44 @@
+{
+  "description": "Every Monday, nudges users by push and/or email to look at their school calendar and update School Mode if their week has changed. Each user is nudged about once a month: the function skips anyone who checked in within the last four weeks. The backend function authorizes the call via the platform's internal service-role credential, so no shared secret is needed.",
+  "name": "School Check Reminder Dispatch",
+  "trigger": {
+    "condition": null,
+    "config": {
+      "trigger_type": "scheduled",
+      "events": [],
+      "schedule_mode": "recurring",
+      "cron_expression": "0 22 * * 1",
+      "one_time_date": null,
+      "timezone": "UTC",
+      "interval_value": null,
+      "interval_unit": null,
+      "interval_anchor": null,
+      "ends_type": "never",
+      "ends_on_date": null,
+      "ends_after_count": null
+    }
+  },
+  "definition": {
+    "document": {
+      "dsl": "1.0.0",
+      "name": "school_check_reminder_dispatch",
+      "version": "1.0",
+      "namespace": "base44"
+    },
+    "do": [
+      {
+        "send_school_check_reminders": {
+          "call": "invoke_backend_function",
+          "with": {
+            "function_name": "sendSchoolCheckReminders"
+          },
+          "then": "end",
+          "x-base44": {
+            "title": "Send school calendar nudges",
+            "description": "Monthly nudge by push and email"
+          }
+        }
+      }
+    ]
+  }
+}

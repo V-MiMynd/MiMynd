@@ -177,6 +177,15 @@
       "format": "date-time",
       "description": "Timestamp of the user's most recent age/consent confirmation."
     },
+    "school_district": {
+      "type": "string",
+      "description": "Optional. The school district or school the user named, used only to point the school-calendar nudge at the right calendar. Never checked or verified against anything."
+    },
+    "school_check_date": {
+      "type": "string",
+      "format": "date",
+      "description": "Local date the user last looked at their school calendar and confirmed School Mode still matches, or the last date MiMynd nudged them about it (yyyy-mm-dd). Keeps that nudge to about once a month."
+    },
     "description": {
       "type": "string",
       "maxLength": 1000,
