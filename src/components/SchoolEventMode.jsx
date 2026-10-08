@@ -1,29 +1,23 @@
 import { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Link, useNavigate } from 'react-router-dom';
-import { ChevronRight, ChevronDown, FileText, GraduationCap, AlertTriangle, ClipboardList, Palmtree, Sun, Calendar, Trophy, Drama } from 'lucide-react';
+import { ChevronRight, ChevronDown, Calendar } from 'lucide-react';
+import { SCHOOL_WEEK_MODES, SCHOOL_WEEK_STORAGE_KEY, setActiveSchoolWeek } from '@/lib/schoolWeek';
 
-export const MODES = [
-  { id: 'finals',        label: 'Finals Week',   icon: FileText,      gradient: 'from-rose-500 to-pink-600' },
-  { id: 'ap_season',     label: 'AP Season',     icon: GraduationCap, gradient: 'from-violet-500 to-purple-600' },
-  { id: 'test_tomorrow', label: 'Test Tomorrow', icon: AlertTriangle,gradient: 'from-sky-500 to-blue-500' },
-  { id: 'project_week',  label: 'Big Project',   icon: ClipboardList, gradient: 'from-amber-500 to-orange-500' },
-  { id: 'on_break',      label: 'On Break',      icon: Palmtree,      gradient: 'from-teal-500 to-emerald-500' },
-  { id: 'game_tomorrow', label: 'Big Game Day Tomorrow', icon: Trophy, gradient: 'from-orange-500 to-red-500' },
-  { id: 'audition_tomorrow', label: 'Audition Tomorrow', icon: Drama,  gradient: 'from-fuchsia-500 to-pink-600' },
-  { id: 'normal',        label: 'Regular Week',  icon: Sun,           gradient: 'from-emerald-500 to-teal-500' },
-];
-
-export const STORAGE_KEY = 'school_event_mode';
+// The week types themselves live in lib/schoolWeek, shared with the rest of the
+// app so every screen showing the week stays in step.
+export const MODES = SCHOOL_WEEK_MODES;
+export const STORAGE_KEY = SCHOOL_WEEK_STORAGE_KEY;
 
 export default function SchoolEventMode() {
   const [activeMode, setActiveMode] = useState(() => localStorage.getItem(STORAGE_KEY) || null);
   const [open, setOpen] = useState(false);
   const navigate = useNavigate();
 
+  // Saving announces the change, so the bottom bar's School icon and anything
+  // else showing the week follow along straight away.
   useEffect(() => {
-    if (activeMode) localStorage.setItem(STORAGE_KEY, activeMode);
-    else localStorage.removeItem(STORAGE_KEY);
+    setActiveSchoolWeek(activeMode);
   }, [activeMode]);
 
   const current = MODES.find(m => m.id === activeMode);

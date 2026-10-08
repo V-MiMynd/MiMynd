@@ -1,4 +1,4 @@
-import { useRef, useEffect } from 'react';
+import { useRef, useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { createPageUrl } from '@/utils';
 import BadgeUnlockToast from '@/components/BadgeUnlockToast';
@@ -8,6 +8,7 @@ import { Heart, Brain, Home, User, Leaf, ChevronLeft, BookOpen, LifeBuoy } from 
 import { useQuery } from '@tanstack/react-query';
 import { base44 } from '@/api/base44Client';
 import { getBiome, ICON_MAP } from '@/lib/biomeCurrency';
+import { getActiveSchoolWeek, subscribeToSchoolWeek } from '@/lib/schoolWeek';
 import HelpAlwaysHere from '@/components/HelpAlwaysHere';
 import EmergencyContactsButton from '@/components/EmergencyContactsButton';
 import LowMoodHelpPrompt from '@/components/LowMoodHelpPrompt';
@@ -100,6 +101,11 @@ export default function Layout({ children, currentPageName }) {
     staleTime: 30000,
   });
   const shopIcon = ICON_MAP[getBiome(profile?.active_theme || 'default').icon] || Leaf;
+  // The School tab wears the icon of the week the user set for themselves, so
+  // the bar reflects their week the moment they change it.
+  const [schoolWeek, setSchoolWeek] = useState(getActiveSchoolWeek);
+  useEffect(() => subscribeToSchoolWeek(setSchoolWeek), []);
+  const schoolIcon = schoolWeek?.icon || BookOpen;
   const isYounger = isYoungerProfile(profile);
   const items = isYounger ? youngerNavItems : navItems;
   const hideNav = false;
@@ -164,7 +170,7 @@ export default function Layout({ children, currentPageName }) {
             <div className="flex items-center gap-1 md:gap-1.5 rounded-3xl px-1.5 py-1.5 md:px-2.5 md:py-2 shadow-2xl border border-primary/20" style={{ background: 'hsl(var(--primary) / 0.08)', backdropFilter: 'blur(20px)', WebkitBackdropFilter: 'blur(20px)' }}>
               {items.map((item) => {
                 const isActive = currentPageName === item.page;
-                const Icon = item.name === 'Shop' ? shopIcon : item.icon;
+                const Icon = item.name === 'Shop' ? shopIcon : item.name === 'School' ? schoolIcon : item.icon;
                 return (
                   <Link
                     key={item.name}

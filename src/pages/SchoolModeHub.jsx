@@ -5,7 +5,8 @@ import { Button } from '@/components/ui/button';
 import { Switch } from '@/components/ui/switch';
 import { base44 } from '@/api/base44Client';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
-import { MODES, STORAGE_KEY as SCHOOL_STORAGE_KEY } from '@/components/SchoolEventMode';
+import { MODES } from '@/components/SchoolEventMode';
+import { getActiveSchoolWeek, setActiveSchoolWeek } from '@/lib/schoolWeek';
 import { addBiomeCurrency } from '@/lib/biomeCurrency';
 import confetti from 'canvas-confetti';
 import ConfirmDoneDialog from '@/components/school/ConfirmDoneDialog';
@@ -1042,7 +1043,7 @@ export default function SchoolModeHub() {
   }, [queryClient]);
   const { isPulling, pullDistance, threshold } = usePullToRefresh(handleRefresh);
 
-  const [mode, setMode] = useState(() => localStorage.getItem(SCHOOL_STORAGE_KEY) || null);
+  const [mode, setMode] = useState(() => getActiveSchoolWeek()?.id || null);
   const [modePicker, setModePicker] = useState(false);
   const [rewardToast, setRewardToast] = useState(false);
 
@@ -1052,7 +1053,7 @@ export default function SchoolModeHub() {
 
   const switchMode = (newMode) => {
     setMode(newMode);
-    localStorage.setItem(SCHOOL_STORAGE_KEY, newMode);
+    setActiveSchoolWeek(newMode);
     setModePicker(false);
     setActiveTab((TABS[newMode] || TABS.normal)[0]);
   };
