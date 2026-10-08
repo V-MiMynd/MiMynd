@@ -19,9 +19,8 @@ export function smsHref(phone) {
   return n ? `sms:${n}` : null;
 }
 
-// A number the way Google Voice's web links expect it: full international form.
-// Its links only open the right thread when the number carries its country
-// code, so a bare "(555) 123-4567" becomes +15551234567.
+// A number in full international form, which is the shape WhatsApp's links
+// need. A bare "(555) 123-4567" becomes +15551234567.
 function toE164(raw) {
   const s = String(raw || '').trim();
   const digits = s.replace(/\D/g, '');
@@ -33,19 +32,17 @@ function toE164(raw) {
 }
 
 // Chrome hands tel:/sms: links to the operating system, and a computer has no
-// dialer or messaging app to catch them. Google Voice's own web links do work
-// in a browser: they open a call or a text thread on the number. Only useful to
-// someone who has set Google Voice up — without it the link lands on sign-in,
-// which is the honest next step rather than a tap that does nothing.
-export function googleVoiceCallHref(phone) {
+// dialer or messaging app to catch them. WhatsApp's click-to-chat link does work
+// in a browser: it opens the conversation with that number, where the user can
+// send a message or tap the phone icon to call. Both are end-to-end encrypted.
+// WhatsApp has no link that starts a call on its own, so this opens the chat.
+export function whatsappChatHref(phone) {
   const n = toE164(phone);
-  return n ? `https://voice.google.com/u/0/calls?a=nc,${encodeURIComponent(n)}` : null;
+  return n ? `https://wa.me/${n.replace('+', '')}` : null;
 }
 
-export function googleVoiceTextHref(phone) {
-  const n = toE164(phone);
-  return n ? `https://voice.google.com/u/0/messages?itemId=t.${encodeURIComponent(n)}` : null;
-}
+// Where someone sets WhatsApp up on a computer, since the chat link needs it.
+export const WHATSAPP_SETUP_URL = 'https://www.whatsapp.com/download';
 
 // True on a device with no dialer: a real computer. Phones and tablets report a
 // coarse pointer, so anything explaining how to reach a helpline from a computer

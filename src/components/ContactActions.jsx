@@ -1,13 +1,14 @@
 import { useEffect, useState } from 'react';
-import { Phone, MessageSquare, Mail, Loader2 } from 'lucide-react';
+import { Phone, MessageSquare, MessageCircle, Mail, Loader2 } from 'lucide-react';
 import { base44 } from '@/api/base44Client';
-import { telHref, smsHref, copyText, googleVoiceCallHref, googleVoiceTextHref } from '@/lib/phone';
+import { telHref, smsHref, copyText, whatsappChatHref } from '@/lib/phone';
 import ContactEmailComposer from '@/components/ContactEmailComposer';
 
 // The ways to reach one emergency contact. A phone or tablet hands Call and Text
-// to the default dialer and messaging app. A computer has neither, so there the
-// same two buttons open the contact in Google Voice, which calls and texts from
-// the browser. Email is always sent by the app itself — the same check-in email
+// to the default dialer and messaging app. A computer has neither, so it gets
+// WhatsApp instead: its web link opens the conversation with that number, where
+// messaging them and calling them are both one tap, and both end-to-end
+// encrypted. Email is always sent by the app itself — the same check-in email
 // the automatic crisis alert sends, with the user's own words at the end of it
 // if they add any.
 
@@ -66,11 +67,11 @@ export default function ContactActions({ contact }) {
   };
 
   // A phone hands the number to its own dialer and messaging app. A computer has
-  // neither, so the same two buttons open the contact in Google Voice instead —
-  // one set up there once and the call or text goes out from this browser.
-  const callHref = contact.phone ? (isTouch ? telHref(contact.phone) : googleVoiceCallHref(contact.phone)) : null;
-  const textHref = contact.phone ? (isTouch ? smsHref(contact.phone) : googleVoiceTextHref(contact.phone)) : null;
-  const openInNewTab = isTouch ? {} : { target: '_blank', rel: 'noopener noreferrer' };
+  // neither, so it opens the contact in WhatsApp instead, where a message or a
+  // call both go out from the browser over an encrypted connection.
+  const callHref = isTouch && contact.phone ? telHref(contact.phone) : null;
+  const textHref = isTouch && contact.phone ? smsHref(contact.phone) : null;
+  const whatsappHref = !isTouch && contact.phone ? whatsappChatHref(contact.phone) : null;
 
   const btn = 'flex-1 flex items-center justify-center gap-1.5 py-2.5 rounded-xl text-sm font-bold active:scale-[0.98] transition-transform';
 
@@ -78,13 +79,18 @@ export default function ContactActions({ contact }) {
     <div className="mt-3">
       <div className="flex gap-2">
         {callHref && (
-          <a href={callHref} {...openInNewTab} className={`${btn} bg-primary text-primary-foreground`}>
+          <a href={callHref} className={`${btn} bg-primary text-primary-foreground`}>
             <Phone className="w-4 h-4" /> Call
           </a>
         )}
         {textHref && (
-          <a href={textHref} {...openInNewTab} className={`${btn} bg-accent text-accent-foreground`}>
+          <a href={textHref} className={`${btn} bg-accent text-accent-foreground`}>
             <MessageSquare className="w-4 h-4" /> Text
+          </a>
+        )}
+        {whatsappHref && (
+          <a href={whatsappHref} target="_blank" rel="noopener noreferrer" className={`${btn} bg-emerald-500 text-white`}>
+            <MessageCircle className="w-4 h-4" /> WhatsApp
           </a>
         )}
         {contact.email && (
@@ -94,9 +100,10 @@ export default function ContactActions({ contact }) {
         )}
       </div>
 
-      {!isTouch && callHref && (
+      {whatsappHref && (
         <p className="mt-2 text-[11px] text-muted-foreground leading-snug">
-          Call and Text open this number in Google Voice, so they work from a computer. It's free to set up once.
+          Opens WhatsApp with this number: message them there, or tap the phone icon to call. Both are end-to-end
+          encrypted, and they need WhatsApp too.
         </p>
       )}
 
