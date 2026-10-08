@@ -12,7 +12,7 @@ import { base44 } from '@/api/base44Client';
 import { getBiomeBalance, addBiomeCurrency } from '@/lib/biomeCurrency';
 import { triggerLeafReward } from '@/components/LeafRewardToast';
 import WinEmoji from '@/components/WinEmoji';
-import { useMutation, useQueryClient } from '@tanstack/react-query';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { lockSwipe } from '@/lib/swipeLock';
 
 const DISTURBANCE_OPTIONS = [
@@ -21,6 +21,14 @@ const DISTURBANCE_OPTIONS = [
 ];
 
 const QUALITY_LABELS = ['', 'Very Poor', 'Poor', 'Fair', 'Good', 'Excellent'];
+
+// The user's own calendar day, read from the timezone the app has already saved
+// for them (-5 for EST and so on). The browser clock alone would put a late-night
+// check-in on tomorrow's date, so the saved offset is what decides the day.
+function localDate(offsetHours) {
+  const shifted = new Date(Date.now() + offsetHours * 60 * 60 * 1000);
+  return shifted.toISOString().split('T')[0];
+}
 
 function calcHours(bed, wake) {
   const [bH, bM] = bed.split(':').map(Number);
@@ -56,12 +64,27 @@ const commonSymptoms = [
 ];
 
 export default function DailyTrackerForm({ onClose, existingEntry, todayCount = 0 }) {
-  const today = new Date().toISOString().split('T')[0];
   const queryClient = useQueryClient();
   const leafRewardRef = React.useRef({ amount: 20, prevLeaves: 0 });
 
   // While the check-in form is open, disable the swipe-to-change-tab gesture.
   React.useEffect(() => lockSwipe(), []);
+
+  // A new check-in is always for today, and where the app knows the user's
+  // timezone it can fill that date in itself, so the date is never asked for.
+  // With no timezone saved the picker stays, so the entry still lands on the day
+  // the user means rather than on a guess.
+  const { data: profile } = useQuery({
+    queryKey: ['userProfile'],
+    queryFn: async () => {
+      const user = await base44.auth.me();
+      const profiles = await base44.entities.UserProfile.filter({ created_by: user.email });
+      return profiles[0] || null;
+    },
+  });
+  const autoDate = !existingEntry && typeof profile?.user_timezone_offset === 'number'
+    ? localDate(profile.user_timezone_offset)
+    : null;
 
   const [formData, setFormData] = useState({
     date: existingEntry?.date || '',
@@ -182,7 +205,7 @@ export default function DailyTrackerForm({ onClose, existingEntry, todayCount = 
 
   const handleSubmit = (e) => {
     e.preventDefault();
-    saveMutation.mutate(formData);
+    saveMutation.mutate(autoDate ? { ...formData, date: autoDate } : formData);
   };
 
   const addDeadline = () => {
@@ -234,20 +257,28 @@ export default function DailyTrackerForm({ onClose, existingEntry, todayCount = 
       </CardHeader>
       <CardContent className="p-4 sm:p-6">
         <form onSubmit={handleSubmit} className="space-y-5 min-w-0">
-          {/* Date */}
-          <div>
-            <Label className="text-sm font-semibold">Date (MM/DD/YYYY)</Label>
-            <div className="mt-1 rounded-lg overflow-hidden border border-input bg-white">
-              <Input
-                type="date"
-                value={formData.date}
-                onChange={(e) => setFormData(prev => ({ ...prev, date: e.target.value }))}
-                className="w-full block bg-transparent border-0 rounded-none px-3 py-2 text-sm h-auto focus-visible:ring-0"
-                style={{ boxSizing: 'border-box', display: 'block', width: '100%', maxWidth: '100%', minWidth: 0 }}
-                required
-              />
+          {/* Date — already known from the saved timezone, so there is nothing to
+              type. Only shown when the app has no timezone for this user. */}
+          {autoDate ? (
+            <p className="text-xs text-slate-500">
+              Logging today,{' '}
+              {new Date(`${autoDate}T12:00:00`).toLocaleDateString(undefined, { weekday: 'long', month: 'long', day: 'numeric' })}.
+            </p>
+          ) : (
+            <div>
+              <Label className="text-sm font-semibold">Date (MM/DD/YYYY)</Label>
+              <div className="mt-1 rounded-lg overflow-hidden border border-input bg-white">
+                <Input
+                  type="date"
+                  value={formData.date}
+                  onChange={(e) => setFormData(prev => ({ ...prev, date: e.target.value }))}
+                  className="w-full block bg-transparent border-0 rounded-none px-3 py-2 text-sm h-auto focus-visible:ring-0"
+                  style={{ boxSizing: 'border-box', display: 'block', width: '100%', maxWidth: '100%', minWidth: 0 }}
+                  required
+                />
+              </div>
             </div>
-          </div>
+          )}
 
           {/* Mood Score */}
           <div>
