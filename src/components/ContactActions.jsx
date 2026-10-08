@@ -1,15 +1,15 @@
 import { useEffect, useState } from 'react';
 import { Phone, MessageSquare, Mail, Loader2 } from 'lucide-react';
 import { base44 } from '@/api/base44Client';
-import { telHref, smsHref, copyText } from '@/lib/phone';
+import { telHref, smsHref, copyText, googleVoiceCallHref, googleVoiceTextHref } from '@/lib/phone';
 import ContactEmailComposer from '@/components/ContactEmailComposer';
 
-// The ways to reach one emergency contact. A phone or tablet shows all three:
-// Call and Text hand the number to the default dialer and messaging app, so both
-// go out through Google Voice when it is set as the default there. A computer has
-// no dialer, so it shows Email only — sent by the app itself, the same check-in
-// email the automatic crisis alert sends, with the user's own words at the end of
-// it if they add any.
+// The ways to reach one emergency contact. A phone or tablet hands Call and Text
+// to the default dialer and messaging app. A computer has neither, so there the
+// same two buttons open the contact in Google Voice, which calls and texts from
+// the browser. Email is always sent by the app itself — the same check-in email
+// the automatic crisis alert sends, with the user's own words at the end of it
+// if they add any.
 
 export default function ContactActions({ contact }) {
   const isTouch = typeof window !== 'undefined' && window.matchMedia?.('(pointer: coarse)')?.matches;
@@ -65,18 +65,25 @@ export default function ContactActions({ contact }) {
     sendEmail('');
   };
 
+  // A phone hands the number to its own dialer and messaging app. A computer has
+  // neither, so the same two buttons open the contact in Google Voice instead —
+  // one set up there once and the call or text goes out from this browser.
+  const callHref = contact.phone ? (isTouch ? telHref(contact.phone) : googleVoiceCallHref(contact.phone)) : null;
+  const textHref = contact.phone ? (isTouch ? smsHref(contact.phone) : googleVoiceTextHref(contact.phone)) : null;
+  const openInNewTab = isTouch ? {} : { target: '_blank', rel: 'noopener noreferrer' };
+
   const btn = 'flex-1 flex items-center justify-center gap-1.5 py-2.5 rounded-xl text-sm font-bold active:scale-[0.98] transition-transform';
 
   return (
     <div className="mt-3">
       <div className="flex gap-2">
-        {isTouch && contact.phone && (
-          <a href={telHref(contact.phone)} className={`${btn} bg-primary text-primary-foreground`}>
+        {callHref && (
+          <a href={callHref} {...openInNewTab} className={`${btn} bg-primary text-primary-foreground`}>
             <Phone className="w-4 h-4" /> Call
           </a>
         )}
-        {isTouch && contact.phone && (
-          <a href={smsHref(contact.phone)} className={`${btn} bg-accent text-accent-foreground`}>
+        {textHref && (
+          <a href={textHref} {...openInNewTab} className={`${btn} bg-accent text-accent-foreground`}>
             <MessageSquare className="w-4 h-4" /> Text
           </a>
         )}
@@ -86,6 +93,12 @@ export default function ContactActions({ contact }) {
           </button>
         )}
       </div>
+
+      {!isTouch && callHref && (
+        <p className="mt-2 text-[11px] text-muted-foreground leading-snug">
+          Call and Text open this number in Google Voice, so they work from a computer. It's free to set up once.
+        </p>
+      )}
 
       {contact.email && !writing && (
         <button

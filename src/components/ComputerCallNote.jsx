@@ -20,8 +20,8 @@ export default function ComputerCallNote({ contacts = [] }) {
         <MonitorSmartphone className="w-4 h-4 text-primary" /> Want to call them from this computer?
       </p>
       <p className="text-[11px] text-muted-foreground mt-1.5 leading-snug">
-        A computer can't ring a phone by itself. Make your own free {voice.name} account once, save your contact's
-        number in it, and you can call them from this computer any time.
+        A computer can't ring a phone by itself. Make your own free {voice.name} account once, and the Call and Text
+        buttons above will reach your contact straight from this computer.
       </p>
       <a
         href={voice.url}
