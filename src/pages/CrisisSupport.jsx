@@ -6,7 +6,7 @@ import { createPageUrl } from '@/utils';
 import { Card, CardContent } from '@/components/ui/card';
 import { Phone, MessageSquare, LifeBuoy, AlertTriangle, Heart, ArrowRight, Users } from 'lucide-react';
 import WinEmoji from '@/components/WinEmoji';
-import { HOTLINES } from '@/lib/crisisLines';
+import { TEEN_LINES } from '@/lib/crisisLines';
 import CrisisLineCard from '@/components/CrisisLineCard';
 import useSuggestedCrisisLines from '@/hooks/useSuggestedCrisisLines';
 import { base44 } from '@/api/base44Client';
@@ -31,10 +31,11 @@ export default function CrisisSupport() {
   });
   const isYounger = isYoungerProfile(profile);
 
-  // The lines that are always here, and the ones this user's own writing points
-  // at: a line that serves one specific problem only appears when it fits.
-  const alwaysLines = HOTLINES.filter((line) => !line.topics?.length);
-  const suggestedLines = useSuggestedCrisisLines();
+  // Every line a teen can use, all listed. What the user's own recent writing
+  // points at is marked rather than gated, and those lines come first so the
+  // most relevant help is the easiest to reach.
+  const suggestedIds = new Set(useSuggestedCrisisLines().map((line) => line.id));
+  const lines = [...TEEN_LINES].sort((a, b) => (suggestedIds.has(b.id) ? 1 : 0) - (suggestedIds.has(a.id) ? 1 : 0));
 
   return (
     <div className="min-h-screen">
@@ -75,33 +76,22 @@ export default function CrisisSupport() {
 
         <ComputerCallingHelp />
 
-        {/* Hotlines — the three that are always here, whatever is going on */}
+        {/* Every line a teen can use, in one list. The ones their own writing
+            points at are marked and moved to the top. */}
         <h2 className="text-sm font-bold text-muted-foreground mb-2 flex items-center gap-2"><Phone className="w-4 h-4 text-primary" /> Crisis hotlines &amp; text lines</h2>
+        {suggestedIds.size > 0 && (
+          <p className="text-xs text-muted-foreground mb-2">
+            The ones marked for you are first, because of what you've written lately. Every line below is there for
+            anything.
+          </p>
+        )}
         <div className="grid gap-2 mb-6">
-          {alwaysLines.map((h, i) => (
+          {lines.map((h, i) => (
             <motion.div key={h.id} initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.05 * i }}>
-              <CrisisLineCard line={h} />
+              <CrisisLineCard line={h} highlighted={suggestedIds.has(h.id)} />
             </motion.div>
           ))}
         </div>
-
-        {/* Lines for a specific problem: offered only when the user's own recent
-            writing points at it, so the list above stays short. */}
-        {suggestedLines.length > 0 && (
-          <>
-            <h2 className="text-sm font-bold text-muted-foreground mb-2 flex items-center gap-2"><Heart className="w-4 h-4 text-primary" /> Suggested for you</h2>
-            <p className="text-xs text-muted-foreground mb-2">
-              Because of what you've written lately. The lines above work for anything.
-            </p>
-            <div className="grid gap-2 mb-6">
-              {suggestedLines.map((h, i) => (
-                <motion.div key={h.id} initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.05 * i }}>
-                  <CrisisLineCard line={h} />
-                </motion.div>
-              ))}
-            </div>
-          </>
-        )}
 
         {/* Quick coping */}
         <h2 className="text-sm font-bold text-muted-foreground mb-2 flex items-center gap-2"><Heart className="w-4 h-4 text-primary" /> Quick coping tools</h2>

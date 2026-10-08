@@ -170,6 +170,17 @@ export const KID_LINES = [
   },
 ];
 
+// Every line a teenager can actually use, in the order the Crisis Support page
+// lists them. Nothing here is hidden behind a topic match: a teen should never
+// have to guess that a service exists. A line's topics now only mark it as
+// relevant to that user, never remove it from the page. The lines kept for
+// younger children stay on the age gate, except these two, which serve teens
+// as well as kids.
+export const TEEN_LINES = [
+  ...['988', 'crisis-text-line', 'teen-line', 'trevor', 'neda', 'samhsa'].map((id) => HOTLINES.find((line) => line.id === id)),
+  ...['boystown', 'childhelp'].map((id) => KID_LINES.find((line) => line.id === id)),
+].filter(Boolean);
+
 // The original Lifeline number still printed on old posters; it now routes to 988.
 const LEGACY_LIFELINE = {
   id: 'lifeline-1800',

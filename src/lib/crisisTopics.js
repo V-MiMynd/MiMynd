@@ -1,10 +1,9 @@
 // What a crisis line is *for*, matched against the user's own recent writing.
 //
-// Two groups of lines live in lib/crisisLines.js: the ones that are always on
-// the Crisis Support page (911, 988, the text lines), and the ones that serve a
-// specific problem. A line tagged with topics only appears when something the
-// user actually wrote points at that topic, so the page stays short instead of
-// listing every service at everyone.
+// Every line a teen can use is listed on the Crisis Support page. A line tagged
+// with topics serves one specific problem, so when something the user actually
+// wrote points at that topic the page marks it "Suggested for you" and moves it
+// to the top. The tag only decides what comes first — it never hides a line.
 import { HOTLINES } from './crisisLines';
 
 export const TOPIC_KEYWORDS = {
@@ -26,7 +25,8 @@ export function detectTopics(text = '') {
     .map(([topic]) => topic);
 }
 
-// The lines to show under "Suggested for you": only those whose topic came up.
+// The lines to mark "Suggested for you": those whose topic came up in the user's
+// own recent writing.
 export function suggestedLinesFor(topics = []) {
   if (!topics.length) return [];
   return HOTLINES.filter((line) => line.topics?.some((topic) => topics.includes(topic)));

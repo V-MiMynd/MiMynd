@@ -6,14 +6,21 @@ import WinEmoji from '@/components/WinEmoji';
 // call and text buttons are ordinary tel:/sms: links — a phone hands them
 // straight to the dialer, and on a computer CrisisDialGuard catches the tap and
 // opens the panel that reaches the line from there instead.
-export default function CrisisLineCard({ line }) {
+export default function CrisisLineCard({ line, highlighted = false }) {
   return (
     <Card className="border border-border bg-card shadow-sm">
       <CardContent className="p-4">
         <div className="flex items-start gap-3">
           <WinEmoji emoji={line.emoji} size={26} className="flex-shrink-0" />
           <div className="flex-1">
-            <p className="text-sm font-semibold text-foreground">{line.name}</p>
+            <p className="text-sm font-semibold text-foreground flex items-center gap-2 flex-wrap">
+              {line.name}
+              {highlighted && (
+                <span className="text-[10px] font-bold uppercase tracking-wide px-2 py-0.5 rounded-full bg-primary/15 text-primary">
+                  Suggested for you
+                </span>
+              )}
+            </p>
             <p className="text-xs text-muted-foreground">{line.purpose}</p>
             <p className="text-xs text-muted-foreground/80 mb-2">{line.detail}</p>
             <div className="flex gap-2 flex-wrap">
