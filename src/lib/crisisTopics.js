@@ -13,6 +13,14 @@ export const TOPIC_KEYWORDS = {
     /body image|body dysmorph|dysmorph|eating disorder|anorexi|anorex|bulimi|binge|purging|starving myself|not eating|skipping meals|skipped meals|calorie|weight|weighing myself|bmi|overweight|underweight|skinny|too thin|mirror|feel fat|so fat/i,
   substance:
     /alcohol|drinking|drunk|vaping|\bvape\b|nicotine|weed|marijuana|cannabis|drugs|stoned|overdose|overdosing|addict|sober|cocaine|xanax|painkillers|getting high/i,
+  dating_abuse:
+    /abusive|abus(ed|e|ing) me|hit(s|ting)? me|hurt(s|ing)? me|threaten(ed|ing|s)? me|controlling|possessive|jealous|toxic relationship|bad relationship|my boyfriend|my girlfriend|my partner|my ex\b|scared of (him|her|them)|won'?t let me|checks my phone/i,
+  sexual_assault:
+    /sexual assault|sexually assaulted|\brape|\braped\b|molest|sexual abuse|touched me|forced me|unwanted (sex|touch)|assaulted me|groped|sextortion|revenge porn/i,
+  home_safety:
+    /run(ning)? away|ran away|runaway|kicked me out|kicked out|thrown out|nowhere to (go|stay)|no place to stay|unsafe at home|not safe at home|scared to go home|scared of my (mom|dad|parents|stepdad|stepmom|family)|parents (fight|fighting)|hits me at home|foster (home|care)|homeless|couch surfing|sleeping in (my car|the street)/i,
+  basic_needs:
+    /no money|can'?t afford|don'?t have enough (money|food)|not enough food|hungry|food (bank|stamps|pantry)|free meals|evict(ed|ion)?|\brent\b|utilities (cut|shut)|no heat|electricity (bill|shut off)/i,
 };
 
 // Every topic the text points at. Pure keyword matching, no AI: it only decides
