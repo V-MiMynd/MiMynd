@@ -1,6 +1,7 @@
 import { createClientFromRequest } from 'npm:@base44/sdk@0.8.40';
 import { verifyWorkflowTrigger } from '../../shared/verifyTriggerToken.ts';
 import { escapeHtml } from '../../shared/emailText.ts';
+import { profileRecipient } from '../../shared/profileRecipient.ts';
 
 // Scheduled task (invoked by the WeeklyMoodSummaryDispatch workflow every Monday).
 // For each opted-in user, compiles their past 7 days of moods, daily trackers and
@@ -40,10 +41,15 @@ Deno.serve(async (req) => {
       ?? escapeHtml(String(m ?? '').slice(0, 40));
     const clamp = (n: number, lo: number, hi: number) => Math.max(lo, Math.min(hi, n));
 
+    // Delivery and every owned-record lookup are anchored on the account's own
+    // address, resolved from the platform record, never on an editable field.
+    const recipientCache = new Map<string, string | null>();
+
     let sentCount = 0;
     for (const p of profiles) {
       try {
-        if (!p.user_email) continue;
+        const recipient = await profileRecipient(base44, p, recipientCache);
+        if (!recipient) continue;
         if (p.notification_type !== 'email' && p.notification_type !== 'both') continue;
 
         // Send the weekly digest on the user's local Monday, ~8am hour, so every
@@ -55,22 +61,22 @@ Deno.serve(async (req) => {
 
         const [moods, trackers, journals, activities] = await Promise.all([
           base44.asServiceRole.entities.MoodEntry.filter(
-            { created_by: p.user_email, created_date: { $gte: sinceIso } },
+            { created_by: recipient, created_date: { $gte: sinceIso } },
             '-created_date',
             200,
           ),
           base44.asServiceRole.entities.DailyTracker.filter(
-            { created_by: p.user_email, date: { $gte: sinceDate } },
+            { created_by: recipient, date: { $gte: sinceDate } },
             '-date',
             200,
           ),
           base44.asServiceRole.entities.JournalEntry.filter(
-            { created_by: p.user_email, created_date: { $gte: sinceIso } },
+            { created_by: recipient, created_date: { $gte: sinceIso } },
             '-created_date',
             200,
           ),
           base44.asServiceRole.entities.ActivityLog.filter(
-            { created_by: p.user_email, created_date: { $gte: sinceIso } },
+            { created_by: recipient, created_date: { $gte: sinceIso } },
             '-created_date',
             500,
           ),
@@ -264,7 +270,7 @@ Deno.serve(async (req) => {
         </div>`;
 
         await base44.asServiceRole.integrations.Core.SendEmail({
-          to: p.user_email,
+          to: recipient,
           subject: `MiMynd \u2014 your week's mood & recovery summary`,
           body,
           from_name: 'MiMynd',

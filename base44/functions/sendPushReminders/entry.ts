@@ -3,6 +3,7 @@ import { secrets } from 'base44:runtime';
 import webpush from 'npm:web-push@3.6.7';
 import { verifyWorkflowTrigger } from '../../shared/verifyTriggerToken.ts';
 import { validatePushSubscription } from '../../shared/pushEndpointGuard.ts';
+import { profileRecipient } from '../../shared/profileRecipient.ts';
 
 // Scheduled task (invoked by the DailyReminderDispatch workflow, alongside the
 // email sender). For each user who enabled push/both, has a stored Web Push
@@ -40,11 +41,15 @@ export default async function (req) {
       return trackerCache[localDate];
     };
 
+    // A profile only counts once its own account resolves — never off an
+    // editable field on the profile.
+    const recipientCache = new Map<string, string | null>();
+
     let sentCount = 0;
     let failedCount = 0;
     for (const p of profiles) {
       try {
-        if (!p.user_email) continue;
+        if (!(await profileRecipient(base44, p, recipientCache))) continue;
         if (p.notification_type !== 'push' && p.notification_type !== 'both') continue;
         if (!p.push_subscription) continue;
 

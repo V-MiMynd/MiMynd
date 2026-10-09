@@ -2,6 +2,7 @@ import { createClientFromRequest } from 'npm:@base44/sdk@0.8.40';
 import { secrets } from 'base44:runtime';
 import { verifyWorkflowTrigger } from '../../shared/verifyTriggerToken.ts';
 import { escapeHtml } from '../../shared/emailText.ts';
+import { profileRecipient } from '../../shared/profileRecipient.ts';
 
 // Scheduled task (invoked by the BedtimeReminderDispatch workflow).
 // For each user who set a bedtime and enabled email reminders: when their local
@@ -30,10 +31,14 @@ Deno.serve(async (req) => {
       (() => { try { return new URL(req.url).origin; } catch { return ''; } })();
     const appUrl = `${baseUrl.replace(/\/+$/, '')}/SchoolModeHub`;
 
+    // Deliver to the account's own address, resolved from the platform record.
+    const recipientCache = new Map<string, string | null>();
+
     let sentCount = 0;
     for (const p of profiles) {
       try {
-        if (!p.user_email) continue;
+        const recipient = await profileRecipient(base44, p, recipientCache);
+        if (!recipient) continue;
         if (!p.bedtime) continue;
         if (p.notification_type !== 'email' && p.notification_type !== 'both') continue;
 
@@ -48,7 +53,7 @@ Deno.serve(async (req) => {
 
         const name = escapeHtml(p.username || 'there');
         await base44.asServiceRole.integrations.Core.SendEmail({
-          to: p.user_email,
+          to: recipient,
           subject: `MiMynd — time to wind down 🌙`,
           body: `<div style="font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;max-width:480px;margin:0 auto;padding:32px 24px;background:#f2f0ed;border-radius:16px;">
             <div style="text-align:center;margin-bottom:24px;">

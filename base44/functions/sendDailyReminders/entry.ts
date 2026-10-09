@@ -2,6 +2,7 @@ import { createClientFromRequest } from 'npm:@base44/sdk@0.8.40';
 import { secrets } from 'base44:runtime';
 import { verifyWorkflowTrigger } from '../../shared/verifyTriggerToken.ts';
 import { escapeHtml } from '../../shared/emailText.ts';
+import { profileRecipient } from '../../shared/profileRecipient.ts';
 
 // Scheduled task (invoked by the DailyReminderDispatch workflow).
 // For each user who enabled email/both reminders: if their local current hour
@@ -49,10 +50,14 @@ Deno.serve(async (req) => {
       return trackerCache[localDate];
     };
 
+    // Deliver to the account's own address, resolved from the platform record.
+    const recipientCache = new Map<string, string | null>();
+
     let sentCount = 0;
     for (const p of profiles) {
       try {
-        if (!p.user_email) continue;
+        const recipient = await profileRecipient(base44, p, recipientCache);
+        if (!recipient) continue;
         if (p.notification_type !== 'email' && p.notification_type !== 'both') continue;
 
         const offset = p.user_timezone_offset || 0;
@@ -87,7 +92,7 @@ Deno.serve(async (req) => {
 
         const name = escapeHtml(p.username || 'there');
         await base44.asServiceRole.integrations.Core.SendEmail({
-          to: p.user_email,
+          to: recipient,
           subject: `MiMynd — you haven't checked in yet today!`,
           body: `<div style="font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;max-width:480px;margin:0 auto;padding:32px 24px;background:#f2f0ed;border-radius:16px;">
             <div style="text-align:center;margin-bottom:24px;">

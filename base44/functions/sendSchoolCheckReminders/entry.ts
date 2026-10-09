@@ -4,6 +4,7 @@ import webpush from 'npm:web-push@3.6.7';
 import { verifyWorkflowTrigger } from '../../shared/verifyTriggerToken.ts';
 import { validatePushSubscription } from '../../shared/pushEndpointGuard.ts';
 import { escapeHtml } from '../../shared/emailText.ts';
+import { profileRecipient } from '../../shared/profileRecipient.ts';
 
 // Monthly nudge (invoked by the SchoolCheckReminderDispatch workflow): "take a look
 // at your school calendar, then set School Mode to match". Schools shuffle their
@@ -53,6 +54,9 @@ export default async function (req) {
       500,
     );
 
+    // Deliver to the account's own address, resolved from the platform record.
+    const recipientCache = new Map<string, string | null>();
+
     let pushed = 0;
     let emailed = 0;
     let processed = 0;
@@ -60,7 +64,7 @@ export default async function (req) {
     for (const p of profiles) {
       try {
         if (processed >= MAX_PER_RUN) break;
-        if (!p.user_email) continue;
+        const recipient = await profileRecipient(base44, p, recipientCache);
         if (!p.school_district) continue;
         if (isYounger(p)) continue;
         if (daysSince(p.school_check_date) < NUDGE_GAP_DAYS) continue;
@@ -96,10 +100,10 @@ export default async function (req) {
           }
         }
 
-        if (p.notification_type !== 'push') {
+        if (p.notification_type !== 'push' && recipient) {
           try {
             await base44.asServiceRole.integrations.Core.SendEmail({
-              to: p.user_email,
+              to: recipient,
               template_name: 'SchoolCheckReminder',
               variables: {
                 first_name: escapeHtml(p.username || 'there'),
