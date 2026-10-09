@@ -53,7 +53,11 @@ const AuthenticatedApp = () => {
       return base44.entities.EmergencyContact.filter({ created_by: user.email }, 'sort_order', 5);
     }
   });
-  const ageConfirmed = themeProfile?.age_confirmed === true && themeProfile?.consent_version === CONSENT_VERSION;
+  // Age verification is temporarily switched off at the app owner's request.
+  // Everything it records (age band, consent version, the younger path) stays in
+  // place, so flipping this back to true turns the gate on again exactly as it was.
+  const GATE_ENABLED = false;
+  const ageConfirmed = !GATE_ENABLED || (themeProfile?.age_confirmed === true && themeProfile?.consent_version === CONSENT_VERSION);
   const activeTheme = themeProfile?.active_theme || 'default';
   const isYounger = isYoungerProfile(themeProfile);
   // Eagerly apply on profile load so the theme is correct immediately
