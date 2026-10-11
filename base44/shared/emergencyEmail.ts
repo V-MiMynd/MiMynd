@@ -7,14 +7,14 @@ export const NO_CONTACT_MESSAGE =
 
 // Shared gate for manual and automatic alerts: the caller's own contact, a real
 // address, and no request from that person to be left alone.
-export async function sendEmergencyEmail(base44: any, user: any, contact: any, displayName: string, noteSentence = '') {
+export async function sendEmergencyEmail(base44: any, user: any, contact: any, displayName: string, noteSentence = '', options: { weeklyAlert?: 'normal' | 'severe' } = {}) {
   if (!user?.id || contact.created_by_id !== user.id) throw new Error('Contact not found.');
   const email = contactEmail(contact);
   if (!isContactEmail(email)) throw new Error('Invalid contact email.');
   if (contact.consent_status === CONSENT_DECLINED || (await hasOptedOut(base44, user.id, email))) {
     throw new Error(NO_CONTACT_MESSAGE);
   }
-  await reserveEmailSlot(base44, user, email);
+  await reserveEmailSlot(base44, user, email, options);
   await base44.asServiceRole.integrations.Core.SendEmail({
     to: email,
     template_name: 'EmergencyCheckIn',

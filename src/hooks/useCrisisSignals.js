@@ -64,7 +64,7 @@ export default function useCrisisSignals({ journals = [], dailyTrackers = [], mo
     const today = dayKey(new Date());
     if (localStorage.getItem(NOTIFY_KEY) === today) return;
     localStorage.setItem(NOTIFY_KEY, today);
-    base44.functions.invoke('notifyEmergencyContacts', {}).catch(() => {});
+    base44.functions.invoke('notifyEmergencyContacts', { severe: !!(plan || severe) }).catch(() => {});
   }, [shouldAlert, contacts.length]);
 
   return { showBanner, plan, severe, badMoodDays };
