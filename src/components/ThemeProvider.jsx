@@ -483,9 +483,9 @@ const THEME_VARS = {
     '--ring': t('#FF7518'),
   },
 
-  // 🎄 Christmas — red, light red, white, green & gold
+  // 🎄 Christmas — red & green (more green), light red, white & gold
   christmas: {
-    '--background': t('#ffffff'),
+    '--background': t('#f4fff4'),
     '--foreground': t('#ff0000'),
     '--card': t('#ffffff'),
     '--card-foreground': t('#ff0000'),
@@ -493,26 +493,26 @@ const THEME_VARS = {
     '--primary-foreground': t('#ffffff'),
     '--secondary': t('#74d680'),
     '--secondary-foreground': t('#ffffff'),
-    '--muted': t('#ffffff'),
+    '--muted': t('#e8f7e8'),
     '--muted-foreground': t('#ff0000'),
-    '--accent': t('#f8b229'),
+    '--accent': t('#74d680'),
     '--accent-foreground': t('#ffffff'),
     '--border': t('#ff7878'),
     '--input': t('#ff7878'),
     '--ring': t('#ff0000'),
   },
 
-  // 🍀 St Patrick's Day — bright green, dark green, yellow & brown-orange
+  // 🍀 St Patrick's Day — bright green, dark green, soft yellow & brown-orange
   stpatricks: {
-    '--background': t('#fdff00'),
+    '--background': t('#fff7cc'),
     '--foreground': t('#0dbd18'),
-    '--card': t('#fdff00'),
+    '--card': t('#fff7cc'),
     '--card-foreground': t('#0dbd18'),
     '--primary': t('#0dbd18'),
     '--primary-foreground': t('#fdff00'),
     '--secondary': t('#1ddb00'),
     '--secondary-foreground': t('#fdff00'),
-    '--muted': t('#fdff00'),
+    '--muted': t('#fff7cc'),
     '--muted-foreground': t('#0dbd18'),
     '--accent': t('#d28526'),
     '--accent-foreground': t('#fdff00'),
@@ -521,23 +521,23 @@ const THEME_VARS = {
     '--ring': t('#1ddb00'),
   },
 
-  // 🎆 Fourth of July — red, white & blue
+  // 🎆 Fourth of July — red, white & more blue (less yellow)
   july4: {
-    '--background': t('#f4f7fb'),
+    '--background': t('#eaf1fb'),
     '--foreground': t('#1a2a5a'),
     '--card': t('#ffffff'),
     '--card-foreground': t('#1a2a5a'),
     '--primary': t('#c1272d'),
-    '--primary-foreground': '0 0% 100%',
+    '--primary-foreground': t('#ffffff'),
     '--secondary': t('#1a3a8a'),
-    '--secondary-foreground': '0 0% 100%',
-    '--muted': t('#e8eef8'),
+    '--secondary-foreground': t('#ffffff'),
+    '--muted': t('#e6eefb'),
     '--muted-foreground': t('#3a4a7a'),
-    '--accent': t('#f59e0b'),
-    '--accent-foreground': t('#1a2a5a'),
+    '--accent': t('#2a4a9a'),
+    '--accent-foreground': t('#ffffff'),
     '--border': t('#c8d4e8'),
     '--input': t('#c8d4e8'),
-    '--ring': t('#c1272d'),
+    '--ring': t('#1a3a8a'),
   },
 };
 
