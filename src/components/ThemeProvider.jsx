@@ -376,6 +376,25 @@ const THEME_VARS = {
     '--input': t('#0077B6'),
     '--ring': t('#0096C7'),
   },
+
+  // 🏝️ Paradise (Break Challenge reward only — not purchasable)
+  paradise: {
+    '--background': t('#FFF6EC'),
+    '--foreground': t('#6B4226'),
+    '--card': t('#FFE8D6'),
+    '--card-foreground': t('#6B4226'),
+    '--primary': t('#FF8C61'),
+    '--primary-foreground': '0 0% 100%',
+    '--secondary': t('#FFB5A7'),
+    '--secondary-foreground': t('#6B4226'),
+    '--muted': t('#FFE0CC'),
+    '--muted-foreground': t('#8B5A3C'),
+    '--accent': t('#2EC4B6'),
+    '--accent-foreground': '0 0% 100%',
+    '--border': t('#F4A261'),
+    '--input': t('#F4A261'),
+    '--ring': t('#FF8C61'),
+  },
 };
 
 export function applyTheme(themeKey) {

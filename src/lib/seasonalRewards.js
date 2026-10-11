@@ -1,14 +1,15 @@
-// Seasonal break-challenge rewards: each badge unlocks a biome and that
-// biome's starter avatar (a real, named avatar that appears in that biome's
-// shop grid). backfillSeasonalUpdates grants any missing avatar/biome for a
+// Seasonal break-challenge rewards: each badge unlocks the exclusive Paradise
+// biome and its starter avatar (a real, named avatar in that biome's shop
+// grid). Paradise is not purchasable — only obtainable by finishing a break
+// challenge. backfillSeasonalUpdates grants any missing avatar/biome for a
 // seasonal badge the profile already holds, so players who earned a badge
 // before its biome + avatar were part of the reward get made whole without
 // having to re-complete the challenge.
 export const SEASONAL_REWARDS = [
-  { badge: 'winter_warrior', avatar: 'arctic__Snowflake', biome: 'arctic' },
-  { badge: 'fall_explorer', avatar: 'autumn__Leaf', biome: 'autumn' },
-  { badge: 'break_champion', avatar: 'ocean__Waves', biome: 'ocean' },
-  { badge: 'spring_bloomer', avatar: 'cherry__Flower2', biome: 'cherry' },
+  { badge: 'winter_warrior', avatar: 'paradise__Palmtree', biome: 'paradise' },
+  { badge: 'fall_explorer', avatar: 'paradise__Palmtree', biome: 'paradise' },
+  { badge: 'break_champion', avatar: 'paradise__Palmtree', biome: 'paradise' },
+  { badge: 'spring_bloomer', avatar: 'paradise__Palmtree', biome: 'paradise' },
 ];
 
 export function backfillSeasonalUpdates(profile) {

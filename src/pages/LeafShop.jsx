@@ -22,7 +22,7 @@ const THEME_ICONS = {
   default: Cloud, forest: TreePine, ocean: Waves, lavender: Flower, sunrise: Sun,
   midnight: Moon, cherry: Flower2, mint: Leaf, desert: Sun, arctic: Snowflake,
   sakura: Flower2, jungle: Trees, aurora: Sparkles, rose_gold: Gem, storm: CloudRain,
-  autumn: Leaf, neon: Sparkles, glacier: Droplet,
+  autumn: Leaf, neon: Sparkles, glacier: Droplet, paradise: Palmtree,
 };
 const BADGE_ICONS = {
   leaf_collector: Leaf, zen_master: Sparkles, streak_legend: Zap, night_owl: Moon,
@@ -55,6 +55,7 @@ export const THEMES = [
   { key: 'autumn', name: 'Autumn Leaves', emoji: '🍂', cost: 650, preview: 'from-orange-100 via-amber-100 to-red-50', description: 'Warm golds and russet reds' },
   { key: 'neon', name: 'Neon City', emoji: '🌃', cost: 1100, preview: 'from-violet-900 via-fuchsia-900 to-pink-900', description: 'Bright neon lights of the city' },
   { key: 'glacier', name: 'Glacier Blue', emoji: '🧊', cost: 850, preview: 'from-blue-200 via-cyan-100 to-teal-200', description: 'Ancient, pure glacial blue' },
+  { key: 'paradise', name: 'Paradise', emoji: '🏝️', cost: 0, challengeOnly: true, preview: 'from-amber-100 via-orange-100 to-teal-100', description: 'A secret retreat — unlock by completing a Break Challenge' },
 ];
 
 export const SHOP_BADGES = [
@@ -336,6 +337,10 @@ export default function LeafShop() {
                           active ? <CheckCircle className="w-6 h-6 text-primary" />
                           : <Button size="sm" variant="outline" className="text-primary border-primary/30"
                               onClick={() => activateTheme.mutate(theme.key)} disabled={activateTheme.isPending}>Apply</Button>
+                        ) : theme.challengeOnly ? (
+                          <div className="flex items-center gap-1 text-xs text-muted-foreground font-medium">
+                            <Lock className="w-3.5 h-3.5" /> Challenge only
+                          </div>
                         ) : (
                           <Button size="sm" disabled={!canAfford || purchaseMutation.isPending}
                             className="bg-primary hover:bg-primary/90 text-primary-foreground"

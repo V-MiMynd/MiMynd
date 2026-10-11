@@ -43,6 +43,7 @@ export const BIOME_CONFIG = {
   autumn:    { biomeName: 'Autumn',   shopName: 'Leaf Shop',     currency: 'Leaf',      icon: 'Leaf' },
   neon:      { biomeName: 'Neon',     shopName: 'Spark Shop',    currency: 'Spark',      icon: 'Sparkles' },
   glacier:   { biomeName: 'Glacier',  shopName: 'Drop Shop',     currency: 'Drop',      icon: 'Droplet' },
+  paradise:  { biomeName: 'Paradise', shopName: 'Paradise Shop', currency: 'Palm',      icon: 'Palmtree' },
 };
 
 export function getBiome(themeKey) {
@@ -69,6 +70,7 @@ export const BIOME_FLOAT_EMOJIS = {
   autumn:   ['🍂', '🍁', '🌰', '🍃', '💧', '💨'],
   neon:     ['🌃', '✨', '⭐', '💎', '🔮', '🌟'],
   glacier:  ['❄️', '🧊', '💧', '🌊', '🐧', '🐟'],
+  paradise: ['🌴', '🦩', '🌺', '🍹', '☀️', '🐚'],
 };
 
 export function getBiomeFloatEmojis(themeKey) {
@@ -232,6 +234,14 @@ export const AVATARS_BY_BIOME = {
     { key: 'glacier__Sparkles', name: 'Ice Sparkle', icon: 'Sparkles', cost: 240, description: 'Glint of ice' },
     { key: 'glacier__Crown',    name: 'Frost Crown', icon: 'Crown',    cost: 320, description: 'Wear the cold' },
   ],
+  paradise: [
+    { key: 'paradise__Palmtree', name: 'Island Palm',   icon: 'Palmtree', cost: 0,   description: 'Your break reward' },
+    { key: 'paradise__Flower',   name: 'Tropical Bloom',icon: 'Flower',   cost: 90,  description: 'Bright and warm' },
+    { key: 'paradise__Sun',      name: 'Beach Sun',      icon: 'Sun',      cost: 160, description: 'Endless summer' },
+    { key: 'paradise__Bird',     name: 'Paradise Bird', icon: 'Bird',     cost: 200, description: 'Free and warm' },
+    { key: 'paradise__Star',     name: 'Lagoon Star',   icon: 'Star',     cost: 240, description: 'Warm glow' },
+    { key: 'paradise__Crown',    name: 'Island Crown',  icon: 'Crown',    cost: 300, description: 'Rule your retreat' },
+  ],
 };
 
 // Explicit, globally-unique emoji per avatar so no two avatars ever share the
@@ -255,6 +265,7 @@ export const AVATAR_EMOJI = {
   neon__Sparkles: '🔆', neon__Star: '🌃', neon__Flame: '🕯️', neon__Bird: '🦅', neon__Gem: '🧿', neon__Crown: '🦹',
   glacier__Droplet: '🧊', glacier__Waves: '🐋', glacier__Snowflake: '🌨️', glacier__Star: '🌝', glacier__Sparkles: '❄️', glacier__Crown: '🎿',
   midnight__Moon: '🌜', midnight__Star: '🌠', midnight__Sparkles: '✨', midnight__Gem: '💎', midnight__Crown: '🦇', midnight__Feather: '🦉',
+  paradise__Palmtree: '🏝️', paradise__Flower: '🌺', paradise__Sun: '🥥', paradise__Bird: '🦩', paradise__Star: '🐚', paradise__Crown: '🥂',
 };
 
 export function getBiomeAvatars(themeKey) {
