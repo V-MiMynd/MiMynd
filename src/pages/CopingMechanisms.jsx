@@ -335,7 +335,7 @@ export default function CopingMechanisms() {
         onClick={() => handleTryIt(tool)}
         className="cursor-pointer"
       >
-        <div className={`relative overflow-hidden rounded-2xl ${cc.bg} shadow-md`}>
+        <div className={`relative overflow-hidden rounded-2xl ${cc.bg} shadow-md lily-tool`}>
           {/* Decorative blob */}
           <div className="absolute top-0 right-0 w-24 h-24 rounded-full bg-white/10 -translate-y-8 translate-x-8" />
 
@@ -376,7 +376,7 @@ export default function CopingMechanisms() {
   };
 
   return (
-    <div className="min-h-screen">
+    <div className="min-h-screen lily-coping">
       <div className="max-w-2xl mx-auto px-4 py-8 pb-24">
         <PullToRefreshIndicator isPulling={isPulling} pullDistance={pullDistance} threshold={threshold} />
         <motion.div initial={{ opacity: 0, y: -20 }} animate={{ opacity: 1, y: 0 }} className="mb-6">
@@ -444,7 +444,7 @@ export default function CopingMechanisms() {
               {suggestedTools.map((tool, i) => {
                 const tc = THEME_COLORS[i % THEME_COLORS.length];
                 return (
-                  <Card key={tool.id} className={`border-0 shadow-md ${tc.bg}`}>
+                  <Card key={tool.id} className={`border-0 shadow-md ${tc.bg} lily-sugg`}>
                     <CardContent className="p-4">
                       <div className="flex items-center justify-between mb-2">
                         <h3 className={`font-bold ${tc.text}`}>{tool.title}</h3>
@@ -472,7 +472,7 @@ export default function CopingMechanisms() {
               {goToTools.map((tool, i) => {
                 const tc = THEME_COLORS[(i + 2) % THEME_COLORS.length];
                 return (
-                  <Card key={tool.id} className={`border-0 shadow-md ${tc.bg}`}>
+                  <Card key={tool.id} className={`border-0 shadow-md ${tc.bg} lily-goto`}>
                     <CardContent className="p-4">
                       <div className="flex items-center justify-between mb-1">
                         <h3 className={`font-bold ${tc.text}`}>{tool.title}</h3>
@@ -507,9 +507,9 @@ export default function CopingMechanisms() {
           {categories.map((cat) =>
           <Button key={cat} size="sm" variant={selectedCategory === cat ? "default" : "outline"}
           onClick={() => { setSelectedCategory(cat); setShowMore(false); }}
-          className={selectedCategory === cat ?
+          className={`lily-cat ${selectedCategory === cat ?
           "bg-primary text-primary-foreground border-0 whitespace-nowrap" :
-          "bg-white/70 text-slate-600 border-slate-200 whitespace-nowrap hover:bg-white"}>
+          "bg-white/70 text-slate-600 border-slate-200 whitespace-nowrap hover:bg-white"}`}>
               {cat}
             </Button>
           )}

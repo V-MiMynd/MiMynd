@@ -281,3 +281,33 @@ html, body {
 [data-biome="lilyfield"] .lily-home .lily-moods > button:nth-child(5) { background: hsl(var(--lily-lilac)); }
 [data-biome="lilyfield"] .lily-home .lily-moods > button svg { color: currentColor; }
 [data-biome="lilyfield"] .lily-home .lily-moods > button.shadow-md { border-color: currentColor; }
+
+/* Coping page — full spring palette across tool cards, suggestions, and category chips. */
+[data-biome="lilyfield"] .lily-coping .lily-tool { color: hsl(var(--lily-ink)); }
+[data-biome="lilyfield"] .lily-coping .lily-tool,
+[data-biome="lilyfield"] .lily-coping .lily-tool * { color: inherit; }
+[data-biome="lilyfield"] .lily-coping .lily-tool:nth-child(8n+1) { background: hsl(var(--lily-coral)); color: #fff; }
+[data-biome="lilyfield"] .lily-coping .lily-tool:nth-child(8n+2) { background: hsl(var(--lily-peach)); }
+[data-biome="lilyfield"] .lily-coping .lily-tool:nth-child(8n+3) { background: hsl(var(--lily-orange)); color: #fff; }
+[data-biome="lilyfield"] .lily-coping .lily-tool:nth-child(8n+4) { background: hsl(var(--lily-green)); color: #fff; }
+[data-biome="lilyfield"] .lily-coping .lily-tool:nth-child(8n+5) { background: hsl(var(--lily-yellow)); }
+[data-biome="lilyfield"] .lily-coping .lily-tool:nth-child(8n+6) { background: hsl(var(--lily-lilac)); }
+[data-biome="lilyfield"] .lily-coping .lily-tool:nth-child(8n+7) { background: hsl(var(--lily-pink)); }
+[data-biome="lilyfield"] .lily-coping .lily-tool:nth-child(8n) { background: hsl(var(--lily-sky)); }
+[data-biome="lilyfield"] .lily-coping .lily-sugg,
+[data-biome="lilyfield"] .lily-coping .lily-goto { color: hsl(var(--lily-ink)); }
+[data-biome="lilyfield"] .lily-coping .lily-sugg:nth-child(1),
+[data-biome="lilyfield"] .lily-coping .lily-goto:nth-child(1) { background: hsl(var(--lily-orange)); color: #fff; }
+[data-biome="lilyfield"] .lily-coping .lily-sugg:nth-child(2),
+[data-biome="lilyfield"] .lily-coping .lily-goto:nth-child(2) { background: hsl(var(--lily-lilac)); }
+[data-biome="lilyfield"] .lily-coping .lily-sugg *,
+[data-biome="lilyfield"] .lily-coping .lily-goto * { color: inherit; }
+[data-biome="lilyfield"] .lily-coping .lily-cat.lily-cat,
+[data-biome="lilyfield"] .lily-coping .lily-cat[data-state="active"] { color: hsl(var(--lily-ink)); }
+[data-biome="lilyfield"] .lily-coping .lily-cat:nth-child(1) { background: hsl(var(--lily-coral)); color: #fff; }
+[data-biome="lilyfield"] .lily-coping .lily-cat:nth-child(2) { background: hsl(var(--lily-peach)); }
+[data-biome="lilyfield"] .lily-coping .lily-cat:nth-child(3) { background: hsl(var(--lily-green)); color: #fff; }
+[data-biome="lilyfield"] .lily-coping .lily-cat:nth-child(4) { background: hsl(var(--lily-yellow)); }
+[data-biome="lilyfield"] .lily-coping .lily-cat:nth-child(5) { background: hsl(var(--lily-lilac)); }
+[data-biome="lilyfield"] .lily-coping .lily-cat:nth-child(6) { background: hsl(var(--lily-pink)); }
+[data-biome="lilyfield"] .lily-coping .lily-cat:nth-child(7) { background: hsl(var(--lily-sky)); }
