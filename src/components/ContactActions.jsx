@@ -2,7 +2,6 @@ import { useEffect, useState } from 'react';
 import { Phone, MessageSquare, MessageCircle, Mail, Loader2 } from 'lucide-react';
 import { base44 } from '@/api/base44Client';
 import { telHref, smsHref, copyText, whatsappChatHref } from '@/lib/phone';
-import { getActiveSchoolWeek } from '@/lib/schoolWeek';
 import ContactEmailComposer from '@/components/ContactEmailComposer';
 
 // The ways to reach one emergency contact. A phone or tablet hands Call and Text
@@ -20,11 +19,8 @@ export default function ContactActions({ contact }) {
   // send and nothing else: tapping Email only shows loading on Email.
   const [busy, setBusy] = useState(null);
   const [writing, setWriting] = useState(false);
-  // The WhatsApp button wears the icon of the week the user set on their home
-  // screen (Finals Week, On Break, Regular Week …), so the button matches the
-  // week they are actually having. Its usual chat icon stands in until then.
-  const [weekMode] = useState(getActiveSchoolWeek);
-  const WhatsAppIcon = weekMode?.icon || MessageCircle;
+  // The WhatsApp button wears a plain chat-bubble icon so it reads as a message.
+  const WhatsAppIcon = MessageCircle;
 
   useEffect(() => {
     if (!note) return;
