@@ -7,7 +7,7 @@ import { base44 } from '@/api/base44Client';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { MODES } from '@/components/SchoolEventMode';
 import { getActiveSchoolWeek, setActiveSchoolWeek } from '@/lib/schoolWeek';
-import { addBiomeCurrency } from '@/lib/biomeCurrency';
+import { addBiomeCurrency, getBiome } from '@/lib/biomeCurrency';
 import confetti from 'canvas-confetti';
 import ConfirmDoneDialog from '@/components/school/ConfirmDoneDialog';
 import CopingToolRunner from '@/components/CopingToolRunner';
@@ -1078,10 +1078,10 @@ const MODE_META = {
 // Seasonal reward based on current month
 function getBreakReward() {
   const month = new Date().getMonth();
-  if (month === 11 || month === 0) return { Icon: Snowflake, avatar: 'seasonal__Snowflake', badge: 'winter_warrior', label: 'Winter Warrior' };
-  if (month === 9 || month === 10) return { Icon: Leaf, avatar: 'seasonal__Leaf', badge: 'fall_explorer', label: 'Fall Explorer' };
-  if (month >= 5 && month <= 7) return { Icon: Palmtree, avatar: 'seasonal__Palmtree', badge: 'break_champion', label: 'Break Champion' };
-  return { Icon: Flower, avatar: 'seasonal__Flower', badge: 'spring_bloomer', label: 'Spring Bloomer' };
+  if (month === 11 || month === 0) return { Icon: Snowflake, avatar: 'seasonal__Snowflake', badge: 'winter_warrior', label: 'Winter Warrior', biome: 'arctic' };
+  if (month === 9 || month === 10) return { Icon: Leaf, avatar: 'seasonal__Leaf', badge: 'fall_explorer', label: 'Fall Explorer', biome: 'autumn' };
+  if (month >= 5 && month <= 7) return { Icon: Palmtree, avatar: 'seasonal__Palmtree', badge: 'break_champion', label: 'Break Champion', biome: 'ocean' };
+  return { Icon: Flower, avatar: 'seasonal__Flower', badge: 'spring_bloomer', label: 'Spring Bloomer', biome: 'cherry' };
 }
 const BREAK_REWARD = getBreakReward();
 
@@ -1129,7 +1129,9 @@ export default function SchoolModeHub() {
       if (!unlocked_avatars.includes(BREAK_REWARD.avatar)) unlocked_avatars.push(BREAK_REWARD.avatar);
       const unlocked_badges = [...(profile.unlocked_badges || [])];
       if (!unlocked_badges.includes(BREAK_REWARD.badge)) unlocked_badges.push(BREAK_REWARD.badge);
-      await base44.entities.UserProfile.update(profile.id, { unlocked_avatars, unlocked_badges, balances: addBiomeCurrency(profile, 50).balances });
+      const unlocked_themes = [...(profile.unlocked_themes || ['default'])];
+      if (BREAK_REWARD.biome && !unlocked_themes.includes(BREAK_REWARD.biome)) unlocked_themes.push(BREAK_REWARD.biome);
+      await base44.entities.UserProfile.update(profile.id, { unlocked_avatars, unlocked_badges, unlocked_themes, balances: addBiomeCurrency(profile, 50).balances });
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['userProfile'] });
@@ -1198,7 +1200,7 @@ export default function SchoolModeHub() {
         {rewardToast && (
           <motion.div initial={{ opacity: 0, y: -30 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -30 }}
             className="fixed top-16 left-1/2 -translate-x-1/2 z-50 bg-primary text-primary-foreground rounded-full px-5 py-3 shadow-xl font-bold text-sm flex items-center gap-2">
-            <Trophy className="w-4 h-4" /> <BREAK_REWARD.Icon className="w-4 h-4" /> {BREAK_REWARD.label} Avatar + Badge unlocked! +50
+            <Trophy className="w-4 h-4" /> <BREAK_REWARD.Icon className="w-4 h-4" /> {BREAK_REWARD.label}: Badge, Avatar & {getBiome(BREAK_REWARD.biome).biomeName} biome unlocked! +50
           </motion.div>
         )}
       </AnimatePresence>
