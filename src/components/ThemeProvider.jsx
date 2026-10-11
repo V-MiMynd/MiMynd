@@ -434,7 +434,8 @@ const THEME_VARS = {
     '--ring': t('#f8b229'),
   },
 
-  // 🪷 Lily Field (Spring break-challenge reward) — sage meadow with coral, peach, orange & green
+  // 🪷 Lily Field (Spring break-challenge reward) — a full spring palette used generously:
+  // sage meadow, coral, peach, orange, green, daffodil, lilac, blossom pink & sky.
   lilyfield: {
     '--background': t('#c6d7b9'),
     '--foreground': t('#2e4a2e'),
@@ -451,6 +452,11 @@ const THEME_VARS = {
     '--border': t('#d9e4cf'),
     '--input': t('#d9e4cf'),
     '--ring': t('#5e8d5a'),
+    '--chart-1': t('#ee6f68'),
+    '--chart-2': t('#f68f3c'),
+    '--chart-3': t('#5e8d5a'),
+    '--chart-4': t('#f4a6c0'),
+    '--chart-5': t('#a9d6e5'),
   },
 };
 
