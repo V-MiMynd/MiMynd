@@ -230,7 +230,7 @@ export default function LeafShop() {
         <Card className="border-0 shadow-sm bg-secondary mb-6">
           <CardContent className="p-4">
             <p className="text-sm text-secondary-foreground font-medium flex items-center gap-1.5">
-              <Leaf className="w-4 h-4" /> How to earn {biome.currency.toLowerCase()}s
+              <CurrencyIcon theme={activeTheme} className="w-4 h-4" /> How to earn {biome.currency.toLowerCase()}s
             </p>
             <p className="text-xs text-secondary-foreground/80 mt-1">Daily check-in: <strong>+20</strong> · Mood check-in: <strong>+5</strong> · Coping tool: <strong>+10</strong> · Streak bonus: <strong>+5 per day</strong> · Each biome is a fresh economy.</p>
           </CardContent>

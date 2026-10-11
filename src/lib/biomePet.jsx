@@ -21,6 +21,10 @@ export const BIOME_PETS = {
   autumn:    { name: 'Maple',   emoji: '🦔' },
   neon:      { name: 'Volt',    emoji: '🐉' },
   glacier:   { name: 'Blue',   emoji: '🐋' },
+  harvest:   { name: 'Hazel',  emoji: '🐿️' },
+  lagoon:    { name: 'Tiki',   emoji: '🦩' },
+  snowfall:  { name: 'Iceby',  emoji: '🦭' },
+  lilyfield: { name: 'Buzz',   emoji: '🐝' },
 };
 
 export function getBiomePet(themeKey) {

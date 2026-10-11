@@ -43,7 +43,7 @@ export const BIOME_CONFIG = {
   autumn:    { biomeName: 'Autumn',   shopName: 'Leaf Shop',     currency: 'Leaf',      icon: 'Leaf' },
   neon:      { biomeName: 'Neon',     shopName: 'Spark Shop',    currency: 'Spark',      icon: 'Sparkles' },
   glacier:   { biomeName: 'Glacier',  shopName: 'Drop Shop',     currency: 'Drop',      icon: 'Droplet' },
-  harvest:   { biomeName: 'Harvest',   shopName: 'Pumpkin Shop', currency: 'Pumpkin', icon: 'Leaf' },
+  harvest:   { biomeName: 'Harvest',   shopName: 'Pumpkin Shop', currency: 'Pumpkin', icon: 'Leaf', currencyEmoji: '🎃' },
   lagoon:    { biomeName: 'Lagoon',    shopName: 'Reef Shop',    currency: 'Pearl',   icon: 'Waves' },
   snowfall:  { biomeName: 'Snowfall',  shopName: 'Frost Shop',   currency: 'Frost',   icon: 'Snowflake' },
   lilyfield: { biomeName: 'Lily Field',shopName: 'Petal Shop',   currency: 'Petal',   icon: 'Flower' },
@@ -75,8 +75,8 @@ export const BIOME_FLOAT_EMOJIS = {
   glacier:  ['❄️', '🧊', '💧', '🌊', '🐧', '🐟'],
   harvest:   ['🎃', '🍂', '🌰', '🌾', '🍁', '🧡'],
   lagoon:    ['🏖️', '🏊', '🌊', '🐚', '☀️', '🦀'],
-  snowfall:  ['❄️', '⛄', '🎁', '🌲', '🦌', '🧦'],
-  lilyfield: ['🪷', '🐝', '🦋', '🌿', '🌷', '🐌'],
+  snowfall:  ['💡', '✨', '🎄', '🔴', '🟢', '⚪'],
+  lilyfield: ['🪷', '🌈', '🦋', '🐝', '🌷', '🌻'],
 };
 
 export function getBiomeFloatEmojis(themeKey) {
@@ -348,6 +348,9 @@ export function BiomeAvatar({ name, className, fallback = '🌱' }) {
 // Render the currency glyph for a given theme (or the user's active theme).
 export function CurrencyIcon({ theme, profile, className }) {
   const cfg = getBiome(theme || (profile && profile.active_theme) || 'default');
+  if (cfg.currencyEmoji) {
+    return <span className={className} style={{ display: 'inline-flex', alignItems: 'center', justifyContent: 'center', lineHeight: 1 }}>{cfg.currencyEmoji}</span>;
+  }
   const Icon = ICON_MAP[cfg.icon] || Leaf;
   return <Icon className={className} />;
 }
