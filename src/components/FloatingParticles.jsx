@@ -8,6 +8,7 @@ import WinEmoji from '@/components/WinEmoji';
 // stays visible on every page. They cross left→right endlessly while gently bobbing
 // and rotating, so the background always feels alive.
 const COUNT = 18;
+const SNOW_COUNT = 28;
 
 export default function FloatingParticles({ theme }) {
   const emojis = getBiomeFloatEmojis(theme);
@@ -22,6 +23,19 @@ export default function FloatingParticles({ theme }) {
     bobDur: 4 + (i % 5) * 1.4,            // bob/rotate cycle 4–9.6s
     opacity: 0.32 + (i % 3) * 0.08,       // 0.32 / 0.40 / 0.48
   }));
+  // Falling snowflakes — only in the Snowfall biome. They drift top→bottom with
+  // a gentle sideways sway so the winter biome feels like a living snowfall.
+  const snowflakes = theme === 'snowfall'
+    ? Array.from({ length: SNOW_COUNT }, (_, i) => ({
+        id: i,
+        left: (i * (100 / SNOW_COUNT) + (i % 7) * 1.4) % 100,
+        duration: 7 + (i % 5) * 2.6,        // 7–17s per fall
+        delay: -((i * 1.7) % 17),           // prefill so flakes are already mid-air
+        size: 12 + (i % 4) * 6,             // 12–30px
+        sway: (i % 2 ? 1 : -1) * (12 + (i % 4) * 6),
+        opacity: 0.36 + (i % 3) * 0.12,    // 0.36 / 0.48 / 0.60
+      }))
+    : [];
   return (
     <div className="fixed inset-0 pointer-events-none overflow-hidden z-0" aria-hidden>
       {particles.map((p) => (
@@ -39,6 +53,24 @@ export default function FloatingParticles({ theme }) {
             transition={{ duration: p.bobDur, repeat: Infinity, ease: 'easeInOut' }}
           >
             <WinEmoji emoji={p.emoji} size={p.size} />
+          </motion.div>
+        </motion.div>
+      ))}
+      {theme === 'snowfall' && snowflakes.map((s) => (
+        <motion.div
+          key={`snow-${s.id}`}
+          className="absolute select-none"
+          style={{ left: `${s.left}%` }}
+          initial={{ y: '-12vh' }}
+          animate={{ y: '112vh' }}
+          transition={{ duration: s.duration, delay: s.delay, repeat: Infinity, ease: 'linear' }}
+        >
+          <motion.div
+            style={{ opacity: s.opacity }}
+            animate={{ x: [0, s.sway, 0], rotate: [-10, 10, -10] }}
+            transition={{ duration: s.duration / 2, repeat: Infinity, ease: 'easeInOut' }}
+          >
+            <WinEmoji emoji="❄️" size={s.size} />
           </motion.div>
         </motion.div>
       ))}

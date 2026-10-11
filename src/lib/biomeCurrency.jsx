@@ -76,7 +76,7 @@ export const BIOME_FLOAT_EMOJIS = {
   harvest:   ['🎃', '🍂', '🌰', '🌾', '🍁', '🧡'],
   lagoon:    ['🏖️', '🏊', '🌊', '🐚', '☀️', '🦀'],
   snowfall:  ['💡', '✨', '🎄', '🎁', '⛄', '🔔', '⭐', '🎀'],
-  lilyfield: ['🪷', '🌈', '🦋', '🐝', '🌷', '🌻', '🌸', '🌺'],
+  lilyfield: ['🪷', '✨', '🌈', '🦋', '🐝', '🌷', '🌻', '🌸', '🌺'],
 };
 
 export function getBiomeFloatEmojis(themeKey) {
