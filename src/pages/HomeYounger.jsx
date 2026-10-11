@@ -64,10 +64,10 @@ export default function HomeYounger() {
   const showCheckin = !checkedInToday && !saved;
 
   return (
-    <div className="min-h-screen">
+    <div className="min-h-screen lily-home">
       <div className="max-w-2xl mx-auto px-4 pt-6 pb-28">
 
-        <div className="relative overflow-hidden rounded-3xl mb-5 bg-primary p-5">
+        <div className="relative overflow-hidden rounded-3xl mb-5 bg-primary p-5 lily-hero">
           <div className="absolute right-3 top-1/2 -translate-y-1/2 opacity-20">
             <WinEmoji emoji="🌱" size={64} />
           </div>
@@ -80,7 +80,7 @@ export default function HomeYounger() {
 
         {/* Check in with how you feel */}
         <motion.div initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} className="mb-5">
-          <div className="rounded-3xl border border-border bg-card p-5 shadow-sm">
+          <div className="rounded-3xl border border-border bg-card p-5 shadow-sm lily-checkin">
             {showCheckin ? (
               <>
                 <p className="text-sm font-bold text-foreground">How are you feeling right now?</p>
@@ -109,7 +109,7 @@ export default function HomeYounger() {
 
         {/* The three things the younger path is for */}
         <motion.div initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.08 }} className="mb-5">
-          <div className="grid grid-cols-3 gap-2.5">
+          <div className="grid grid-cols-3 gap-2.5 lily-actions">
             {TILES.map((t) => (
               <Link key={t.label} to={t.to}>
                 <motion.div
@@ -127,7 +127,7 @@ export default function HomeYounger() {
 
         {/* Keep a grown-up in the loop */}
         <motion.div initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.14 }} className="mb-5">
-          <div className="rounded-3xl border border-border bg-muted/40 p-4">
+          <div className="rounded-3xl border border-border bg-muted/40 p-4 lily-support">
             <p className="text-sm font-bold text-foreground flex items-center gap-2">
               <Users className="w-4 h-4 text-primary" /> Tell a grown-up you trust
             </p>

@@ -13,7 +13,7 @@ const moods = [
 export default function MoodSelector({ selected, onSelect, size = 'default' }) {
   return (
     <div className={cn(
-      "flex gap-2 flex-wrap justify-center",
+      "flex gap-2 flex-wrap justify-center lily-moods",
       size === 'small' && "gap-1"
     )}>
       {moods.map((mood) => (

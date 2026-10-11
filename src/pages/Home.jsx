@@ -84,7 +84,7 @@ function HeroSection({ user, userProfile, todayTracker, journals }) {
   const journalStreak = calcJournalStreak(journals);
 
   return (
-    <div className="relative overflow-hidden rounded-3xl mb-5 bg-primary">
+    <div className="relative overflow-hidden rounded-3xl mb-5 bg-primary lily-hero">
       {/* Animated blobs */}
       <motion.div
         className="absolute top-0 right-0 w-40 h-40 rounded-full"
@@ -319,7 +319,7 @@ export default function Home() {
   ];
 
   return (
-    <div className="min-h-screen relative">
+    <div className="min-h-screen relative lily-home">
       <div className="relative z-10 max-w-2xl mx-auto px-4 pt-6 pb-28">
 
         <PullToRefreshIndicator isPulling={isPulling} pullDistance={pullDistance} threshold={threshold} />
@@ -346,7 +346,7 @@ export default function Home() {
                 whileHover={{ scale: 1.02 }}
                 whileTap={{ scale: 0.98 }}
                 transition={{ type: 'spring', stiffness: 400, damping: 20 }}
-                className="relative overflow-hidden rounded-3xl p-5 cursor-pointer bg-accent shadow-lg hover:shadow-xl transition-shadow"
+                className="relative overflow-hidden rounded-3xl p-5 cursor-pointer bg-accent shadow-lg hover:shadow-xl transition-shadow lily-checkin"
               >
                 <div className="absolute right-4 top-1/2 -translate-y-1/2 opacity-20"><WinEmoji emoji="⚡" size={56} /></div>
                 <p className="text-accent-foreground/80 text-xs font-semibold uppercase tracking-widest mb-1">Daily Check-in</p>
@@ -366,7 +366,7 @@ export default function Home() {
         {/* Quick Actions */}
         <motion.div initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.15 }} className="mb-5">
           <p className="text-xs font-bold text-muted-foreground uppercase tracking-widest mb-3">Quick Actions</p>
-          <div className="grid grid-cols-3 md:grid-cols-5 gap-2.5 max-md:gap-3">
+          <div className="grid grid-cols-3 md:grid-cols-5 gap-2.5 max-md:gap-3 lily-actions">
             {quickActions.map((action, i) => {
               const tile = (
                 <motion.div
@@ -451,7 +451,7 @@ export default function Home() {
             whileHover={{ scale: 1.015 }}
             whileTap={{ scale: 0.98 }}
             transition={{ type: 'spring', stiffness: 300, damping: 22 }}
-            className="relative overflow-hidden rounded-3xl p-5 bg-accent shadow-md hover:shadow-lg transition-shadow"
+            className="relative overflow-hidden rounded-3xl p-5 bg-accent shadow-md hover:shadow-lg transition-shadow lily-quote"
           >
             <div className="absolute top-2 right-3 opacity-10"><WinEmoji emoji="✨" size={44} /></div>
             <Star className="w-4 h-4 text-accent-foreground/60 mb-2" />

@@ -469,6 +469,7 @@ export function applyTheme(themeKey) {
   const key = themeKey || 'default';
   const vars = THEME_VARS[key] || THEME_VARS.default;
   const root = document.documentElement;
+  root.dataset.biome = key;
 
   // Clear all known theme vars first
   const allKeys = new Set();
