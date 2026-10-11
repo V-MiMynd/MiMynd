@@ -396,23 +396,28 @@ const THEME_VARS = {
     '--ring': t('#D98324'),
   },
 
-  // 🏖️ Lagoon (Summer break-challenge reward) — beige, teal, jasmine & magic-potion pink
+  // 🏖️ Lagoon (Summer break-challenge reward) — beige with extra bluish teal, jasmine & magic-potion pink
   lagoon: {
     '--background': t('#F9F3DE'),
-    '--foreground': t('#1a4a45'),
+    '--foreground': t('#0e3a45'),
     '--card': t('#ffffff'),
-    '--card-foreground': t('#1a4a45'),
+    '--card-foreground': t('#0e3a45'),
     '--primary': t('#FF4E62'),
     '--primary-foreground': t('#ffffff'),
-    '--secondary': t('#2ECFCA'),
-    '--secondary-foreground': t('#0a3a37'),
-    '--muted': t('#f3ecd0'),
-    '--muted-foreground': t('#5a6a5a'),
+    '--secondary': t('#1FB6C9'),
+    '--secondary-foreground': t('#04303a'),
+    '--muted': t('#e2f3f1'),
+    '--muted-foreground': t('#3a6a6a'),
     '--accent': t('#F8DF77'),
     '--accent-foreground': t('#3a2a00'),
-    '--border': t('#ece6cf'),
-    '--input': t('#ece6cf'),
+    '--border': t('#cde8e6'),
+    '--input': t('#cde8e6'),
     '--ring': t('#2ECFCA'),
+    '--chart-1': t('#2ECFCA'),
+    '--chart-2': t('#1FB6C9'),
+    '--chart-3': t('#14B8A6'),
+    '--chart-4': t('#FF4E62'),
+    '--chart-5': t('#F8DF77'),
   },
 
   // ❄️ Snowfall (Winter break-challenge reward) — festive red, coral, white, green & gold
