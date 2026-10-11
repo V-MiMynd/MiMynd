@@ -25,6 +25,11 @@ export const BIOME_PETS = {
   lagoon:    { name: 'Tiki',   emoji: '🦩' },
   snowfall:  { name: 'Iceby',  emoji: '🦭' },
   lilyfield: { name: 'Buzz',   emoji: '🐝' },
+  // Holiday biomes get a themed character as their companion.
+  christmas:  { name: 'Santa',  emoji: '🎅' },
+  halloween:  { name: 'Drac',   emoji: '🧛' },
+  stpatricks: { name: 'Lucky',  emoji: '🧝' },
+  july4:      { name: 'Sam',    emoji: '🦅' },
 };
 
 export function getBiomePet(themeKey) {
