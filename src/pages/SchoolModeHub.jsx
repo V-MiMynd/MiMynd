@@ -688,10 +688,12 @@ function BreakChallengesTab({ onChallengeComplete }) {
     const updated = [...done, id];
     setDone(updated);
     localStorage.setItem(storageKey, JSON.stringify(updated));
-    if (!wasComplete && updated.length >= target && !rewardClaimed) {
+    if (!wasComplete && updated.length >= target) {
       onChallengeComplete?.();
-      setRewardClaimed(true);
-      localStorage.setItem(rewardKey, JSON.stringify(true));
+      if (!rewardClaimed) {
+        setRewardClaimed(true);
+        localStorage.setItem(rewardKey, JSON.stringify(true));
+      }
     }
   };
 
@@ -1124,20 +1126,30 @@ export default function SchoolModeHub() {
 
   const claimReward = useMutation({
     mutationFn: async () => {
-      if (!profile) return;
+      if (!profile) return { firstTime: false };
+      // The seasonal badge only ever comes from finishing a break challenge
+      // (it's not buyable in the shop), so already having it means this is a
+      // repeat completion — still ensure the biome/avatar are unlocked, but
+      // don't re-award the 50 leaves or the celebration.
+      const firstTime = !(profile.unlocked_badges || []).includes(BREAK_REWARD.badge);
       const unlocked_avatars = [...(profile.unlocked_avatars || ['🌱'])];
       if (!unlocked_avatars.includes(BREAK_REWARD.avatar)) unlocked_avatars.push(BREAK_REWARD.avatar);
       const unlocked_badges = [...(profile.unlocked_badges || [])];
       if (!unlocked_badges.includes(BREAK_REWARD.badge)) unlocked_badges.push(BREAK_REWARD.badge);
       const unlocked_themes = [...(profile.unlocked_themes || ['default'])];
       if (BREAK_REWARD.biome && !unlocked_themes.includes(BREAK_REWARD.biome)) unlocked_themes.push(BREAK_REWARD.biome);
-      await base44.entities.UserProfile.update(profile.id, { unlocked_avatars, unlocked_badges, unlocked_themes, balances: addBiomeCurrency(profile, 50).balances });
+      const updates = { unlocked_avatars, unlocked_badges, unlocked_themes };
+      if (firstTime) updates.balances = addBiomeCurrency(profile, 50).balances;
+      await base44.entities.UserProfile.update(profile.id, updates);
+      return { firstTime };
     },
-    onSuccess: () => {
+    onSuccess: (res) => {
       queryClient.invalidateQueries({ queryKey: ['userProfile'] });
-      setRewardToast(true);
-      confetti({ particleCount: 140, spread: 70, origin: { y: 0.4 }, colors: ['#fbbf24', '#34d399', '#a78bfa', '#f472b6', '#60a5fa'] });
-      setTimeout(() => setRewardToast(false), 4000);
+      if (res?.firstTime) {
+        setRewardToast(true);
+        confetti({ particleCount: 140, spread: 70, origin: { y: 0.4 }, colors: ['#fbbf24', '#34d399', '#a78bfa', '#f472b6', '#60a5fa'] });
+        setTimeout(() => setRewardToast(false), 4000);
+      }
     }
   });
 
