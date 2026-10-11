@@ -260,10 +260,10 @@ html, body {
 [data-biome="lilyfield"] .lily-actions > :nth-child(1) > div { background: hsl(var(--lily-orange)); color: #fff; }
 [data-biome="lilyfield"] .lily-actions > :nth-child(2) > div { background: hsl(var(--lily-green)); color: #fff; }
 [data-biome="lilyfield"] .lily-actions > :nth-child(3) > div { background: hsl(var(--lily-lilac)); }
-[data-biome="lilyfield"] .lily-actions > :nth-child(1) > :is(a, button) > div { background: hsl(var(--lily-mint)); }
-[data-biome="lilyfield"] .lily-actions > :nth-child(2) > :is(a, button) > div { background: hsl(var(--lily-butter)); }
-[data-biome="lilyfield"] .lily-actions > :nth-child(3) > :is(a, button) > div { background: hsl(var(--lily-peach)); }
-[data-biome="lilyfield"] .lily-actions > :nth-child(4) > :is(a, button) > div { background: hsl(var(--lily-sky)); }
+[data-biome="lilyfield"] .lily-actions > :nth-child(1) > :is(a, button) > div { background: hsl(var(--lily-peach)); }
+[data-biome="lilyfield"] .lily-actions > :nth-child(2) > :is(a, button) > div { background: hsl(var(--lily-sky)); }
+[data-biome="lilyfield"] .lily-actions > :nth-child(3) > :is(a, button) > div { background: hsl(var(--lily-butter)); }
+[data-biome="lilyfield"] .lily-actions > :nth-child(4) > :is(a, button) > div { background: hsl(var(--lily-mint)); }
 [data-biome="lilyfield"] .lily-actions > :nth-child(5) > :is(a, button) > div { background: hsl(var(--lily-lavender)); }
 [data-biome="lilyfield"] .lily-actions p { color: hsl(var(--lily-ink)); }
 [data-biome="lilyfield"] .lily-actions > :nth-child(1) > div p { color: #fff; }
