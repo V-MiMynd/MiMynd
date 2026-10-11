@@ -7,9 +7,12 @@ export const EMAIL_DAILY_CAP = 15;
 export const EMAIL_PER_RECIPIENT_CAP = 3;
 
 // The automatic "check in on someone" reminder is throttled per recipient per
-// week so a contact never gets spammed: one email a week normally, two only
-// when the signal is severe (a stated plan or a severe journal entry). Manual
-// emails a user sends themselves are not subject to this weekly cap.
+// week so a contact never gets spammed when things are merely rough: a softer
+// signal (a crisis phrase in a daily note, or a run of bad moods) sends at most
+// one check-in email a week. A real crisis (suicide, self-harm, severe
+// hopelessness, loneliness, or a stated plan) bypasses this weekly cap so a
+// fresh email goes out every time it shows up again. Manual emails a user
+// sends themselves are not subject to this weekly cap.
 export const ALERT_WEEKLY_CAP_NORMAL = 1;
 export const ALERT_WEEKLY_CAP_SEVERE = 2;
 

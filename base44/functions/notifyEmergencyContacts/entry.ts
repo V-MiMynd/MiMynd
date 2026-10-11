@@ -20,10 +20,13 @@ export default async function(req: Request): Promise<Response> {
     if (!user) return Response.json({ error: 'Unauthorized' }, { status: 401 });
 
     const body = await req.json().catch(() => ({}));
-    // "Severe" means a stated plan or a severe journal entry — the case where a
-    // second check-in email in the same week is allowed. Everything else
-    // (a worrying note, a run of bad moods) is capped at one a week.
-    const severe = !!(body && body.severe);
+    // "Crisis" means a recent journal entry showed suicide, self-harm, severe
+    // hopelessness or loneliness, or a stated plan. In that case a fresh
+    // check-in email goes out every time it shows up again (bounded only by the
+    // daily and per-recipient caps). Anything softer (a crisis phrase in a
+    // daily note, or a run of bad moods) is capped at one check-in email a
+    // week per contact.
+    const crisis = !!(body && body.crisis);
 
     const contacts = await base44.entities.EmergencyContact.filter(
       { created_by_id: user.id },
@@ -45,7 +48,7 @@ export default async function(req: Request): Promise<Response> {
       const email = String(contact.email || '').trim();
       if (EMAIL_RE.test(email)) {
         try {
-          await sendEmergencyEmail(base44, user, contact, userName, '', { weeklyAlert: severe ? 'severe' : 'normal' });
+          await sendEmergencyEmail(base44, user, contact, userName, '', { weeklyAlert: crisis ? undefined : 'normal' });
           notified++;
         } catch {
           /* over the weekly cap, or this contact was skipped — continue */

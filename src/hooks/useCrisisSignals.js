@@ -3,18 +3,20 @@ import { base44 } from '@/api/base44Client';
 import { detectCrisis, detectPlan, detectSevere } from '@/lib/crisisKeywords';
 
 // Decides whether the home page should show the big "reach out right now"
-// banner, based on the user's own recent writing and check-ins:
-//   1. a recent journal entry showing signs of loneliness, self-harm or suicide
-//   2. 4 or more bad-mood days in the last week
-// The user's emergency contacts are alerted once a day when any of these is
-// worrying: a stated plan, a severe journal entry, a crisis phrase in a daily
-// check-in note, or a run of consistently bad moods.
+// banner, and when to alert the user's emergency contacts by email:
+//   • Crisis content — suicide, self-harm, severe hopelessness, loneliness, or
+//     a stated plan — alerts contacts right away, and a fresh email goes out
+//     each new day that content shows up again.
+//   • Softer signals (a crisis phrase in a daily check-in note, or a run of
+//     bad-mood days) only trigger one "check in on them" email a week, so
+//     contacts are not bombarded when things are merely rough.
 
 const BAD_MOODS = ['low', 'struggling'];
 const BAD_TRACKER_CEILING = 4; // mood_score <= 4 counts as a bad day
 const WINDOW_DAYS = 7;
 const BAD_DAY_THRESHOLD = 4; // 4+ bad days shows the same big message
-const NOTIFY_KEY = 'emergencyContactNotifiedOn';
+const CRISIS_NOTIFY_KEY = 'emergencyContactNotifiedOn';
+const WEEKLY_NOTIFY_KEY = 'emergencyContactWeeklyOn';
 
 const dayKey = (val) => {
   if (!val) return '';
@@ -23,6 +25,15 @@ const dayKey = (val) => {
   const d = new Date(s);
   if (isNaN(d.getTime())) return s.substring(0, 10);
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+};
+
+// Monday of the current week (yyyy-mm-dd). Used to dedupe the softer weekly
+// check-in to one email per calendar week per contact.
+const mondayKey = (d = new Date()) => {
+  const date = new Date(d);
+  const day = (date.getDay() + 6) % 7; // 0 = Monday
+  date.setDate(date.getDate() - day);
+  return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
 };
 
 export default function useCrisisSignals({ journals = [], dailyTrackers = [], moodEntries = [], contacts = [] }) {
@@ -55,17 +66,25 @@ export default function useCrisisSignals({ journals = [], dailyTrackers = [], mo
 
   const showBanner = severe || plan || badMoodDays >= BAD_DAY_THRESHOLD;
 
-  // Alert every saved contact at most once a day — for the most serious journal
-  // entries, a worrying note, or a week that has been consistently bad.
-  const shouldAlert = plan || severe || worryingNote || badMoodDays >= BAD_DAY_THRESHOLD;
+  // Crisis content alerts contacts right away, and again each new day it shows
+  // up. Softer signals are throttled to a single check-in email a week.
+  const crisis = !!(plan || severe);
+  const weeklySignal = !crisis && (!!worryingNote || badMoodDays >= BAD_DAY_THRESHOLD);
 
   useEffect(() => {
-    if (!shouldAlert || contacts.length === 0) return;
-    const today = dayKey(new Date());
-    if (localStorage.getItem(NOTIFY_KEY) === today) return;
-    localStorage.setItem(NOTIFY_KEY, today);
-    base44.functions.invoke('notifyEmergencyContacts', { severe: !!(plan || severe) }).catch(() => {});
-  }, [shouldAlert, contacts.length]);
+    if (contacts.length === 0) return;
+    if (crisis) {
+      const today = dayKey(new Date());
+      if (localStorage.getItem(CRISIS_NOTIFY_KEY) === today) return;
+      localStorage.setItem(CRISIS_NOTIFY_KEY, today);
+      base44.functions.invoke('notifyEmergencyContacts', { crisis: true }).catch(() => {});
+    } else if (weeklySignal) {
+      const week = mondayKey(new Date());
+      if (localStorage.getItem(WEEKLY_NOTIFY_KEY) === week) return;
+      localStorage.setItem(WEEKLY_NOTIFY_KEY, week);
+      base44.functions.invoke('notifyEmergencyContacts', { crisis: false }).catch(() => {});
+    }
+  }, [crisis, weeklySignal, contacts.length]);
 
   return { showBanner, plan, severe, badMoodDays };
 }
