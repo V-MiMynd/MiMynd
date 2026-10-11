@@ -165,7 +165,6 @@ function getBreakChallenges() {
   return MONTHLY_BREAK_CHALLENGES[month] || MONTHLY_BREAK_CHALLENGES[0];
 }
 
-const BREAK_STORAGE_KEY = 'break_challenges_done';
 
 // ─── TAB CONFIGS ──────────────────────────────────────────────────────────────
 const TABS = {
@@ -187,7 +186,7 @@ const TAB_LABELS = {
   resources: 'Resources',
   tonight: 'Tonight',
   plan: 'Project Plan',
-  challenges: '7-Day Challenge',
+  challenges: 'Break Challenge',
   habits: 'Habits',
   prep: 'Prep',
   calm: 'Calm Down',
@@ -631,30 +630,52 @@ function ProjectPlanTab() {
 }
 
 function BreakChallengesTab({ onChallengeComplete }) {
-  const challenges = getBreakChallenges();
   const month = new Date().getMonth();
+  const base = getBreakChallenges();
+  const [breakLength, setBreakLength] = useState(() => {
+    try {
+      const saved = JSON.parse(localStorage.getItem('break_length') || '{}');
+      return saved.month === month ? (saved.length || 0) : 0;
+    } catch { return 0; }
+  });
+  const [daysInput, setDaysInput] = useState('');
+
+  // Progress is tracked per break length, so changing the length starts fresh.
+  const storageKey = `break_challenges_${month}_${breakLength}`;
+  const rewardKey = `break_challenge_reward_${month}_${breakLength}`;
   const [done, setDone] = useState(() => {
     try {
-      const saved = JSON.parse(localStorage.getItem(BREAK_STORAGE_KEY) || '{}');
-      return saved.month === month ? (saved.ids || []) : [];
+      const saved = JSON.parse(localStorage.getItem(storageKey) || '[]');
+      return Array.isArray(saved) ? saved : [];
     } catch { return []; }
   });
   const [rewardClaimed, setRewardClaimed] = useState(() => {
-    try {
-      return JSON.parse(localStorage.getItem('break_challenge_reward') || '{}').month === month;
-    } catch { return false; }
+    try { return JSON.parse(localStorage.getItem(rewardKey) || 'false') === true; } catch { return false; }
   });
   const [pendingConfirm, setPendingConfirm] = useState(null);
 
-  const target = 4;
+  // One challenge per day of the break. Cycles the seasonal set if the break
+  // runs longer than the month's unique challenges.
+  const challenges = breakLength > 0
+    ? Array.from({ length: breakLength }, (_, i) => ({ ...base[i % base.length], id: `c${i + 1}` }))
+    : [];
+  const target = breakLength;
   const completed = done.length;
-  const justCompleted = completed >= target;
+  const justCompleted = target > 0 && completed >= target;
+
+  const startBreak = (n) => {
+    const length = Math.max(1, Math.min(21, n));
+    localStorage.setItem('break_length', JSON.stringify({ month, length }));
+    setBreakLength(length);
+    setDone([]);
+    setRewardClaimed(false);
+  };
 
   const handleTap = (id, label) => {
     if (done.includes(id)) {
       const updated = done.filter(d => d !== id);
       setDone(updated);
-      localStorage.setItem(BREAK_STORAGE_KEY, JSON.stringify({ month, ids: updated }));
+      localStorage.setItem(storageKey, JSON.stringify(updated));
     } else {
       setPendingConfirm({ id, label });
     }
@@ -666,13 +687,38 @@ function BreakChallengesTab({ onChallengeComplete }) {
     const wasComplete = done.length >= target;
     const updated = [...done, id];
     setDone(updated);
-    localStorage.setItem(BREAK_STORAGE_KEY, JSON.stringify({ month, ids: updated }));
+    localStorage.setItem(storageKey, JSON.stringify(updated));
     if (!wasComplete && updated.length >= target && !rewardClaimed) {
       onChallengeComplete?.();
       setRewardClaimed(true);
-      localStorage.setItem('break_challenge_reward', JSON.stringify({ month, claimed: true }));
+      localStorage.setItem(rewardKey, JSON.stringify(true));
     }
   };
+
+  if (breakLength === 0) {
+    return (
+      <div className="space-y-4">
+        <div className="bg-card border border-border rounded-2xl p-5 text-center">
+          <Palmtree className="w-10 h-10 text-primary mx-auto mb-3" />
+          <p className="font-black text-foreground text-lg mb-1">Break Challenge</p>
+          <p className="text-muted-foreground text-xs mb-4">How long is your break? We'll build a challenge that fits — one fun thing to do each day.</p>
+          <div className="flex flex-wrap gap-2 justify-center mb-4">
+            {[3, 5, 7, 10, 14].map(n => (
+              <button key={n} onClick={() => startBreak(n)}
+                className="px-3 py-2 rounded-xl bg-primary/10 text-primary text-sm font-bold hover:bg-primary/20 transition-colors">
+                {n} days
+              </button>
+            ))}
+          </div>
+          <div className="flex gap-2 items-center justify-center">
+            <input type="number" min="1" max="21" value={daysInput} onChange={e => setDaysInput(e.target.value)} placeholder="Custom"
+              className="w-24 border border-input bg-background rounded-xl px-3 py-2 text-sm text-center focus:outline-none focus:border-primary" />
+            <Button onClick={() => startBreak(parseInt(daysInput, 10) || 7)} className="rounded-xl">Start</Button>
+          </div>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <>
@@ -688,12 +734,16 @@ function BreakChallengesTab({ onChallengeComplete }) {
       <div className="space-y-4">
         <div className="bg-primary rounded-2xl p-4 text-primary-foreground">
           <div className="flex items-center justify-between mb-1">
-            <p className="font-black text-lg">7-Day Break Challenge</p>
+            <p className="font-black text-lg">{breakLength}-Day Break Challenge</p>
             <span className={`text-sm font-bold px-3 py-1 rounded-full ${justCompleted ? 'bg-primary-foreground text-primary' : 'bg-primary-foreground/20 text-primary-foreground'}`}>
               {completed}/{target} ✓
             </span>
           </div>
-          <p className="text-primary-foreground/80 text-xs">Complete <strong>4 of 7</strong> to earn a seasonal reward</p>
+          <p className="text-primary-foreground/80 text-xs">Complete all {target} to earn a seasonal reward</p>
+          <button onClick={() => { localStorage.removeItem('break_length'); setBreakLength(0); }}
+            className="mt-2 text-xs font-bold text-primary-foreground/70 hover:text-primary-foreground underline">
+            Change break length
+          </button>
           {justCompleted && (
             <motion.div initial={{ opacity: 0, scale: 0.9 }} animate={{ opacity: 1, scale: 1 }}
               className="mt-3 bg-primary-foreground/20 border border-primary-foreground/40 rounded-xl px-4 py-2 text-center font-bold text-sm">
