@@ -43,7 +43,10 @@ export const BIOME_CONFIG = {
   autumn:    { biomeName: 'Autumn',   shopName: 'Leaf Shop',     currency: 'Leaf',      icon: 'Leaf' },
   neon:      { biomeName: 'Neon',     shopName: 'Spark Shop',    currency: 'Spark',      icon: 'Sparkles' },
   glacier:   { biomeName: 'Glacier',  shopName: 'Drop Shop',     currency: 'Drop',      icon: 'Droplet' },
-  paradise:  { biomeName: 'Paradise', shopName: 'Paradise Shop', currency: 'Palm',      icon: 'Palmtree' },
+  harvest:   { biomeName: 'Harvest',   shopName: 'Pumpkin Shop', currency: 'Pumpkin', icon: 'Leaf' },
+  lagoon:    { biomeName: 'Lagoon',    shopName: 'Reef Shop',    currency: 'Pearl',   icon: 'Waves' },
+  snowfall:  { biomeName: 'Snowfall',  shopName: 'Frost Shop',   currency: 'Frost',   icon: 'Snowflake' },
+  lilyfield: { biomeName: 'Lily Field',shopName: 'Petal Shop',   currency: 'Petal',   icon: 'Flower' },
 };
 
 export function getBiome(themeKey) {
@@ -70,7 +73,10 @@ export const BIOME_FLOAT_EMOJIS = {
   autumn:   ['🍂', '🍁', '🌰', '🍃', '💧', '💨'],
   neon:     ['🌃', '✨', '⭐', '💎', '🔮', '🌟'],
   glacier:  ['❄️', '🧊', '💧', '🌊', '🐧', '🐟'],
-  paradise: ['🌴', '🦩', '🌺', '🍹', '☀️', '🐚'],
+  harvest:   ['🎃', '🍂', '🌰', '🌾', '🍁', '🧡'],
+  lagoon:    ['🏖️', '🏊', '🌊', '🐚', '☀️', '🦀'],
+  snowfall:  ['❄️', '⛄', '🎁', '🌲', '🦌', '🧦'],
+  lilyfield: ['🪷', '🐝', '🦋', '🌿', '🌷', '🐌'],
 };
 
 export function getBiomeFloatEmojis(themeKey) {
@@ -234,13 +240,37 @@ export const AVATARS_BY_BIOME = {
     { key: 'glacier__Sparkles', name: 'Ice Sparkle', icon: 'Sparkles', cost: 240, description: 'Glint of ice' },
     { key: 'glacier__Crown',    name: 'Frost Crown', icon: 'Crown',    cost: 320, description: 'Wear the cold' },
   ],
-  paradise: [
-    { key: 'paradise__Palmtree', name: 'Island Palm',   icon: 'Palmtree', cost: 0,   description: 'Your break reward' },
-    { key: 'paradise__Flower',   name: 'Tropical Bloom',icon: 'Flower',   cost: 90,  description: 'Bright and warm' },
-    { key: 'paradise__Sun',      name: 'Beach Sun',      icon: 'Sun',      cost: 160, description: 'Endless summer' },
-    { key: 'paradise__Bird',     name: 'Paradise Bird', icon: 'Bird',     cost: 200, description: 'Free and warm' },
-    { key: 'paradise__Star',     name: 'Lagoon Star',   icon: 'Star',     cost: 240, description: 'Warm glow' },
-    { key: 'paradise__Crown',    name: 'Island Crown',  icon: 'Crown',    cost: 300, description: 'Rule your retreat' },
+  harvest: [
+    { key: 'harvest__Leaf',     name: 'Pumpkin Patch', icon: 'Leaf',     cost: 0,   description: 'Your fall break reward' },
+    { key: 'harvest__Trees',    name: 'Harvest Tree',  icon: 'Trees',    cost: 80,  description: 'Rooted in fall' },
+    { key: 'harvest__Feather',  name: 'Hedge Feather', icon: 'Feather',  cost: 150, description: 'Drifts down' },
+    { key: 'harvest__Star',     name: 'Harvest Star',  icon: 'Star',     cost: 170, description: 'Warm guide' },
+    { key: 'harvest__Sparkles', name: 'Lantern Glow',  icon: 'Sparkles', cost: 220, description: 'Amber shimmer' },
+    { key: 'harvest__Crown',    name: 'Harvest Crown', icon: 'Crown',    cost: 300, description: 'Crown the season' },
+  ],
+  lagoon: [
+    { key: 'lagoon__Waves',    name: 'Pool Wave',    icon: 'Waves',    cost: 0,   description: 'Your summer break reward' },
+    { key: 'lagoon__Fish',     name: 'Tide Pool',    icon: 'Fish',    cost: 80,  description: 'Calm shallows' },
+    { key: 'lagoon__Sun',      name: 'Beach Sun',    icon: 'Sun',     cost: 160, description: 'Endless summer' },
+    { key: 'lagoon__Star',     name: 'Sand Star',    icon: 'Star',    cost: 200, description: 'Wash up bright' },
+    { key: 'lagoon__Sparkles', name: 'Sea Sparkle',  icon: 'Sparkles',cost: 240, description: 'Glint on water' },
+    { key: 'lagoon__Crown',    name: 'Reef Crown',   icon: 'Crown',   cost: 300, description: 'Rule the shallows' },
+  ],
+  snowfall: [
+    { key: 'snowfall__Snowflake',name: 'First Snow',  icon: 'Snowflake',cost: 0,  description: 'Your winter break reward' },
+    { key: 'snowfall__Star',     name: 'Winter Star', icon: 'Star',     cost: 90,  description: 'Cold and clear' },
+    { key: 'snowfall__Moon',     name: 'Long Night',  icon: 'Moon',     cost: 150, description: 'Early dark' },
+    { key: 'snowfall__Feather',  name: 'Snow Feather', icon: 'Feather',  cost: 200, description: 'Light in the cold' },
+    { key: 'snowfall__Sparkles', name: 'Frost Glow',  icon: 'Sparkles', cost: 220, description: 'Holiday shimmer' },
+    { key: 'snowfall__Crown',    name: 'Snow Crown',  icon: 'Crown',    cost: 300, description: 'Rule the frost' },
+  ],
+  lilyfield: [
+    { key: 'lilyfield__Flower',  name: 'Field Lily',   icon: 'Flower',   cost: 0,   description: 'Your spring break reward' },
+    { key: 'lilyfield__Leaf',     name: 'Meadow Leaf',  icon: 'Leaf',    cost: 80,  description: 'Soft and green' },
+    { key: 'lilyfield__Flower2', name: 'Spring Bouquet',icon: 'Flower2', cost: 90,  description: 'Fresh bloom' },
+    { key: 'lilyfield__Star',    name: 'Dew Star',     icon: 'Star',    cost: 170, description: 'Morning shine' },
+    { key: 'lilyfield__Sparkles',name: 'Petal Glow',  icon: 'Sparkles',cost: 220, description: 'Soft shimmer' },
+    { key: 'lilyfield__Crown',   name: 'Lily Crown',   icon: 'Crown',   cost: 300, description: 'Rule the meadow' },
   ],
 };
 
@@ -265,7 +295,10 @@ export const AVATAR_EMOJI = {
   neon__Sparkles: '🔆', neon__Star: '🌃', neon__Flame: '🕯️', neon__Bird: '🦅', neon__Gem: '🧿', neon__Crown: '🦹',
   glacier__Droplet: '🧊', glacier__Waves: '🐋', glacier__Snowflake: '🌨️', glacier__Star: '🌝', glacier__Sparkles: '❄️', glacier__Crown: '🎿',
   midnight__Moon: '🌜', midnight__Star: '🌠', midnight__Sparkles: '✨', midnight__Gem: '💎', midnight__Crown: '🦇', midnight__Feather: '🦉',
-  paradise__Palmtree: '🏝️', paradise__Flower: '🌺', paradise__Sun: '🥥', paradise__Bird: '🦩', paradise__Star: '🐚', paradise__Crown: '🥂',
+  harvest__Leaf: '🎃', harvest__Trees: '🧡', harvest__Feather: '🦔', harvest__Star: '🍯', harvest__Sparkles: '🪺', harvest__Crown: '🏆',
+  lagoon__Waves: '🏊', lagoon__Fish: '🦀', lagoon__Sun: '🏖️', lagoon__Star: '🐬', lagoon__Sparkles: '🦈', lagoon__Crown: '🏄',
+  snowfall__Snowflake: '🎁', snowfall__Star: '🦌', snowfall__Moon: '🏔️', snowfall__Feather: '🛷', snowfall__Sparkles: '🧦', snowfall__Crown: '⛸️',
+  lilyfield__Flower: '🪷', lilyfield__Leaf: '🐞', lilyfield__Flower2: '💐', lilyfield__Star: '🪽', lilyfield__Sparkles: '🐌', lilyfield__Crown: '🪻',
 };
 
 export function getBiomeAvatars(themeKey) {

@@ -1080,13 +1080,12 @@ const MODE_META = {
 // Seasonal reward based on current month
 function getBreakReward() {
   const month = new Date().getMonth();
-  // Every seasonal break challenge unlocks the same exclusive Paradise biome
-  // (not one of the purchasable ones) + its starter avatar. The badge stays
-  // seasonal for flavour.
-  if (month === 11 || month === 0) return { Icon: Snowflake, avatar: 'paradise__Palmtree', badge: 'winter_warrior', label: 'Winter Warrior', biome: 'paradise' };
-  if (month === 9 || month === 10) return { Icon: Leaf, avatar: 'paradise__Palmtree', badge: 'fall_explorer', label: 'Fall Explorer', biome: 'paradise' };
-  if (month >= 5 && month <= 7) return { Icon: Palmtree, avatar: 'paradise__Palmtree', badge: 'break_champion', label: 'Break Champion', biome: 'paradise' };
-  return { Icon: Flower, avatar: 'paradise__Palmtree', badge: 'spring_bloomer', label: 'Spring Bloomer', biome: 'paradise' };
+  // Each seasonal break challenge unlocks its OWN exclusive biome + starter
+  // avatar (not one of the purchasable ones). The badge stays seasonal.
+  if (month === 11 || month === 0) return { Icon: Snowflake, avatar: 'snowfall__Snowflake', badge: 'winter_warrior', label: 'Winter Warrior', biome: 'snowfall' };
+  if (month === 9 || month === 10) return { Icon: Leaf, avatar: 'harvest__Leaf', badge: 'fall_explorer', label: 'Fall Explorer', biome: 'harvest' };
+  if (month >= 5 && month <= 7) return { Icon: Palmtree, avatar: 'lagoon__Waves', badge: 'break_champion', label: 'Break Champion', biome: 'lagoon' };
+  return { Icon: Flower, avatar: 'lilyfield__Flower', badge: 'spring_bloomer', label: 'Spring Bloomer', biome: 'lilyfield' };
 }
 const BREAK_REWARD = getBreakReward();
 

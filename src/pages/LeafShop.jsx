@@ -22,7 +22,7 @@ const THEME_ICONS = {
   default: Cloud, forest: TreePine, ocean: Waves, lavender: Flower, sunrise: Sun,
   midnight: Moon, cherry: Flower2, mint: Leaf, desert: Sun, arctic: Snowflake,
   sakura: Flower2, jungle: Trees, aurora: Sparkles, rose_gold: Gem, storm: CloudRain,
-  autumn: Leaf, neon: Sparkles, glacier: Droplet, paradise: Palmtree,
+  autumn: Leaf, neon: Sparkles, glacier: Droplet, harvest: Leaf, lagoon: Waves, snowfall: Snowflake, lilyfield: Flower,
 };
 const BADGE_ICONS = {
   leaf_collector: Leaf, zen_master: Sparkles, streak_legend: Zap, night_owl: Moon,
@@ -55,7 +55,10 @@ export const THEMES = [
   { key: 'autumn', name: 'Autumn Leaves', emoji: '🍂', cost: 650, preview: 'from-orange-100 via-amber-100 to-red-50', description: 'Warm golds and russet reds' },
   { key: 'neon', name: 'Neon City', emoji: '🌃', cost: 1100, preview: 'from-violet-900 via-fuchsia-900 to-pink-900', description: 'Bright neon lights of the city' },
   { key: 'glacier', name: 'Glacier Blue', emoji: '🧊', cost: 850, preview: 'from-blue-200 via-cyan-100 to-teal-200', description: 'Ancient, pure glacial blue' },
-  { key: 'paradise', name: 'Paradise', emoji: '🏝️', cost: 0, challengeOnly: true, preview: 'from-amber-100 via-orange-100 to-teal-100', description: 'A secret retreat — unlock by completing a Break Challenge' },
+  { key: 'harvest', name: 'Harvest', emoji: '🎃', cost: 0, challengeOnly: true, preview: 'from-amber-100 via-orange-200 to-yellow-100', description: 'Pumpkin-patch warmth — unlock with the Fall break challenge' },
+  { key: 'lagoon', name: 'Lagoon', emoji: '🏖️', cost: 0, challengeOnly: true, preview: 'from-teal-100 via-cyan-100 to-sky-100', description: 'Sun, sand and pool days — unlock with the Summer break challenge' },
+  { key: 'snowfall', name: 'Snowfall', emoji: '❄️', cost: 0, challengeOnly: true, preview: 'from-sky-100 via-blue-100 to-slate-100', description: 'Frost and holiday spirit — unlock with the Winter break challenge' },
+  { key: 'lilyfield', name: 'Lily Field', emoji: '🪷', cost: 0, challengeOnly: true, preview: 'from-green-100 via-lime-100 to-emerald-100', description: 'A field of lilies — unlock with the Spring break challenge' },
 ];
 
 export const SHOP_BADGES = [
