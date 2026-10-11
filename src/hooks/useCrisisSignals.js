@@ -71,20 +71,43 @@ export default function useCrisisSignals({ journals = [], dailyTrackers = [], mo
   const crisis = !!(plan || severe);
   const weeklySignal = !crisis && (!!worryingNote || badMoodDays >= BAD_DAY_THRESHOLD);
 
+  const recordAlert = (crisisFlag, reasonText, res) => {
+    try {
+      localStorage.setItem('lastEmergencyAlert', JSON.stringify({
+        when: new Date().toISOString(),
+        crisis: crisisFlag,
+        reasonText,
+        contacts: Array.isArray(res?.contacts) ? res.contacts : [],
+      }));
+      // Let the app-wide notice re-read the new alert right away.
+      window.dispatchEvent(new Event('emergencyAlertSent'));
+    } catch {}
+  };
+
   useEffect(() => {
     if (contacts.length === 0) return;
     if (crisis) {
       const today = dayKey(new Date());
       if (localStorage.getItem(CRISIS_NOTIFY_KEY) === today) return;
       localStorage.setItem(CRISIS_NOTIFY_KEY, today);
-      base44.functions.invoke('notifyEmergencyContacts', { crisis: true }).catch(() => {});
+      const reasonText = plan
+        ? "your recent journal mentioned a specific plan to end your life"
+        : "your recent journal mentioned suicide, self-harm, or feeling hopeless or alone";
+      base44.functions.invoke('notifyEmergencyContacts', { crisis: true })
+        .then((res) => recordAlert(true, reasonText, res))
+        .catch(() => {});
     } else if (weeklySignal) {
       const week = mondayKey(new Date());
       if (localStorage.getItem(WEEKLY_NOTIFY_KEY) === week) return;
       localStorage.setItem(WEEKLY_NOTIFY_KEY, week);
-      base44.functions.invoke('notifyEmergencyContacts', { crisis: false }).catch(() => {});
+      const reasonText = badMoodDays >= BAD_DAY_THRESHOLD
+        ? "you've had several low-mood days this week"
+        : "a recent check-in note included a worrying phrase";
+      base44.functions.invoke('notifyEmergencyContacts', { crisis: false })
+        .then((res) => recordAlert(false, reasonText, res))
+        .catch(() => {});
     }
-  }, [crisis, weeklySignal, contacts.length]);
+  }, [crisis, weeklySignal, contacts.length, plan, badMoodDays]);
 
   return { showBanner, plan, severe, badMoodDays };
 }

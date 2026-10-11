@@ -28,6 +28,7 @@ import WeeklyRhythm from '@/components/WeeklyRhythm';
 import { averageTrackersByDate, getMoodEmoji } from '@/utils/trackerUtils';
 import WinEmoji from '@/components/WinEmoji';
 import EmotionDiscovery from './EmotionDiscovery';
+import BadEntriesHelpCard from '@/components/BadEntriesHelpCard';
 import usePullToRefresh from '@/hooks/usePullToRefresh';
 import AcademicPressureMap from '@/components/AcademicPressureMap';
 import RecoveryScore from '@/components/RecoveryScore';
@@ -168,6 +169,8 @@ export default function Feelings() {
           <h1 className="text-2xl font-bold text-slate-800">My Feelings</h1>
           <p className="text-slate-500 mt-1">Track your emotional journey</p>
         </motion.div>
+
+        <BadEntriesHelpCard journals={journals} trackers={rawTrackers} moodEntries={moodEntries} />
 
         {/* Daily Tracker Button */}
         <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.1 }} className="mb-6">

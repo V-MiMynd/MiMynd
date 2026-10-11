@@ -10,6 +10,7 @@ import { base44 } from '@/api/base44Client';
 import { getBiome, ICON_MAP } from '@/lib/biomeCurrency';
 import { getActiveSchoolWeek, subscribeToSchoolWeek } from '@/lib/schoolWeek';
 import HelpAlwaysHere from '@/components/HelpAlwaysHere';
+import EmergencyAlertNotice from '@/components/EmergencyAlertNotice';
 import EmergencyContactsButton from '@/components/EmergencyContactsButton';
 import LowMoodHelpPrompt from '@/components/LowMoodHelpPrompt';
 import PushSubscriptionSync from '@/components/PushSubscriptionSync';
@@ -156,6 +157,7 @@ export default function Layout({ children, currentPageName }) {
       <NotificationPermissionPrompt />
       <EmergencyContactsSync />
       <div className="relative z-10" style={!isHome ? { marginTop: 'calc(48px + env(safe-area-inset-top))' } : {}} onTouchStart={onSwipeStart} onTouchEnd={onSwipeEnd}>
+      <EmergencyAlertNotice />
       {children}
       </div>
       

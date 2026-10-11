@@ -18,15 +18,15 @@ export default function HelpAlwaysHere({ hidden = false }) {
     <Link
       to="/CrisisSupport"
       aria-label="Help is always here — crisis support"
-      className="fixed right-3 z-40 flex items-center gap-1.5 md:gap-2 rounded-full bg-rose-500/95 dark:bg-rose-600/90 backdrop-blur border-2 border-white/40 shadow-2xl px-5 py-2.5 md:px-5 md:py-3 active:scale-95 transition-transform hover:scale-105 bottom-[calc(96px_+_env(safe-area-inset-bottom))] md:bottom-[calc(108px_+_env(safe-area-inset-bottom))]"
+      className="fixed right-3 z-40 flex items-center gap-2 md:gap-2.5 rounded-full bg-rose-500/95 dark:bg-rose-600/90 backdrop-blur border-2 border-white/40 shadow-2xl px-6 py-3 md:px-7 md:py-3.5 active:scale-95 transition-transform hover:scale-105 bottom-[calc(96px_+_env(safe-area-inset-bottom))] md:bottom-[calc(108px_+_env(safe-area-inset-bottom))]"
     >
       <motion.div
         animate={{ scale: [1, 1.18, 1] }}
         transition={{ duration: 1.8, repeat: Infinity, ease: 'easeInOut' }}
       >
-        <Heart className="w-5 h-5 md:w-6 md:h-6 text-white fill-white" />
+        <Heart className="w-6 h-6 md:w-7 md:h-7 text-white fill-white" />
       </motion.div>
-      <span className="text-sm md:text-base font-black text-white tracking-tight">Get Help</span>
+      <span className="text-base md:text-lg font-black text-white tracking-tight">Get Help</span>
     </Link>
   );
 }

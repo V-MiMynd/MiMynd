@@ -43,18 +43,24 @@ export default async function(req: Request): Promise<Response> {
     const userName = (profiles?.[0]?.contact_name || '').trim() || user.full_name || 'Someone you care about';
     let notified = 0;
     let texted = 0;
+    // Which contacts were actually reached (name + how), so the user can be
+    // told who was alerted on their behalf.
+    const alertedContacts: { name: string; channel: string }[] = [];
 
     for (const contact of contacts) {
       const email = String(contact.email || '').trim();
+      let sentEmail = false;
       if (EMAIL_RE.test(email)) {
         try {
           await sendEmergencyEmail(base44, user, contact, userName, '', { weeklyAlert: crisis ? undefined : 'normal' });
           notified++;
+          sentEmail = true;
         } catch {
           /* over the weekly cap, or this contact was skipped — continue */
         }
       }
 
+      let sentText = false;
       if (String(contact.phone || '').trim()) {
         const result = await sendSms(base44, {
           phone: contact.phone,
@@ -64,11 +70,19 @@ export default async function(req: Request): Promise<Response> {
           kind: 'alert',
           consent: await canTextContact(base44, user.id, contact),
         });
-        if (result.sent) texted++;
+        if (result.sent) {
+          texted++;
+          sentText = true;
+        }
+      }
+
+      if (sentEmail || sentText) {
+        const channel = sentEmail && sentText ? 'email and text' : sentEmail ? 'email' : 'text';
+        alertedContacts.push({ name: (String(contact.name || '').trim() || 'your contact'), channel });
       }
     }
 
-    return Response.json({ notified, texted, total: contacts.length });
+    return Response.json({ notified, texted, total: contacts.length, contacts: alertedContacts, crisis });
   } catch (error) {
     return Response.json({ error: error.message }, { status: 500 });
   }
