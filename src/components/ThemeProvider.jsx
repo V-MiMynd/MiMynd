@@ -442,7 +442,7 @@ const THEME_VARS = {
     '--card-foreground': t('#2E5D1A'),
     '--primary': t('#16A34A'),
     '--primary-foreground': '0 0% 100%',
-    '--secondary': t('#F472B6'),
+    '--secondary': t('#38BDF8'),
     '--secondary-foreground': '0 0% 100%',
     '--muted': t('#E8FBD0'),
     '--muted-foreground': t('#5A7A3A'),
