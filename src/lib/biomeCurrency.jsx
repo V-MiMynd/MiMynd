@@ -47,6 +47,10 @@ export const BIOME_CONFIG = {
   lagoon:    { biomeName: 'Lagoon',    shopName: 'Reef Shop',    currency: 'Pearl',   icon: 'Waves' },
   snowfall:  { biomeName: 'Snowfall',  shopName: 'Frost Shop',   currency: 'Frost',   icon: 'Snowflake' },
   lilyfield: { biomeName: 'Lily Field',shopName: 'Petal Shop',   currency: 'Petal',   icon: 'Flower' },
+  halloween:  { biomeName: 'Halloween', shopName: 'Candy Shop',   currency: 'Candy',   icon: 'Flame',    currencyEmoji: '🍬' },
+  christmas:  { biomeName: 'Christmas', shopName: 'Gift Shop',    currency: 'Gift',    icon: 'Star',     currencyEmoji: '🎁' },
+  stpatricks: { biomeName: 'St Patrick',shopName: 'Clover Shop',  currency: 'Clover',  icon: 'Leaf',     currencyEmoji: '🍀' },
+  july4:      { biomeName: 'Fourth',    shopName: 'Sparkler Shop',currency: 'Sparkler',icon: 'Sparkles', currencyEmoji: '🎆' },
 };
 
 export function getBiome(themeKey) {
@@ -77,6 +81,10 @@ export const BIOME_FLOAT_EMOJIS = {
   lagoon:    ['🏖️', '🏊', '🌊', '🐚', '☀️', '🦀'],
   snowfall:  ['💡', '✨', '🎄', '🎁', '⛄', '🔔', '⭐', '🎀'],
   lilyfield: ['🪷', '✨', '🌈', '🦋', '🐝', '🌷', '🌼', '🌻', '🌸', '🌺', '🌱', '🍃'],
+  halloween:  ['🎃', '👻', '🦇', '🕷️', '🕸️', '🍬', '🌙'],
+  christmas:  ['🎄', '🎁', '❄️', '⭐', '🔔', '🦌', '🕯️', '🎀'],
+  stpatricks: ['🍀', '🌈', '🪙', '🎩', '🌿', '✨'],
+  july4:      ['🎆', '🎇', '⭐', '🎈', '🎉', '✨'],
 };
 
 export function getBiomeFloatEmojis(themeKey) {
@@ -272,6 +280,38 @@ export const AVATARS_BY_BIOME = {
     { key: 'lilyfield__Sparkles',name: 'Petal Glow',  icon: 'Sparkles',cost: 220, description: 'Soft shimmer' },
     { key: 'lilyfield__Crown',   name: 'Lily Crown',   icon: 'Crown',   cost: 300, description: 'Rule the meadow' },
   ],
+  halloween: [
+    { key: 'halloween__Flame',    name: 'Jack-o-Lantern', icon: 'Flame',    cost: 0,   description: 'Your spooky glow' },
+    { key: 'halloween__Moon',    name: 'Harvest Moon',   icon: 'Moon',     cost: 90,  description: 'Lights the dark' },
+    { key: 'halloween__Bird',    name: 'Night Bat',      icon: 'Bird',     cost: 150, description: 'Flies at dusk' },
+    { key: 'halloween__Star',    name: 'Witch Star',     icon: 'Star',     cost: 170, description: 'Casts a glow' },
+    { key: 'halloween__Sparkles',name: 'Spooky Spark',   icon: 'Sparkles', cost: 220, description: 'Eerie shimmer' },
+    { key: 'halloween__Crown',   name: 'Pumpkin Crown',  icon: 'Crown',    cost: 300, description: 'Rule the night' },
+  ],
+  christmas: [
+    { key: 'christmas__TreePine', name: 'Christmas Tree', icon: 'TreePine', cost: 0,   description: 'Your festive reward' },
+    { key: 'christmas__Star',     name: 'Bethlehem Star',  icon: 'Star',     cost: 90,  description: 'Guides the way' },
+    { key: 'christmas__Snowflake',name: 'Snow Flake',      icon: 'Snowflake',cost: 150, description: 'Cool and bright' },
+    { key: 'christmas__Bird',     name: 'Robin',          icon: 'Bird',     cost: 200, description: 'Sings in snow' },
+    { key: 'christmas__Gem',      name: 'Ornament',       icon: 'Gem',      cost: 240, description: 'Hangs with care' },
+    { key: 'christmas__Crown',    name: 'Festive Crown',  icon: 'Crown',    cost: 300, description: 'Rule the season' },
+  ],
+  stpatricks: [
+    { key: 'stpatricks__Leaf',     name: 'Shamrock',      icon: 'Leaf',     cost: 0,   description: 'Your lucky reward' },
+    { key: 'stpatricks__Flower2',  name: 'Clover Bloom',  icon: 'Flower2',  cost: 90,  description: 'Soft and green' },
+    { key: 'stpatricks__Gem',      name: 'Pot o Gold',    icon: 'Gem',      cost: 160, description: 'At the rainbow end' },
+    { key: 'stpatricks__Star',     name: 'Lucky Star',    icon: 'Star',     cost: 200, description: 'Shines on you' },
+    { key: 'stpatricks__Sparkles', name: 'Rainbow Glow',  icon: 'Sparkles', cost: 240, description: 'Color streak' },
+    { key: 'stpatricks__Crown',    name: 'Emerald Crown', icon: 'Crown',    cost: 300, description: 'Rule the green' },
+  ],
+  july4: [
+    { key: 'july4__Star',     name: 'Sparkler Star',  icon: 'Star',     cost: 0,   description: 'Your freedom reward' },
+    { key: 'july4__Flame',    name: 'Firework',       icon: 'Flame',    cost: 90,  description: 'Lights the sky' },
+    { key: 'july4__Sparkles', name: 'Firecracker',    icon: 'Sparkles', cost: 160, description: 'Pop and sparkle' },
+    { key: 'july4__Bird',     name: 'Eagle',          icon: 'Bird',     cost: 200, description: 'Soars free' },
+    { key: 'july4__Gem',      name: 'Liberty Gem',    icon: 'Gem',      cost: 240, description: 'Rare and bold' },
+    { key: 'july4__Crown',    name: 'Freedom Crown',  icon: 'Crown',    cost: 300, description: 'Rule the parade' },
+  ],
 };
 
 // Explicit, globally-unique emoji per avatar so no two avatars ever share the
@@ -299,6 +339,10 @@ export const AVATAR_EMOJI = {
   lagoon__Waves: '🏊', lagoon__Fish: '🦀', lagoon__Sun: '🏖️', lagoon__Star: '🐬', lagoon__Sparkles: '🦈', lagoon__Crown: '🏄',
   snowfall__Snowflake: '🎁', snowfall__Star: '🦌', snowfall__Moon: '🏔️', snowfall__Feather: '🛷', snowfall__Sparkles: '🧦', snowfall__Crown: '⛸️',
   lilyfield__Flower: '🪷', lilyfield__Leaf: '🐞', lilyfield__Flower2: '💐', lilyfield__Star: '🪽', lilyfield__Sparkles: '🐌', lilyfield__Crown: '🪻',
+  halloween__Flame: '🧛', halloween__Moon: '🌙', halloween__Bird: '🦇', halloween__Star: '🕸️', halloween__Sparkles: '👻', halloween__Crown: '🏰',
+  christmas__TreePine: '🎅', christmas__Star: '🤶', christmas__Snowflake: '🔔', christmas__Bird: '🐣', christmas__Gem: '🧸', christmas__Crown: '⛪',
+  stpatricks__Leaf: '☘️', stpatricks__Flower2: '🌼', stpatricks__Gem: '🪙', stpatricks__Star: '🌟', stpatricks__Sparkles: '🦄', stpatricks__Crown: '🎩',
+  july4__Star: '⭐', july4__Flame: '💥', july4__Sparkles: '🎉', july4__Bird: '🦅', july4__Gem: '🗽', july4__Crown: '🎖️',
 };
 
 export function getBiomeAvatars(themeKey) {

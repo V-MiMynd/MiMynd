@@ -463,6 +463,82 @@ const THEME_VARS = {
     '--chart-4': t('#7fd8c0'),
     '--chart-5': t('#a9d6e5'),
   },
+
+  // 🎃 Halloween — spooky pumpkin night
+  halloween: {
+    '--background': t('#1a0e08'),
+    '--foreground': t('#ffb380'),
+    '--card': t('#2a1a12'),
+    '--card-foreground': t('#ffb380'),
+    '--primary': t('#c2410c'),
+    '--primary-foreground': '0 0% 100%',
+    '--secondary': t('#7c3aed'),
+    '--secondary-foreground': '0 0% 100%',
+    '--muted': t('#241208'),
+    '--muted-foreground': t('#fb923c'),
+    '--accent': t('#fbbf24'),
+    '--accent-foreground': t('#1a0e08'),
+    '--border': t('#5b2a1a'),
+    '--input': t('#5b2a1a'),
+    '--ring': t('#c2410c'),
+  },
+
+  // 🎄 Christmas — festive red, green & gold
+  christmas: {
+    '--background': t('#f0f4f0'),
+    '--foreground': t('#1a3a1a'),
+    '--card': t('#ffffff'),
+    '--card-foreground': t('#1a3a1a'),
+    '--primary': t('#c1272d'),
+    '--primary-foreground': '0 0% 100%',
+    '--secondary': t('#1a6b3a'),
+    '--secondary-foreground': '0 0% 100%',
+    '--muted': t('#e8f0e8'),
+    '--muted-foreground': t('#2a5a2a'),
+    '--accent': t('#fbbf24'),
+    '--accent-foreground': t('#1a3a1a'),
+    '--border': t('#c8d8c8'),
+    '--input': t('#c8d8c8'),
+    '--ring': t('#c1272d'),
+  },
+
+  // 🍀 St Patrick's Day — shamrock green & gold
+  stpatricks: {
+    '--background': t('#f0f7e8'),
+    '--foreground': t('#1a4a1a'),
+    '--card': t('#ffffff'),
+    '--card-foreground': t('#1a4a1a'),
+    '--primary': t('#1a7a3a'),
+    '--primary-foreground': '0 0% 100%',
+    '--secondary': t('#fbbf24'),
+    '--secondary-foreground': t('#1a4a1a'),
+    '--muted': t('#e8f0d8'),
+    '--muted-foreground': t('#2a5a2a'),
+    '--accent': t('#f59e0b'),
+    '--accent-foreground': t('#1a4a1a'),
+    '--border': t('#c8dcc8'),
+    '--input': t('#c8dcc8'),
+    '--ring': t('#1a7a3a'),
+  },
+
+  // 🎆 Fourth of July — red, white & blue
+  july4: {
+    '--background': t('#f4f7fb'),
+    '--foreground': t('#1a2a5a'),
+    '--card': t('#ffffff'),
+    '--card-foreground': t('#1a2a5a'),
+    '--primary': t('#c1272d'),
+    '--primary-foreground': '0 0% 100%',
+    '--secondary': t('#1a3a8a'),
+    '--secondary-foreground': '0 0% 100%',
+    '--muted': t('#e8eef8'),
+    '--muted-foreground': t('#3a4a7a'),
+    '--accent': t('#f59e0b'),
+    '--accent-foreground': t('#1a2a5a'),
+    '--border': t('#c8d4e8'),
+    '--input': t('#c8d4e8'),
+    '--ring': t('#c1272d'),
+  },
 };
 
 export function applyTheme(themeKey) {

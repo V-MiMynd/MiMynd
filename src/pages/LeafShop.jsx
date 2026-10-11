@@ -23,6 +23,7 @@ const THEME_ICONS = {
   midnight: Moon, cherry: Flower2, mint: Leaf, desert: Sun, arctic: Snowflake,
   sakura: Flower2, jungle: Trees, aurora: Sparkles, rose_gold: Gem, storm: CloudRain,
   autumn: Leaf, neon: Sparkles, glacier: Droplet, harvest: Leaf, lagoon: Waves, snowfall: Snowflake, lilyfield: Flower,
+  halloween: Flame, christmas: Snowflake, stpatricks: Leaf, july4: Sparkles,
 };
 const BADGE_ICONS = {
   leaf_collector: Leaf, zen_master: Sparkles, streak_legend: Zap, night_owl: Moon,
@@ -59,6 +60,10 @@ export const THEMES = [
   { key: 'lagoon', name: 'Lagoon', emoji: '🏖️', cost: 0, challengeOnly: true, preview: 'from-teal-100 via-cyan-100 to-sky-100', description: 'Sun, sand and pool days — unlock with the Summer break challenge' },
   { key: 'snowfall', name: 'Snowfall', emoji: '❄️', cost: 0, challengeOnly: true, preview: 'from-sky-100 via-blue-100 to-slate-100', description: 'Frost and holiday spirit — unlock with the Winter break challenge' },
   { key: 'lilyfield', name: 'Lily Field', emoji: '🪷', cost: 0, challengeOnly: true, preview: 'from-green-100 via-lime-100 to-emerald-100', description: 'A field of lilies — unlock with the Spring break challenge' },
+  { key: 'halloween', name: 'Halloween', emoji: '🎃', cost: 700, preview: 'from-orange-900 via-amber-900 to-purple-900', description: 'Spooky pumpkin-night vibes' },
+  { key: 'christmas', name: 'Christmas', emoji: '🎄', cost: 800, preview: 'from-red-700 via-green-700 to-amber-300', description: 'Festive red, green and gold' },
+  { key: 'stpatricks', name: "St Patrick's", emoji: '🍀', cost: 750, preview: 'from-green-600 via-emerald-500 to-amber-300', description: 'Shamrock green and gold' },
+  { key: 'july4', name: 'Fourth of July', emoji: '🎆', cost: 800, preview: 'from-red-600 via-white to-blue-700', description: 'Red, white and blue celebration' },
 ];
 
 export const SHOP_BADGES = [
