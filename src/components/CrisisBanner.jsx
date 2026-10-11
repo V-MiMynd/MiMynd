@@ -44,7 +44,7 @@ export default function CrisisBanner({ topics = [] }) {
       initial={{ opacity: 0, y: 16, scale: 0.98 }}
       animate={{ opacity: 1, y: 0, scale: 1 }}
       transition={{ type: 'spring', stiffness: 320, damping: 24 }}
-      className="mb-5 rounded-3xl overflow-hidden shadow-xl ring-2 ring-red-300"
+      className="crisis-safety mb-5 rounded-3xl overflow-hidden shadow-xl ring-2 ring-red-300"
     >
       <div className="bg-gradient-to-br from-red-600 via-red-500 to-rose-500 p-5">
         <div className="flex items-start gap-3 mb-1">

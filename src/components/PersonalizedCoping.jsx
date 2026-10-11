@@ -295,7 +295,7 @@ export default function PersonalizedCoping({ todayTracker, journals = [] }) {
 
       {crisisDetected && (
         <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }}>
-          <Card className="border-2 border-red-300 bg-red-50 shadow-lg overflow-hidden">
+          <Card className="crisis-safety border-2 border-red-300 bg-red-50 shadow-lg overflow-hidden">
             <div className="h-1.5 bg-red-500" />
             <CardContent className="p-5">
               <div className="flex items-center gap-2 mb-2">

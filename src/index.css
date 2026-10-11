@@ -318,3 +318,13 @@ html, body {
 [data-biome="harvest"] .lily-home .lily-hero .text-white { color: #314600; }
 [data-biome="harvest"] .lily-home .lily-hero .text-white\/70 { color: #5a2304; }
 [data-biome="harvest"] .lily-home .lily-hero .bg-white\/20 { background-color: rgba(49, 70, 0, 0.18); }
+
+/* Crisis-safety blocks — the "You deserve support right now" message keeps a
+   fixed red + true-white look on every biome, so it always stands out as a
+   safety alert and never blends into the active biome's color scheme. */
+.theme-dark .crisis-safety .bg-white { background-color: #ffffff; }
+.crisis-safety { background-color: #fef2f2; }
+.crisis-safety .bg-red-50 { background-color: #fef2f2; }
+.crisis-safety .text-red-700 { color: #b91c1c; }
+.crisis-safety .text-red-800 { color: #991b1b; }
+.crisis-safety .border-red-300 { border-color: #fca5a5; }

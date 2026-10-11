@@ -13,7 +13,7 @@ const QUICK_TOOLS = [
 
 export default function CrisisAlertCard({ onDismiss, animate = true }) {
   const card = (
-    <Card className="border-2 border-red-300 bg-red-50 shadow-lg overflow-hidden">
+    <Card className="crisis-safety border-2 border-red-300 bg-red-50 shadow-lg overflow-hidden">
       <div className="h-1.5 bg-red-500" />
       <CardContent className="p-5">
         <div className="flex items-start justify-between gap-2 mb-2">
