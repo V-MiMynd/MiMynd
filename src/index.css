@@ -238,46 +238,47 @@ html, body {
 .theme-dark .bg-zinc-50,
 .theme-dark .bg-zinc-100 { background-color: hsl(var(--card)); }
 
-/* The full spring palette, applied to actual dashboard surfaces. */
+/* The full spring palette, applied to actual dashboard surfaces.
+   Fewer red-leaning hues: coral & blossom pink are out; butter yellow, mint &
+   lavender are in. Each color is clearly different from red. */
 :root, .dark {
-  --lily-coral: 3 80% 67%;
-  --lily-peach: 10 80% 82%;
-  --lily-orange: 27 91% 60%;
-  --lily-green: 115 22% 45%;
-  --lily-yellow: 48 88% 72%;
-  --lily-lilac: 264 52% 75%;
-  --lily-pink: 340 78% 80%;
-  --lily-sky: 196 54% 78%;
+  --lily-butter: 48 92% 80%;
+  --lily-peach: 28 88% 80%;
+  --lily-orange: 27 91% 58%;
+  --lily-green: 115 32% 50%;
+  --lily-mint: 160 45% 70%;
+  --lily-sky: 196 60% 80%;
+  --lily-lilac: 264 52% 76%;
+  --lily-lavender: 250 60% 86%;
   --lily-ink: 120 23% 24%;
 }
-[data-biome="lilyfield"] .lily-home .lily-hero { background: hsl(var(--lily-coral)); }
+[data-biome="lilyfield"] .lily-home .lily-hero { background: hsl(var(--lily-butter)); }
 [data-biome="lilyfield"] .lily-home .lily-checkin { background: hsl(var(--lily-peach)); color: hsl(var(--lily-ink)); }
 [data-biome="lilyfield"] .lily-home .lily-checkin p,
 [data-biome="lilyfield"] .lily-home .lily-checkin h2,
 [data-biome="lilyfield"] .lily-home .lily-checkin span { color: hsl(var(--lily-ink)); }
-[data-biome="lilyfield"] .lily-actions > :nth-child(1) > div { background: hsl(var(--lily-orange)); }
-[data-biome="lilyfield"] .lily-actions > :nth-child(2) > div { background: hsl(var(--lily-green)); color: white; }
+[data-biome="lilyfield"] .lily-actions > :nth-child(1) > div { background: hsl(var(--lily-orange)); color: #fff; }
+[data-biome="lilyfield"] .lily-actions > :nth-child(2) > div { background: hsl(var(--lily-green)); color: #fff; }
 [data-biome="lilyfield"] .lily-actions > :nth-child(3) > div { background: hsl(var(--lily-lilac)); }
-[data-biome="lilyfield"] .lily-actions > :nth-child(1) > :is(a, button) > div { background: hsl(var(--lily-green)); }
-[data-biome="lilyfield"] .lily-actions > :nth-child(2) > :is(a, button) > div { background: hsl(var(--lily-orange)); }
-[data-biome="lilyfield"] .lily-actions > :nth-child(3) > :is(a, button) > div { background: hsl(var(--lily-lilac)); }
-[data-biome="lilyfield"] .lily-actions > :nth-child(4) > :is(a, button) > div { background: hsl(var(--lily-pink)); }
-[data-biome="lilyfield"] .lily-actions > :nth-child(5) > :is(a, button) > div { background: hsl(var(--lily-sky)); }
+[data-biome="lilyfield"] .lily-actions > :nth-child(1) > :is(a, button) > div { background: hsl(var(--lily-mint)); }
+[data-biome="lilyfield"] .lily-actions > :nth-child(2) > :is(a, button) > div { background: hsl(var(--lily-butter)); }
+[data-biome="lilyfield"] .lily-actions > :nth-child(3) > :is(a, button) > div { background: hsl(var(--lily-peach)); }
+[data-biome="lilyfield"] .lily-actions > :nth-child(4) > :is(a, button) > div { background: hsl(var(--lily-sky)); }
+[data-biome="lilyfield"] .lily-actions > :nth-child(5) > :is(a, button) > div { background: hsl(var(--lily-lavender)); }
 [data-biome="lilyfield"] .lily-actions p { color: hsl(var(--lily-ink)); }
-[data-biome="lilyfield"] .lily-actions > :nth-child(2) > div p,
-[data-biome="lilyfield"] .lily-actions > :nth-child(1) > :is(a, button) > div p { color: white; }
+[data-biome="lilyfield"] .lily-actions > :nth-child(1) > div p { color: #fff; }
 [data-biome="lilyfield"] .lily-home .lily-support,
-[data-biome="lilyfield"] .lily-home .lily-quote { background: hsl(var(--lily-yellow)); }
+[data-biome="lilyfield"] .lily-home .lily-quote { background: hsl(var(--lily-butter)); }
 [data-biome="lilyfield"] .lily-support p,
 [data-biome="lilyfield"] .lily-quote p,
 [data-biome="lilyfield"] .lily-quote svg { color: hsl(var(--lily-ink)); }
 [data-biome="lilyfield"] .lily-support a[href^="tel:"] { background: hsl(var(--lily-sky)); color: hsl(var(--lily-ink)); }
-[data-biome="lilyfield"] .lily-support a[href^="sms:"] { background: hsl(var(--lily-pink)); color: hsl(var(--lily-ink)); }
+[data-biome="lilyfield"] .lily-support a[href^="sms:"] { background: hsl(var(--lily-mint)); color: hsl(var(--lily-ink)); }
 [data-biome="lilyfield"] .lily-home .lily-moods > button { color: hsl(var(--lily-ink)); border-color: transparent; }
-[data-biome="lilyfield"] .lily-home .lily-moods > button:nth-child(1) { background: hsl(var(--lily-green)); color: white; }
+[data-biome="lilyfield"] .lily-home .lily-moods > button:nth-child(1) { background: hsl(var(--lily-green)); color: #fff; }
 [data-biome="lilyfield"] .lily-home .lily-moods > button:nth-child(2) { background: hsl(var(--lily-sky)); }
-[data-biome="lilyfield"] .lily-home .lily-moods > button:nth-child(3) { background: hsl(var(--lily-yellow)); }
-[data-biome="lilyfield"] .lily-home .lily-moods > button:nth-child(4) { background: hsl(var(--lily-pink)); }
+[data-biome="lilyfield"] .lily-home .lily-moods > button:nth-child(3) { background: hsl(var(--lily-butter)); }
+[data-biome="lilyfield"] .lily-home .lily-moods > button:nth-child(4) { background: hsl(var(--lily-mint)); }
 [data-biome="lilyfield"] .lily-home .lily-moods > button:nth-child(5) { background: hsl(var(--lily-lilac)); }
 [data-biome="lilyfield"] .lily-home .lily-moods > button svg { color: currentColor; }
 [data-biome="lilyfield"] .lily-home .lily-moods > button.shadow-md { border-color: currentColor; }
@@ -286,14 +287,14 @@ html, body {
 [data-biome="lilyfield"] .lily-coping .lily-tool { color: hsl(var(--lily-ink)); }
 [data-biome="lilyfield"] .lily-coping .lily-tool,
 [data-biome="lilyfield"] .lily-coping .lily-tool * { color: inherit; }
-[data-biome="lilyfield"] .lily-coping .lily-tool:nth-child(8n+1) { background: hsl(var(--lily-coral)); color: #fff; }
+[data-biome="lilyfield"] .lily-coping .lily-tool:nth-child(8n+1) { background: hsl(var(--lily-butter)); }
 [data-biome="lilyfield"] .lily-coping .lily-tool:nth-child(8n+2) { background: hsl(var(--lily-peach)); }
 [data-biome="lilyfield"] .lily-coping .lily-tool:nth-child(8n+3) { background: hsl(var(--lily-orange)); color: #fff; }
 [data-biome="lilyfield"] .lily-coping .lily-tool:nth-child(8n+4) { background: hsl(var(--lily-green)); color: #fff; }
-[data-biome="lilyfield"] .lily-coping .lily-tool:nth-child(8n+5) { background: hsl(var(--lily-yellow)); }
-[data-biome="lilyfield"] .lily-coping .lily-tool:nth-child(8n+6) { background: hsl(var(--lily-lilac)); }
-[data-biome="lilyfield"] .lily-coping .lily-tool:nth-child(8n+7) { background: hsl(var(--lily-pink)); }
-[data-biome="lilyfield"] .lily-coping .lily-tool:nth-child(8n) { background: hsl(var(--lily-sky)); }
+[data-biome="lilyfield"] .lily-coping .lily-tool:nth-child(8n+5) { background: hsl(var(--lily-mint)); }
+[data-biome="lilyfield"] .lily-coping .lily-tool:nth-child(8n+6) { background: hsl(var(--lily-sky)); }
+[data-biome="lilyfield"] .lily-coping .lily-tool:nth-child(8n+7) { background: hsl(var(--lily-lilac)); }
+[data-biome="lilyfield"] .lily-coping .lily-tool:nth-child(8n) { background: hsl(var(--lily-lavender)); }
 [data-biome="lilyfield"] .lily-coping .lily-sugg,
 [data-biome="lilyfield"] .lily-coping .lily-goto { color: hsl(var(--lily-ink)); }
 [data-biome="lilyfield"] .lily-coping .lily-sugg:nth-child(1),
@@ -304,10 +305,10 @@ html, body {
 [data-biome="lilyfield"] .lily-coping .lily-goto * { color: inherit; }
 [data-biome="lilyfield"] .lily-coping .lily-cat.lily-cat,
 [data-biome="lilyfield"] .lily-coping .lily-cat[data-state="active"] { color: hsl(var(--lily-ink)); }
-[data-biome="lilyfield"] .lily-coping .lily-cat:nth-child(1) { background: hsl(var(--lily-coral)); color: #fff; }
+[data-biome="lilyfield"] .lily-coping .lily-cat:nth-child(1) { background: hsl(var(--lily-butter)); }
 [data-biome="lilyfield"] .lily-coping .lily-cat:nth-child(2) { background: hsl(var(--lily-peach)); }
 [data-biome="lilyfield"] .lily-coping .lily-cat:nth-child(3) { background: hsl(var(--lily-green)); color: #fff; }
-[data-biome="lilyfield"] .lily-coping .lily-cat:nth-child(4) { background: hsl(var(--lily-yellow)); }
-[data-biome="lilyfield"] .lily-coping .lily-cat:nth-child(5) { background: hsl(var(--lily-lilac)); }
-[data-biome="lilyfield"] .lily-coping .lily-cat:nth-child(6) { background: hsl(var(--lily-pink)); }
-[data-biome="lilyfield"] .lily-coping .lily-cat:nth-child(7) { background: hsl(var(--lily-sky)); }
+[data-biome="lilyfield"] .lily-coping .lily-cat:nth-child(4) { background: hsl(var(--lily-mint)); }
+[data-biome="lilyfield"] .lily-coping .lily-cat:nth-child(5) { background: hsl(var(--lily-sky)); }
+[data-biome="lilyfield"] .lily-coping .lily-cat:nth-child(6) { background: hsl(var(--lily-lilac)); }
+[data-biome="lilyfield"] .lily-coping .lily-cat:nth-child(7) { background: hsl(var(--lily-lavender)); }
