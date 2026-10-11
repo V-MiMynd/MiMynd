@@ -13,6 +13,7 @@ import { format } from 'date-fns';
 import WinEmoji from '@/components/WinEmoji';
 import { detectCrisis } from '@/lib/crisisKeywords';
 import CrisisAlertCard from '@/components/CrisisAlertCard';
+import DictationButton from '@/components/DictationButton';
 
 export default function JournalEditor({ journal, onClose }) {
   const queryClient = useQueryClient();
@@ -184,7 +185,15 @@ export default function JournalEditor({ journal, onClose }) {
           </div>
 
           <div>
-            <Label className="text-sm font-semibold mb-2 block">What's on your mind?</Label>
+            <div className="flex items-center justify-between mb-2">
+              <Label className="text-sm font-semibold block">What's on your mind?</Label>
+              <DictationButton
+                onText={(text) => setFormData(prev => ({
+                  ...prev,
+                  content: (prev.content ? prev.content + ' ' : '') + text.trim(),
+                }))}
+              />
+            </div>
             <Textarea
               value={formData.content}
               onChange={(e) => setFormData(prev => ({ ...prev, content: e.target.value }))}
