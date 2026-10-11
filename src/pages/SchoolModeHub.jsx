@@ -1080,10 +1080,10 @@ const MODE_META = {
 // Seasonal reward based on current month
 function getBreakReward() {
   const month = new Date().getMonth();
-  if (month === 11 || month === 0) return { Icon: Snowflake, avatar: 'seasonal__Snowflake', badge: 'winter_warrior', label: 'Winter Warrior', biome: 'arctic' };
-  if (month === 9 || month === 10) return { Icon: Leaf, avatar: 'seasonal__Leaf', badge: 'fall_explorer', label: 'Fall Explorer', biome: 'autumn' };
-  if (month >= 5 && month <= 7) return { Icon: Palmtree, avatar: 'seasonal__Palmtree', badge: 'break_champion', label: 'Break Champion', biome: 'ocean' };
-  return { Icon: Flower, avatar: 'seasonal__Flower', badge: 'spring_bloomer', label: 'Spring Bloomer', biome: 'cherry' };
+  if (month === 11 || month === 0) return { Icon: Snowflake, avatar: 'arctic__Snowflake', badge: 'winter_warrior', label: 'Winter Warrior', biome: 'arctic' };
+  if (month === 9 || month === 10) return { Icon: Leaf, avatar: 'autumn__Leaf', badge: 'fall_explorer', label: 'Fall Explorer', biome: 'autumn' };
+  if (month >= 5 && month <= 7) return { Icon: Palmtree, avatar: 'ocean__Waves', badge: 'break_champion', label: 'Break Champion', biome: 'ocean' };
+  return { Icon: Flower, avatar: 'cherry__Flower2', badge: 'spring_bloomer', label: 'Spring Bloomer', biome: 'cherry' };
 }
 const BREAK_REWARD = getBreakReward();
 

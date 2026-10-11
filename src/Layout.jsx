@@ -5,9 +5,10 @@ import BadgeUnlockToast from '@/components/BadgeUnlockToast';
 import LeafRewardToast from '@/components/LeafRewardToast';
 import { motion } from 'framer-motion';
 import { Heart, Brain, Home, User, Leaf, ChevronLeft, BookOpen, LifeBuoy } from 'lucide-react';
-import { useQuery } from '@tanstack/react-query';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { base44 } from '@/api/base44Client';
 import { getBiome, ICON_MAP } from '@/lib/biomeCurrency';
+import { backfillSeasonalUpdates } from '@/lib/seasonalRewards';
 import { getActiveSchoolWeek, subscribeToSchoolWeek } from '@/lib/schoolWeek';
 import HelpAlwaysHere from '@/components/HelpAlwaysHere';
 import EmergencyAlertNotice from '@/components/EmergencyAlertNotice';
@@ -101,6 +102,17 @@ export default function Layout({ children, currentPageName }) {
     retry: false,
     staleTime: 30000,
   });
+  const queryClient = useQueryClient();
+  // Backfill any seasonal break-challenge reward whose biome or starter avatar
+  // is missing for a badge the user already earned, so the reward is whole.
+  useEffect(() => {
+    if (!profile) return;
+    const updates = backfillSeasonalUpdates(profile);
+    if (!updates) return;
+    base44.entities.UserProfile.update(profile.id, updates)
+      .then(() => queryClient.invalidateQueries({ queryKey: ['userProfile'] }))
+      .catch(() => {});
+  }, [profile]);
   const shopIcon = ICON_MAP[getBiome(profile?.active_theme || 'default').icon] || Leaf;
   // The School tab wears the icon of the week the user set for themselves, so
   // the bar reflects their week the moment they change it.
