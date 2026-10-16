@@ -83,7 +83,7 @@ export default function AcademicPressureMap({ trackers }) {
                   <stop offset="95%" stopColor="#6366f1" stopOpacity={0} />
                 </linearGradient>
               </defs>
-              <XAxis dataKey="date" tick={{ fontSize: 9, fill: 'hsl(var(--muted-foreground))' }} tickLine={false} axisLine={false} interval={3} />
+              <XAxis dataKey="date" tick={{ fontSize: 9, fill: 'hsl(var(--foreground))' }} tickLine={false} axisLine={false} interval={3} />
               <YAxis domain={[0, 10]} hide />
               <Tooltip
                 contentStyle={{ fontSize: 11, borderRadius: 8, border: 'none', boxShadow: '0 2px 8px rgba(0,0,0,0.1)' }}

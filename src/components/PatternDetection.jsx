@@ -172,7 +172,7 @@ export default function PatternDetection({ trackers }) {
                   tick={{ fontSize: 10 }}
                   tickLine={false}
                   axisLine={false}
-                  label={{ value: 'Study Hours', position: 'insideBottom', offset: -12, fontSize: 10, fill: 'hsl(var(--muted-foreground))' }}
+                  label={{ value: 'Study Hours', position: 'insideBottom', offset: -12, fontSize: 10, fill: 'hsl(var(--foreground))' }}
                 />
                 <YAxis
                   dataKey="mood"
@@ -183,7 +183,7 @@ export default function PatternDetection({ trackers }) {
                   tick={{ fontSize: 10 }}
                   tickLine={false}
                   axisLine={false}
-                  label={{ value: 'Mood', angle: -90, position: 'insideLeft', offset: 12, fontSize: 10, fill: 'hsl(var(--muted-foreground))' }}
+                  label={{ value: 'Mood', angle: -90, position: 'insideLeft', offset: 12, fontSize: 10, fill: 'hsl(var(--foreground))' }}
                 />
                 <Tooltip
                   cursor={{ strokeDasharray: '3 3' }}

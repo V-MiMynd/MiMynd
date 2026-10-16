@@ -213,22 +213,21 @@ html, body {
 .theme-dark .text-slate-900,
 .theme-dark .text-slate-800,
 .theme-dark .text-slate-700,
-.theme-dark .text-gray-900,
-.theme-dark .text-gray-800,
-.theme-dark .text-gray-700,
-.theme-dark .text-zinc-900,
-.theme-dark .text-zinc-800,
-.theme-dark .text-zinc-700 { color: hsl(var(--foreground)); }
-
 .theme-dark .text-slate-600,
 .theme-dark .text-slate-500,
 .theme-dark .text-slate-400,
+.theme-dark .text-gray-900,
+.theme-dark .text-gray-800,
+.theme-dark .text-gray-700,
 .theme-dark .text-gray-600,
 .theme-dark .text-gray-500,
 .theme-dark .text-gray-400,
+.theme-dark .text-zinc-900,
+.theme-dark .text-zinc-800,
+.theme-dark .text-zinc-700,
 .theme-dark .text-zinc-600,
 .theme-dark .text-zinc-500,
-.theme-dark .text-zinc-400 { color: hsl(var(--muted-foreground)); }
+.theme-dark .text-zinc-400 { color: hsl(var(--foreground)); }
 
 .theme-dark .bg-white,
 .theme-dark .bg-slate-50,
@@ -265,25 +264,29 @@ html, body {
 .theme-dark .lily-hero .text-white\/80,
 .theme-dark .lily-hero .text-white\/90 { color: hsl(var(--primary-foreground)); }
 
-/* Small grey captions (slate-400) sat at about 2.6:1 on a white card — too faint
-   to read at 10–12px. Lifted to the grey the themes already use for captions,
-   which clears 4.5:1 on white and stays readable on every card. */
+/* Neutral grey captions and labels (slate/gray/zinc 400–600) were the weakest text
+   in the app: grey does not hold up on the tinted biome cards, and at 10–12px in
+   charts it read as smudged. They now take the theme's own text colour — one of
+   the theme's colours, and the pair every biome already guarantees at 4.5:1 or
+   better against its card. Hierarchy comes from size and weight instead of fading
+   the text out. */
 .text-slate-400,
+.text-slate-500,
+.text-slate-600,
 .text-gray-400,
-.text-zinc-400 { color: #64748b; }
+.text-gray-500,
+.text-gray-600,
+.text-zinc-400,
+.text-zinc-500,
+.text-zinc-600 { color: hsl(var(--foreground)); }
 
 /* Pastel chips, notes and tiles (bg-amber-50, bg-rose-50, bg-sky-50 …) keep their
    light colour on a dark biome, so anything written on them has to stay dark.
    Without this, the dark themes' light text landed on a pastel tint and
    disappeared — the same bug the white cards had, in colour. */
 .theme-dark :is(.bg-red-50, .bg-red-100, .bg-rose-50, .bg-rose-100, .bg-rose-200, .bg-pink-50, .bg-pink-200, .bg-fuchsia-200, .bg-purple-100, .bg-violet-50, .bg-violet-100, .bg-violet-200, .bg-indigo-50, .bg-indigo-100, .bg-indigo-200, .bg-blue-50, .bg-blue-100, .bg-sky-50, .bg-sky-200, .bg-teal-50, .bg-teal-100, .bg-teal-200, .bg-emerald-50, .bg-emerald-100, .bg-emerald-200, .bg-green-50, .bg-amber-50, .bg-amber-100, .bg-amber-200, .bg-orange-100, .bg-orange-200)
-  :is(.text-foreground, .text-card-foreground, .text-popover-foreground, .text-slate-600, .text-slate-700, .text-slate-800, .text-slate-900, .text-gray-600, .text-gray-700, .text-gray-800, .text-gray-900, .text-zinc-600, .text-zinc-700, .text-zinc-800, .text-zinc-900) {
+  :is(.text-foreground, .text-card-foreground, .text-popover-foreground, .text-muted-foreground, .text-slate-400, .text-slate-500, .text-slate-600, .text-slate-700, .text-slate-800, .text-slate-900, .text-gray-400, .text-gray-500, .text-gray-600, .text-gray-700, .text-gray-800, .text-gray-900, .text-zinc-400, .text-zinc-500, .text-zinc-600, .text-zinc-700, .text-zinc-800, .text-zinc-900) {
   color: #14141f;
-}
-
-.theme-dark :is(.bg-red-50, .bg-red-100, .bg-rose-50, .bg-rose-100, .bg-rose-200, .bg-pink-50, .bg-pink-200, .bg-fuchsia-200, .bg-purple-100, .bg-violet-50, .bg-violet-100, .bg-violet-200, .bg-indigo-50, .bg-indigo-100, .bg-indigo-200, .bg-blue-50, .bg-blue-100, .bg-sky-50, .bg-sky-200, .bg-teal-50, .bg-teal-100, .bg-teal-200, .bg-emerald-50, .bg-emerald-100, .bg-emerald-200, .bg-green-50, .bg-amber-50, .bg-amber-100, .bg-amber-200, .bg-orange-100, .bg-orange-200)
-  :is(.text-muted-foreground, .text-slate-400, .text-slate-500, .text-gray-400, .text-gray-500, .text-zinc-400, .text-zinc-500) {
-  color: #4a4a63;
 }
 
 /* The full spring palette, applied to actual dashboard surfaces.

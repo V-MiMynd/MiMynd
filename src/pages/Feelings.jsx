@@ -228,7 +228,7 @@ export default function Feelings() {
         </AnimatePresence>
 
         <Tabs value={activeTab} onValueChange={setActiveTab} className="mb-6">
-          <TabsList className="grid w-full grid-cols-4 mb-6 bg-white/60 backdrop-blur">
+          <TabsList className="grid w-full grid-cols-4 mb-6 bg-white/60 backdrop-blur text-foreground">
             <TabsTrigger value="tracker" className="text-xs">Tracker</TabsTrigger>
             <TabsTrigger value="analytics" className="text-xs">Analytics</TabsTrigger>
             <TabsTrigger value="personalized" className="text-xs">For You</TabsTrigger>

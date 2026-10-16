@@ -41,11 +41,11 @@ export default function MoodPressureChart({ trackers }) {
         <CartesianGrid strokeDasharray="3 3" stroke="hsl(var(--border))" />
         <XAxis
           dataKey="label"
-          tick={{ fontSize: 10, fill: 'hsl(var(--muted-foreground))' }}
+          tick={{ fontSize: 10, fill: 'hsl(var(--foreground))' }}
           interval={Math.floor(last30.length / 5)}
           tickLine={false}
         />
-        <YAxis domain={[1, 10]} tick={{ fontSize: 10, fill: 'hsl(var(--muted-foreground))' }} tickLine={false} axisLine={false} />
+        <YAxis domain={[1, 10]} tick={{ fontSize: 10, fill: 'hsl(var(--foreground))' }} tickLine={false} axisLine={false} />
         <Tooltip content={<CustomTooltip />} />
         <Legend
           formatter={v => <span className="text-xs text-slate-500 inline-flex items-center gap-1">{v === 'mood' ? <><WinEmoji emoji="😊" size={12} className="inline-block align-middle" /> Mood</> : <><WinEmoji emoji="🌩️" size={12} className="inline-block align-middle" /> Pressure</>}</span>}

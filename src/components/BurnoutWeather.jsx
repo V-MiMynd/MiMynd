@@ -24,7 +24,7 @@ export default function BurnoutWeather({ trackers = [], showDetails = true }) {
       <CardContent className="p-5">
         <div className="flex items-start justify-between">
           <div className="flex-1">
-            <p className="text-xs font-semibold text-muted-foreground mb-1 uppercase tracking-wide">Today's Sky</p>
+            <p className="text-xs font-semibold text-foreground mb-1 uppercase tracking-wide">Today's Sky</p>
             <div className="flex items-center gap-2 mb-2">
               <WinEmoji emoji={weather.emoji} size={36} className="inline-block align-middle" />
               <button
@@ -38,11 +38,11 @@ export default function BurnoutWeather({ trackers = [], showDetails = true }) {
             {showDetails && latest && (
               <div className="space-y-1.5 mt-3">
                 <div className="flex justify-between items-center">
-                  <span className="text-xs text-muted-foreground font-medium">Energy Wind</span>
+                  <span className="text-xs text-foreground font-medium">Energy Wind</span>
                   <span className="text-xs font-semibold text-foreground inline-flex items-center gap-1">{(() => { const w = getEnergyWind(latest.mood_score); return <><WinEmoji emoji={w.emoji} size={12} className="inline-block align-middle" /> {w.label}</>; })()}</span>
                 </div>
                 <div className="flex justify-between items-center">
-                  <span className="text-xs text-muted-foreground font-medium">Stress Cloud</span>
+                  <span className="text-xs text-foreground font-medium">Stress Cloud</span>
                   <span className="text-xs font-semibold text-foreground inline-flex items-center gap-1">{(() => { const w = getStressCloud(latest.pressure_score); return <><WinEmoji emoji={w.emoji} size={12} className="inline-block align-middle" /> {w.label}</>; })()}</span>
                 </div>
               </div>
@@ -56,14 +56,14 @@ export default function BurnoutWeather({ trackers = [], showDetails = true }) {
               initial={{ opacity: 0, height: 0 }}
               animate={{ opacity: 1, height: 'auto' }}
               exit={{ opacity: 0, height: 0 }}
-              className="mt-3 text-xs text-muted-foreground bg-secondary rounded-lg p-2.5"
+              className="mt-3 text-xs text-foreground bg-secondary rounded-lg p-2.5"
             >
               <span className="inline-flex items-center gap-1"><WinEmoji emoji="💡" size={12} className="inline-block align-middle" /> Burnout Score is based on your last 3 entries.</span>
             </motion.div>
           )}
         </AnimatePresence>
 
-        <p className="text-xs text-muted-foreground mt-2">{weather.desc}</p>
+        <p className="text-xs text-foreground mt-2">{weather.desc}</p>
       </CardContent>
     </Card>
   );

@@ -91,14 +91,14 @@ export default function BurnoutWarningCard({ trackers }) {
                   <h3 className="font-bold text-sm text-foreground">
                     {isHigh ? '⚠️ Struggling — Support Needed' : '📈 Getting Worse — Catch It Early'}
                   </h3>
-                  <p className="text-xs mt-0.5 text-muted-foreground">
+                  <p className="text-xs mt-0.5 text-foreground">
                     {isHigh
                       ? `Wellness score is ${warning.avgScore}/100 — your lowest range. Small steps matter.`
                       : `Score dropped ${Math.abs(warning.diff > 0 ? 0 : warning.diff)} pts — here's what can help before it compounds.`}
                   </p>
                 </div>
               </div>
-              <button onClick={() => setDismissed(true)} className="text-muted-foreground hover:text-foreground">
+              <button onClick={() => setDismissed(true)} className="text-foreground hover:text-foreground">
                 <X className="w-4 h-4" />
               </button>
             </div>
@@ -134,7 +134,7 @@ export default function BurnoutWarningCard({ trackers }) {
               })}
             </div>
 
-            <div className="mt-3 text-center text-xs text-muted-foreground">
+            <div className="mt-3 text-center text-xs text-foreground">
               <TrendingUp className="w-3 h-3 inline mr-1" />
               Based on your past 7 days · same scale as Recovery Score
             </div>

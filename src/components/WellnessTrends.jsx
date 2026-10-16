@@ -59,8 +59,8 @@ export default function WellnessTrends({ trackers = [] }) {
     return (
       <Card className="border-0 shadow-md bg-white/80 backdrop-blur">
         <CardContent className="p-8 text-center">
-          <TrendingUp className="w-10 h-10 mx-auto mb-3 text-muted-foreground" />
-          <p className="text-sm text-muted-foreground">No tracker data yet. Start your daily tracker to see trends.</p>
+          <TrendingUp className="w-10 h-10 mx-auto mb-3 text-foreground" />
+          <p className="text-sm text-foreground">No tracker data yet. Start your daily tracker to see trends.</p>
         </CardContent>
       </Card>
     );
@@ -88,7 +88,7 @@ export default function WellnessTrends({ trackers = [] }) {
               className={`px-3 py-1 text-xs rounded-md font-medium transition-all ${
                 days === t.value
                   ? 'bg-primary text-primary-foreground shadow-sm'
-                  : 'text-muted-foreground hover:text-foreground'
+                  : 'text-foreground hover:text-foreground'
               }`}
             >
               {t.label}
@@ -101,7 +101,7 @@ export default function WellnessTrends({ trackers = [] }) {
       <motion.div initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.05 }}>
         <Card className="border-0 shadow-md bg-white/80 backdrop-blur">
           <CardHeader className="pb-2 pt-4 px-4">
-            <CardTitle className="text-xs font-semibold text-muted-foreground flex items-center gap-2 uppercase tracking-wide">
+            <CardTitle className="text-xs font-semibold text-foreground flex items-center gap-2 uppercase tracking-wide">
               <WinEmoji emoji="😊" size={14} className="inline-block align-middle" /> Mood Score
             </CardTitle>
           </CardHeader>
@@ -115,8 +115,8 @@ export default function WellnessTrends({ trackers = [] }) {
                   </linearGradient>
                 </defs>
                 <CartesianGrid strokeDasharray="3 3" stroke="hsl(var(--border))" />
-                <XAxis dataKey="date" tick={{ fontSize: 10, fill: 'hsl(var(--muted-foreground))' }} tickLine={false} axisLine={false} interval="preserveStartEnd" />
-                <YAxis domain={[0, 10]} tick={{ fontSize: 10, fill: 'hsl(var(--muted-foreground))' }} tickLine={false} axisLine={false} />
+                <XAxis dataKey="date" tick={{ fontSize: 10, fill: 'hsl(var(--foreground))' }} tickLine={false} axisLine={false} interval="preserveStartEnd" />
+                <YAxis domain={[0, 10]} tick={{ fontSize: 10, fill: 'hsl(var(--foreground))' }} tickLine={false} axisLine={false} />
                 <Tooltip content={<CustomTooltip />} />
                 <Area type="monotone" dataKey="mood" name="Mood" stroke="hsl(var(--primary))" strokeWidth={1.5} strokeOpacity={0.5} fill="url(#moodGrad)" dot={false} connectNulls />
                 <Line type="monotone" dataKey="mood_trend" name="Trend" stroke="hsl(var(--primary))" strokeWidth={2.5} dot={false} legendType="none" tooltipType="none" />
@@ -130,7 +130,7 @@ export default function WellnessTrends({ trackers = [] }) {
       <motion.div initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.1 }}>
         <Card className="border-0 shadow-md bg-white/80 backdrop-blur">
           <CardHeader className="pb-2 pt-4 px-4">
-            <CardTitle className="text-xs font-semibold text-muted-foreground flex items-center gap-2 uppercase tracking-wide">
+            <CardTitle className="text-xs font-semibold text-foreground flex items-center gap-2 uppercase tracking-wide">
               <Moon className="w-3.5 h-3.5" /> Sleep Hours
             </CardTitle>
           </CardHeader>
@@ -144,15 +144,15 @@ export default function WellnessTrends({ trackers = [] }) {
                   </linearGradient>
                 </defs>
                 <CartesianGrid strokeDasharray="3 3" stroke="hsl(var(--border))" />
-                <XAxis dataKey="date" tick={{ fontSize: 10, fill: 'hsl(var(--muted-foreground))' }} tickLine={false} axisLine={false} interval="preserveStartEnd" />
-                <YAxis domain={[0, 12]} tick={{ fontSize: 10, fill: 'hsl(var(--muted-foreground))' }} tickLine={false} axisLine={false} />
+                <XAxis dataKey="date" tick={{ fontSize: 10, fill: 'hsl(var(--foreground))' }} tickLine={false} axisLine={false} interval="preserveStartEnd" />
+                <YAxis domain={[0, 12]} tick={{ fontSize: 10, fill: 'hsl(var(--foreground))' }} tickLine={false} axisLine={false} />
                 <Tooltip content={<CustomTooltip />} />
                 <Area type="monotone" dataKey="sleep" name="Sleep (hrs)" stroke="#6366f1" strokeWidth={1.5} strokeOpacity={0.5} fill="url(#sleepGrad)" dot={false} connectNulls />
                 <Line type="monotone" dataKey="sleep_trend" name="Trend" stroke="#6366f1" strokeWidth={2.5} dot={false} legendType="none" tooltipType="none" />
               </ComposedChart>
             </ResponsiveContainer>
             {/* Reference line annotation */}
-            <p className="text-xs text-muted-foreground text-center mt-1">Recommended: 7–9 hours</p>
+            <p className="text-xs text-foreground text-center mt-1">Recommended: 7–9 hours</p>
           </CardContent>
         </Card>
       </motion.div>
@@ -161,7 +161,7 @@ export default function WellnessTrends({ trackers = [] }) {
       <motion.div initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.15 }}>
         <Card className="border-0 shadow-md bg-white/80 backdrop-blur">
           <CardHeader className="pb-2 pt-4 px-4">
-            <CardTitle className="text-xs font-semibold text-muted-foreground flex items-center gap-2 uppercase tracking-wide">
+            <CardTitle className="text-xs font-semibold text-foreground flex items-center gap-2 uppercase tracking-wide">
               <Brain className="w-3.5 h-3.5" /> Stress / Pressure
             </CardTitle>
           </CardHeader>
@@ -175,8 +175,8 @@ export default function WellnessTrends({ trackers = [] }) {
                   </linearGradient>
                 </defs>
                 <CartesianGrid strokeDasharray="3 3" stroke="hsl(var(--border))" />
-                <XAxis dataKey="date" tick={{ fontSize: 10, fill: 'hsl(var(--muted-foreground))' }} tickLine={false} axisLine={false} interval="preserveStartEnd" />
-                <YAxis domain={[0, 10]} tick={{ fontSize: 10, fill: 'hsl(var(--muted-foreground))' }} tickLine={false} axisLine={false} />
+                <XAxis dataKey="date" tick={{ fontSize: 10, fill: 'hsl(var(--foreground))' }} tickLine={false} axisLine={false} interval="preserveStartEnd" />
+                <YAxis domain={[0, 10]} tick={{ fontSize: 10, fill: 'hsl(var(--foreground))' }} tickLine={false} axisLine={false} />
                 <Tooltip content={<CustomTooltip />} />
                 <Area type="monotone" dataKey="stress" name="Stress" stroke="#f43f5e" strokeWidth={1.5} strokeOpacity={0.5} fill="url(#stressGrad)" dot={false} connectNulls />
                 <Line type="monotone" dataKey="stress_trend" name="Trend" stroke="#f43f5e" strokeWidth={2.5} dot={false} legendType="none" tooltipType="none" />
