@@ -238,6 +238,33 @@ html, body {
 .theme-dark .bg-zinc-50,
 .theme-dark .bg-zinc-100 { background-color: hsl(var(--card)); }
 
+/* Cards written as `bg-white/80` (and friends) are the same light surface with a
+   little transparency. Without these rules they stayed white while their text
+   turned light for the dark biome, which made whole cards unreadable — the
+   "half the words are missing" bug on Halloween and the other dark biomes.
+   Each keeps its own transparency, over the theme's card colour. */
+.theme-dark .bg-white\/95 { background-color: hsl(var(--card) / 0.95); }
+.theme-dark .bg-white\/90 { background-color: hsl(var(--card) / 0.9); }
+.theme-dark .bg-white\/85 { background-color: hsl(var(--card) / 0.85); }
+.theme-dark .bg-white\/80 { background-color: hsl(var(--card) / 0.8); }
+.theme-dark .bg-white\/70 { background-color: hsl(var(--card) / 0.7); }
+.theme-dark .bg-white\/60 { background-color: hsl(var(--card) / 0.6); }
+
+/* Mid-grey surfaces (progress tracks, chips, dividers) follow the theme too. */
+.theme-dark .bg-slate-200,
+.theme-dark .bg-slate-300,
+.theme-dark .bg-gray-200,
+.theme-dark .bg-gray-300,
+.theme-dark .bg-zinc-200,
+.theme-dark .bg-zinc-300 { background-color: hsl(var(--muted)); }
+
+/* Faded white text on a dark biome's coloured banner drops below 4.5:1 (the
+   Halloween hero was 3.7:1). The theme's own on-colour text is the readable
+   choice, and it is already tuned for that surface in every biome. */
+.theme-dark .lily-hero .text-white\/70,
+.theme-dark .lily-hero .text-white\/80,
+.theme-dark .lily-hero .text-white\/90 { color: hsl(var(--primary-foreground)); }
+
 /* The full spring palette, applied to actual dashboard surfaces.
    Fewer red-leaning hues: coral & blossom pink are out; butter yellow, mint &
    lavender are in. Each color is clearly different from red. */

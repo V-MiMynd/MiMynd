@@ -10,6 +10,7 @@ import { base44 } from '@/api/base44Client';
 import { getBiome, ICON_MAP } from '@/lib/biomeCurrency';
 import { getActiveSchoolWeek, subscribeToSchoolWeek } from '@/lib/schoolWeek';
 import HelpAlwaysHere from '@/components/HelpAlwaysHere';
+import FeedbackButton from '@/components/FeedbackButton';
 import EmergencyAlertNotice from '@/components/EmergencyAlertNotice';
 import EmergencyContactsButton from '@/components/EmergencyContactsButton';
 import LowMoodHelpPrompt from '@/components/LowMoodHelpPrompt';
@@ -167,6 +168,10 @@ export default function Layout({ children, currentPageName }) {
       
       <HelpAlwaysHere hidden={currentPageName === 'CrisisSupport'} />
       <EmergencyContactsButton hidden={currentPageName === 'CrisisSupport'} />
+      {/* Feedback rides with the two crisis buttons, but stays out of the way:
+          not on Crisis Support (nothing competes with help), not on the feedback
+          page itself, and not on the younger path, where the page is off limits. */}
+      <FeedbackButton hidden={currentPageName === 'CrisisSupport' || currentPageName === 'FeedbackImpact' || isYounger} />
       <LowMoodHelpPrompt hidden={currentPageName === 'CrisisSupport'} />
 
       {/* Bottom Navigation */}

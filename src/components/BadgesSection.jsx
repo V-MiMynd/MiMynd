@@ -211,7 +211,7 @@ function BadgeCard({ badgeKey, earned, onSelect }) {
       className={`relative flex flex-col items-center gap-1.5 rounded-2xl p-3 text-center transition-all ${
         earned
           ? 'bg-white shadow-md border-2 border-amber-200'
-          : 'bg-white/40 border border-slate-200/60'
+          : 'bg-muted/60 border border-border'
       }`}
     >
       {earned && (
