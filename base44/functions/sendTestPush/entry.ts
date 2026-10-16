@@ -3,11 +3,11 @@ import { secrets } from 'base44:runtime';
 import webpush from 'npm:web-push@3.6.7';
 import { validatePushSubscription } from '../../shared/pushEndpointGuard.ts';
 
-// Sends a real server-driven Web Push to the calling user's device so they can
-// verify the full push pipeline (subscription -> VAPID -> push service -> SW
-// notification). Accepts the subscription object in the body to avoid a
-// read-after-write race with the profile save; falls back to the stored
-// push_subscription if none is passed.
+// Sends a real server-driven Web Push to the calling user's own device so they
+// can verify the full push pipeline (subscription -> VAPID -> push service -> SW
+// notification). The device pushed to is the subscription stored on the caller's
+// own profile — the record that proves the device is theirs. A subscription
+// handed in with the request is ignored: it could point at any push endpoint.
 export default async function (req) {
   try {
     const base44 = createClientFromRequest(req);
@@ -19,20 +19,16 @@ export default async function (req) {
     if (!publicKey || !privateKey) return Response.json({ error: 'Push not configured' }, { status: 503 });
     webpush.setVapidDetails('https://mimynd.base44.app', publicKey, privateKey);
 
-    let body = {};
-    try { body = await req.json(); } catch { /* no body */ }
-
-    // Always prefer the subscription stored on the caller's own profile. A
-    // client-supplied one is only a fallback for the moment right after push is
-    // switched on, before that profile save has landed — so the device pushed to
-    // is the caller's own, not one they merely handed in.
+    // Read the subscription from the caller's own profile, with the user-scoped
+    // client so the entity's RLS rules apply: that record is what ties a push
+    // endpoint to this account.
     const profiles = await base44.entities.UserProfile.filter({ created_by: user.email });
     const profile = profiles && profiles[0];
     let stored: any = null;
     if (profile && profile.push_subscription) {
       try { stored = JSON.parse(profile.push_subscription); } catch { stored = null; }
     }
-    const sub = stored || body.subscription;
+    const sub = stored;
     if (!sub) {
       return Response.json({ error: 'No push subscription. Enable push in Wellness Reminders first.' }, { status: 400 });
     }

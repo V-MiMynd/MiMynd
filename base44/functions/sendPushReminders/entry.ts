@@ -1,7 +1,6 @@
 import { createClientFromRequest } from 'npm:@base44/sdk@0.8.44';
 import { secrets } from 'base44:runtime';
 import webpush from 'npm:web-push@3.6.7';
-import { verifyWorkflowTrigger } from '../../shared/verifyTriggerToken.ts';
 import { validatePushSubscription } from '../../shared/pushEndpointGuard.ts';
 import { profileRecipient } from '../../shared/profileRecipient.ts';
 
@@ -15,8 +14,12 @@ export default async function (req) {
   try {
     const base44 = createClientFromRequest(req);
 
-    const { ok } = await verifyWorkflowTrigger(req, base44);
-    if (!ok) return Response.json({ error: 'Forbidden' }, { status: 403 });
+    // Only the platform's scheduled workflow — which calls this function as the
+    // workflow's creator, an app admin — or an admin testing by hand may run this
+    // mass-push function. Everyone else is refused before the VAPID keys are read.
+    const user = await base44.auth.me();
+    if (!user) return Response.json({ error: 'Unauthorized' }, { status: 401 });
+    if (user.role !== 'admin') return Response.json({ error: 'Forbidden' }, { status: 403 });
 
     const publicKey = secrets.get('VAPID_PUBLIC_KEY');
     const privateKey = secrets.get('VAPID_PRIVATE_KEY');

@@ -1,5 +1,4 @@
 import { createClientFromRequest } from 'npm:@base44/sdk@0.8.40';
-import { verifyWorkflowTrigger } from '../../shared/verifyTriggerToken.ts';
 import { escapeHtml } from '../../shared/emailText.ts';
 import { profileRecipient } from '../../shared/profileRecipient.ts';
 
@@ -13,12 +12,13 @@ Deno.serve(async (req) => {
   try {
     const base44 = createClientFromRequest(req);
 
-    // Only the scheduled workflow (passing the shared trigger token) or an admin
-    // may run this mass-email function — blocks anonymous external callers.
-    const { ok } = await verifyWorkflowTrigger(req, base44);
-    if (!ok) {
-      return Response.json({ error: 'Forbidden' }, { status: 403 });
-    }
+    // Only the platform's scheduled workflow — which calls this function as the
+    // workflow's creator, an app admin — or an admin testing by hand may run this
+    // mass-email function: it mails every user their private weekly data, so
+    // everyone else is refused before anything is read.
+    const user = await base44.auth.me();
+    if (!user) return Response.json({ error: 'Unauthorized' }, { status: 401 });
+    if (user.role !== 'admin') return Response.json({ error: 'Forbidden' }, { status: 403 });
 
     const now = new Date();
     const sinceMs = now.getTime() - 7 * 24 * 3600 * 1000;
