@@ -65,6 +65,15 @@ export default function TermsOfService() {
             </p>
           </Section>
 
+          <Section title="Your privacy">
+            <p>
+              As the team that builds and runs MiMynd, we do have the technical ability to access the data stored in the
+              app. We don't go looking through it. We will never go out of our way to read your private entries, journals,
+              or notes, and we will never use your information against you. Keeping your information private is the whole
+              point of MiMynd, and this promise is part of how we run the app.
+            </p>
+          </Section>
+
           <Section title="Acceptable use">
             <ul className="list-disc pl-5 space-y-1">
               <li>Don't use the app to harm yourself or others, or to encourage harm.</li>

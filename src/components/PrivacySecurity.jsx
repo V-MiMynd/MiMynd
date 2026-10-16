@@ -14,6 +14,7 @@ const COMMITMENTS = [
   { emoji: '📋', title: 'Audit trail', desc: 'Your in-app activity is logged for transparency.' },
   { emoji: '⏳', title: 'Minimal retention', desc: 'Delete your account and all of your data anytime.' },
   { emoji: '🚫', title: 'No selling your data', desc: 'We never sell your data. Trusted providers (cloud hosting, AI, email) process data only to deliver features — never for advertising.' },
+  { emoji: '🙈', title: "We don't go looking", desc: "We have the technical ability to access stored data to keep the app running, but we never browse your private entries or use your information against you." },
 ];
 
 const ACTIVITY_LABELS = {
@@ -70,7 +71,7 @@ export default function PrivacySecurity({ user }) {
           {/* Contact */}
           <div className="border-t border-border pt-4 mb-4">
             <p className="text-xs text-muted-foreground">
-              Questions, worries, or want your data removed? Email us at{' '}
+              Questions or worries? Email us at{' '}
               <a href={SUPPORT_MAILTO} className="font-semibold text-primary underline underline-offset-2">{SUPPORT_EMAIL}</a>.
             </p>
           </div>
