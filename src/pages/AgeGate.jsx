@@ -10,6 +10,7 @@ import AgeGateAdultNotice from '@/components/AgeGateAdultNotice';
 import AgeGateYoungerNotice from '@/components/AgeGateYoungerNotice';
 import { CONSENT_VERSION } from '@/lib/consentVersion';
 import { AGE_GROUP_LABEL, MIN_AGE, YOUNGER_BAND, ageGroupFromYear } from '@/lib/age';
+import { startingBalances } from '@/lib/biomeCurrency';
 
 // The age gate asks for one number — the year someone was born — and works their
 // age group out from it, rather than letting people pick a group outright.
@@ -68,6 +69,7 @@ export default function AgeGate() {
         username: `USER_${String(Math.floor(Math.random() * 90000) + 10000)}`,
         ...patch,
         notification_consent: false,
+        balances: startingBalances(),
       });
     },
     onSuccess: async (saved) => {

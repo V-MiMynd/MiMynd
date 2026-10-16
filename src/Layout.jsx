@@ -17,6 +17,7 @@ import PushSubscriptionSync from '@/components/PushSubscriptionSync';
 import NotificationPermissionPrompt from '@/components/NotificationPermissionPrompt';
 import EmergencyContactsSync from '@/components/EmergencyContactsSync';
 import SchoolHolidayApply from '@/components/SchoolHolidayApply';
+import InstallAppPrompt from '@/components/InstallAppPrompt';
 import { isSwipeLocked } from '@/lib/swipeLock';
 import { isYoungerProfile } from '@/lib/age';
 
@@ -160,6 +161,7 @@ export default function Layout({ children, currentPageName }) {
       <SchoolHolidayApply />
       <div className="relative z-10" style={!isHome ? { marginTop: 'calc(48px + env(safe-area-inset-top))' } : {}} onTouchStart={onSwipeStart} onTouchEnd={onSwipeEnd}>
       <EmergencyAlertNotice />
+      <InstallAppPrompt />
       {children}
       </div>
       

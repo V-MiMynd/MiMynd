@@ -411,6 +411,13 @@ export function CurrencyIcon({ theme, profile, className }) {
 
 const POOL_KEY = 'pool';
 
+// Everyone starts with this much in the pool.
+export const STARTING_BALANCE = 100;
+
+export function startingBalances() {
+  return { [POOL_KEY]: STARTING_BALANCE };
+}
+
 // How much the user has, wherever it is currently kept.
 export function getBiomeBalance(profile) {
   const b = (profile && profile.balances) || {};

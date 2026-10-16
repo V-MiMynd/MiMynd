@@ -15,6 +15,7 @@ import { Link } from 'react-router-dom';
 import { triggerBadge } from '@/components/BadgeUnlockToast';
 import confetti from 'canvas-confetti';
 import { THEMES } from '@/pages/LeafShop';
+import { startingBalances } from '@/lib/biomeCurrency';
 import UsernameEditor from '@/components/UsernameEditor';
 import ProgressOverTime from '@/components/ProgressOverTime';
 import BadgesSection from '@/components/BadgesSection';
@@ -253,6 +254,7 @@ export default function Profile() {
       const newProfile = await base44.entities.UserProfile.create({
         username: `USER_${String(Math.floor(Math.random() * 90000) + 10000)}`,
         points: 0,
+        balances: startingBalances(),
         current_streak: 0,
         longest_streak: 0,
         badges: ['first_flight'],

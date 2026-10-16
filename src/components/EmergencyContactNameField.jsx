@@ -5,6 +5,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Button } from '@/components/ui/button';
 import { Check } from 'lucide-react';
+import { startingBalances } from '@/lib/biomeCurrency';
 
 // Lets the user say what their emergency contacts call them. Contacts have no
 // way of knowing a MiMynd username, so this is the name that shows up in the
@@ -42,7 +43,11 @@ export default function EmergencyContactNameField() {
         return base44.entities.UserProfile.update(data.profileId, { contact_name: clean });
       }
       const user = await base44.auth.me();
-      return base44.entities.UserProfile.create({ contact_name: clean, user_email: user.email });
+      return base44.entities.UserProfile.create({
+        contact_name: clean,
+        user_email: user.email,
+        balances: startingBalances(),
+      });
     },
     onSuccess: () => queryClient.invalidateQueries({ queryKey: ['contactDisplayName'] }),
   });
