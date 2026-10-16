@@ -40,6 +40,15 @@ Deno.serve(async (req) => {
       ({ great: 'Great', good: 'Good', okay: 'Okay', low: 'Low', struggling: 'Struggling' } as Record<string, string>)[m]
       ?? escapeHtml(String(m ?? '').slice(0, 40));
     const clamp = (n: number, lo: number, hi: number) => Math.max(lo, Math.min(hi, n));
+    // sleep_hours and pressure_score are stored as numbers, but the owner of a
+    // row can write any string through the entity API. Read them as numbers, so
+    // a value that is not one is dropped instead of being rendered into the
+    // email HTML — a number cannot carry markup, so nothing needs escaping.
+    const numOrNull = (v: any): number | null => {
+      if (v == null || v === '') return null;
+      const n = Number(v);
+      return Number.isFinite(n) ? n : null;
+    };
 
     // Delivery and every owned-record lookup are anchored on the account's own
     // address, resolved from the platform record, never on an editable field.
@@ -162,8 +171,10 @@ Deno.serve(async (req) => {
           const tr = trackerByDate[key];
           const moodCell = mv ? `${moodEmoji(mv)} ${moodLabel(mv)}` : '<span style="color:#cbd5e1">— no check-in</span>';
           const extras: string[] = [];
-          if (tr && tr.sleep_hours) extras.push(`${tr.sleep_hours}h sleep`);
-          if (tr && tr.pressure_score != null) extras.push(`pressure ${tr.pressure_score}/10`);
+          const sleepH = numOrNull(tr?.sleep_hours);
+          const pressure = numOrNull(tr?.pressure_score);
+          if (sleepH) extras.push(`${sleepH}h sleep`);
+          if (pressure !== null) extras.push(`pressure ${pressure}/10`);
           const extraCell = extras.length ? extras.join(' &middot; ') : '<span style="color:#cbd5e1">—</span>';
           dayRows.push(`<tr>
             <td style="padding:7px 0;color:#1e293b;font-size:13px;width:110px;font-weight:700">${dayName} ${mo}/${dd}</td>
