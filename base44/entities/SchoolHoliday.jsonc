@@ -1,0 +1,59 @@
+{
+  "name": "SchoolHoliday",
+  "type": "object",
+  "properties": {
+    "title": {
+      "type": "string",
+      "description": "What the time off is called, e.g. Fall Break or Thanksgiving."
+    },
+    "mode": {
+      "type": "string",
+      "enum": [
+        "on_break",
+        "finals",
+        "ap_season",
+        "test_tomorrow",
+        "project_week",
+        "game_tomorrow",
+        "audition_tomorrow",
+        "normal"
+      ],
+      "default": "on_break",
+      "description": "The School Mode these dates should switch the app to."
+    },
+    "start_date": {
+      "type": "string",
+      "format": "date",
+      "description": "First day off (yyyy-mm-dd)."
+    },
+    "end_date": {
+      "type": "string",
+      "format": "date",
+      "description": "Last day off (yyyy-mm-dd). After this day School Mode goes back to what it was."
+    },
+    "note": {
+      "type": "string",
+      "maxLength": 300,
+      "description": "Optional reminder about the time off."
+    }
+  },
+  "required": [
+    "title",
+    "start_date",
+    "end_date"
+  ],
+  "rls": {
+    "create": {
+      "created_by_id": "{{user.id}}"
+    },
+    "read": {
+      "created_by_id": "{{user.id}}"
+    },
+    "update": {
+      "created_by_id": "{{user.id}}"
+    },
+    "delete": {
+      "created_by_id": "{{user.id}}"
+    }
+  }
+}

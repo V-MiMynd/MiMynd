@@ -15,6 +15,7 @@ import ProductivityTools from '@/components/school/ProductivityTools';
 import useAwardLeaves from '@/hooks/useAwardLeaves';
 import usePullToRefresh from '@/hooks/usePullToRefresh';
 import PullToRefreshIndicator from '@/components/PullToRefreshIndicator';
+import SchoolHolidayPlanner from '@/components/school/SchoolHolidayPlanner';
 
 // ─── MEMES / ENCOURAGEMENT ───────────────────────────────────────────────────
 const FINALS_MEMES = [
@@ -168,14 +169,14 @@ function getBreakChallenges() {
 
 // ─── TAB CONFIGS ──────────────────────────────────────────────────────────────
 const TABS = {
-  finals: ['encourage', 'productivity', 'destress'],
-  ap_season: ['study', 'destress', 'resources'],
-  test_tomorrow: ['tonight', 'destress'],
-  project_week: ['plan', 'destress'],
-  on_break: ['challenges', 'destress'],
-  game_tomorrow: ['prep', 'calm'],
-  audition_tomorrow: ['prep', 'calm'],
-  normal: ['productivity', 'destress', 'habits'],
+  finals: ['encourage', 'productivity', 'destress', 'holidays'],
+  ap_season: ['study', 'destress', 'resources', 'holidays'],
+  test_tomorrow: ['tonight', 'destress', 'holidays'],
+  project_week: ['plan', 'destress', 'holidays'],
+  on_break: ['challenges', 'destress', 'holidays'],
+  game_tomorrow: ['prep', 'calm', 'holidays'],
+  audition_tomorrow: ['prep', 'calm', 'holidays'],
+  normal: ['productivity', 'destress', 'habits', 'holidays'],
 };
 
 const TAB_LABELS = {
@@ -190,11 +191,12 @@ const TAB_LABELS = {
   habits: 'Habits',
   prep: 'Prep',
   calm: 'Calm Down',
+  holidays: 'Plan Ahead',
 };
 const TAB_ICONS = {
   encourage: Sparkles, productivity: Zap, destress: Wind, study: BookOpen,
   resources: LinkIcon, tonight: Moon, plan: ClipboardList, challenges: Target, habits: Leaf,
-  prep: ClipboardList, calm: Wind,
+  prep: ClipboardList, calm: Wind, holidays: Calendar,
 };
 
 // ─── TAB CONTENT ──────────────────────────────────────────────────────────────
@@ -1170,6 +1172,7 @@ export default function SchoolModeHub() {
       case 'plan': return <ProjectPlanTab />;
       case 'challenges': return <BreakChallengesTab onChallengeComplete={handleChallengeComplete} />;
       case 'habits': return <HabitsTab />;
+      case 'holidays': return <SchoolHolidayPlanner />;
       case 'prep': return <PrepTab kind={mode === 'game_tomorrow' ? 'game' : 'audition'} />;
       case 'calm': return <CalmTab kind={mode === 'game_tomorrow' ? 'game' : 'audition'} />;
       default: return null;
