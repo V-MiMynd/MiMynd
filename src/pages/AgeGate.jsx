@@ -70,12 +70,21 @@ export default function AgeGate() {
         notification_consent: false,
       });
     },
-    onSuccess: (saved) => {
+    onSuccess: async (saved) => {
       // Update the shared ['userProfile'] cache synchronously so App.jsx's
       // age-confirmed gate flips open before we navigate (avoids a bounce back
       // to the gate while the refetch is still in flight).
       qc.setQueryData(['userProfile'], saved);
-      navigate('/');
+      // Email the 2-step sign-in code to the address they signed in with, then
+      // send them to the screen that asks for it. The app stays shut until the
+      // code is entered; if the send fails, that screen offers a resend.
+      try {
+        await base44.functions.invoke('sendEmailVerification', {});
+      } catch {
+        /* the verify screen has its own resend */
+      }
+      qc.invalidateQueries({ queryKey: ['emailVerificationStatus'] });
+      navigate('/VerifyEmail');
     },
     onError: (e) => setError(e?.message || 'Something went wrong. Please try again.'),
   });

@@ -12,6 +12,7 @@ import SchoolModeHub from './pages/SchoolModeHub';
 import Support from './pages/Support';
 import CrisisSupport from './pages/CrisisSupport';
 import AgeGate from './pages/AgeGate';
+import VerifyEmail from './pages/VerifyEmail';
 import EmergencyContactSetup from './pages/EmergencyContactSetup';
 import PrivacyPolicy from './pages/PrivacyPolicy';
 import TermsOfService from './pages/TermsOfService';
@@ -53,10 +54,16 @@ const AuthenticatedApp = () => {
       return base44.entities.EmergencyContact.filter({ created_by: user.email }, 'sort_order', 5);
     }
   });
-  // Age verification is temporarily switched off at the app owner's request.
-  // Everything it records (age band, consent version, the younger path) stays in
-  // place, so flipping this back to true turns the gate on again exactly as it was.
-  const GATE_ENABLED = false;
+  // Email 2-step check at sign-in. The record behind it is admin-only, so the
+  // app asks the backend rather than trusting a user-editable profile field.
+  const { data: verification, isSuccess: verificationReady } = useQuery({
+    queryKey: ['emailVerificationStatus'],
+    queryFn: async () => (await base44.functions.invoke('getEmailVerificationStatus', {})).data,
+  });
+  // The gates are on: a signed-in user confirms their age, agrees to the
+  // Privacy Policy and Terms of Use, then passes the emailed 2-step code before
+  // the app opens.
+  const GATE_ENABLED = true;
   const ageConfirmed = !GATE_ENABLED || (themeProfile?.age_confirmed === true && themeProfile?.consent_version === CONSENT_VERSION);
   const activeTheme = themeProfile?.active_theme || 'default';
   const isYounger = isYoungerProfile(themeProfile);
@@ -91,9 +98,17 @@ const AuthenticatedApp = () => {
   // Age & consent gate: authenticated users must confirm their age and agree to
   // the Privacy Policy and Terms of Use before reaching the app. Policy pages
   // stay reachable so the gate can link to them.
-  const GATE_ALLOWED = ['/AgeGate', '/PrivacyPolicy', '/TermsOfService', '/EmergencyContactSetup'];
+  const GATE_ALLOWED = ['/AgeGate', '/VerifyEmail', '/PrivacyPolicy', '/TermsOfService', '/EmergencyContactSetup'];
   if (profileReady && !ageConfirmed && !GATE_ALLOWED.includes(location.pathname)) {
     return <Navigate to="/AgeGate" replace />;
+  }
+  // Agreeing to the policies is not enough on its own: the 2-step code emailed
+  // to the address they signed in with must be entered before the app opens.
+  // Until the backend answers, the gate stays as it is, so a failed lookup can
+  // never lock anyone out.
+  const emailVerified = verification?.verified === true;
+  if (profileReady && ageConfirmed && verificationReady && !emailVerified && !GATE_ALLOWED.includes(location.pathname)) {
+    return <Navigate to="/VerifyEmail" replace />;
   }
   // An emergency contact is required before using the app.
   if (profileReady && ageConfirmed && contactsReady && emergencyContacts.length === 0 && !GATE_ALLOWED.includes(location.pathname)) {
@@ -156,6 +171,11 @@ const AuthenticatedApp = () => {
       <Route path="/AgeGate" element={
         <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -20 }} transition={{ duration: 0.2 }}>
           <AgeGate />
+        </motion.div>
+      } />
+      <Route path="/VerifyEmail" element={
+        <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -20 }} transition={{ duration: 0.2 }}>
+          <VerifyEmail />
         </motion.div>
       } />
       <Route path="/PrivacyPolicy" element={

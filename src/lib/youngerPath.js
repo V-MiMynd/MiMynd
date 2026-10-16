@@ -12,6 +12,7 @@ export const YOUNGER_PATHS = [
   '/Profile',
   '/EmergencyContactSetup',
   '/AgeGate',
+  '/VerifyEmail',
   '/PrivacyPolicy',
   '/TermsOfService',
 ];

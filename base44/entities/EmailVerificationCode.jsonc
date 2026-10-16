@@ -1,0 +1,63 @@
+{
+  "name": "EmailVerificationCode",
+  "type": "object",
+  "properties": {
+    "owner_id": {
+      "type": "string",
+      "description": "The user this code belongs to."
+    },
+    "owner_email": {
+      "type": "string",
+      "description": "The address the code was emailed to."
+    },
+    "code_hash": {
+      "type": "string",
+      "description": "SHA-256 of the user id and the 6-digit code. The code itself is never stored, and this record is admin-only, so the client can never read or edit it."
+    },
+    "expires_at": {
+      "type": "string",
+      "format": "date-time",
+      "description": "When the current code stops working."
+    },
+    "last_sent_at": {
+      "type": "string",
+      "format": "date-time",
+      "description": "When a code was last emailed, used to rate-limit resends."
+    },
+    "attempts": {
+      "type": "number",
+      "default": 0,
+      "description": "Wrong tries against the current code, capped so a code can't be brute-forced."
+    },
+    "verified": {
+      "type": "boolean",
+      "default": false,
+      "description": "Whether the sign-in 2-step check has been passed."
+    }
+  },
+  "required": [
+    "owner_id"
+  ],
+  "rls": {
+    "read": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "create": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "update": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "delete": {
+      "user_condition": {
+        "role": "admin"
+      }
+    }
+  }
+}
