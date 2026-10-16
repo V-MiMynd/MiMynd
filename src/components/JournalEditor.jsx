@@ -14,6 +14,7 @@ import WinEmoji from '@/components/WinEmoji';
 import { detectCrisis } from '@/lib/crisisKeywords';
 import CrisisAlertCard from '@/components/CrisisAlertCard';
 import DictationButton from '@/components/DictationButton';
+import { addBiomeCurrency, getBiomeBalance } from '@/lib/biomeCurrency';
 
 export default function JournalEditor({ journal, onClose }) {
   const queryClient = useQueryClient();
@@ -43,7 +44,7 @@ export default function JournalEditor({ journal, onClose }) {
       const user = await base44.auth.me();
       const profiles = await base44.entities.UserProfile.filter({ created_by: user.email });
       const profile = profiles[0];
-      leafRewardRef.current = { amount: 15, prevLeaves: profile?.leaves || 0, isNew: true };
+      leafRewardRef.current = { amount: 15, prevLeaves: getBiomeBalance(profile), isNew: true };
       
       const created = await base44.entities.JournalEntry.create(data);
       setCurrentJournalId(created.id);
@@ -57,7 +58,7 @@ export default function JournalEditor({ journal, onClose }) {
         }),
         base44.entities.UserProfile.update(profile.id, {
           points: (profile.points || 0) + 10,
-          leaves: (profile.leaves || 0) + 15,
+          balances: addBiomeCurrency(profile, 15).balances,
         })
       ]);
       

@@ -22,8 +22,9 @@ export const ICON_EMOJI = {
   Dog: '🐶', PawPrint: '🐾', Palmtree: '🌴',
 };
 
-// Per-biome shop identity + currency.
-// Each theme is its own "biome" with its own reward currency and themed avatars.
+// Per-biome shop identity + currency name.
+// Each theme is its own "biome" with its own currency name, glyph and avatars,
+// but the balance itself is one shared number — see the balance helpers below.
 export const BIOME_CONFIG = {
   default:   { biomeName: 'Cloud',    shopName: 'Cloud Shop',    currency: 'Cloud',     icon: 'Cloud' },
   forest:    { biomeName: 'Forest',   shopName: 'Leaf Shop',     currency: 'Leaf',     icon: 'Leaf' },
@@ -400,32 +401,38 @@ export function CurrencyIcon({ theme, profile, className }) {
 }
 
 // --- Balance helpers -------------------------------------------------------
+//
+// MiMynd has one currency. The number is the same in every biome — what you
+// have in leaves is what you have in shells, candy or pearls — and only the
+// name and the glyph change with the biome you are in. It is kept under a
+// single key in `balances`. Older profiles that still hold one balance per
+// biome are added up into that one number the first time their currency is
+// read or changed, so nobody loses anything they already earned.
 
-// Read the balance for a biome. First time seeing a biome falls back to legacy
-// `leaves` for the default biome; every other biome starts fresh at 0.
-export function getBiomeBalance(profile, themeKey) {
-  const t = themeKey || (profile && profile.active_theme) || 'default';
+const POOL_KEY = 'pool';
+
+// How much the user has, wherever it is currently kept.
+export function getBiomeBalance(profile) {
   const b = (profile && profile.balances) || {};
-  if (b[t] !== undefined) return b[t];
-  return t === 'default' ? (profile && profile.leaves || 0) : 0;
+  if (typeof b[POOL_KEY] === 'number') return b[POOL_KEY];
+  const held = Object.values(b).filter((v) => typeof v === 'number');
+  if (held.length > 0) return held.reduce((sum, v) => sum + v, 0);
+  return (profile && profile.leaves) || 0;
 }
 
-// Add currency to the active biome. Returns { balances, newBalance, prevBalance }
-// so callers can persist `balances` and pass prevBalance to reward animations.
-export function addBiomeCurrency(profile, amount, themeKey) {
-  const t = themeKey || (profile && profile.active_theme) || 'default';
-  const b = { ...((profile && profile.balances) || {}) };
-  const prev = (t in b) ? b[t] : (t === 'default' ? (profile && profile.leaves || 0) : 0);
-  b[t] = Math.max(0, prev + amount);
-  return { balances: b, newBalance: b[t], prevBalance: prev };
+// Add currency. Returns { balances, newBalance, prevBalance } so callers can
+// persist `balances` and pass prevBalance to reward animations. Writing the
+// pooled balance also folds any older per-biome balances into it.
+export function addBiomeCurrency(profile, amount) {
+  const prev = getBiomeBalance(profile);
+  const newBalance = Math.max(0, prev + amount);
+  return { balances: { [POOL_KEY]: newBalance }, newBalance, prevBalance: prev };
 }
 
-// Subtract currency from a biome for a purchase. Returns null if insufficient.
-export function spendBiomeCurrency(profile, cost, themeKey) {
-  const t = themeKey || (profile && profile.active_theme) || 'default';
-  const current = getBiomeBalance(profile, t);
+// Subtract currency for a purchase. Returns null if there is not enough.
+export function spendBiomeCurrency(profile, cost) {
+  const current = getBiomeBalance(profile);
   if (current < cost) return null;
-  const b = { ...((profile && profile.balances) || {}) };
-  b[t] = current - cost;
-  return { balances: b, newBalance: b[t] };
+  const newBalance = current - cost;
+  return { balances: { [POOL_KEY]: newBalance }, newBalance };
 }

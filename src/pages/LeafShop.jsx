@@ -127,7 +127,7 @@ export default function LeafShop() {
     mutationFn: async ({ type, key, cost }) => {
       if (!profile) return {};
       const activeTheme = profile.active_theme || 'default';
-      const spend = spendBiomeCurrency(profile, cost, activeTheme);
+      const spend = spendBiomeCurrency(profile, cost);
       if (!spend) throw new Error(`Not enough ${getBiome(activeTheme).currency.toLowerCase()}s!`);
       const updates = { balances: spend.balances };
       let biomeBadge = null;
@@ -186,7 +186,7 @@ export default function LeafShop() {
 
   const activeTheme = profile?.active_theme || 'default';
   const biome = getBiome(activeTheme);
-  const balance = getBiomeBalance(profile, activeTheme);
+  const balance = getBiomeBalance(profile);
   const biomeAvatars = getBiomeAvatars(activeTheme);
   const unlockedAvatars = profile?.unlocked_avatars || ['🌱'];
   const activeAvatar = profile?.active_avatar || '🌱';
@@ -237,7 +237,7 @@ export default function LeafShop() {
             <p className="text-sm text-secondary-foreground font-medium flex items-center gap-1.5">
               <CurrencyIcon theme={activeTheme} className="w-4 h-4" /> How to earn {biome.currency.toLowerCase()}s
             </p>
-            <p className="text-xs text-secondary-foreground/80 mt-1">Daily check-in: <strong>+20</strong> · Mood check-in: <strong>+5</strong> · Coping tool: <strong>+10</strong> · Streak bonus: <strong>+5 per day</strong> · Each biome is a fresh economy.</p>
+            <p className="text-xs text-secondary-foreground/80 mt-1">Daily check-in: <strong>+20</strong> · Mood check-in: <strong>+5</strong> · Coping tool: <strong>+10</strong> · Streak bonus: <strong>+5 per day</strong> · One balance everywhere: your leaves are your shells.</p>
           </CardContent>
         </Card>
 

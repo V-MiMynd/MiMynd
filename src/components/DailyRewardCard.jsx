@@ -27,7 +27,7 @@ export default function DailyRewardCard({ profile }) {
   const claim = useMutation({
     mutationFn: async () => {
       const newStreak = (lastClaim === yesterdayStr()) ? streak + 1 : 1;
-      const res = addBiomeCurrency(profile, REWARD, theme);
+      const res = addBiomeCurrency(profile, REWARD);
       await base44.entities.UserProfile.update(profile.id, {
         balances: res.balances,
         last_daily_reward: today,
