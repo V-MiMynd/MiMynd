@@ -163,7 +163,7 @@ export default function PatternDetection({ trackers }) {
           <div className="h-[200px]">
             <ResponsiveContainer width="100%" height="100%">
               <ScatterChart margin={{ top: 8, right: 16, left: -16, bottom: 20 }}>
-                <CartesianGrid strokeDasharray="3 3" stroke="#f1f5f9" />
+                <CartesianGrid strokeDasharray="3 3" stroke="hsl(var(--border))" />
                 <XAxis
                   dataKey="workload"
                   type="number"
@@ -172,7 +172,7 @@ export default function PatternDetection({ trackers }) {
                   tick={{ fontSize: 10 }}
                   tickLine={false}
                   axisLine={false}
-                  label={{ value: 'Study Hours', position: 'insideBottom', offset: -12, fontSize: 10, fill: '#94a3b8' }}
+                  label={{ value: 'Study Hours', position: 'insideBottom', offset: -12, fontSize: 10, fill: 'hsl(var(--muted-foreground))' }}
                 />
                 <YAxis
                   dataKey="mood"
@@ -183,7 +183,7 @@ export default function PatternDetection({ trackers }) {
                   tick={{ fontSize: 10 }}
                   tickLine={false}
                   axisLine={false}
-                  label={{ value: 'Mood', angle: -90, position: 'insideLeft', offset: 12, fontSize: 10, fill: '#94a3b8' }}
+                  label={{ value: 'Mood', angle: -90, position: 'insideLeft', offset: 12, fontSize: 10, fill: 'hsl(var(--muted-foreground))' }}
                 />
                 <Tooltip
                   cursor={{ strokeDasharray: '3 3' }}

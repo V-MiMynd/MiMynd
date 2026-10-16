@@ -184,7 +184,7 @@ export default function Feelings() {
           >
             <CardContent className="p-5">
               <div className="flex items-center justify-between">
-                <div className={hasTodayEntry ? 'text-teal-900' : 'text-white'}>
+                <div className={hasTodayEntry ? 'text-teal-900' : 'text-primary-foreground'}>
                   <div className="flex items-center gap-2 mb-1">
                     {hasTodayEntry ? <Bell className="w-5 h-5" /> : <ClipboardList className="w-5 h-5" />}
                     <span className="text-sm font-medium">Daily Tracker</span>
@@ -192,12 +192,12 @@ export default function Feelings() {
                   <h3 className="text-xl font-semibold">
                     {hasTodayEntry ? "Today's entry completed ✓" : "Track your day"}
                   </h3>
-                  <p className={`text-sm mt-1 ${hasTodayEntry ? 'text-teal-700' : 'text-blue-100'}`}>
+                  <p className={`text-sm mt-1 ${hasTodayEntry ? 'text-teal-700' : 'text-primary-foreground'}`}>
                     {hasTodayEntry ? "Tap to view or edit" : "Log mood, sleep, study hours & more"}
                   </p>
                 </div>
                 <div className="flex flex-col items-end gap-1">
-                  <ChevronRight className={`w-6 h-6 ${hasTodayEntry ? 'text-teal-400' : 'text-white/80'}`} />
+                  <ChevronRight className={`w-6 h-6 ${hasTodayEntry ? 'text-teal-700' : 'text-primary-foreground/80'}`} />
                   {/* Tick marks for today's entries */}
                   {todayTrackers.length > 0 && (
                     <div className="flex gap-0.5">

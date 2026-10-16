@@ -79,7 +79,7 @@ export default function RecoveryScore({ trackers, journals = [] }) {
         <div className="flex items-center gap-4 mb-4">
           <div className="relative w-20 h-20">
             <svg className="w-20 h-20 -rotate-90" viewBox="0 0 72 72">
-              <circle cx="36" cy="36" r="30" fill="none" stroke="#f1f5f9" strokeWidth="8" />
+              <circle cx="36" cy="36" r="30" fill="none" stroke="hsl(var(--border))" strokeWidth="8" />
               <motion.circle
                 cx="36" cy="36" r="30"
                 fill="none"

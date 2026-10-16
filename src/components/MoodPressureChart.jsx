@@ -38,14 +38,14 @@ export default function MoodPressureChart({ trackers }) {
   return (
     <ResponsiveContainer width="100%" height={220}>
       <LineChart data={last30} margin={{ top: 5, right: 5, left: -20, bottom: 0 }}>
-        <CartesianGrid strokeDasharray="3 3" stroke="#f1f5f9" />
+        <CartesianGrid strokeDasharray="3 3" stroke="hsl(var(--border))" />
         <XAxis
           dataKey="label"
-          tick={{ fontSize: 10, fill: '#94a3b8' }}
+          tick={{ fontSize: 10, fill: 'hsl(var(--muted-foreground))' }}
           interval={Math.floor(last30.length / 5)}
           tickLine={false}
         />
-        <YAxis domain={[1, 10]} tick={{ fontSize: 10, fill: '#94a3b8' }} tickLine={false} axisLine={false} />
+        <YAxis domain={[1, 10]} tick={{ fontSize: 10, fill: 'hsl(var(--muted-foreground))' }} tickLine={false} axisLine={false} />
         <Tooltip content={<CustomTooltip />} />
         <Legend
           formatter={v => <span className="text-xs text-slate-500 inline-flex items-center gap-1">{v === 'mood' ? <><WinEmoji emoji="😊" size={12} className="inline-block align-middle" /> Mood</> : <><WinEmoji emoji="🌩️" size={12} className="inline-block align-middle" /> Pressure</>}</span>}

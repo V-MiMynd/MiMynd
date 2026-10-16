@@ -179,9 +179,9 @@ export default function EmotionDiscovery() {
             </p>
             <ResponsiveContainer width="100%" height={180}>
               <ScatterChart margin={{ top: 8, right: 8, bottom: 0, left: -20 }}>
-                <CartesianGrid strokeDasharray="3 3" stroke="#f1f5f9" />
+                <CartesianGrid strokeDasharray="3 3" stroke="hsl(var(--border))" />
                 <XAxis dataKey="x" type="number" domain={['auto', 'auto']} tick={false} axisLine={false} tickLine={false}
-                  label={{ value: 'Time →', position: 'insideBottom', dy: 8, fontSize: 10, fill: '#94a3b8' }} />
+                  label={{ value: 'Time →', position: 'insideBottom', dy: 8, fontSize: 10, fill: 'hsl(var(--muted-foreground))' }} />
                 <YAxis dataKey="y" type="number" domain={[0.5, 10.5]} ticks={[1,3,5,7,9]} tick={{ fontSize: 11 }} />
                 <ZAxis dataKey="z" range={[60, 60]} />
                 <Tooltip content={<CustomTooltip />} />

@@ -56,11 +56,11 @@ export default function MoodChart({ entries = [], trackers = [] }) {
               <stop offset="95%" stopColor="#818cf8" stopOpacity={0} />
             </linearGradient>
           </defs>
-          <CartesianGrid strokeDasharray="3 3" stroke="#f1f5f9" />
-          <XAxis dataKey="label" tick={{ fontSize: 11, fill: '#94a3b8' }} axisLine={false} tickLine={false} />
+          <CartesianGrid strokeDasharray="3 3" stroke="hsl(var(--border))" />
+          <XAxis dataKey="label" tick={{ fontSize: 11, fill: 'hsl(var(--muted-foreground))' }} axisLine={false} tickLine={false} />
           <YAxis domain={[1, 5]} ticks={[1, 2, 3, 4, 5]}
             tickFormatter={v => moodLabels[v]?.[0] || ''}
-            tick={{ fontSize: 10, fill: '#94a3b8' }} axisLine={false} tickLine={false} />
+            tick={{ fontSize: 10, fill: 'hsl(var(--muted-foreground))' }} axisLine={false} tickLine={false} />
           <Tooltip content={<CustomTooltip />} />
           <Area type="monotone" dataKey="mood" name="Mood" stroke="#818cf8" fill="url(#moodGrad)" strokeWidth={2.5} connectNulls dot={{ r: 3, fill: '#818cf8', strokeWidth: 0 }} activeDot={{ r: 5 }} />
           {data.some(d => d.pressure !== null) && (

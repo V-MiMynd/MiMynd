@@ -52,7 +52,7 @@ export default function WeeklyRhythm({ trackers = [] }) {
             <div className="h-[170px]">
               <ResponsiveContainer width="100%" height="100%">
                 <BarChart data={chartData} margin={{ top: 8, right: 8, left: -22, bottom: 0 }}>
-                  <CartesianGrid strokeDasharray="3 3" stroke="#f1f5f9" vertical={false} />
+                  <CartesianGrid strokeDasharray="3 3" stroke="hsl(var(--border))" vertical={false} />
                   <XAxis dataKey="name" tick={{ fontSize: 11 }} tickLine={false} axisLine={false} />
                   <YAxis domain={[0, 10]} ticks={[0, 5, 10]} tick={{ fontSize: 10 }} tickLine={false} axisLine={false} />
                   <Tooltip
