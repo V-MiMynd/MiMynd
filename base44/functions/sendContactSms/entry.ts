@@ -3,11 +3,11 @@ import { smsBody } from '../../shared/smsGateway.ts';
 import { canTextContact } from '../../shared/contactConsent.ts';
 import { sendSms } from '../../shared/smsSender.ts';
 
-// Texts ONE of the signed-in user's own emergency contacts — through Twilio when
-// the app has Twilio credentials, otherwise through that contact's carrier
-// email-to-SMS gateway. Used by the "Send a test text" button on the contact
-// card, and by "Text" on a computer — where there is no messages app to hand the
-// number to, so the message is sent for real instead.
+// Texts ONE of the signed-in user's own emergency contacts — through that
+// contact's carrier email-to-SMS gateway, which needs no credentials. Used by the
+// "Send a test text" button on the contact card, and by "Text" on a computer —
+// where there is no messages app to hand the number to, so the message is sent
+// for real instead.
 //
 // Only ever touches the caller's own contact: ownership is verified in the query,
 // never assumed. The message is a fixed, pre-written line — no user-supplied text

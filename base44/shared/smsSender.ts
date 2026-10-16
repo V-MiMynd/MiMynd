@@ -1,53 +1,21 @@
 // Sends one text message to a phone number.
 //
-// Preferred route is Twilio (real SMS, works for any carrier and from any
-// country) once the app has Twilio credentials saved. Until then it falls back
-// to the contact's carrier email-to-SMS gateway — best-effort, US only, and
-// some carriers (e.g. AT&T) have retired that route entirely.
+// US carriers run an email-to-SMS gateway, so a message sent to
+// <number>@<carrier gateway> arrives as a normal text. That is the only route
+// MiMynd uses: it needs no account and no credentials of its own, so texting
+// works without anything being configured first.
 //
-// Credentials, set from the app dashboard's Secrets page:
-//   TWILIO_ACCOUNT_SID, TWILIO_AUTH_TOKEN, TWILIO_FROM_NUMBER
+// Gateways are best-effort — a carrier that has retired its gateway, or a number
+// on a network we cannot map, will not deliver — so the result is always
+// reported back rather than assumed.
 //
 // Every caller of this module must send a fixed, pre-written line — never text
 // typed by a user — and must pass the recipient's consent state: MiMynd asks a
 // person before it texts them, and never texts someone who said no.
 
-import { secrets } from 'base44:runtime';
 import { gatewayAddress } from './smsGateway.ts';
 
-type TwilioConfig = { sid: string; token: string; from: string };
-
-// Never throws: an unset secret must not take the whole function down.
-function twilioConfig(): TwilioConfig | null {
-  try {
-    const sid = String(secrets.get('TWILIO_ACCOUNT_SID') || '').trim();
-    const token = String(secrets.get('TWILIO_AUTH_TOKEN') || '').trim();
-    const from = String(secrets.get('TWILIO_FROM_NUMBER') || '').trim();
-    if (!sid || !token || !from) return null;
-    return { sid, token, from };
-  } catch {
-    return null;
-  }
-}
-
-// True once Twilio credentials are saved, so callers can tell "not switched on
-// for this app yet" apart from "that message did not go through".
-export function textingConfigured(): boolean {
-  return twilioConfig() !== null;
-}
-
-// Twilio wants E.164 (+15551234567). Only US numbers are accepted: MiMynd texts
-// the user's own emergency contacts, who are US numbers, and refusing anything
-// else stops the app's number from being used to text arbitrary international
-// destinations.
-function toE164(phone: string): string | null {
-  const digits = String(phone || '').replace(/\D/g, '');
-  if (digits.length === 10) return `+1${digits}`;
-  if (digits.length === 11 && digits.startsWith('1')) return `+${digits}`;
-  return null;
-}
-
-export type SmsResult = { sent: boolean; via: 'twilio' | 'gateway' | null; error?: string };
+export type SmsResult = { sent: boolean; via: 'gateway' | null; error?: string };
 
 type SendOptions = {
   phone?: string;
@@ -59,8 +27,8 @@ type SendOptions = {
 };
 
 // Ceiling on texts sent for one user in a day. Generous for real use (an alert
-// reaches at most a few contacts) and enough to stop the app's number being
-// driven as a bulk sender.
+// reaches at most a few contacts) and enough to stop the app being driven as a
+// bulk sender.
 export const SMS_DAILY_CAP = 15;
 
 // Every send is recorded so the cap can be counted. Both helpers are
@@ -121,53 +89,8 @@ export async function sendSms(
     };
   }
 
-  const config = twilioConfig();
-  const number = toE164(String(phone || ''));
-
-  if (config && number) {
-    try {
-      const res = await fetch(
-        `https://api.twilio.com/2010-04-01/Accounts/${config.sid}/Messages.json`,
-        {
-          method: 'POST',
-          headers: {
-            Authorization: `Basic ${btoa(`${config.sid}:${config.token}`)}`,
-            'Content-Type': 'application/x-www-form-urlencoded',
-          },
-          body: new URLSearchParams({
-            To: number,
-            From: config.from,
-            Body: text,
-          }).toString(),
-        },
-      );
-      if (res.ok) {
-        await logSend(base44, String(userEmail || ''), number, kind);
-        return { sent: true, via: 'twilio' };
-      }
-      const detail = await res.json().catch(() => ({}));
-      return {
-        sent: false,
-        via: 'twilio',
-        error: detail?.message
-          ? `Could not send that text: ${detail.message}`
-          : 'Could not send that text right now.',
-      };
-    } catch (e) {
-      console.error('twilio send failed', e);
-      return { sent: false, via: 'twilio', error: 'Could not reach the texting service.' };
-    }
-  }
-
-  if (config && !number) {
-    return {
-      sent: false,
-      via: 'twilio',
-      error: 'That phone number does not look like a mobile number. Check it in this contact\u2019s details.',
-    };
-  }
-
-  // No Twilio yet: try the contact's carrier email-to-SMS gateway.
+  // The contact's own carrier gateway is the route: no credentials, no account,
+  // and nothing for the app to have switched on.
   const to = gatewayAddress(String(phone || ''), String(carrier || ''));
   if (to) {
     try {
@@ -187,6 +110,6 @@ export async function sendSms(
   return {
     sent: false,
     via: null,
-    error: 'Texting is not switched on for this app yet. Copy the number and text them from your phone.',
+    error: 'Could not send that text right now. Text them from your own phone instead.',
   };
 }
