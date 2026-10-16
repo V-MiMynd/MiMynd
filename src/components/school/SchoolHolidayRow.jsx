@@ -1,12 +1,15 @@
 import { motion } from 'framer-motion';
 import { Trash2, CalendarDays } from 'lucide-react';
 import { SCHOOL_WEEK_MODES } from '@/lib/schoolWeek';
-import { daysUntil, holidayStatus } from '@/lib/schoolSchedule';
+import { addDays, daysUntil, holidayStatus, isDayBeforeMode, presetForMode } from '@/lib/schoolSchedule';
 
-function formatDay(dateStr) {
+function formatDay(dateStr, withWeekday = false) {
   const d = new Date(`${dateStr}T12:00:00`);
   if (Number.isNaN(d.getTime())) return dateStr;
-  return d.toLocaleDateString(undefined, { month: 'short', day: 'numeric' });
+  return d.toLocaleDateString(
+    undefined,
+    withWeekday ? { weekday: 'short', month: 'short', day: 'numeric' } : { month: 'short', day: 'numeric' },
+  );
 }
 
 function statusText(holiday, today) {
@@ -22,8 +25,19 @@ function statusText(holiday, today) {
 export default function SchoolHolidayRow({ holiday, today, onDelete }) {
   const state = holidayStatus(holiday, today);
   const mode = SCHOOL_WEEK_MODES.find((m) => m.id === holiday.mode);
+  const preset = presetForMode(holiday.mode);
   const Icon = mode?.icon || CalendarDays;
   const isActive = state === 'active';
+  const dayBefore = isDayBeforeMode(holiday.mode);
+  const eventDate = dayBefore ? addDays(holiday.end_date, 1) : null;
+
+  const when = dayBefore
+    ? `${preset?.label || 'It'} on ${formatDay(eventDate, true)}`
+    : `${formatDay(holiday.start_date)} – ${formatDay(holiday.end_date)}`;
+
+  const modeLine = dayBefore
+    ? `School Mode on ${formatDay(holiday.start_date, true)} — the day before`
+    : `School Mode: ${mode?.label || 'On Break'}`;
 
   return (
     <motion.div
@@ -36,13 +50,11 @@ export default function SchoolHolidayRow({ holiday, today, onDelete }) {
       <Icon className="w-5 h-5 text-primary flex-shrink-0 mt-0.5" />
       <div className="flex-1 min-w-0">
         <p className="font-bold text-sm text-foreground">{holiday.title}</p>
-        <p className="text-xs text-muted-foreground mt-0.5">
-          {formatDay(holiday.start_date)} – {formatDay(holiday.end_date)}
-        </p>
+        <p className="text-xs text-muted-foreground mt-0.5">{when}</p>
+        <p className="text-[11px] text-muted-foreground mt-0.5">{modeLine}</p>
         <p className={`text-xs font-semibold mt-1 ${isActive ? 'text-primary' : 'text-muted-foreground'}`}>
           {statusText(holiday, today)}
         </p>
-        <p className="text-[11px] text-muted-foreground mt-0.5">School Mode becomes {mode?.label || 'On Break'}</p>
         {holiday.note && <p className="text-xs text-foreground/70 mt-1.5">{holiday.note}</p>}
       </div>
       <button

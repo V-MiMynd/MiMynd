@@ -4,7 +4,7 @@
   "properties": {
     "title": {
       "type": "string",
-      "description": "What the time off is called, e.g. Fall Break or Thanksgiving."
+      "description": "What the user calls it, e.g. Biology test or Thanksgiving break."
     },
     "mode": {
       "type": "string",
@@ -19,22 +19,22 @@
         "normal"
       ],
       "default": "on_break",
-      "description": "The School Mode these dates should switch the app to."
+      "description": "The School Mode the app switches to for these dates."
     },
     "start_date": {
       "type": "string",
       "format": "date",
-      "description": "First day off (yyyy-mm-dd)."
+      "description": "First day the School Mode is on (yyyy-mm-dd)."
     },
     "end_date": {
       "type": "string",
       "format": "date",
-      "description": "Last day off (yyyy-mm-dd). After this day School Mode goes back to what it was."
+      "description": "Last day the School Mode is on (yyyy-mm-dd). After it, the week the user had before comes back."
     },
     "note": {
       "type": "string",
       "maxLength": 300,
-      "description": "Optional reminder about the time off."
+      "description": "Optional reminder about what is coming up."
     }
   },
   "required": [

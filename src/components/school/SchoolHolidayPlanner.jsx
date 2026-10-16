@@ -51,16 +51,19 @@ export default function SchoolHolidayPlanner() {
       <div className="bg-primary/5 border border-primary/20 rounded-2xl p-4 flex gap-3 items-start">
         <Palmtree className="w-5 h-5 text-primary flex-shrink-0 mt-0.5" />
         <p className="text-xs text-foreground/80 leading-relaxed">
-          Put your breaks in now and School Mode flips to them on their own — no need to remember on the day. When a
-          break ends, your week goes back to what it was.
+          Put in what you have coming up — a test, an audition, a break, a project, finals or AP season — and School
+          Mode switches to it on its own. Tests, auditions and games flip the day before; everything else stays on for
+          the whole stretch, then your week goes back to normal.
         </p>
       </div>
 
       {planned.length === 0 && !adding && (
         <div className="rounded-2xl border border-border bg-card p-5 text-center">
           <CalendarPlus className="w-8 h-8 text-primary mx-auto mb-2" />
-          <p className="font-bold text-sm text-foreground">No time off planned yet</p>
-          <p className="text-xs text-muted-foreground mt-1">Add a break coming up and it takes care of itself.</p>
+          <p className="font-bold text-sm text-foreground">Nothing planned yet</p>
+          <p className="text-xs text-muted-foreground mt-1">
+            Add a test, a break, or anything else coming up and School Mode follows along.
+          </p>
         </div>
       )}
 
@@ -78,7 +81,7 @@ export default function SchoolHolidayPlanner() {
 
       {!adding && (
         <Button onClick={() => setAdding(true)} variant="outline" className="w-full rounded-xl font-bold">
-          <CalendarPlus className="w-4 h-4 mr-2" /> Add time off
+          <CalendarPlus className="w-4 h-4 mr-2" /> Add something coming up
         </Button>
       )}
     </div>

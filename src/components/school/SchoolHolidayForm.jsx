@@ -1,93 +1,147 @@
 import { useState } from 'react';
 import { Button } from '@/components/ui/button';
-import { SCHOOL_WEEK_MODES } from '@/lib/schoolWeek';
-import { todayKey } from '@/lib/schoolSchedule';
+import { PLAN_PRESETS, addDays, isDayBeforeMode, schoolModeLabel, todayKey } from '@/lib/schoolSchedule';
 
 const FIELD =
   'w-full rounded-xl border border-input bg-background px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-ring';
 const LABEL = 'text-xs font-semibold text-foreground';
 
+function formatDay(dateStr) {
+  const d = new Date(`${dateStr}T12:00:00`);
+  if (Number.isNaN(d.getTime())) return dateStr;
+  return d.toLocaleDateString(undefined, { weekday: 'short', month: 'short', day: 'numeric' });
+}
+
 export default function SchoolHolidayForm({ onSave, onCancel, saving }) {
+  const [presetId, setPresetId] = useState('test');
   const [title, setTitle] = useState('');
+  const [date, setDate] = useState(todayKey());
   const [start, setStart] = useState(todayKey());
   const [end, setEnd] = useState(todayKey());
-  const [mode, setMode] = useState('on_break');
   const [note, setNote] = useState('');
   const [error, setError] = useState('');
 
+  const preset = PLAN_PRESETS.find((p) => p.id === presetId) || PLAN_PRESETS[0];
+  const dayBefore = isDayBeforeMode(preset.mode);
+  // A one-day event switches School Mode the day before; everything else stays
+  // on for the whole stretch the user picks.
+  const windowStart = dayBefore ? addDays(date, -1) : start;
+  const windowEnd = dayBefore ? addDays(date, -1) : end;
+
   const submit = () => {
-    if (!title.trim()) {
-      setError('Give the break a name.');
+    if (dayBefore && !date) {
+      setError('Pick the day it is on.');
       return;
     }
-    if (!start || !end) {
+    if (!dayBefore && (!start || !end)) {
       setError('Pick the first and last day.');
       return;
     }
-    if (end < start) {
+    if (!dayBefore && end < start) {
       setError('The last day has to be on or after the first day.');
       return;
     }
     setError('');
-    onSave({ title: title.trim(), start_date: start, end_date: end, mode, note: note.trim() });
+    onSave({
+      title: title.trim() || preset.label,
+      start_date: windowStart,
+      end_date: windowEnd,
+      mode: preset.mode,
+      note: note.trim(),
+    });
   };
 
   return (
     <div className="rounded-2xl border border-border bg-card p-4 space-y-3">
-      <p className="font-bold text-sm text-foreground">Add time off</p>
+      <p className="font-bold text-sm text-foreground">What is coming up?</p>
+
+      <div className="grid grid-cols-2 gap-2">
+        {PLAN_PRESETS.map((p) => (
+          <button
+            key={p.id}
+            type="button"
+            onClick={() => setPresetId(p.id)}
+            className={`flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-bold text-left transition-all ${
+              p.id === preset.id ? 'bg-primary text-primary-foreground' : 'bg-muted text-foreground hover:bg-muted/80'
+            }`}
+          >
+            <span>{p.emoji}</span>
+            <span>{p.label}</span>
+          </button>
+        ))}
+      </div>
 
       <div>
-        <label className={LABEL} htmlFor="holiday-title">What's it called?</label>
+        <label className={LABEL} htmlFor="plan-title">
+          Name it <span className="font-medium text-muted-foreground">optional</span>
+        </label>
         <input
-          id="holiday-title"
+          id="plan-title"
           value={title}
           onChange={(e) => setTitle(e.target.value)}
-          placeholder="Fall Break"
+          placeholder={`e.g. ${preset.example}`}
           className={`${FIELD} mt-1`}
         />
       </div>
 
-      <div className="grid grid-cols-2 gap-3">
+      {dayBefore ? (
         <div>
-          <label className={LABEL} htmlFor="holiday-start">First day off</label>
+          <label className={LABEL} htmlFor="plan-date">When is it?</label>
           <input
-            id="holiday-start"
+            id="plan-date"
             type="date"
-            value={start}
-            onChange={(e) => setStart(e.target.value)}
+            value={date}
+            onChange={(e) => setDate(e.target.value)}
             className={`${FIELD} mt-1`}
           />
         </div>
-        <div>
-          <label className={LABEL} htmlFor="holiday-end">Last day off</label>
-          <input
-            id="holiday-end"
-            type="date"
-            value={end}
-            onChange={(e) => setEnd(e.target.value)}
-            className={`${FIELD} mt-1`}
-          />
+      ) : (
+        <div className="grid grid-cols-2 gap-3">
+          <div>
+            <label className={LABEL} htmlFor="plan-start">First day</label>
+            <input
+              id="plan-start"
+              type="date"
+              value={start}
+              onChange={(e) => setStart(e.target.value)}
+              className={`${FIELD} mt-1`}
+            />
+          </div>
+          <div>
+            <label className={LABEL} htmlFor="plan-end">Last day</label>
+            <input
+              id="plan-end"
+              type="date"
+              value={end}
+              onChange={(e) => setEnd(e.target.value)}
+              className={`${FIELD} mt-1`}
+            />
+          </div>
         </div>
+      )}
+
+      <div className="rounded-xl bg-primary/5 border border-primary/15 px-3 py-2.5">
+        <p className="text-xs text-foreground/80">
+          {dayBefore ? (
+            <>
+              School Mode switches to <strong>{schoolModeLabel(preset.mode)}</strong> on {formatDay(windowStart)} — the
+              day before.
+            </>
+          ) : (
+            <>
+              School Mode stays on <strong>{schoolModeLabel(preset.mode)}</strong> from {formatDay(windowStart)} to{' '}
+              {formatDay(windowEnd)}.
+            </>
+          )}
+        </p>
       </div>
 
       <div>
-        <label className={LABEL} htmlFor="holiday-mode">School Mode for those days</label>
-        <select
-          id="holiday-mode"
-          value={mode}
-          onChange={(e) => setMode(e.target.value)}
-          className={`${FIELD} mt-1`}
-        >
-          {SCHOOL_WEEK_MODES.map((m) => (
-            <option key={m.id} value={m.id}>{m.label}</option>
-          ))}
-        </select>
-      </div>
-
-      <div>
-        <label className={LABEL} htmlFor="holiday-note">Reminder for yourself <span className="font-medium text-muted-foreground">optional</span></label>
+        <label className={LABEL} htmlFor="plan-note">
+          Reminder for yourself <span className="font-medium text-muted-foreground">optional</span>
+        </label>
         <input
-          id="holiday-note"
+          id="plan-note"
           value={note}
           onChange={(e) => setNote(e.target.value)}
           placeholder="Pack for the trip"
@@ -100,7 +154,7 @@ export default function SchoolHolidayForm({ onSave, onCancel, saving }) {
 
       <div className="flex gap-2">
         <Button onClick={submit} disabled={saving} className="flex-1 rounded-xl font-bold">
-          {saving ? 'Saving…' : 'Save break'}
+          {saving ? 'Saving…' : 'Save'}
         </Button>
         <Button variant="outline" onClick={onCancel} className="rounded-xl">Cancel</Button>
       </div>
