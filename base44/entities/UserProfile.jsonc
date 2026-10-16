@@ -186,6 +186,16 @@
       "format": "date",
       "description": "Local date the user last looked at their school calendar and confirmed School Mode still matches, or the last date MiMynd nudged them about it (yyyy-mm-dd). Keeps that nudge to about once a month."
     },
+    "feedback_count": {
+      "type": "number",
+      "default": 0,
+      "description": "How many times the user has sent Feedback & Impact feedback. Kept here, never on the feedback record, so a later submission can be labelled a follow-up while the answers themselves stay unlinked to the account."
+    },
+    "last_feedback_date": {
+      "type": "string",
+      "format": "date",
+      "description": "Local date the user last sent feedback (yyyy-mm-dd). Used to thank them on the form and to keep it to one submission a day, without sending reminders."
+    },
     "description": {
       "type": "string",
       "maxLength": 1000,

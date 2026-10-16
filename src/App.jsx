@@ -14,6 +14,7 @@ import CrisisSupport from './pages/CrisisSupport';
 import AgeGate from './pages/AgeGate';
 import VerifyEmail from './pages/VerifyEmail';
 import EmergencyContactSetup from './pages/EmergencyContactSetup';
+import FeedbackImpact from './pages/FeedbackImpact';
 import PrivacyPolicy from './pages/PrivacyPolicy';
 import TermsOfService from './pages/TermsOfService';
 import ThemeProvider from './components/ThemeProvider';
@@ -191,6 +192,11 @@ const AuthenticatedApp = () => {
       <Route path="/EmergencyContactSetup" element={
         <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -20 }} transition={{ duration: 0.2 }}>
           <EmergencyContactSetup />
+        </motion.div>
+      } />
+      <Route path="/FeedbackImpact" element={
+        <motion.div initial={{ opacity: 0, x: 20 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -20 }} transition={{ duration: 0.2 }}>
+          <LayoutWrapper currentPageName="FeedbackImpact"><FeedbackImpact /></LayoutWrapper>
         </motion.div>
       } />
       <Route path="/TextTherapist" element={<Navigate to="/Support" replace />} />

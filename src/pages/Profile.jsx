@@ -24,6 +24,7 @@ import { BiomeAvatar, CurrencyIcon, getBiome, getBiomeBalance, getAvatarEmoji, I
 import PrivacySecurity from '@/components/PrivacySecurity';
 import EmergencyContactsCard from '@/components/EmergencyContactsCard';
 import WinEmoji from '@/components/WinEmoji';
+import { isYoungerProfile } from '@/lib/age';
 
 const BADGES = {
   'first_flight': { name: 'First Flight', icon: '🕊️', description: 'First login', requirement: 'auto' },
@@ -615,6 +616,29 @@ export default function Profile() {
 
         {/* Privacy & Security */}
         <PrivacySecurity user={user} />
+
+        {/* Feedback & Impact — left out of the younger path, which is deliberately smaller */}
+        {!isYoungerProfile(userProfile) && (
+          <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.41 }} className="mb-6 mt-6">
+            <Link to="/FeedbackImpact">
+              <Card className="border-0 shadow-sm bg-white/70 cursor-pointer hover:shadow-md transition-all">
+                <CardContent className="p-4 flex items-center gap-3">
+                  <div className="w-10 h-10 rounded-2xl bg-primary/10 flex items-center justify-center flex-shrink-0">
+                    <WinEmoji emoji="💌" size={22} />
+                  </div>
+                  <div>
+                    <p className="font-semibold text-foreground text-sm">Feedback &amp; Impact</p>
+                    <p className="text-xs text-muted-foreground">
+                      {userProfile?.feedback_count
+                        ? `You have shared feedback ${userProfile.feedback_count} time${userProfile.feedback_count === 1 ? '' : 's'}. Share how it is going now.`
+                        : 'Tell us what is helping and what is not. Every question is optional.'}
+                    </p>
+                  </div>
+                </CardContent>
+              </Card>
+            </Link>
+          </motion.div>
+        )}
 
 
         {/* Appearance */}

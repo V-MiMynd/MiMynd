@@ -316,6 +316,7 @@ export default function Home() {
       textColor: 'text-white',
       onClick: () => document.getElementById('emergency-contacts')?.scrollIntoView({ behavior: 'smooth', block: 'center' }),
     },
+    { label: 'Your feedback', emoji: '💌', href: '/FeedbackImpact', color: 'bg-secondary', textColor: 'text-secondary-foreground' },
   ];
 
   return (
@@ -366,7 +367,7 @@ export default function Home() {
         {/* Quick Actions */}
         <motion.div initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.15 }} className="mb-5">
           <p className="text-xs font-bold text-muted-foreground uppercase tracking-widest mb-3">Quick Actions</p>
-          <div className="grid grid-cols-3 md:grid-cols-5 gap-2.5 max-md:gap-3 lily-actions">
+          <div className="grid grid-cols-3 md:grid-cols-6 gap-2.5 max-md:gap-3 lily-actions">
             {quickActions.map((action, i) => {
               const tile = (
                 <motion.div

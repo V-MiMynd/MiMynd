@@ -1,0 +1,115 @@
+{
+  "name": "FeedbackResponse",
+  "type": "object",
+  "properties": {
+    "stage": {
+      "type": "string",
+      "enum": [
+        "initial",
+        "follow_up"
+      ],
+      "default": "initial",
+      "description": "Whether this was the person's first feedback or a later check-in."
+    },
+    "submission_number": {
+      "type": "number",
+      "description": "How many feedback forms this person had sent, counting this one. Lets first-time and later feedback be compared."
+    },
+    "age_band": {
+      "type": "string",
+      "enum": [
+        "under-13",
+        "13-15",
+        "16-17",
+        "18+",
+        "not shared"
+      ],
+      "description": "Coarse age group taken from the person's own profile. No name, email, account id or other identifier is stored on this record."
+    },
+    "form_version": {
+      "type": "string",
+      "description": "Which version of the questionnaire was answered."
+    },
+    "helpfulness": {
+      "type": "string",
+      "enum": [
+        "yes_a_lot",
+        "yes_a_little",
+        "not_sure",
+        "not_really",
+        "not_at_all"
+      ],
+      "description": "Has MiMynd helped you understand your well-being better?"
+    },
+    "useful_features": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "Features the person marked as most useful."
+    },
+    "feature_notes": {
+      "type": "string",
+      "maxLength": 2000,
+      "description": "Optional: what they like about those features, or what could be improved."
+    },
+    "pattern_awareness": {
+      "type": "string",
+      "enum": [
+        "yes_definitely",
+        "a_few_things",
+        "not_yet",
+        "not_sure",
+        "rather_not_say"
+      ],
+      "description": "Have they noticed patterns in their mood, sleep, pressure or other areas?"
+    },
+    "pattern_notes": {
+      "type": "string",
+      "maxLength": 2000,
+      "description": "Optional: what patterns they have noticed."
+    },
+    "everyday_impact": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "Ways MiMynd has helped in everyday life, if any."
+    },
+    "impact_example": {
+      "type": "string",
+      "maxLength": 1500,
+      "description": "Optional example of how MiMynd has helped, with no personal details."
+    },
+    "suggestions": {
+      "type": "string",
+      "maxLength": 2000,
+      "description": "Optional: what would make MiMynd more helpful, relevant or enjoyable."
+    }
+  },
+  "required": [
+    "stage"
+  ],
+  "rls": {
+    "create": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "read": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "update": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "delete": {
+      "user_condition": {
+        "role": "admin"
+      }
+    }
+  }
+}
