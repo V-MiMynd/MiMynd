@@ -1,10 +1,10 @@
 import { useState } from 'react';
 import { motion } from 'framer-motion';
-import { Link } from 'react-router-dom';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import WinEmoji from '@/components/WinEmoji';
+import CalendarEditorPopup from '@/components/school/CalendarEditorPopup';
 import SchoolPlanCalendar from '@/components/school/SchoolPlanCalendar';
 import { base44 } from '@/api/base44Client';
 import { isYoungerProfile } from '@/lib/age';
@@ -100,12 +100,7 @@ export default function SchoolCheckCard({ profile }) {
           )}
 
           <div className="flex flex-wrap gap-2 mt-3">
-            <Link
-              to="/SchoolModeHub"
-              className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-primary text-primary-foreground text-xs font-semibold hover:opacity-90 transition-opacity"
-            >
-              Edit my calendar
-            </Link>
+            <CalendarEditorPopup />
           </div>
         </CardContent>
       </Card>
