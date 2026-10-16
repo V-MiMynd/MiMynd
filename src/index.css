@@ -283,10 +283,93 @@ html, body {
 /* Pastel chips, notes and tiles (bg-amber-50, bg-rose-50, bg-sky-50 …) keep their
    light colour on a dark biome, so anything written on them has to stay dark.
    Without this, the dark themes' light text landed on a pastel tint and
-   disappeared — the same bug the white cards had, in colour. */
-.theme-dark :is(.bg-red-50, .bg-red-100, .bg-rose-50, .bg-rose-100, .bg-rose-200, .bg-pink-50, .bg-pink-200, .bg-fuchsia-200, .bg-purple-100, .bg-violet-50, .bg-violet-100, .bg-violet-200, .bg-indigo-50, .bg-indigo-100, .bg-indigo-200, .bg-blue-50, .bg-blue-100, .bg-sky-50, .bg-sky-200, .bg-teal-50, .bg-teal-100, .bg-teal-200, .bg-emerald-50, .bg-emerald-100, .bg-emerald-200, .bg-green-50, .bg-amber-50, .bg-amber-100, .bg-amber-200, .bg-orange-100, .bg-orange-200)
-  :is(.text-foreground, .text-card-foreground, .text-popover-foreground, .text-muted-foreground, .text-slate-400, .text-slate-500, .text-slate-600, .text-slate-700, .text-slate-800, .text-slate-900, .text-gray-400, .text-gray-500, .text-gray-600, .text-gray-700, .text-gray-800, .text-gray-900, .text-zinc-400, .text-zinc-500, .text-zinc-600, .text-zinc-700, .text-zinc-800, .text-zinc-900) {
+   disappeared — the same bug the white cards had, in colour.
+
+   Light GRADIENT cards (from-violet-50 to-indigo-50 and friends, used by Burnout
+   Insights, Weekly Reflection and the pattern note) are the same light surface in
+   gradient form, and they were missing from this list: the card kept its
+   near-white tint while the theme turned the heading, title and body text light,
+   so nothing on the card could be read. They are matched here by their gradient
+   stop classes, and the surface itself is given the dark ink as well so plain,
+   class-less text inherits something readable. Only the light steps are listed:
+   300 and up are the vivid coping-tool and award cards, whose own white ink must
+   keep working. */
+.theme-dark :is(
+  .bg-red-50, .bg-red-100, .bg-rose-50, .bg-rose-100, .bg-rose-200, .bg-pink-50, .bg-pink-100, .bg-pink-200,
+  .bg-fuchsia-50, .bg-fuchsia-100, .bg-fuchsia-200, .bg-purple-50, .bg-purple-100,
+  .bg-violet-50, .bg-violet-100, .bg-violet-200, .bg-indigo-50, .bg-indigo-100, .bg-indigo-200,
+  .bg-blue-50, .bg-blue-100, .bg-blue-200, .bg-sky-50, .bg-sky-100, .bg-sky-200,
+  .bg-cyan-50, .bg-cyan-100, .bg-cyan-200, .bg-teal-50, .bg-teal-100, .bg-teal-200,
+  .bg-emerald-50, .bg-emerald-100, .bg-emerald-200, .bg-green-50, .bg-green-100, .bg-green-200,
+  .bg-lime-50, .bg-lime-100, .bg-lime-200, .bg-yellow-50, .bg-yellow-100, .bg-yellow-200,
+  .bg-amber-50, .bg-amber-100, .bg-amber-200, .bg-orange-50, .bg-orange-100, .bg-orange-200,
+  .from-white, .via-white, .to-white,
+  .from-red-50, .from-rose-50, .from-rose-100, .from-pink-50, .from-pink-100, .from-fuchsia-50,
+  .from-purple-50, .from-violet-50, .from-indigo-50, .from-blue-50, .from-blue-100, .from-blue-200,
+  .from-sky-50, .from-sky-100, .from-teal-50, .from-teal-100, .from-sage-50, .from-slate-50, .from-slate-100,
+  .from-emerald-50, .from-green-50, .from-green-100, .from-orange-50, .from-orange-100,
+  .from-amber-50, .from-amber-100, .from-yellow-50,
+  .via-sage-50, .via-violet-50, .via-blue-50, .via-blue-100, .via-cyan-50, .via-cyan-100,
+  .via-emerald-50, .via-green-50, .via-lime-100, .via-orange-50, .via-orange-200, .via-pink-100,
+  .via-rose-50, .via-amber-100, .via-yellow-50,
+  .to-red-50, .to-rose-50, .to-rose-100, .to-rose-200, .to-pink-50, .to-fuchsia-50, .to-purple-50,
+  .to-violet-50, .to-indigo-50, .to-indigo-200, .to-blue-50, .to-blue-200, .to-sky-50, .to-sky-100,
+  .to-cyan-50, .to-cyan-100, .to-teal-50, .to-teal-200, .to-emerald-50, .to-emerald-100, .to-emerald-200,
+  .to-lime-50, .to-amber-50, .to-yellow-50, .to-yellow-100, .to-yellow-200,
+  .to-slate-50, .to-slate-100, .to-orange-50
+) {
   color: #14141f;
+}
+
+.theme-dark :is(
+  .bg-red-50, .bg-red-100, .bg-rose-50, .bg-rose-100, .bg-rose-200, .bg-pink-50, .bg-pink-100, .bg-pink-200,
+  .bg-fuchsia-50, .bg-fuchsia-100, .bg-fuchsia-200, .bg-purple-50, .bg-purple-100,
+  .bg-violet-50, .bg-violet-100, .bg-violet-200, .bg-indigo-50, .bg-indigo-100, .bg-indigo-200,
+  .bg-blue-50, .bg-blue-100, .bg-blue-200, .bg-sky-50, .bg-sky-100, .bg-sky-200,
+  .bg-cyan-50, .bg-cyan-100, .bg-cyan-200, .bg-teal-50, .bg-teal-100, .bg-teal-200,
+  .bg-emerald-50, .bg-emerald-100, .bg-emerald-200, .bg-green-50, .bg-green-100, .bg-green-200,
+  .bg-lime-50, .bg-lime-100, .bg-lime-200, .bg-yellow-50, .bg-yellow-100, .bg-yellow-200,
+  .bg-amber-50, .bg-amber-100, .bg-amber-200, .bg-orange-50, .bg-orange-100, .bg-orange-200,
+  .from-white, .via-white, .to-white,
+  .from-red-50, .from-rose-50, .from-rose-100, .from-pink-50, .from-pink-100, .from-fuchsia-50,
+  .from-purple-50, .from-violet-50, .from-indigo-50, .from-blue-50, .from-blue-100, .from-blue-200,
+  .from-sky-50, .from-sky-100, .from-teal-50, .from-teal-100, .from-sage-50, .from-slate-50, .from-slate-100,
+  .from-emerald-50, .from-green-50, .from-green-100, .from-orange-50, .from-orange-100,
+  .from-amber-50, .from-amber-100, .from-yellow-50,
+  .via-sage-50, .via-violet-50, .via-blue-50, .via-blue-100, .via-cyan-50, .via-cyan-100,
+  .via-emerald-50, .via-green-50, .via-lime-100, .via-orange-50, .via-orange-200, .via-pink-100,
+  .via-rose-50, .via-amber-100, .via-yellow-50,
+  .to-red-50, .to-rose-50, .to-rose-100, .to-rose-200, .to-pink-50, .to-fuchsia-50, .to-purple-50,
+  .to-violet-50, .to-indigo-50, .to-indigo-200, .to-blue-50, .to-blue-200, .to-sky-50, .to-sky-100,
+  .to-cyan-50, .to-cyan-100, .to-teal-50, .to-teal-200, .to-emerald-50, .to-emerald-100, .to-emerald-200,
+  .to-lime-50, .to-amber-50, .to-yellow-50, .to-yellow-100, .to-yellow-200,
+  .to-slate-50, .to-slate-100, .to-orange-50
+) :is(.text-foreground, .text-card-foreground, .text-popover-foreground, .text-muted-foreground, .text-slate-400, .text-slate-500, .text-slate-600, .text-slate-700, .text-slate-800, .text-slate-900, .text-gray-400, .text-gray-500, .text-gray-600, .text-gray-700, .text-gray-800, .text-gray-900, .text-zinc-400, .text-zinc-500, .text-zinc-600, .text-zinc-700, .text-zinc-800, .text-zinc-900) {
+  color: #14141f;
+}
+
+/* Neutral surfaces written with transparency (bg-slate-50/80, used by the small
+   "what this chart shows" notes under every analytics chart) slipped past the
+   solid-colour rules above, so they stayed near-white while their slate text
+   turned light for the theme. Matching on the trailing slash keeps this to
+   opacity variants only — bg-slate-500 never matches. */
+.theme-dark [class*="bg-slate-50/"], .theme-dark [class*="bg-slate-100/"], .theme-dark [class*="bg-slate-200/"], .theme-dark [class*="bg-slate-300/"],
+.theme-dark [class*="bg-gray-50/"], .theme-dark [class*="bg-gray-100/"], .theme-dark [class*="bg-gray-200/"], .theme-dark [class*="bg-gray-300/"],
+.theme-dark [class*="bg-zinc-50/"], .theme-dark [class*="bg-zinc-100/"], .theme-dark [class*="bg-zinc-200/"], .theme-dark [class*="bg-zinc-300/"] {
+  background-color: hsl(var(--card));
+}
+
+/* Fields that carry no background utility of their own (the journal title box,
+   the time pickers, the school planner inputs) fell back to the browser's white
+   field, which put the theme's light ink on white — an opened entry's title read
+   as an empty box. :where() keeps this at zero specificity so any real utility
+   class on the field still wins. */
+:where(input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="color"]):not([type="file"]):not([type="submit"]):not([type="button"]), textarea, select) {
+  background-color: hsl(var(--background));
+  color: hsl(var(--foreground));
+}
+:where(input, textarea)::placeholder {
+  color: hsl(var(--muted-foreground));
 }
 
 /* The full spring palette, applied to actual dashboard surfaces.
