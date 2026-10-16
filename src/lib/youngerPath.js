@@ -9,6 +9,7 @@ export const YOUNGER_PATHS = [
   '/Feelings',
   '/CopingMechanisms',
   '/CrisisSupport',
+  '/FeedbackImpact',
   '/Profile',
   '/EmergencyContactSetup',
   '/AgeGate',

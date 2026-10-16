@@ -169,9 +169,9 @@ export default function Layout({ children, currentPageName }) {
       <HelpAlwaysHere hidden={currentPageName === 'CrisisSupport'} />
       <EmergencyContactsButton hidden={currentPageName === 'CrisisSupport'} />
       {/* Feedback rides with the two crisis buttons, but stays out of the way:
-          not on Crisis Support (nothing competes with help), not on the feedback
-          page itself, and not on the younger path, where the page is off limits. */}
-      <FeedbackButton hidden={currentPageName === 'CrisisSupport' || currentPageName === 'FeedbackImpact' || isYounger} />
+          not on Crisis Support (nothing competes with help) and not on the
+          feedback page itself. */}
+      <FeedbackButton hidden={currentPageName === 'CrisisSupport' || currentPageName === 'FeedbackImpact'} />
       <LowMoodHelpPrompt hidden={currentPageName === 'CrisisSupport'} />
 
       {/* Bottom Navigation */}

@@ -410,7 +410,7 @@ export default function Home() {
           <SchoolEventMode />
         </motion.div>
 
-        {/* School calendar nudge — shows about once a month, when due */}
+        {/* The user's school calendar — planned breaks, days off and exam weeks */}
         <SchoolCheckCard profile={userProfile} />
 
         {/* Stressed Coping Highlight — contextual, show when relevant */}
