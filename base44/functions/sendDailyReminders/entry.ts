@@ -1,6 +1,6 @@
 import { createClientFromRequest } from 'npm:@base44/sdk@0.8.40';
-import { secrets } from 'base44:runtime';
 import { verifyWorkflowTrigger } from '../../shared/verifyTriggerToken.ts';
+import { appLink } from '../../shared/appLink.ts';
 import { escapeHtml } from '../../shared/emailText.ts';
 import { profileRecipient } from '../../shared/profileRecipient.ts';
 
@@ -25,16 +25,9 @@ Deno.serve(async (req) => {
       notification_consent: true,
     });
 
-    // Build a deep link that lands the user inside the actual app (on Feelings,
-    // where they log their mood). Prefer the APP_PUBLIC_URL secret, which holds
-    // the app's public web address (e.g. https://your-app.base44.app). Fall back
-    // to the platform API URL only when the secret is not yet configured, so the
-    // email link goes live automatically once APP_PUBLIC_URL is set.
-    const baseUrl =
-      secrets.get("APP_PUBLIC_URL") ||
-      req.headers.get('Base44-Api-Url') ||
-      (() => { try { return new URL(req.url).origin; } catch { return ''; } })();
-    const appUrl = `${baseUrl.replace(/\/+$/, '')}/Feelings`;
+    // A deep link that lands the user inside the actual app, on Feelings, where
+    // they log their mood.
+    const appUrl = appLink('Feelings');
 
     // Cache DailyTracker lists per local-date (most users share a date) to avoid
     // re-querying for every profile.

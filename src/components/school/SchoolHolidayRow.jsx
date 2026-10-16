@@ -29,14 +29,22 @@ export default function SchoolHolidayRow({ holiday, today, onDelete }) {
   const Icon = mode?.icon || CalendarDays;
   const isActive = state === 'active';
   const dayBefore = isDayBeforeMode(holiday.mode);
-  const eventDate = dayBefore ? addDays(holiday.end_date, 1) : null;
+  // The days the thing itself is on. A test, audition or game keeps the day
+  // before, so its own days sit one day later than the days on the record.
+  const eventStart = dayBefore ? addDays(holiday.start_date, 1) : holiday.start_date;
+  const eventEnd = dayBefore ? addDays(holiday.end_date, 1) : holiday.end_date;
+  const oneDay = eventStart === eventEnd;
 
   const when = dayBefore
-    ? `${preset?.label || 'It'} on ${formatDay(eventDate, true)}`
-    : `${formatDay(holiday.start_date)} – ${formatDay(holiday.end_date)}`;
+    ? `${preset?.label || 'It'} on ${formatDay(eventStart, true)}${oneDay ? '' : ` – ${formatDay(eventEnd, true)}`}`
+    : oneDay
+      ? formatDay(eventStart)
+      : `${formatDay(eventStart)} – ${formatDay(eventEnd)}`;
 
   const modeLine = dayBefore
-    ? `School Mode on ${formatDay(holiday.start_date, true)} — the day before`
+    ? holiday.start_date === holiday.end_date
+      ? `School Mode on ${formatDay(holiday.start_date, true)} — the day before`
+      : `School Mode on ${formatDay(holiday.start_date, true)} through ${formatDay(holiday.end_date, true)}`
     : `School Mode: ${mode?.label || 'On Break'}`;
 
   return (

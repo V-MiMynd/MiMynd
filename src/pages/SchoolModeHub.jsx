@@ -6,7 +6,7 @@ import { Switch } from '@/components/ui/switch';
 import { base44 } from '@/api/base44Client';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { MODES } from '@/components/SchoolEventMode';
-import { getActiveSchoolWeek, setActiveSchoolWeek } from '@/lib/schoolWeek';
+import { getActiveSchoolWeek, setActiveSchoolWeek, subscribeToSchoolWeek } from '@/lib/schoolWeek';
 import { addBiomeCurrency, getBiome } from '@/lib/biomeCurrency';
 import confetti from 'canvas-confetti';
 import ConfirmDoneDialog from '@/components/school/ConfirmDoneDialog';
@@ -1106,6 +1106,11 @@ export default function SchoolModeHub() {
   const tabs = TABS[mode] || TABS.normal;
   const [activeTab, setActiveTab] = useState(tabs[0]);
   const meta = MODE_META[mode] || MODE_META.normal;
+
+  // The stored week can change from outside this page — a planned test, game or
+  // break coming round switches it on its own — so the hub follows it instead
+  // of holding a copy that goes stale.
+  useEffect(() => subscribeToSchoolWeek((week) => setMode(week?.id || null)), []);
 
   const switchMode = (newMode) => {
     setMode(newMode);

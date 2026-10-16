@@ -15,7 +15,6 @@ function formatDay(dateStr) {
 export default function SchoolHolidayForm({ onSave, onCancel, saving }) {
   const [presetId, setPresetId] = useState('test');
   const [title, setTitle] = useState('');
-  const [date, setDate] = useState(todayKey());
   const [start, setStart] = useState(todayKey());
   const [end, setEnd] = useState(todayKey());
   const [note, setNote] = useState('');
@@ -23,21 +22,25 @@ export default function SchoolHolidayForm({ onSave, onCancel, saving }) {
 
   const preset = PLAN_PRESETS.find((p) => p.id === presetId) || PLAN_PRESETS[0];
   const dayBefore = isDayBeforeMode(preset.mode);
-  // A one-day event switches School Mode the day before; everything else stays
-  // on for the whole stretch the user picks.
-  const windowStart = dayBefore ? addDays(date, -1) : start;
-  const windowEnd = dayBefore ? addDays(date, -1) : end;
+  // The days a plan keeps are the days School Mode is on. A test, audition or
+  // game switches the day before, so its days are shifted back by one — which
+  // leaves exactly one day lit when only one day is picked.
+  const windowStart = dayBefore ? addDays(start, -1) : start;
+  const windowEnd = dayBefore ? addDays(end, -1) : end;
+
+  // Moving the first day past the last one takes the last day with it, so a
+  // stretch can be picked in either order.
+  const pickFirstDay = (value) => {
+    setStart(value);
+    if (value && value > end) setEnd(value);
+  };
 
   const submit = () => {
-    if (dayBefore && !date) {
-      setError('Pick the day it is on.');
-      return;
-    }
-    if (!dayBefore && (!start || !end)) {
+    if (!start || !end) {
       setError('Pick the first and last day.');
       return;
     }
-    if (!dayBefore && end < start) {
+    if (end < start) {
       setError('The last day has to be on or after the first day.');
       return;
     }
@@ -84,26 +87,15 @@ export default function SchoolHolidayForm({ onSave, onCancel, saving }) {
         />
       </div>
 
-      {dayBefore ? (
-        <div>
-          <label className={LABEL} htmlFor="plan-date">When is it?</label>
-          <input
-            id="plan-date"
-            type="date"
-            value={date}
-            onChange={(e) => setDate(e.target.value)}
-            className={`${FIELD} mt-1`}
-          />
-        </div>
-      ) : (
+      <div>
         <div className="grid grid-cols-2 gap-3">
           <div>
-            <label className={LABEL} htmlFor="plan-start">First day</label>
+            <label className={LABEL} htmlFor="plan-start">{dayBefore ? 'First day it is on' : 'First day'}</label>
             <input
               id="plan-start"
               type="date"
               value={start}
-              onChange={(e) => setStart(e.target.value)}
+              onChange={(e) => pickFirstDay(e.target.value)}
               className={`${FIELD} mt-1`}
             />
           </div>
@@ -113,20 +105,29 @@ export default function SchoolHolidayForm({ onSave, onCancel, saving }) {
               id="plan-end"
               type="date"
               value={end}
+              min={start}
               onChange={(e) => setEnd(e.target.value)}
               className={`${FIELD} mt-1`}
             />
           </div>
         </div>
-      )}
+        <p className="text-[11px] text-muted-foreground mt-1.5">One day only? Leave both on the same day.</p>
+      </div>
 
       <div className="rounded-xl bg-primary/5 border border-primary/15 px-3 py-2.5">
         <p className="text-xs text-foreground/80">
           {dayBefore ? (
-            <>
-              School Mode switches to <strong>{schoolModeLabel(preset.mode)}</strong> on {formatDay(windowStart)} — the
-              day before.
-            </>
+            windowStart === windowEnd ? (
+              <>
+                School Mode switches to <strong>{schoolModeLabel(preset.mode)}</strong> on {formatDay(windowStart)} — the
+                day before.
+              </>
+            ) : (
+              <>
+                School Mode switches to <strong>{schoolModeLabel(preset.mode)}</strong> on {formatDay(windowStart)} and
+                stays on through {formatDay(windowEnd)}.
+              </>
+            )
           ) : (
             <>
               School Mode stays on <strong>{schoolModeLabel(preset.mode)}</strong> from {formatDay(windowStart)} to{' '}

@@ -1,6 +1,6 @@
 import { createClientFromRequest } from 'npm:@base44/sdk@0.8.40';
-import { secrets } from 'base44:runtime';
 import { verifyWorkflowTrigger } from '../../shared/verifyTriggerToken.ts';
+import { appLink } from '../../shared/appLink.ts';
 import { escapeHtml } from '../../shared/emailText.ts';
 import { profileRecipient } from '../../shared/profileRecipient.ts';
 
@@ -25,11 +25,7 @@ Deno.serve(async (req) => {
       notification_consent: true,
     });
 
-    const baseUrl =
-      secrets.get('APP_PUBLIC_URL') ||
-      req.headers.get('Base44-Api-Url') ||
-      (() => { try { return new URL(req.url).origin; } catch { return ''; } })();
-    const appUrl = `${baseUrl.replace(/\/+$/, '')}/SchoolModeHub`;
+    const appUrl = appLink('SchoolModeHub');
 
     // Deliver to the account's own address, resolved from the platform record.
     const recipientCache = new Map<string, string | null>();
