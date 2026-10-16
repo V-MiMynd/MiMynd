@@ -98,3 +98,13 @@ export function isDayBeforeMode(mode) {
 export function presetForMode(mode) {
   return PLAN_PRESETS.find((p) => p.mode === mode) || null;
 }
+
+// The dates a plan paints on the calendar. A test, audition or game shows the
+// day it happens as well as the day before, because that is when the app swaps.
+export function calendarSpan(holiday) {
+  if (!holiday?.start_date || !holiday?.end_date) return { from: null, to: null };
+  return {
+    from: holiday.start_date,
+    to: isDayBeforeMode(holiday.mode) ? addDays(holiday.end_date, 1) : holiday.end_date,
+  };
+}

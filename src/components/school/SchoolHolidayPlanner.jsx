@@ -6,6 +6,7 @@ import { Button } from '@/components/ui/button';
 import { base44 } from '@/api/base44Client';
 import { sortHolidays, todayKey } from '@/lib/schoolSchedule';
 import SchoolHolidayForm from '@/components/school/SchoolHolidayForm';
+import SchoolPlanCalendar from '@/components/school/SchoolPlanCalendar';
 import SchoolHolidayRow from '@/components/school/SchoolHolidayRow';
 
 // Plan time off ahead. School Mode switches itself on the first day and hands
@@ -56,6 +57,8 @@ export default function SchoolHolidayPlanner() {
           the whole stretch, then your week goes back to normal.
         </p>
       </div>
+
+      <SchoolPlanCalendar holidays={planned} />
 
       {planned.length === 0 && !adding && (
         <div className="rounded-2xl border border-border bg-card p-5 text-center">
