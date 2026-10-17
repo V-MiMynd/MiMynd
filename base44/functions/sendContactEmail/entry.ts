@@ -1,5 +1,5 @@
 import { createClientFromRequest } from 'npm:@base44/sdk@0.8.52';
-import { LINK_RE, escapeHtml } from '../../shared/emailText.ts';
+import { LINK_RE, templateText } from '../../shared/emailText.ts';
 import { sendEmergencyEmail } from '../../shared/emergencyEmail.ts';
 
 // Emails ONE of the signed-in user's own emergency contacts, using the same
@@ -97,7 +97,7 @@ export default async function (req: Request): Promise<Response> {
     const displayName = (profiles?.[0]?.contact_name || '').trim() || user.full_name || 'Someone you care about';
 
     await sendEmergencyEmail(base44, user, contact, displayName,
-      note ? ` They wanted you to know: \u201c${escapeHtml(note)}\u201d` : '');
+      note ? ` They wanted you to know: \u201c${templateText(note)}\u201d` : '');
 
     return Response.json({ sent: true });
   } catch (error) {

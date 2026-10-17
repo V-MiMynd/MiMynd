@@ -1,5 +1,5 @@
 import { createClientFromRequest } from 'npm:@base44/sdk@0.8.52';
-import { escapeHtml } from '../../shared/emailText.ts';
+import { templateText } from '../../shared/emailText.ts';
 import {
   CODE_TTL_MS,
   RESEND_COOLDOWN_MS,
@@ -82,10 +82,10 @@ export default async function (req: Request): Promise<Response> {
       to: user.email,
       template_name: 'SignInVerification',
       variables: {
-        first_name: escapeHtml(firstName),
+        first_name: templateText(firstName),
         code,
-        age_group: escapeHtml(AGE_LABEL[profile?.age_range] || 'not set'),
-        consent_version: escapeHtml(profile?.consent_version || ''),
+        age_group: templateText(AGE_LABEL[profile?.age_range] || 'not set'),
+        consent_version: templateText(profile?.consent_version || ''),
       },
       from_name: 'MiMynd',
     });

@@ -1,5 +1,5 @@
 import { createClientFromRequest } from 'npm:@base44/sdk@0.8.52';
-import { escapeHtml } from '../../shared/emailText.ts';
+import { templateText } from '../../shared/emailText.ts';
 
 // Feedback & Impact: takes one questionnaire submission from the signed-in user,
 // stores the answers with nothing on the record that points back to a person,
@@ -177,8 +177,8 @@ export default async function (req) {
       }
     }
 
-    const line = (value, fallback = 'Not answered') => escapeHtml(value || fallback);
-    const list = (keys, labels) => keys.length ? escapeHtml(keys.map((k) => labels[k] || k).join(', ')) : 'Not answered';
+    const line = (value, fallback = 'Not answered') => templateText(value || fallback);
+    const list = (keys, labels) => keys.length ? templateText(keys.map((k) => labels[k] || k).join(', ')) : 'Not answered';
 
     try {
       await base44.asServiceRole.integrations.Core.SendEmail({
@@ -187,8 +187,8 @@ export default async function (req) {
         variables: {
           stage_label: stage === 'initial' ? 'First feedback' : `Follow-up feedback (#${submissionNumber})`,
           submission_number: String(submissionNumber),
-          age_band: escapeHtml(ageBand === 'not shared' ? 'Not shared' : ageBand),
-          response_date: escapeHtml(new Date().toISOString().slice(0, 10)),
+          age_band: templateText(ageBand === 'not shared' ? 'Not shared' : ageBand),
+          response_date: templateText(new Date().toISOString().slice(0, 10)),
           helpfulness: line(HELPFULNESS[answers.helpfulness]),
           features: list(answers.useful_features, FEATURE_LABELS),
           feature_notes: line(answers.feature_notes),

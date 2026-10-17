@@ -2,7 +2,7 @@ import { createClientFromRequest } from 'npm:@base44/sdk@0.8.44';
 import { secrets } from 'base44:runtime';
 import webpush from 'npm:web-push@3.6.7';
 import { validatePushSubscription } from '../../shared/pushEndpointGuard.ts';
-import { escapeHtml } from '../../shared/emailText.ts';
+import { templateText } from '../../shared/emailText.ts';
 import { profileRecipient } from '../../shared/profileRecipient.ts';
 
 // Monthly nudge (invoked by the SchoolCheckReminderDispatch workflow): "take a look
@@ -107,8 +107,8 @@ export default async function (req) {
               to: recipient,
               template_name: 'SchoolCheckReminder',
               variables: {
-                first_name: escapeHtml(p.username || 'there'),
-                district_label: escapeHtml(school),
+                first_name: templateText(p.username || 'there'),
+                district_label: templateText(school),
               },
               from_name: 'MiMynd',
             });
